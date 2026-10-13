@@ -137,6 +137,7 @@ export class CommandPhase extends FieldPhase {
     }
     if (entriesToDelete) {
       moveQueue.splice(0, entriesToDelete);
+      playerPokemon.cancelChargingMove();
     }
   }
 

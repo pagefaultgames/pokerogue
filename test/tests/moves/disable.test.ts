@@ -1,5 +1,6 @@
 import { AbilityId } from "#enums/ability-id";
 import { BattlerIndex } from "#enums/battler-index";
+import { BattlerTagType } from "#enums/battler-tag-type";
 import { MoveId } from "#enums/move-id";
 import { MoveResult } from "#enums/move-result";
 import { MoveUseMode } from "#enums/move-use-mode";
@@ -114,6 +115,37 @@ describe("Moves - Disable", () => {
     const enemyHistory = enemyMon.getLastXMoves(-1);
     expect(enemyHistory).toHaveLength(2);
     expect(enemyHistory[0].result).toBe(MoveResult.FAIL);
+  });
+
+  it.each([
+    { name: "Solar Beam", moveId: MoveId.SOLAR_BEAM },
+    { name: "Fly", moveId: MoveId.FLY },
+  ])("should cancel $name mid-charge and make it charge again once it is usable", async ({ moveId }) => {
+    // No Guard allows Disable to hit semi-invulnerable targets
+    game.override.enemyAbility(AbilityId.NO_GUARD);
+    await game.classicMode.startBattle(SpeciesId.PIKACHU);
+
+    const player = game.field.getPlayerPokemon();
+    const enemy = game.field.getEnemyPokemon();
+
+    game.move.use(moveId);
+    await game.move.forceEnemyMove(MoveId.DISABLE);
+    game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.ENEMY]);
+    await game.toNextTurn();
+
+    expect(player.hasRestrictingTag(moveId)).toBe(true);
+    expect(player).not.toHaveBattlerTag(BattlerTagType.CHARGING);
+    expect(player).not.toHaveBattlerTag(BattlerTagType.FLYING);
+    expect(player.getMoveQueue()).toHaveLength(0);
+
+    player.removeTag(BattlerTagType.DISABLED);
+    game.move.use(moveId);
+    await game.move.forceEnemyMove(MoveId.SPLASH);
+    await game.toEndOfTurn();
+
+    expect(player).toHaveUsedMove({ move: moveId, result: MoveResult.OTHER });
+    expect(player).toHaveBattlerTag(BattlerTagType.CHARGING);
+    expect(enemy).toHaveFullHp();
   });
 
   it.each([

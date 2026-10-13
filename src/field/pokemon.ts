@@ -4678,6 +4678,29 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   /**
+   * Cancel the move this Pokemon is currently charging, if any, so that it has to charge again the next time it is used.
+   * @remarks
+   * Removes the queued attack turn, the {@linkcode BattlerTagType.CHARGING | CHARGING} tag
+   * and any semi-invulnerability granted by the move.
+   *
+   * This does not cancel a {@linkcode MovePhase} that is already scheduled for the attack turn.
+   */
+  public cancelChargingMove(): void {
+    const chargingTag = this.getTag(BattlerTagType.CHARGING);
+    if (!chargingTag) {
+      return;
+    }
+
+    const moveQueue = this.getMoveQueue();
+    const attackTurnIndex = moveQueue.findIndex(queuedMove => queuedMove.move === chargingTag.sourceMove);
+    if (attackTurnIndex !== -1) {
+      moveQueue.splice(attackTurnIndex, 1);
+    }
+
+    this.findAndRemoveTags(tag => tag === chargingTag || tag instanceof SemiInvulnerableTag);
+  }
+
+  /**
    * Change this Pokémon's form to the specified form, loading the required
    * assets and updating its stats and info display.
    * @param formChange - The form to change to
@@ -5246,24 +5269,14 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       case StatusEffect.PARALYSIS:
         this.setFrameRate(5);
         break;
-      case StatusEffect.SLEEP: {
+      case StatusEffect.SLEEP:
         this.setFrameRate(3);
 
-        // If the user is semi-invulnerable when put asleep (such as due to Yawm),
-        // remove their invulnerability and cancel the upcoming move from the queue
-        const invulnTagTypes = [
-          BattlerTagType.FLYING,
-          BattlerTagType.UNDERGROUND,
-          BattlerTagType.UNDERWATER,
-          BattlerTagType.HIDDEN,
-        ];
-
-        if (this.findTag(t => invulnTagTypes.includes(t.tagType))) {
-          this.findAndRemoveTags(t => invulnTagTypes.includes(t.tagType));
-          this.getMoveQueue().shift();
+        // Being put to sleep while semi-invulnerable (such as due to Yawn) cancels the move
+        if (this.getTag(SemiInvulnerableTag)) {
+          this.cancelChargingMove();
         }
         break;
-      }
       case StatusEffect.FREEZE:
         this.setFrameRate(0);
         break;
