@@ -1037,6 +1037,7 @@ export class PokemonSpecies extends PokemonSpeciesForm implements Localizable {
       region === Region.NORMAL
       || (this.speciesId === SpeciesId.GALAR_DARMANITAN && formIndex > 0)
       || this.speciesId === SpeciesId.PALDEA_TAUROS
+      || this.speciesId === SpeciesId.COSPLAY_PIKACHU
     ) {
       // More special cases can be added here
       const i18key = `pokemonForm:${speciesName}${formText}`;

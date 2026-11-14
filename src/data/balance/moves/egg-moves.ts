@@ -444,6 +444,7 @@ export const speciesEggMoves = {
   [SpeciesId.ZERAORA]: [MoveId.ICE_PUNCH, MoveId.FIRE_LASH, MoveId.COLLISION_COURSE, MoveId.SWORDS_DANCE],
   [SpeciesId.MELTAN]: [MoveId.BULLET_PUNCH, MoveId.DRAIN_PUNCH, MoveId.BULK_UP, MoveId.PLASMA_FISTS],
   [SpeciesId.ALOLA_RATTATA]: [MoveId.FALSE_SURRENDER, MoveId.PSYCHIC_FANGS, MoveId.COIL, MoveId.EXTREME_SPEED],
+  [SpeciesId.COSPLAY_PIKACHU]: [MoveId.POUND, MoveId.KARATE_CHOP, MoveId.DOUBLE_SLAP, MoveId.COMET_PUNCH],
   [SpeciesId.ALOLA_SANDSHREW]: [MoveId.SPIKY_SHIELD, MoveId.LIQUIDATION, MoveId.SHIFT_GEAR, MoveId.GLACIAL_LANCE],
   [SpeciesId.ALOLA_VULPIX]: [MoveId.MOONBLAST, MoveId.GLARE, MoveId.MYSTICAL_FIRE, MoveId.LUNAR_BLESSING],
   [SpeciesId.ALOLA_DIGLETT]: [MoveId.THOUSAND_WAVES, MoveId.SWORDS_DANCE, MoveId.TRIPLE_DIVE, MoveId.PYRO_BALL],
@@ -594,4 +595,4 @@ export const speciesEggMoves = {
   [SpeciesId.PALDEA_TAUROS]: [MoveId.U_TURN, MoveId.SUCKER_PUNCH, MoveId.HORN_LEECH, MoveId.THUNDEROUS_KICK],
   [SpeciesId.PALDEA_WOOPER]: [MoveId.STONE_AXE, MoveId.RECOVER, MoveId.BANEFUL_BUNKER, MoveId.BARB_BARRAGE],
   [SpeciesId.BLOODMOON_URSALUNA]: [MoveId.NASTY_PLOT, MoveId.ROCK_POLISH, MoveId.SANDSEAR_STORM, MoveId.BOOMBURST],
-} as const satisfies Record<Exclude<StarterSpeciesId, SpeciesId.PIKACHU>, [MoveId, MoveId, MoveId, MoveId]>;
+} as const satisfies Record<StarterSpeciesId, [MoveId, MoveId, MoveId, MoveId]>;
