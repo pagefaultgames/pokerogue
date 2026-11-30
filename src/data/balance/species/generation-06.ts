@@ -10189,6 +10189,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
     starter: SpeciesId.COSPLAY_PIKACHU,
     starterCost: 4,
     evolutions: [],
+    eggTier: EggTier.RARE,
     formChanges: [],
     passives: {
       0: AbilityId.COSTAR,
@@ -10223,11 +10224,11 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       [99, MoveId.VOLT_TACKLE],
     ],
     formLevelMoves: {
-      "cool-cosplay": [[1, MoveId.METEOR_MASH]],
-      "beauty-cosplay": [[1, MoveId.ICICLE_CRASH]],
-      "cute-cosplay": [[1, MoveId.DRAINING_KISS]],
-      "smart-cosplay": [[1, MoveId.ELECTRIC_TERRAIN]],
-      "tough-cosplay": [[1, MoveId.FLYING_PRESS]],
+      cool: [[1, MoveId.METEOR_MASH]],
+      beauty: [[1, MoveId.ICICLE_CRASH]],
+      cute: [[1, MoveId.DRAINING_KISS]],
+      smart: [[1, MoveId.ELECTRIC_TERRAIN]],
+      tough: [[1, MoveId.FLYING_PRESS]],
     },
     tms: [
       MoveId.PAY_DAY,
