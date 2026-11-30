@@ -2413,24 +2413,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [30, 35, 40],
       }),
       new SpeciesFormEvolution({
-        speciesId: SpeciesId.ALOLA_RAICHU,
-        preFormKey: "partner",
-        evoFormKey: "",
-        level: 1,
-        item: EvolutionItem.SHINY_STONE,
-        evoDelay: [30, 35, 40],
-      }),
-      new SpeciesFormEvolution({
         speciesId: SpeciesId.RAICHU,
         preFormKey: "",
-        evoFormKey: "",
-        level: 1,
-        item: EvolutionItem.THUNDER_STONE,
-        evoDelay: [30, 35, 40],
-      }),
-      new SpeciesFormEvolution({
-        speciesId: SpeciesId.RAICHU,
-        preFormKey: "partner",
         evoFormKey: "",
         level: 1,
         item: EvolutionItem.THUNDER_STONE,
@@ -2438,13 +2422,6 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       }),
     ],
     formChanges: [
-      new SpeciesFormChange({
-        speciesId: SpeciesId.PIKACHU,
-        preFormKey: "",
-        evoFormKey: SpeciesFormKey.GIGANTAMAX,
-        trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS),
-        conditions: [],
-      }),
       new SpeciesFormChange({
         speciesId: SpeciesId.PIKACHU,
         preFormKey: "partner",
