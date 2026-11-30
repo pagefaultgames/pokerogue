@@ -84,6 +84,10 @@ export class TimedEventManager {
     return [...(this.activeEvent()?.availableLangs ?? [])];
   }
 
+  getBannerBases(): readonly string[] {
+    return this.activeEvent()?.bannerBases ?? [];
+  }
+
   getEventEncounters(): EventEncounter[] {
     return [...(this.activeEvent()?.eventEncounters ?? [])];
   }

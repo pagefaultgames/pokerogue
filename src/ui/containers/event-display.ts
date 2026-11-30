@@ -4,7 +4,7 @@ import { TextStyle } from "#enums/text-style";
 import type { nil } from "#types/common";
 import type { TimedEvent } from "#types/game-events";
 import { addTextObject } from "#ui/text";
-import { padInt } from "#utils/common";
+import { padInt, randItem } from "#utils/common";
 import i18next from "i18next";
 import Phaser from "phaser";
 
@@ -12,6 +12,7 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
   private readonly event: TimedEvent | nil;
   private eventTimerText: Phaser.GameObjects.Text;
   private banner: Phaser.GameObjects.Image;
+  private bannerBack: Phaser.GameObjects.Image;
   private availableWidth: number;
   private eventTimer: NodeJS.Timeout | null;
 
@@ -44,6 +45,23 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
   public setup(): void {
     const lang = i18next.resolvedLanguage;
     if (this.event?.bannerKey) {
+      if (this.event.bannerBases) {
+        const baseKey = `${this.event.bannerKey}_base`;
+        const baseFrame = `${randItem(this.event.bannerBases)}.png`;
+        const padding = 10;
+        const yPosition = globalScene.scaledCanvas.height - padding - (this.event.yOffset ?? 0);
+        this.bannerBack = new Phaser.GameObjects.Image(
+          globalScene,
+          this.availableWidth / 2,
+          yPosition - padding,
+          baseKey,
+          baseFrame,
+        );
+        this.bannerBack.setName("img-event-bannerback");
+        this.bannerBack.setOrigin(0.7, 1);
+        this.bannerBack.setScale(this.event.scale ?? 0.18);
+        this.add(this.bannerBack);
+      }
       let key = this.event.bannerKey;
       if (lang && this.event.availableLangs && this.event.availableLangs.length > 0) {
         if (this.event.availableLangs.includes(lang)) {

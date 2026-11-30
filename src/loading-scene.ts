@@ -605,6 +605,9 @@ export class LoadingScene extends SceneBase {
         lang = "en";
       }
       this.loadImage(`${timedEventManager.getEventBannerFilename()}-${lang}`, "events");
+      if (timedEventManager.getBannerBases().length > 0) {
+        this.loadAtlas(`${timedEventManager.getEventBannerFilename()}_base`, "events");
+      }
     }
     if (timedEventManager.getLogoKey() !== "logo") {
       this.loadImage(timedEventManager.getLogoKey(), "events");
