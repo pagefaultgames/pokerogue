@@ -159752,24 +159752,6 @@
   {
     "dexNum": 386,
     "id": "DEOXYS",
-    "form": null,
-    "move": "SWIFT"
-  },
-  {
-    "dexNum": 386,
-    "id": "DEOXYS",
-    "form": null,
-    "move": "ICY_WIND"
-  },
-  {
-    "dexNum": 386,
-    "id": "DEOXYS",
-    "form": null,
-    "move": "COSMIC_POWER"
-  },
-  {
-    "dexNum": 386,
-    "id": "DEOXYS",
     "form": "normal",
     "move": "SWIFT"
   },
@@ -169862,31 +169844,31 @@
   {
     "dexNum": 413,
     "id": "WORMADAM",
-    "form": null,
+    "form": "plant",
     "move": "SYNTHESIS"
   },
   {
     "dexNum": 413,
     "id": "WORMADAM",
-    "form": null,
+    "form": "plant",
     "move": "BULLET_SEED"
   },
   {
     "dexNum": 413,
     "id": "WORMADAM",
-    "form": null,
+    "form": "plant",
     "move": "ENERGY_BALL"
   },
   {
     "dexNum": 413,
     "id": "WORMADAM",
-    "form": null,
+    "form": "plant",
     "move": "LEAF_STORM"
   },
   {
     "dexNum": 413,
     "id": "WORMADAM",
-    "form": null,
+    "form": "plant",
     "move": "GRASS_KNOT"
   },
   {
@@ -169924,36 +169906,6 @@
     "id": "WORMADAM",
     "form": null,
     "move": "TERA_BLAST"
-  },
-  {
-    "dexNum": 413,
-    "id": "WORMADAM",
-    "form": "plant",
-    "move": "SYNTHESIS"
-  },
-  {
-    "dexNum": 413,
-    "id": "WORMADAM",
-    "form": "plant",
-    "move": "BULLET_SEED"
-  },
-  {
-    "dexNum": 413,
-    "id": "WORMADAM",
-    "form": "plant",
-    "move": "ENERGY_BALL"
-  },
-  {
-    "dexNum": 413,
-    "id": "WORMADAM",
-    "form": "plant",
-    "move": "LEAF_STORM"
-  },
-  {
-    "dexNum": 413,
-    "id": "WORMADAM",
-    "form": "plant",
-    "move": "GRASS_KNOT"
   },
   {
     "dexNum": 413,
@@ -273362,13 +273314,13 @@
   {
     "dexNum": 678,
     "id": "MEOWSTIC",
-    "form": null,
+    "form": "male",
     "move": "IMPRISON"
   },
   {
     "dexNum": 678,
     "id": "MEOWSTIC",
-    "form": null,
+    "form": "male",
     "move": "MISTY_TERRAIN"
   },
   {
@@ -273736,18 +273688,6 @@
     "id": "MEOWSTIC",
     "form": null,
     "move": "PSYCHIC_NOISE"
-  },
-  {
-    "dexNum": 678,
-    "id": "MEOWSTIC",
-    "form": "male",
-    "move": "IMPRISON"
-  },
-  {
-    "dexNum": 678,
-    "id": "MEOWSTIC",
-    "form": "male",
-    "move": "MISTY_TERRAIN"
   },
   {
     "dexNum": 678,
@@ -298430,19 +298370,19 @@
   {
     "dexNum": 745,
     "id": "LYCANROC",
-    "form": null,
+    "form": "midday",
     "move": "SUNNY_DAY"
   },
   {
     "dexNum": 745,
     "id": "LYCANROC",
-    "form": null,
+    "form": "midday",
     "move": "DRILL_RUN"
   },
   {
     "dexNum": 745,
     "id": "LYCANROC",
-    "form": null,
+    "form": "midday",
     "move": "TAIL_SLAP"
   },
   {
@@ -298756,24 +298696,6 @@
     "id": "LYCANROC",
     "form": null,
     "move": "TRAILBLAZE"
-  },
-  {
-    "dexNum": 745,
-    "id": "LYCANROC",
-    "form": "midday",
-    "move": "SUNNY_DAY"
-  },
-  {
-    "dexNum": 745,
-    "id": "LYCANROC",
-    "form": "midday",
-    "move": "DRILL_RUN"
-  },
-  {
-    "dexNum": 745,
-    "id": "LYCANROC",
-    "form": "midday",
-    "move": "TAIL_SLAP"
   },
   {
     "dexNum": 745,
@@ -332156,7 +332078,7 @@
   {
     "dexNum": 849,
     "id": "TOXTRICITY",
-    "form": null,
+    "form": "amped",
     "move": "ZAP_CANNON"
   },
   {
@@ -332272,12 +332194,6 @@
     "id": "TOXTRICITY",
     "form": null,
     "move": "TERA_BLAST"
-  },
-  {
-    "dexNum": 849,
-    "id": "TOXTRICITY",
-    "form": "amped",
-    "move": "ZAP_CANNON"
   },
   {
     "dexNum": 849,
@@ -340922,12 +340838,6 @@
   {
     "dexNum": 876,
     "id": "INDEEDEE",
-    "form": null,
-    "move": "ENCORE"
-  },
-  {
-    "dexNum": 876,
-    "id": "INDEEDEE",
     "form": "male",
     "move": "ENCORE"
   },
@@ -345944,43 +345854,43 @@
   {
     "dexNum": 892,
     "id": "URSHIFU",
-    "form": null,
+    "form": "single-strike",
     "move": "ROAR"
   },
   {
     "dexNum": 892,
     "id": "URSHIFU",
-    "form": null,
+    "form": "single-strike",
     "move": "CRUNCH"
   },
   {
     "dexNum": 892,
     "id": "URSHIFU",
-    "form": null,
+    "form": "single-strike",
     "move": "DARK_PULSE"
   },
   {
     "dexNum": 892,
     "id": "URSHIFU",
-    "form": null,
+    "form": "single-strike",
     "move": "FOUL_PLAY"
   },
   {
     "dexNum": 892,
     "id": "URSHIFU",
-    "form": null,
+    "form": "single-strike",
     "move": "SNARL"
   },
   {
     "dexNum": 892,
     "id": "URSHIFU",
-    "form": null,
+    "form": "single-strike",
     "move": "THROAT_CHOP"
   },
   {
     "dexNum": 892,
     "id": "URSHIFU",
-    "form": null,
+    "form": "single-strike",
     "move": "LASH_OUT"
   },
   {
@@ -346270,48 +346180,6 @@
     "id": "URSHIFU",
     "form": null,
     "move": "TERA_BLAST"
-  },
-  {
-    "dexNum": 892,
-    "id": "URSHIFU",
-    "form": "single-strike",
-    "move": "ROAR"
-  },
-  {
-    "dexNum": 892,
-    "id": "URSHIFU",
-    "form": "single-strike",
-    "move": "CRUNCH"
-  },
-  {
-    "dexNum": 892,
-    "id": "URSHIFU",
-    "form": "single-strike",
-    "move": "DARK_PULSE"
-  },
-  {
-    "dexNum": 892,
-    "id": "URSHIFU",
-    "form": "single-strike",
-    "move": "FOUL_PLAY"
-  },
-  {
-    "dexNum": 892,
-    "id": "URSHIFU",
-    "form": "single-strike",
-    "move": "SNARL"
-  },
-  {
-    "dexNum": 892,
-    "id": "URSHIFU",
-    "form": "single-strike",
-    "move": "THROAT_CHOP"
-  },
-  {
-    "dexNum": 892,
-    "id": "URSHIFU",
-    "form": "single-strike",
-    "move": "LASH_OUT"
   },
   {
     "dexNum": 892,
@@ -348304,12 +348172,6 @@
     "id": "CALYREX",
     "form": null,
     "move": "TERA_BLAST"
-  },
-  {
-    "dexNum": 898,
-    "id": "CALYREX",
-    "form": null,
-    "move": "BODY_PRESS"
   },
   {
     "dexNum": 898,
@@ -381140,775 +381002,775 @@
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SWORDS_DANCE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "BODY_SLAM"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "TAKE_DOWN"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DOUBLE_EDGE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "ROAR"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FLAMETHROWER"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "HYPER_BEAM"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "LOW_KICK"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "COUNTER"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SOLAR_BEAM"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FIRE_SPIN"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DIG"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "AGILITY"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SCREECH"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DOUBLE_TEAM"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FIRE_BLAST"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "REST"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SUBSTITUTE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "REVERSAL"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "PROTECT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SCARY_FACE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "MUD_SLAP"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "OUTRAGE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "ENDURE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SLEEP_TALK"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "RETURN"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "HIDDEN_POWER"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SUNNY_DAY"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "CRUNCH"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "ANCIENT_POWER"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "ROCK_SMASH"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "UPROAR"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "HEAT_WAVE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FACADE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FOCUS_PUNCH"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "TAUNT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "HELPING_HAND"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "BRICK_BREAK"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SECRET_POWER"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "OVERHEAT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DRAGON_CLAW"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "BULK_UP"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "MUD_SHOT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "U_TURN"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "CLOSE_COMBAT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FLARE_BLITZ"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DRAGON_PULSE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DRAIN_PUNCH"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FOCUS_BLAST"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "GIGA_IMPACT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SHADOW_CLAW"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "THUNDER_FANG"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "ICE_FANG"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FIRE_FANG"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "ZEN_HEADBUTT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DRACO_METEOR"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "IRON_HEAD"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "HEAVY_SLAM"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "FLAME_CHARGE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "LOW_SWEEP"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "ACROBATICS"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "BULLDOZE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DRAGON_TAIL"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "WILD_CHARGE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "HEAT_CRASH"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SNARL"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "STOMPING_TANTRUM"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "BODY_PRESS"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "BREAKING_SWIPE"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "SCALE_SHOT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "METEOR_BEAM"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DUAL_WINGBEAT"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "TERA_BLAST"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "DRAGON_CHEER"
   },
   {
     "dexNum": 1007,
     "id": "KORAIDON",
-    "form": null,
+    "form": "apex-build",
     "move": "TEMPER_FLARE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SWORDS_DANCE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "BODY_SLAM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "TAKE_DOWN"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "HYPER_BEAM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SOLAR_BEAM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "THUNDERBOLT"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "THUNDER_WAVE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "THUNDER"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "AGILITY"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "DOUBLE_TEAM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "CONFUSE_RAY"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "LIGHT_SCREEN"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "REFLECT"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "REST"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SUBSTITUTE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "PROTECT"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SCARY_FACE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "OUTRAGE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "ENDURE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SLEEP_TALK"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "RETURN"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "HIDDEN_POWER"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "CRUNCH"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "FACADE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "CHARGE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "TAUNT"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "HELPING_HAND"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SECRET_POWER"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "OVERHEAT"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "METAL_SOUND"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "DRAGON_CLAW"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "CALM_MIND"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SHOCK_WAVE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "U_TURN"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "DRAGON_PULSE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "POWER_GEM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "GIGA_IMPACT"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "ZEN_HEADBUTT"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "FLASH_CANNON"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "DRACO_METEOR"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "CHARGE_BEAM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "HEAVY_SLAM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "ELECTRO_BALL"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "ACROBATICS"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "VOLT_SWITCH"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "DRAGON_TAIL"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "WILD_CHARGE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SNARL"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "EERIE_IMPULSE"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "ELECTRIC_TERRAIN"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "DAZZLING_GLEAM"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "TERA_BLAST"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "DRAGON_CHEER"
   },
   {
     "dexNum": 1008,
     "id": "MIRAIDON",
-    "form": null,
+    "form": "ultimate-mode",
     "move": "SUPERCELL_SLAM"
   },
   {
@@ -410398,24 +410260,6 @@
     "id": "PALDEA_TAUROS",
     "form": null,
     "move": "TRAILBLAZE"
-  },
-  {
-    "dexNum": 8128,
-    "id": "PALDEA_TAUROS",
-    "form": null,
-    "move": "SURF"
-  },
-  {
-    "dexNum": 8128,
-    "id": "PALDEA_TAUROS",
-    "form": null,
-    "move": "SUNNY_DAY"
-  },
-  {
-    "dexNum": 8128,
-    "id": "PALDEA_TAUROS",
-    "form": null,
-    "move": "ASSURANCE"
   },
   {
     "dexNum": 8128,
