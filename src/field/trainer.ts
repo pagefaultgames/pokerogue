@@ -20,6 +20,7 @@ import { randSeedInt, randSeedItem } from "#utils/common";
 import { getRandomLocaleEntry } from "#utils/i18n";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export class Trainer extends Phaser.GameObjects.Container {
   public config: TrainerConfig;
@@ -106,19 +107,19 @@ export class Trainer extends Phaser.GameObjects.Container {
         break;
     }
 
-    const getSprite = (hasShadow?: boolean, forceFemale?: boolean) => {
-      const ret = globalScene.addFieldSprite(
-        0,
-        0,
-        this.config.getSpriteKey(variant === TrainerVariant.FEMALE || forceFemale, this.isDouble()),
-      );
-      ret.setOrigin(0.5, 1);
-      ret.setPipeline(globalScene.spritePipeline, {
-        tone: [0.0, 0.0, 0.0, 0.0],
-        hasShadow: !!hasShadow,
-      });
-      return ret;
-    };
+    const getSprite = (hasShadow?: boolean, forceFemale?: boolean): Phaser.GameObjects.Sprite =>
+      globalScene
+        .addFieldSprite(
+          0,
+          0,
+          this.config.getSpriteKey(variant === TrainerVariant.FEMALE || forceFemale, this.isDouble()),
+        )
+        .setOrigin(0.5, 1)
+        .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+          tone: [0.0, 0.0, 0.0, 0.0],
+          hasShadow: !!hasShadow,
+        })
+        .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
 
     const sprite = getSprite(true);
     const tintSprite = getSprite();
@@ -159,7 +160,9 @@ export class Trainer extends Phaser.GameObjects.Container {
     let name = this.config.getTitle(trainerSlot, this.variant);
 
     // Determine the title to include based on the configuration and includeTitle flag.
-    let title = includeTitle && this.config.title ? this.config.title : null;
+    const baseTitle =
+      this.variant === TrainerVariant.FEMALE && this.config.titleFemale ? this.config.titleFemale : this.config.title;
+    let title = includeTitle && baseTitle ? baseTitle : null;
     const evilTeamTitles = ["grunt"];
     if (this.name === "" && evilTeamTitles.some(t => name.toLocaleLowerCase().includes(t))) {
       // This is a evil team grunt so we localize it by only using the "name" as the title
@@ -498,6 +501,12 @@ export class Trainer extends Phaser.GameObjects.Container {
 
     console.log(ret.getName());
 
+    const specialtyType = this.config.specialtyType;
+    // Retry if a species that loses the specialty type on evolution is generated after it would evolve
+    if (this.config.hasSpecialtyType() && baseSpecies.isOfType(specialtyType) && !ret.isOfType(specialtyType)) {
+      retry = true;
+    }
+
     // Retry if an evolved mon was rolled but it wouldn't be evolved at this point
     if (speciesDataRegistry.getPrevolutionChain(baseSpecies.speciesId).includes(ret.speciesId)) {
       retry = true;
@@ -730,9 +739,11 @@ export class Trainer extends Phaser.GameObjects.Container {
 
   tint(color: number, alpha?: number, duration?: number, ease?: string): void {
     const tintSprites = this.getTintSprites();
-    tintSprites.map(tintSprite => {
-      tintSprite.setTintFill(color);
-      tintSprite.setVisible(true);
+    tintSprites.forEach(tintSprite => {
+      tintSprite //
+        .setTint(color)
+        .setTintMode(Phaser.TintModes.FILL)
+        .setVisible(true);
 
       if (duration) {
         tintSprite.setAlpha(0);

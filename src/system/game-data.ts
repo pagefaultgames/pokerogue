@@ -52,11 +52,12 @@ import { RibbonData } from "#system/ribbon-data";
 import { TrainerData } from "#system/trainer-data";
 import { applySessionVersionMigration, applySystemVersionMigration } from "#system/version-converter";
 import { vouchers } from "#system/voucher";
-import type { DexData, DexEntry } from "#types/dex-data";
 import type {
   AchvUnlocks,
   AppliedMigrators,
   DexAttrProps,
+  DexData,
+  DexEntry,
   RunHistoryData,
   SeenDialogues,
   SessionSaveData,
@@ -67,6 +68,7 @@ import type {
   VoucherCounts,
   VoucherUnlocks,
 } from "#types/save-data";
+import type { VersionString } from "#types/save-migrators";
 import type { StarterSpeciesId } from "#types/starter-species-id";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import { RUN_HISTORY_LIMIT } from "#ui/run-history-ui-handler";
@@ -111,6 +113,12 @@ export class GameData {
   public eggPity: number[];
   public unlockPity: number[];
 
+  /**
+   * A record tracking which migrators have been applied to the save data,
+   * timestamped by the date in Unix milliseconds.
+   * @remarks
+   * Used for backend server validation.
+   */
   public appliedMigrators: AppliedMigrators = {};
 
   /**
@@ -126,7 +134,7 @@ export class GameData {
       this.trainerId = randInt(65536);
       this.secretId = randInt(65536);
     }
-    this.starterData = {};
+    this.starterData = {} as StarterData;
     this.gameStats = new GameStats();
     this.runHistory = {};
     this.unlocks = {
@@ -164,7 +172,7 @@ export class GameData {
       voucherUnlocks: this.voucherUnlocks,
       voucherCounts: this.voucherCounts,
       eggs: this.eggs.map(e => new EggData(e)),
-      gameVersion: globalScene.game.config.gameVersion,
+      gameVersion: globalScene.game.config.gameVersion as VersionString,
       timestamp: Date.now(),
       eggPity: this.eggPity.slice(0),
       unlockPity: this.unlockPity.slice(0),
@@ -438,7 +446,7 @@ export class GameData {
         localStorage.setItem(lsItemKey, "");
       }
 
-      if (!isDev && !isBeta && compareVersions(systemData.gameVersion, version) === 1) {
+      if (!isDev && !isBeta && compareVersions(systemData.gameVersion, version as VersionString) === 1) {
         await globalScene.ui.setMode(UiMode.ALERT_MODAL, ErrorMessages.GAME_OUT_OF_DATE);
 
         globalScene.time.delayedCall(fixedInt(1000), () => {
@@ -776,7 +784,7 @@ export class GameData {
         globalScene.currentBattle.battleType === BattleType.TRAINER
           ? new TrainerData(globalScene.currentBattle.trainer)
           : null,
-      gameVersion: globalScene.game.config.gameVersion,
+      gameVersion: globalScene.game.config.gameVersion as VersionString,
       timestamp: Date.now(),
       challenges: globalScene.gameMode.challenges.map(c => new ChallengeData(c)),
       mysteryEncounterType: globalScene.currentBattle.mysteryEncounter?.encounterType ?? -1,
@@ -1545,7 +1553,7 @@ export class GameData {
   }
 
   private initStarterData(): void {
-    const starterData: StarterData = {};
+    const starterData = {} as StarterData;
 
     const starterSpeciesIds = speciesDataRegistry.getAllStarters();
     for (const speciesId of starterSpeciesIds) {
@@ -1722,7 +1730,7 @@ export class GameData {
         // TODO: remove `?? 0`, `pokemon.variant` shouldn't be able to be nullish
         const shinyBonus = pokemon.isShiny() ? 5 * Math.pow(2, pokemon.variant ?? 0) : 1;
         const eggOrBossBonus = fromEgg || pokemon.isBoss() ? 2 : 1;
-        const eventBonus = timedEventManager.getExtraCatchCandy();
+        const eventBonus = fromEgg ? 0 : timedEventManager.getExtraCatchCandy();
         const totalCandy = shinyBonus * eggOrBossBonus + eventBonus;
         this.addStarterCandy(species.speciesId, totalCandy);
       }
@@ -1925,8 +1933,10 @@ export class GameData {
 
   getSpeciesDefaultDexAttrProps(speciesId: SpeciesId, defaultIsShiny = true): DexAttrProps {
     const dexAttr = this.dexData[speciesId].caughtAttr;
-    // Default is female only for species where malePercent is not null but 0
-    const female = speciesDataRegistry.getSpecies(speciesId).malePercent === 0;
+    // Default is female for species where malePercent is not null but 0, or if the male is not caught
+    const female =
+      speciesDataRegistry.getSpecies(speciesId).malePercent === 0
+      || (!!speciesDataRegistry.getSpecies(speciesId).malePercent && (dexAttr & DexAttr.MALE) === 0n);
     // First caught form is set as the default
     let formIndex = 0;
     for (let attr = 128n, i = 0; attr <= dexAttr; attr <<= 1n, i++) {
