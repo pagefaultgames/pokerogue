@@ -103,6 +103,7 @@ import {
   lastResortCondition,
   MoveCondition,
   MoveRestriction,
+  RequireTypeCondition,
   targetSleptOrComatoseCondition,
   upperHandCondition,
   userSleptOrComatoseCondition,
@@ -143,6 +144,7 @@ import { groupStatChange } from "#utils/stat-change";
 import { toCamelCase, toTitleCase } from "#utils/strings";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
+import Phaser from "phaser";
 import type { Writable } from "type-fest";
 
 // TODO: Make these (and all condition functions actually)
@@ -527,10 +529,15 @@ export abstract class Move implements Localizable {
 
   /**
    * Check whether the move has the specified condition in any of its condition arrays.
-   * @param condition - The {@linkcode MoveCondition}, must be the same instance.
+   * @param condition - Either a {@linkcode MoveCondition} instance or a function that takes a {@linkcode MoveCondition} and returns a boolean.
    * @returns Whether the move has the specified condition
    */
-  public hasCondition(condition: MoveCondition): boolean {
+  public hasCondition(condition: MoveCondition | ((condition: MoveCondition) => boolean)): boolean {
+    if (typeof condition === "function") {
+      return (
+        this.conditions.some(condition) || this.conditionsSeq2.some(condition) || this.conditionsSeq3.some(condition)
+      );
+    }
     return (
       this.conditions.includes(condition)
       || this.conditionsSeq2.includes(condition)
@@ -8448,7 +8455,8 @@ export class SketchAttr extends MoveEffectAttr {
 
       const targetMove = target.getLastNonVirtualMove();
       return (
-        targetMove != null
+        !user.isTransformed()
+        && targetMove != null
         && !invalidSketchMoves.has(targetMove.move)
         && user.getMoveset().every(m => m.moveId !== targetMove.move)
       );
@@ -10054,7 +10062,7 @@ export function initMoves() {
       .attr(ConfuseAttr)
       .reflectable(),
     new StatusMove(MoveId.MILK_DRINK, PokemonType.NORMAL, -1, 5, -1, 0, 2) //
-      .attr(HealAttr, 0.5)
+      .attr(HealAttr, 0.5, undefined, false)
       .healingMove()
       .target(MoveTarget.USER_OR_NEAR_ALLY),
     new AttackMove(MoveId.SPARK, PokemonType.ELECTRIC, MoveCategory.PHYSICAL, 65, 100, 20, 30, 0, 2) //
@@ -10864,8 +10872,10 @@ export function initMoves() {
       .attr(HighCritAttr)
       .makesContact(false),
     new StatusMove(MoveId.CAPTIVATE, PokemonType.NORMAL, 100, 20, -1, 0, 4)
-      .attr(StatStageChangeAttr, [Stat.SPATK], -2)
-      .condition((user, target, _move) => target.isOppositeGender(user))
+      .attr(StatStageChangeAttr, [Stat.SPATK], -2, false, {
+        condition: (user, target, _move) => target.isOppositeGender(user),
+      })
+      .condition((user, _target, _move) => user.getOpponents().some(opp => opp.isOppositeGender(user)))
       .target(MoveTarget.ALL_NEAR_ENEMIES)
       .reflectable(),
     new StatusMove(MoveId.STEALTH_ROCK, PokemonType.ROCK, -1, 20, -1, 0, 4)
@@ -11679,7 +11689,7 @@ export function initMoves() {
       .attr(PositiveStatStagePowerAttr),
     new AttackMove(MoveId.BURN_UP, PokemonType.FIRE, MoveCategory.SPECIAL, 130, 100, 5, -1, 0, 7)
       // fail if the user is not currently Fire-type (including being Terastallized to Stellar)
-      .condition(user => user.isOfType(PokemonType.FIRE, { returnOriginalTypesIfStellar: true }), 2)
+      .condition(new RequireTypeCondition(PokemonType.FIRE), 2)
       .attr(HealStatusEffectAttr, true, StatusEffect.FREEZE)
       .attr(AddBattlerTagAttr, BattlerTagType.BURNED_UP, true, false)
       .attr(RemoveTypeAttr, PokemonType.FIRE, user => {
@@ -12554,7 +12564,7 @@ export function initMoves() {
       .healingMove(),
     new AttackMove(MoveId.DOUBLE_SHOCK, PokemonType.ELECTRIC, MoveCategory.PHYSICAL, 120, 100, 5, -1, 0, 9)
       // Pass `true` to `isOfType` to fail if the user is terastallized to a type other than ELECTRIC
-      .condition(user => user.isOfType(PokemonType.ELECTRIC, { returnOriginalTypesIfStellar: true }), 2)
+      .condition(new RequireTypeCondition(PokemonType.ELECTRIC), 2)
       .attr(AddBattlerTagAttr, BattlerTagType.DOUBLE_SHOCKED, true, false)
       .attr(RemoveTypeAttr, PokemonType.ELECTRIC, user => {
         globalScene.phaseManager.queueMessage(
