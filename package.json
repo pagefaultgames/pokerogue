@@ -1,7 +1,7 @@
 {
   "name": "pokemon-rogue-battle",
   "private": true,
-  "version": "1.12.2.6",
+  "version": "1.12.2.8",
   "type": "module",
   "scripts": {
     "start:prod": "vite --mode production",
@@ -55,11 +55,12 @@
     "i18next-http-backend": "^4.0.6",
     "i18next-korean-postposition-processor": "^1.0.0",
     "jszip": "^3.10.2",
+    "mediabunny": "^1.61.3",
     "phaser": "^4.2.1",
     "phaser4-rex-plugins": "^4.2.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
+    "@biomejs/biome": "2.6.7",
     "@commander-js/extra-typings": "^15.0.0",
     "@inquirer/prompts": "^8.7.5",
     "@ls-lint/ls-lint": "2.3.1",
