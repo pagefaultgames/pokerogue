@@ -14,7 +14,39 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="getencountertext"><span class="tsd-kind-call-signature">getEncounterText</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">keyOrString</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">primaryStyle</span><span class="tsd-signature-symbol">?:</span> <a href="../types/src_enums_text-style.TextStyle.html" class="tsd-signature-type tsd-kind-type-alias">TextStyle</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#getencountertext" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="getencountertext"><span class="tsd-kind-call-signature">getEncounterText</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">keyOrString</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">primaryStyle</span><span class="tsd-signature-symbol">?:</span> <a href="../types/src_enums_text-style.TextStyle.html" class="tsd-signature-type tsd-kind-type-alias">TextStyle</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">null</span><a href="#getencountertext" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Will inject all relevant dialogue tokens that exist in the <a href="../classes/src_data_mystery-encounters_mystery-encounter.MysteryEncounter.html#dialoguetokens" class="tsd-kind-property"><code>globalScene.currentBattle.mysteryEncounter.dialogueTokens</code></a>, into i18n text.
+Also adds BBCodeText fragments for colored text, if applicable</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">keyOrString</span>: <span class="tsd-signature-type">undefined</span></span></li>
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">primaryStyle</span>: <a href="../types/src_enums_text-style.TextStyle.html" class="tsd-signature-type tsd-kind-type-alias">TextStyle</a></span>
+<div class="tsd-comment tsd-typography"><p>Can define a text style to be applied to the entire string. Must be defined for BBCodeText styles to be applied correctly</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">null</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/15f452a3ef57fb52432582533e6ea62ba3444db8/src/data/mystery-encounters/utils/encounter-dialogue-utils.ts#L23">src/data/mystery-encounters/utils/encounter-dialogue-utils.ts:23</a></li></ul></aside></div></li>
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getencountertext-1"><span class="tsd-kind-call-signature">getEncounterText</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">keyOrString</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">primaryStyle</span><span class="tsd-signature-symbol">?:</span> <a href="../types/src_enums_text-style.TextStyle.html" class="tsd-signature-type tsd-kind-type-alias">TextStyle</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><a href="#getencountertext-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Will inject all relevant dialogue tokens that exist in the <a href="../classes/src_data_mystery-encounters_mystery-encounter.MysteryEncounter.html#dialoguetokens" class="tsd-kind-property"><code>globalScene.currentBattle.mysteryEncounter.dialogueTokens</code></a>, into i18n text.
+Also adds BBCodeText fragments for colored text, if applicable</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">keyOrString</span>: <span class="tsd-signature-type">string</span></span></li>
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">primaryStyle</span>: <a href="../types/src_enums_text-style.TextStyle.html" class="tsd-signature-type tsd-kind-type-alias">TextStyle</a></span>
+<div class="tsd-comment tsd-typography"><p>Can define a text style to be applied to the entire string. Must be defined for BBCodeText styles to be applied correctly</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span></h4><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/15f452a3ef57fb52432582533e6ea62ba3444db8/src/data/mystery-encounters/utils/encounter-dialogue-utils.ts#L24">src/data/mystery-encounters/utils/encounter-dialogue-utils.ts:24</a></li></ul></aside></div></li>
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="getencountertext-2"><span class="tsd-kind-call-signature">getEncounterText</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">keyOrString</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">primaryStyle</span><span class="tsd-signature-symbol">?:</span> <a href="../types/src_enums_text-style.TextStyle.html" class="tsd-signature-type tsd-kind-type-alias">TextStyle</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#getencountertext-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Will inject all relevant dialogue tokens that exist in the <a href="../classes/src_data_mystery-encounters_mystery-encounter.MysteryEncounter.html#dialoguetokens" class="tsd-kind-property"><code>globalScene.currentBattle.mysteryEncounter.dialogueTokens</code></a>, into i18n text.
 Also adds BBCodeText fragments for colored text, if applicable</p>
@@ -28,7 +60,7 @@ Also adds BBCodeText fragments for colored text, if applicable</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/96de9be75650925cdbef83fa8295219a1be0ca68/src/data/mystery-encounters/utils/encounter-dialogue-utils.ts#L14">src/data/mystery-encounters/utils/encounter-dialogue-utils.ts:14</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/15f452a3ef57fb52432582533e6ea62ba3444db8/src/data/mystery-encounters/utils/encounter-dialogue-utils.ts#L25">src/data/mystery-encounters/utils/encounter-dialogue-utils.ts:25</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
