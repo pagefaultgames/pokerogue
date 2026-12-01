@@ -350,6 +350,15 @@ export class BattleScene extends SceneBase {
         this.updateShopOverlayOpacity(value);
         return;
       }
+
+      if (
+        key === "uninterruptedBiomeBgm"
+        && this.currentBattle
+        && !this.phaseManager.getCurrentPhase()?.is("PartyHealPhase")
+      ) {
+        audioManager.playBgm(undefined, true);
+        return;
+      }
     });
   }
 
