@@ -14,6 +14,7 @@ import { PokemonType } from "#enums/pokemon-type";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { AttackTypeBoosterModifier, PokemonHeldItemModifier } from "#modifiers/modifier";
+import * as EncounterDialogueUtils from "#mystery-encounters/encounter-dialogue-utils";
 import * as EncounterPhaseUtils from "#mystery-encounters/encounter-phase-utils";
 import { FieryFalloutEncounter } from "#mystery-encounters/fiery-fallout-encounter";
 import * as MysteryEncounters from "#mystery-encounters/mystery-encounter-biomes";
@@ -268,6 +269,7 @@ describe("Fiery Fallout - Mystery Encounter", () => {
       const [arcanine, ninetales, lapras, abra] = party;
       game.field.mockAbility(lapras, AbilityId.WATER_VEIL);
       abra.status = new Status(StatusEffect.PARALYSIS);
+      const queueMessageSpy = vi.spyOn(EncounterDialogueUtils, "queueEncounterMessage");
 
       await runMysteryEncounterToEnd(game, 2);
 
@@ -280,6 +282,8 @@ describe("Fiery Fallout - Mystery Encounter", () => {
       expect(abra).toHaveStatusEffect(StatusEffect.PARALYSIS);
       party.forEach(pkm => expect(pkm.customPokemonData.ability).not.toBe(AbilityId.HEATPROOF));
       expect(scene.currentBattle.mysteryEncounter?.dialogueTokens["burnedPokemon"]).toBeUndefined();
+      expect(queueMessageSpy).toHaveBeenCalledWith(`${namespace}:option.2.noneBurned`);
+      expect(queueMessageSpy).not.toHaveBeenCalledWith(`${namespace}:option.2.targetBurned`);
     });
 
     it("should leave encounter without battle", async () => {

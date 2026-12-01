@@ -245,6 +245,8 @@ export const FieryFalloutEncounter: MysteryEncounter = MysteryEncounterBuilder.w
 
         // Also permanently change the burned Pokemon's ability to Heatproof
         applyAbilityOverrideToPokemon(chosenPokemon, AbilityId.HEATPROOF);
+      } else {
+        queueEncounterMessage(`${namespace}:option.2.noneBurned`);
       }
 
       // No rewards
