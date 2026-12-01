@@ -604,7 +604,7 @@ export class LoadingScene extends SceneBase {
       if (!availableLangs.includes(lang)) {
         lang = "en";
       }
-      this.loadImage(`${bannerKey}_${lang}`, `events/${bannerKey}`, `${lang}.png`);
+      this.loadImage(`${bannerKey}_${lang}`, `events/${bannerKey}`);
       for (let i = 0; i < bannerBases; i++) {
         this.loadImage(`${bannerKey}_${i + 1}`, `events/${bannerKey}`);
       }

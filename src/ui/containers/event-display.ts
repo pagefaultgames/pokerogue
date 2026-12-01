@@ -46,7 +46,7 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
   }
 
   public setup(): void {
-    const lang = i18next.resolvedLanguage;
+    let lang = i18next.resolvedLanguage ?? "en";
     if (this.event?.bannerKey) {
       const showTimer = this.event.eventType !== EventType.NO_TIMER_DISPLAY;
       if (this.event.bannerBases) {
@@ -65,9 +65,8 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
         this.add(this.bannerBack);
         console.log(baseKey);
       }
-      let key = "en";
-      if (lang && this.event.availableLangs?.includes(lang)) {
-        key = lang;
+      if (!this.event.availableLangs?.includes(lang)) {
+        lang = "en";
       }
       console.log(this.event.bannerKey);
       const padding = 5;
@@ -77,7 +76,7 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
         globalScene,
         this.availableWidth / 2,
         yPosition - padding,
-        `${this.event.bannerKey}_${key}`,
+        `${this.event.bannerKey}_${lang}`,
       );
       this.banner.setName("img-event-banner");
       this.banner.setOrigin(0.5, 1);
