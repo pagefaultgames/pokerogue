@@ -72,7 +72,7 @@ export class TimedEventManager {
     return this.activeEvent()?.shinyCatchMultiplier ?? SHINY_CATCH_RATE_MULTIPLIER;
   }
 
-  getEventBannerFilename(): string {
+  getEventBannerKey(): string {
     return this.activeEvent()?.bannerKey ?? "";
   }
 
@@ -84,8 +84,8 @@ export class TimedEventManager {
     return [...(this.activeEvent()?.availableLangs ?? [])];
   }
 
-  getBannerBases(): readonly string[] {
-    return this.activeEvent()?.bannerBases ?? [];
+  getBannerBases(): number {
+    return this.activeEvent()?.bannerBases ?? 0;
   }
 
   getEventEncounters(): EventEncounter[] {
