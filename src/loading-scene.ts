@@ -604,9 +604,9 @@ export class LoadingScene extends SceneBase {
       if (!availableLangs.includes(lang)) {
         lang = "en";
       }
-      this.loadImage(`${bannerKey}_${lang}`, `events/${bannerKey}`);
+      this.loadImage(`${bannerKey}-${lang}`, `events/${bannerKey}`);
       for (let i = 0; i < bannerBases; i++) {
-        this.loadImage(`${bannerKey}_${i + 1}`, `events/${bannerKey}`);
+        this.loadImage(`${bannerKey}-${i + 1}`, `events/${bannerKey}`);
       }
     }
     if (timedEventManager.getLogoKey() !== "logo") {
