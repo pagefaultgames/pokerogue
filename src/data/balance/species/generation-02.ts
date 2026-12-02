@@ -8865,6 +8865,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
     ],
     passives: AbilityId.TRANSISTOR,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.SELF_DESTRUCT], // ZA / Champions
       [1, MoveId.TACKLE],
       [1, MoveId.DEFENSE_CURL],
       [1, MoveId.CONVERSION],

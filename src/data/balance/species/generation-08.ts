@@ -9456,6 +9456,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.THUNDER_SHOCK],
       [1, MoveId.RAPID_SPIN],
+      [1, MoveId.SAFEGUARD], // Champions
       [6, MoveId.ELECTROWEB],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.SHOCK_WAVE],
@@ -9493,6 +9494,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.ENDURE,
       MoveId.SLEEP_TALK,
       MoveId.RETURN,
+      MoveId.SAFEGUARD,
       MoveId.HIDDEN_POWER,
       MoveId.RAIN_DANCE,
       MoveId.ANCIENT_POWER,
@@ -9552,6 +9554,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.VISE_GRIP],
       [1, MoveId.TWISTER],
+      [1, MoveId.SAFEGUARD], // Champions
       [6, MoveId.BITE],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.DRAGON_BREATH],
@@ -9587,6 +9590,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.ENDURE,
       MoveId.SLEEP_TALK,
       MoveId.RETURN,
+      MoveId.SAFEGUARD,
       MoveId.HIDDEN_POWER,
       MoveId.CRUNCH,
       MoveId.ANCIENT_POWER,

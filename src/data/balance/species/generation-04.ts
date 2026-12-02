@@ -8112,6 +8112,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
     evolutions: [],
     passives: AbilityId.PROTEAN,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.SELF_DESTRUCT], // ZA / Champions
       [1, MoveId.TACKLE],
       [1, MoveId.DEFENSE_CURL],
       [1, MoveId.CONVERSION],
@@ -9874,7 +9875,6 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
       MoveId.HARD_PRESS,
-      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationFourSpeciesData[SpeciesId.REGIGIGAS] = {
@@ -10241,20 +10241,20 @@ export function initGenerationFour(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.CONFUSION],
       [1, MoveId.DOUBLE_TEAM],
+      [1, MoveId.ALLY_SWITCH],
       [6, MoveId.MIST],
       [12, MoveId.AURORA_BEAM],
       [18, MoveId.PSYBEAM],
-      [24, MoveId.ALLY_SWITCH],
-      [27, MoveId.MOONLIGHT],
-      [30, MoveId.SLASH],
-      [36, MoveId.PSYCHO_CUT],
-      [42, MoveId.PSYCHO_SHIFT],
-      [48, MoveId.SAFEGUARD],
-      [54, MoveId.PSYCHIC],
-      [60, MoveId.MOONBLAST],
-      [66, MoveId.FUTURE_SIGHT],
+      [24, MoveId.MOONLIGHT],
+      [27, MoveId.SLASH],
+      [30, MoveId.PSYCHO_CUT],
+      [36, MoveId.PSYCHO_SHIFT],
+      [42, MoveId.SAFEGUARD],
+      [48, MoveId.PSYCHIC],
+      [54, MoveId.MOONBLAST],
+      [60, MoveId.FUTURE_SIGHT],
+      [66, MoveId.LUNAR_BLESSING],
       [72, MoveId.LUNAR_DANCE],
-      [72, MoveId.LUNAR_BLESSING],
     ],
     tms: [
       MoveId.BODY_SLAM,

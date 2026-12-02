@@ -14013,6 +14013,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     eggTier: EggTier.RARE,
     passives: AbilityId.TRANSISTOR,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.SELF_DESTRUCT], // ZA / Champions
       [1, MoveId.TACKLE],
       [1, MoveId.CONVERSION],
       [4, MoveId.SHARPEN],
@@ -14049,6 +14050,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.PSYCHIC,
       MoveId.AGILITY,
       MoveId.DOUBLE_TEAM,
+      MoveId.SELF_DESTRUCT,
       MoveId.SWIFT,
       MoveId.DREAM_EATER,
       MoveId.FLASH,
@@ -14092,6 +14094,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.FOUL_PLAY,
       MoveId.ROUND,
       MoveId.ALLY_SWITCH,
+      MoveId.VOLT_SWITCH,
       MoveId.ELECTROWEB,
       MoveId.CONFIDE,
       MoveId.EERIE_IMPULSE,
