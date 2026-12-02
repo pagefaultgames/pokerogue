@@ -114,6 +114,7 @@ const sessionMigrators = [
   ...v1_9_0.sessionMigrators,
   ...v1_10_0.sessionMigrators,
   ...v1_12_0_0.sessionMigrators,
+  ...v1_12_3_0.sessionMigrators,
 ] as const satisfies readonly SessionSaveMigrator[];
 
 /** All settings migrators. */
@@ -195,6 +196,7 @@ export function applySessionVersionMigration(data: Record<string, unknown> | nul
     }
 
     applyMigrators(sessionMigrators, data as SessionSaveMigratorIn, prevVersion);
+    data.gameVersion = LATEST_VERSION;
     console.log(`Session data successfully migrated to v${LATEST_VERSION}!`);
   }
 }

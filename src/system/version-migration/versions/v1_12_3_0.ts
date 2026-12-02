@@ -1,7 +1,8 @@
 import { SpeciesId } from "#enums/species-id";
 import { RibbonData } from "#system/ribbon-data";
 import type { DexEntry, StarterDataEntry, SystemSaveData } from "#types/save-data";
-import type { SystemSaveMigrator } from "#types/save-migrators";
+import type { SessionSaveMigrator, SystemSaveMigrator } from "#types/save-migrators";
+import { validateIsArrayOfObjects } from "#utils/migrator-utils";
 
 /** Cosplay Pikachu form indices before the split into separate species */
 const COSPLAY_FORM_INDICES = [2, 3, 4, 5, 6, 7] as const;
@@ -10,6 +11,8 @@ const GMAX_FORM_INDEX = 8;
 function getFormAttr(formIndex: number): bigint {
   return BigInt(1) << BigInt(7 + formIndex);
 }
+
+//#region System
 
 /**
  * Unset all Cosplay Pikachu form bits in the seen and caught attributes
@@ -101,10 +104,10 @@ function migrateSystemCosplayPikachu(data: SystemSaveData): void {
   moveGmaxFormData(pikachuDexData);
 }
 
-const migrateSpeciesSplitSystem: SystemSaveMigrator = {
-  name: "splitPikachuSpecies",
+const migratePikachuSystem: SystemSaveMigrator = {
+  name: "splitPikachuSystem",
   version: "1.12.3.0",
-  migrate: (data: SystemSaveData): void => {
+  migrate: (data): void => {
     if (!data.starterData || !data.dexData) {
       console.warn("Missing starterData or dexData, skipping battle bond Greninja migration");
       return;
@@ -113,4 +116,53 @@ const migrateSpeciesSplitSystem: SystemSaveMigrator = {
   },
 };
 
-export const systemMigrators: readonly SystemSaveMigrator[] = [migrateSpeciesSplitSystem] as const;
+//#endregion System
+//#region Session
+
+function migrateSessionCosplayPikachu(data: Record<string, any>, monoGen1: boolean): void {
+  if (COSPLAY_FORM_INDICES.includes(data.formIndex)) {
+    if (monoGen1) {
+      data.formIndex = 0;
+    } else {
+      data.species = SpeciesId.COSPLAY_PIKACHU;
+      data.formIndex -= 2;
+    }
+  } else if (data.formIndex === GMAX_FORM_INDEX) {
+    data.formIndex = 2;
+  }
+
+  // Fusions
+  if (COSPLAY_FORM_INDICES.includes(data.fusionFormIndex)) {
+    if (monoGen1) {
+      data.fusionFormIndex = 0;
+    } else {
+      data.fusionSpecies = SpeciesId.COSPLAY_PIKACHU; // was incorrectly overwriting data.species
+      data.fusionFormIndex -= 2;
+    }
+  } else if (data.fusionFormIndex === GMAX_FORM_INDEX) {
+    data.fusionFormIndex = 2;
+  }
+}
+
+const migratePikachuSession: SessionSaveMigrator = {
+  name: "splitPikachuSession",
+  version: "1.12.3.0",
+  migrate: (data): void => {
+    let monoGenChallenge: number | undefined;
+    const challenges = data.challenges;
+    if (validateIsArrayOfObjects(challenges)) {
+      monoGenChallenge = challenges.find(c => c.id === 0)?.value as number;
+    }
+
+    for (const pokemon of [...data.party, ...data.enemyParty]) {
+      if (pokemon.species === SpeciesId.PIKACHU) {
+        migrateSessionCosplayPikachu(pokemon, monoGenChallenge === 1);
+      }
+    }
+  },
+};
+
+//#endregion Session
+
+export const systemMigrators: readonly SystemSaveMigrator[] = [migratePikachuSystem] as const;
+export const sessionMigrators: readonly SessionSaveMigrator[] = [migratePikachuSession] as const;
