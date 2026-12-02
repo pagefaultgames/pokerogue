@@ -227,12 +227,12 @@ export class AchvsUiHandler extends MessageUiHandler {
       const unlocked = Object.hasOwn(unlocks, achv.id);
       const hidden = !unlocked && achv.secret && (!achv.parentId || !Object.hasOwn(unlocks, achv.parentId));
       icon.setFrame(hidden ? "unknown" : achv.iconImage);
-      !unlocked && !hidden ? icon.setTintFill(0) : icon.clearTint();
+      !unlocked && !hidden ? icon.setTint(0).setTintMode(Phaser.TintModes.FILL) : icon.clearTint();
     } else {
       const v = item as Voucher;
       const unlocks = globalScene.gameData.voucherUnlocks;
       icon.setFrame(getVoucherTypeIcon(v.voucherType));
-      Object.hasOwn(unlocks, v.id) ? icon.clearTint() : icon.setTintFill(0);
+      Object.hasOwn(unlocks, v.id) ? icon.clearTint() : icon.setTint(0).setTintMode(Phaser.TintModes.FILL);
     }
   }
 
