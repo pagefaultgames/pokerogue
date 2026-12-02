@@ -4,7 +4,7 @@ import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { SubstituteTag } from "#data/battler-tags";
 import { allMoves } from "#data/data-lists";
-import { SpeciesFormChangeActiveTrigger } from "#data/form-change-triggers";
+import { SpeciesFormChangeActiveTrigger, SpeciesFormChangePreSummonTrigger } from "#data/form-change-triggers";
 import { getPokeballTintColor } from "#data/pokeball";
 import { ArenaTagSide } from "#enums/arena-tag-side";
 import { Command } from "#enums/command";
@@ -51,7 +51,7 @@ export class SwitchSummonPhase extends SummonPhase {
     super.start();
   }
 
-  preSummon(): void {
+  async preSummon(): Promise<void> {
     if (!this.player) {
       if (this.slotIndex === -1) {
         //@ts-expect-error
@@ -71,10 +71,10 @@ export class SwitchSummonPhase extends SummonPhase {
         && !(this.player ? globalScene.getPlayerParty() : globalScene.getEnemyParty())[this.slotIndex])
     ) {
       if (this.player) {
-        this.switchAndSummon();
+        await this.switchAndSummon();
         return;
       }
-      globalScene.time.delayedCall(750, () => this.switchAndSummon());
+      globalScene.time.delayedCall(750, () => void this.switchAndSummon());
       return;
     }
 
@@ -117,13 +117,13 @@ export class SwitchSummonPhase extends SummonPhase {
       ease: "Sine.easeIn",
       scale: 0.5,
       onComplete: () => {
-        globalScene.time.delayedCall(750, () => this.switchAndSummon());
+        globalScene.time.delayedCall(750, () => void this.switchAndSummon());
         pokemon.leaveField(this.switchType === SwitchType.SWITCH, false);
       },
     });
   }
 
-  switchAndSummon() {
+  async switchAndSummon(): Promise<void> {
     const party = this.player ? this.getParty() : globalScene.getEnemyParty();
     const switchedInPokemon: Pokemon | undefined = party[this.slotIndex];
     this.lastPokemon = this.getPokemon();
@@ -145,6 +145,8 @@ export class SwitchSummonPhase extends SummonPhase {
     if (this.lastPokemon.isOnField()) {
       this.lastPokemon.leaveField(this.switchType === SwitchType.SWITCH);
     }
+
+    await globalScene.triggerSilentFormChange(switchedInPokemon, SpeciesFormChangePreSummonTrigger);
 
     applyAbAttrs("PreSummonAbAttr", { pokemon: switchedInPokemon });
     applyAbAttrs("PreSwitchOutAbAttr", { pokemon: this.lastPokemon });

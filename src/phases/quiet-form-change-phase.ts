@@ -43,6 +43,12 @@ export class QuietFormChangePhase extends BattlePhase {
       return;
     }
 
+    if (this.formChange.silent) {
+      await this.doChangeForm();
+      super.end();
+      return;
+    }
+
     if (!this.pokemon.visible) {
       await this.checkInactive();
       return;

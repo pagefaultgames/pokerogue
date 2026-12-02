@@ -5,7 +5,7 @@ import i18next from "i18next";
 
 export class SummonMissingPhase extends SummonPhase {
   public readonly phaseName = "SummonMissingPhase";
-  preSummon(): void {
+  async preSummon(): Promise<void> {
     globalScene.ui.showText(
       i18next.t("battle:sendOutPokemon", {
         pokemonName: getPokemonNameWithAffix(this.getPokemon()),

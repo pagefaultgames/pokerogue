@@ -6,9 +6,11 @@ import {
   SpeciesDefaultFormMatchTrigger,
   SpeciesFormChangeAbilityTrigger,
   SpeciesFormChangeActiveTrigger,
+  SpeciesFormChangeArenaResetTrigger,
   SpeciesFormChangeCompoundTrigger,
   SpeciesFormChangeItemTrigger,
   SpeciesFormChangePreMoveTrigger,
+  SpeciesFormChangePreSummonTrigger,
 } from "#data/form-change-triggers";
 import { Gender } from "#data/gender";
 import { SpeciesFormChange, SpeciesFormChangeCondition } from "#data/pokemon-forms";
@@ -8923,16 +8925,16 @@ export function initGenerationSix(): SpeciesDataMapConfig {
         speciesId: SpeciesId.XERNEAS,
         preFormKey: "neutral",
         evoFormKey: "active",
-        trigger: new SpeciesFormChangeActiveTrigger(true),
-        quiet: true,
+        trigger: new SpeciesFormChangePreSummonTrigger(),
+        silent: true,
         conditions: [],
       }),
       new SpeciesFormChange({
         speciesId: SpeciesId.XERNEAS,
         preFormKey: "active",
         evoFormKey: "neutral",
-        trigger: new SpeciesFormChangeActiveTrigger(false),
-        quiet: true,
+        trigger: new SpeciesFormChangeArenaResetTrigger(),
+        silent: true,
         conditions: [],
       }),
     ],
