@@ -13424,8 +13424,8 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [49, MoveId.QUICK_GUARD],
       [55, MoveId.STONE_EDGE],
       [61, MoveId.CLOSE_COMBAT],
-      [67, MoveId.HEAVY_SLAM],
-      [73, MoveId.HEAD_SMASH],
+      [67, MoveId.IRON_HEAD], // TM, replacement for ZA Heavy Slam
+      [73, MoveId.HEAD_SMASH], // ZA / Champions
       [79, MoveId.MEGAHORN],
     ],
     tms: [
@@ -13547,7 +13547,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [55, MoveId.LEAF_BLADE],
       [61, MoveId.CLOSE_COMBAT],
       [67, MoveId.AIR_SLASH],
-      [73, MoveId.HORN_LEECH],
+      [73, MoveId.HORN_LEECH], // ZA / Champions
       [79, MoveId.MEGAHORN],
     ],
     tms: [
