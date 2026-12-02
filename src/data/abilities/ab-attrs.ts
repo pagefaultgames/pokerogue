@@ -5297,6 +5297,30 @@ export class InfiltratorAbAttr extends AbAttr {
   }
 }
 
+export interface BypassSubstituteAbAttrParams extends AbAttrBaseParams {
+  /** Holds a flag indicating that the bypass is active */
+  bypassed: ValueHolder<boolean>;
+}
+
+/**
+ * Attribute implementing Stalwart's ability to bypass a target's Substitute.
+ * @sealed
+ */
+export class BypassSubstituteAbAttr extends AbAttr {
+  declare private readonly _: never;
+  constructor() {
+    super(false);
+  }
+
+  override canApply({ bypassed }: BypassSubstituteAbAttrParams): boolean {
+    return !bypassed.value;
+  }
+
+  override apply({ bypassed }: BypassSubstituteAbAttrParams): void {
+    bypassed.value = true;
+  }
+}
+
 /**
  * Attribute implementing the effects of {@link https://bulbapedia.bulbagarden.net/wiki/Magic_Bounce_(ability) | Magic Bounce}.
  *
@@ -5798,9 +5822,7 @@ class ForceSwitchOutHelper {
         switchOutTarget.leaveField(false);
         globalScene.phaseManager.queueMessage(
           i18next.t("moveTriggers:fled", { pokemonName: getPokemonNameWithAffix(switchOutTarget) }),
-          null,
-          true,
-          500,
+          { prompt: true, promptDelay: 500 },
         );
         if (globalScene.currentBattle.double && allyPokemon != null) {
           globalScene.redirectPokemonMoves(switchOutTarget, allyPokemon);
@@ -6152,6 +6174,7 @@ export const AbilityAttrs = Object.freeze({
   BonusCritAbAttr,
   BypassBurnDamageReductionAbAttr,
   BypassSpeedChanceAbAttr,
+  BypassSubstituteAbAttr,
   ChangeMovePriorityAbAttr,
   ChangeMovePriorityInBracketAbAttr,
   CheckTrappedAbAttr,
