@@ -2957,6 +2957,20 @@ export class BattleScene extends SceneBase {
     return null;
   }
 
+  /**
+   * Apply any non-silent form changes for the given pokemon and trigger.
+   * @param pokemon - The pokemon to check
+   * @param formChangeTriggerType - The type of form change to evaluate
+   * @param delayed - (Default `false`) Whether to push the form change phase to the end of the queue
+   * instead of unshifting it (ignored if `modal` applies)
+   * @param modal - (Default `false`) Whether to override the current phase and display the form
+   * change as a UI overlay for non-quiet player form changes
+   * @returns `true` if a matching form change was found, `false` otherwise
+   *
+   * @remarks
+   * Unlike {@linkcode triggerSilentFormChange}, this method queues a {@linkcode Phase} rather than
+   * applying the form change immediately via a promise.
+   */
   triggerPokemonFormChange(
     pokemon: Pokemon,
     formChangeTriggerType: Constructor<SpeciesFormChangeTrigger>,
