@@ -12,6 +12,7 @@ import { ScrollableGridHelper } from "#ui/scrollable-grid-helper";
 import { addTextObject } from "#ui/text";
 import { addWindow } from "#ui/ui-theme";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 const Page = {
   ACHIEVEMENTS: 0,
@@ -185,6 +186,7 @@ export class AchvsUiHandler extends MessageUiHandler {
     return success;
   }
 
+  // #endregion Input Processing
   clear() {
     super.clear();
     this.currentPage = Page.ACHIEVEMENTS;

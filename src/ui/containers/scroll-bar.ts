@@ -1,5 +1,6 @@
 import { globalScene } from "#app/global-scene";
 import { fixedInt } from "#utils/common";
+import Phaser from "phaser";
 
 /**
  * A vertical scrollbar element that resizes dynamically based on the current scrolling
@@ -19,12 +20,12 @@ export class ScrollBar extends Phaser.GameObjects.Container {
   private handleTween: Phaser.Tweens.Tween | null = null;
 
   /**
-   * @param x - the scrollbar's x position (origin: top left)
-   * @param y - the scrollbar's y position (origin: top left)
-   * @param width - the scrollbar's width
-   * @param height - the scrollbar's height
-   * @param maxRows - the maximum number of rows that can be shown at once
-   * @param onScroll - callback to run when scrolling
+   * @param x - The scrollbar's x position (origin: top left)
+   * @param y - The scrollbar's y position (origin: top left)
+   * @param width - The scrollbar's width
+   * @param height - The scrollbar's height
+   * @param maxRows - The maximum number of rows that can be shown at once
+   * @param onScroll - Callback to run when scrolling
    */
   constructor(
     x: number,
@@ -42,30 +43,21 @@ export class ScrollBar extends Phaser.GameObjects.Container {
     this._currentRow = 0;
 
     const borderSize = 2;
-    width = Math.max(width, 4);
+    const clampedWidth = Math.max(width, 4);
 
-    this.bg = globalScene.add.nineslice(
-      0,
-      0,
-      "scroll_bar",
-      undefined,
-      width,
-      height,
-      borderSize,
-      borderSize,
-      borderSize,
-      borderSize,
-    );
-    this.bg.setOrigin(0, 0);
-    this.add(this.bg);
+    this.bg = globalScene.add
+      .nineslice(0, 0, "scroll_bar", undefined, clampedWidth, height, borderSize, borderSize, borderSize, borderSize)
+      .setOrigin(0);
 
-    this.handleBody = globalScene.add.rectangle(1, 1, width - 2, 4, 0xaaaaaa);
-    this.handleBody.setOrigin(0, 0);
-    this.add(this.handleBody);
+    this.handleBody = globalScene.add //
+      .rectangle(1, 1, clampedWidth - 2, 4, 0xaaaaaa)
+      .setOrigin(0);
 
-    this.handleBottom = globalScene.add.nineslice(1, 1, "scroll_bar_handle", undefined, width - 2, 2, 2, 0, 0, 0);
-    this.handleBottom.setOrigin(0, 0);
-    this.add(this.handleBottom);
+    this.handleBottom = globalScene.add
+      .nineslice(1, 1, "scroll_bar_handle", undefined, clampedWidth - 2, 2, 2, 0, 0, 0)
+      .setOrigin(0);
+
+    this.add([this.bg, this.handleBody, this.handleBottom]);
 
     this.onScroll = onScroll;
     // this.addTouch();
@@ -201,6 +193,7 @@ export class ScrollBar extends Phaser.GameObjects.Container {
 
   public override destroy(fromScene?: boolean): void {
     this.cancelHandleAnimation();
+    this.removeAll(true);
     super.destroy(fromScene);
   }
 }

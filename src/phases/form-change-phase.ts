@@ -15,6 +15,7 @@ import { fixedInt } from "#utils/common";
 
 export class FormChangePhase extends EvolutionPhase {
   public readonly phaseName = "FormChangePhase";
+
   private readonly formChange: SpeciesFormChange;
   private readonly modal: boolean;
 
@@ -101,12 +102,8 @@ export class FormChangePhase extends EvolutionPhase {
         audioManager.replaceBgmUntilEnd(playEvolutionFanfare ? "bw/evolution_fanfare" : "bw/minor_fanfare");
         transformedPokemon.destroy();
         globalScene.ui.showText(
-          getSpeciesFormChangeMessage(this.pokemon, this.formChange, preName),
-          null,
-          () => this.end(),
-          null,
-          true,
-          fixedInt(delay),
+          getSpeciesFormChangeMessage(this.pokemon, this.formChange, preName), //
+          { callback: () => this.end(), prompt: true, promptDelay: fixedInt(delay) },
         );
         globalScene.time.delayedCall(fixedInt(delay + 250), () => audioManager.playBgm());
       },
@@ -209,7 +206,7 @@ export class FormChangePhase extends EvolutionPhase {
     this.pokemon.findAndRemoveTags(t => t.tagType === BattlerTagType.AUTOTOMIZED);
     if (this.modal) {
       globalScene.ui.revertMode().then(() => {
-        if (globalScene.ui.getMode() === UiMode.PARTY) {
+        if (globalScene.ui.mode === UiMode.PARTY) {
           const partyUiHandler = globalScene.ui.getHandler() as PartyUiHandler;
           partyUiHandler.clearPartySlots();
           partyUiHandler.populatePartySlots();

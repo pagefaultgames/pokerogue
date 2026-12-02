@@ -9,13 +9,20 @@ import { UiMode } from "#enums/ui-mode";
 import * as Modifier from "#modifiers/modifier";
 import type { PokemonData } from "#system/pokemon-data";
 import type { SessionSaveData } from "#types/save-data";
-import type { OptionSelectConfig, SaveSlotSelectCallback } from "#types/ui-types";
+import type {
+  ConfirmModeConfig,
+  OptionSelectItem,
+  OptionSelectModeConfig,
+  SaveSlotSelectCallback,
+  ShowTextOptions,
+} from "#types/ui-types";
 import { MessageUiHandler } from "#ui/message-ui-handler";
 import { RunDisplayMode } from "#ui/run-info-ui-handler";
 import { addTextObject } from "#ui/text";
 import { addWindow } from "#ui/ui-theme";
 import { fixedInt, formatLargeNumber, getPlayTimeString } from "#utils/common";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 const SESSION_SLOTS_COUNT = 5;
 const SLOTS_ON_SCREEN = 2;
@@ -34,17 +41,12 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
 
   private uiMode: SaveSlotUiMode;
   private saveSlotSelectCallback: SaveSlotSelectCallback | null;
-  protected manageDataConfig: OptionSelectConfig;
 
   private scrollCursor = 0;
 
   private cursorObj: Phaser.GameObjects.Container | null;
 
   private sessionSlotsContainerInitialY: number;
-
-  constructor() {
-    super(UiMode.SAVE_SLOT);
-  }
 
   setup() {
     const ui = this.getUi();
@@ -101,9 +103,9 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
     return true;
   }
 
-  processInput(button: Button): boolean {
+  public override processInput(button: Button): boolean {
     const ui = this.getUi();
-    const manageDataOptions: any[] = [];
+    const manageDataOptions: OptionSelectItem[] = [];
 
     let success = false;
     let error = false;
@@ -117,7 +119,7 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
           error = true;
         } else {
           switch (this.uiMode) {
-            case SaveSlotUiMode.LOAD:
+            case SaveSlotUiMode.LOAD: {
               if (!sessionSlot.malformed) {
                 manageDataOptions.push({
                   label: i18next.t("menu:loadGame"),
@@ -149,7 +151,7 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
                                 this.setScrollCursor(0);
                                 this.setCursor(0);
                                 ui.revertMode();
-                                ui.showText("", 0);
+                                ui.showText("", { delay: 0 });
                               }
                             });
                           },
@@ -165,45 +167,42 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
                 });
               }
 
-              this.manageDataConfig = {
-                xOffset: 0,
-                yOffset: 48,
-                options: manageDataOptions,
-                maxOptions: 4,
+              const deleteDataConfig: ConfirmModeConfig = {
+                yesHandler: () => {
+                  globalScene.gameData //
+                    .deleteSession(cursor)
+                    .then(response => {
+                      if (response[0] === false) {
+                        globalScene.reset(true);
+                        return;
+                      }
+
+                      this.clearSessionSlots();
+                      this.cursorObj = null;
+                      this.populateSessionSlots();
+                      this.setScrollCursor(0);
+                      this.setCursor(0);
+                      ui.revertMode();
+                      ui.showText("", { delay: 0 });
+                    });
+                },
+                noHandler: () => {
+                  ui.revertMode();
+                  ui.showText("", { delay: 0 });
+                },
+                yOffset: 29,
+                inputDelay: isBeta || isDev ? 300 : 2000,
+                canBypassInputDelay: true,
               };
 
               manageDataOptions.push({
                 label: i18next.t("saveSlotSelectUiHandler:deleteRun"),
                 handler: () => {
-                  globalScene.ui.revertMode();
-                  ui.showText(i18next.t("saveSlotSelectUiHandler:deleteData"), null, () => {
-                    ui.setOverlayMode(
-                      UiMode.CONFIRM,
-                      () => {
-                        globalScene.gameData.deleteSession(cursor).then(response => {
-                          if (response[0] === false) {
-                            globalScene.reset(true);
-                          } else {
-                            this.clearSessionSlots();
-                            this.cursorObj = null;
-                            this.populateSessionSlots();
-                            this.setScrollCursor(0);
-                            this.setCursor(0);
-                            ui.revertMode();
-                            ui.showText("", 0);
-                          }
-                        });
-                      },
-                      () => {
-                        ui.revertMode();
-                        ui.showText("", 0);
-                      },
-                      false,
-                      0,
-                      19,
-                      isBeta || isDev ? 300 : 2000,
-                    );
-                  });
+                  ui.revertMode();
+                  ui.showText(
+                    i18next.t("saveSlotSelectUiHandler:deleteData"), //
+                    { callback: () => ui.setOverlayMode(UiMode.CONFIRM, deleteDataConfig) },
+                  );
                   return true;
                 },
                 keepOpen: false,
@@ -218,46 +217,49 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
                 keepOpen: true,
               });
 
-              ui.setOverlayMode(UiMode.MENU_OPTION_SELECT, this.manageDataConfig);
+              const manageDataConfig: OptionSelectModeConfig = { options: manageDataOptions };
+
+              ui.setOverlayMode(UiMode.MENU_OPTION_SELECT, manageDataConfig);
               break;
+            }
 
             case SaveSlotUiMode.SAVE: {
               const saveAndCallback = () => {
-                const originalCallback = this.saveSlotSelectCallback;
+                const originalSaveSlotSelectCallback = this.saveSlotSelectCallback;
                 this.saveSlotSelectCallback = null;
                 ui.revertMode();
-                ui.showText("", 0);
+                ui.showText("", { delay: 0 });
                 ui.setMode(UiMode.MESSAGE);
-                originalCallback?.(cursor);
+                originalSaveSlotSelectCallback?.(cursor);
               };
-              if (this.sessionSlots[cursor].hasData) {
-                ui.showText(i18next.t("saveSlotSelectUiHandler:overwriteData"), null, () => {
-                  ui.setOverlayMode(
-                    UiMode.CONFIRM,
-                    () => {
-                      globalScene.gameData.deleteSession(cursor).then(response => {
-                        if (response === false) {
-                          globalScene.reset(true);
-                        } else {
-                          saveAndCallback();
-                        }
-                      });
-                    },
-                    () => {
-                      ui.revertMode();
-                      ui.showText("", 0);
-                    },
-                    false,
-                    0,
-                    19,
-                    isBeta || isDev ? 300 : 2000,
-                  );
-                });
-              } else if (this.sessionSlots[cursor].hasData === false) {
+              if (!this.sessionSlots[cursor].hasData) {
                 saveAndCallback();
-              } else {
-                return false;
+                break;
               }
+
+              const overwriteDataOptions: ConfirmModeConfig = {
+                yesHandler: () => {
+                  globalScene.gameData.deleteSession(cursor).then(response => {
+                    if (response === false) {
+                      globalScene.reset(true);
+                    } else {
+                      saveAndCallback();
+                    }
+                  });
+                },
+                noHandler: () => {
+                  ui.revertMode();
+                  ui.showText("", { delay: 0 });
+                },
+                canBypassInputDelay: true,
+                yOffset: 29,
+                inputDelay: isBeta || isDev ? 300 : 2000,
+              };
+
+              ui.showText(
+                i18next.t("saveSlotSelectUiHandler:overwriteData"), //
+                { callback: () => ui.setOverlayMode(UiMode.CONFIRM, overwriteDataOptions) },
+              );
               break;
             }
           }
@@ -265,7 +267,7 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
         }
       } else {
         this.saveSlotSelectCallback = null;
-        ui.showText("", 0);
+        ui.showText("", { delay: 0 });
         originalCallback?.(-1);
         success = true;
       }
@@ -338,25 +340,21 @@ export class SaveSlotSelectUiHandler extends MessageUiHandler {
     }
   }
 
-  showText(
+  public override showText(
     text: string,
-    delay?: number,
-    callback?: () => void,
-    callbackDelay?: number,
-    prompt?: boolean,
-    promptDelay?: number,
-  ) {
-    super.showText(text, delay, callback, callbackDelay, prompt, promptDelay);
+    { delay, callback, callbackDelay, prompt, promptDelay }: ShowTextOptions = {},
+  ): void {
+    super.showText(text, { delay, callback, callbackDelay, prompt, promptDelay });
 
-    if (text?.indexOf("\n") === -1) {
-      this.saveSlotSelectMessageBox.setSize(318, 28);
-      this.message.setY(-22);
-    } else {
+    if (text.includes("\n")) {
       this.saveSlotSelectMessageBox.setSize(318, 42);
       this.message.setY(-37);
+    } else {
+      this.saveSlotSelectMessageBox.setSize(318, 28);
+      this.message.setY(-22);
     }
 
-    this.saveSlotSelectMessageBoxContainer.setVisible(text?.length > 0);
+    this.saveSlotSelectMessageBoxContainer.setVisible(text.length > 0);
   }
 
   /**
@@ -535,7 +533,7 @@ class SessionSlot extends Phaser.GameObjects.Container {
           if (fallbackName !== "") {
             fallbackName += ", ";
           }
-          fallbackName += challenge.toChallenge().getName();
+          fallbackName += challenge.toChallenge().name;
         }
 
         if (activeChallenges.length > 3) {
@@ -607,6 +605,7 @@ class SessionSlot extends Phaser.GameObjects.Container {
     modifierIconsContainer.setScale(0.5);
     let visibleModifierIndex = 0;
     for (const m of data.modifiers) {
+      // biome-ignore lint/performance/noDynamicNamespaceImportAccess: removed in modifier rework
       const modifier = m.toModifier(Modifier[m.className]);
       if (modifier instanceof Modifier.PokemonHeldItemModifier) {
         continue;

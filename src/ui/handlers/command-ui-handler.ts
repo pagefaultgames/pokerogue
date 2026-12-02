@@ -23,10 +23,6 @@ export class CommandUiHandler extends UiHandler {
   protected fieldIndex = 0;
   protected cursor2 = 0;
 
-  constructor() {
-    super(UiMode.COMMAND);
-  }
-
   setup() {
     const ui = this.getUi();
     const commands = [
@@ -41,16 +37,18 @@ export class CommandUiHandler extends UiHandler {
     this.commandsContainer.setVisible(false);
     ui.add(this.commandsContainer);
 
-    this.teraButton = globalScene.add.sprite(-32, 15, "button_tera");
-    this.teraButton.setName("terastallize-button");
-    this.teraButton.setScale(1.3);
-    this.teraButton.setFrame("fire");
-    this.teraButton.setPipeline(globalScene.spritePipeline, {
-      tone: [0.0, 0.0, 0.0, 0.0],
-      ignoreTimeTint: true,
-      teraColor: getTypeRgb(PokemonType.FIRE),
-      isTerastallized: false,
-    });
+    this.teraButton = globalScene.add
+      .sprite(-32, 15, "button_tera")
+      .setName("terastallize-button")
+      .setScale(1.3)
+      .setFrame("fire")
+      .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+        tone: [0.0, 0.0, 0.0, 0.0],
+        ignoreTimeTint: true,
+        teraColor: getTypeRgb(PokemonType.FIRE),
+        isTerastallized: false,
+      })
+      .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
     this.commandsContainer.add(this.teraButton);
 
     for (let c = 0; c < commands.length; c++) {
@@ -97,7 +95,7 @@ export class CommandUiHandler extends UiHandler {
     messageHandler.commandWindow.setVisible(true);
     messageHandler.movesWindowContainer.setVisible(false);
     messageHandler.message.setWordWrapWidth(this.canTera() ? 910 : 1110);
-    messageHandler.showText(i18next.t("commandUiHandler:actionMessage", { pokemonName }), 0);
+    messageHandler.showText(i18next.t("commandUiHandler:actionMessage", { pokemonName }), { delay: 0 });
 
     if (this.getCursor() === Command.POKEMON) {
       this.setCursor(Command.FIGHT);
@@ -205,7 +203,7 @@ export class CommandUiHandler extends UiHandler {
   }
 
   toggleTeraButton() {
-    this.teraButton.setPipeline(globalScene.spritePipeline, {
+    this.teraButton.setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
       tone: [0.0, 0.0, 0.0, 0.0],
       ignoreTimeTint: true,
       teraColor: getTypeRgb(globalScene.getField()[this.fieldIndex].getTeraType()),

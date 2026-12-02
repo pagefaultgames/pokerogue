@@ -53,7 +53,7 @@ describe("Mystery Encounter Phases", () => {
         MysteryEncounterType.MYSTERIOUS_CHALLENGERS,
       );
       expect(game.scene.mysteryEncounterSaveData.encounteredEvents[0].tier).toEqual(MysteryEncounterTier.GREAT);
-      expect(game.scene.ui.getMode()).toBe(UiMode.MYSTERY_ENCOUNTER);
+      expect(game.scene.ui.mode).toBe(UiMode.MYSTERY_ENCOUNTER);
     });
 
     it("Selects an option for MysteryEncounterPhase", async () => {
@@ -79,28 +79,21 @@ describe("Mystery Encounter Phases", () => {
 
       // Waitfor required so that option select messages and preOptionPhase logic are handled
       await vi.waitFor(() => expect(game).toBeAtPhase("MysteryEncounterOptionSelectedPhase"));
-      expect(ui.getMode()).toBe(UiMode.MESSAGE);
+      expect(ui.mode).toBe(UiMode.MESSAGE);
       expect(ui.showDialogue).toHaveBeenCalledTimes(1);
       expect(ui.showText).toHaveBeenCalledTimes(2);
       expect(ui.showDialogue).toHaveBeenCalledWith(
         i18next.t("battle:mysteryEncounterAppeared"),
         "???",
-        null,
         expect.any(Function),
       );
       expect(ui.showText).toHaveBeenCalledWith(
-        i18next.t("mysteryEncounters/mysteriousChallengers:intro"),
-        null,
-        expect.any(Function),
-        750,
-        true,
+        i18next.t("mysteryEncounters/mysteriousChallengers:intro"), //
+        { callback: expect.any(Function), callbackDelay: 750, prompt: true },
       );
       expect(ui.showText).toHaveBeenCalledWith(
-        i18next.t("mysteryEncounters/mysteriousChallengers:option.selected"),
-        null,
-        expect.any(Function),
-        300,
-        true,
+        i18next.t("mysteryEncounters/mysteriousChallengers:option.selected"), //
+        { callback: expect.any(Function), callbackDelay: 300, prompt: true },
       );
     });
   });

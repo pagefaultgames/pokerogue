@@ -3,7 +3,6 @@ import type { Egg } from "#data/egg";
 import { Button } from "#enums/buttons";
 import { PokemonIconAnimMode } from "#enums/pokemon-icon-anim-mode";
 import { TextStyle } from "#enums/text-style";
-import { UiMode } from "#enums/ui-mode";
 import { MessageUiHandler } from "#ui/message-ui-handler";
 import { PokemonIconAnimHelper } from "#ui/pokemon-icon-anim-helper";
 import { ScrollableGridHelper } from "#ui/scrollable-grid-helper";
@@ -24,10 +23,6 @@ export class EggListUiHandler extends MessageUiHandler {
 
   private gridHelper: ScrollableGridHelper<Phaser.GameObjects.Sprite, Egg>;
   private iconAnimHandler: PokemonIconAnimHelper;
-
-  constructor() {
-    super(UiMode.EGG_LIST);
-  }
 
   setup() {
     const ui = this.getUi();

@@ -7,13 +7,15 @@ import i18next from "i18next";
 
 export class EndCardPhase extends Phase {
   public readonly phaseName = "EndCardPhase";
+
   public endCard: Phaser.GameObjects.Image;
   public text: Phaser.GameObjects.Text;
-  start(): void {
+
+  public override start(): void {
     super.start();
 
     globalScene.ui.getMessageHandler().bg.setVisible(false);
-    globalScene.ui.getMessageHandler().nameBoxContainer.setVisible(false);
+    globalScene.ui.getMessageHandler().nameBoxContainer?.setVisible(false);
 
     this.endCard = globalScene.add.image(0, 0, `end_${settings.isPlayerFemale ? "f" : "m"}`);
     this.endCard.setOrigin(0);
@@ -33,16 +35,13 @@ export class EndCardPhase extends Phase {
     globalScene.ui.clearText();
 
     globalScene.ui.fadeIn(1000).then(() => {
-      globalScene.ui.showText(
-        "",
-        null,
-        () => {
+      globalScene.ui.showText("", {
+        callback: () => {
           globalScene.ui.getMessageHandler().bg.setVisible(true);
           this.end();
         },
-        null,
-        true,
-      );
+        prompt: true,
+      });
     });
   }
 }

@@ -12,7 +12,7 @@ import type { GameMode } from "#app/game-mode";
 import { getGameMode } from "#app/game-mode";
 import { audioManager } from "#app/global-audio-manager";
 import { timedEventManager } from "#app/global-event-manager";
-import { initGlobalScene } from "#app/global-scene";
+import { globalScene, initGlobalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { InputsController } from "#app/inputs-controller";
@@ -20,9 +20,8 @@ import { LoadingScene } from "#app/loading-scene";
 import { activeOverrides } from "#app/overrides";
 import type { Phase } from "#app/phase";
 import { PhaseManager } from "#app/phase-manager";
-import { FieldSpritePipeline } from "#app/pipelines/field-sprite";
-import { InvertPostFX } from "#app/pipelines/invert";
-import { SpritePipeline } from "#app/pipelines/sprite";
+import { FieldSpriteBatchHandler, FieldSpriteSubmitter } from "#app/render-nodes/field-sprite";
+import { SpriteBatchHandler, SpriteSubmitter } from "#app/render-nodes/sprite";
 import { SceneBase } from "#app/scene-base";
 import { TurnCommandManager } from "#app/turn-command-manager";
 import { UiInputs } from "#app/ui-inputs";
@@ -221,6 +220,8 @@ export class BattleScene extends SceneBase {
   public arenaEnemy: ArenaBase;
   public arenaNextEnemy: ArenaBase;
 
+  private invertFilter: Phaser.Filters.ColorMatrix | null = null;
+
   public arena: Arena;
   public gameMode: GameMode;
   public score: number;
@@ -268,8 +269,10 @@ export class BattleScene extends SceneBase {
   public damageNumberHandler: DamageNumberHandler;
   private spriteTeraSparkleHandler: PokemonSpriteTeraSparkleHandler;
 
-  public fieldSpritePipeline: FieldSpritePipeline;
-  public spritePipeline: SpritePipeline;
+  public fieldSpriteSubmitter: FieldSpriteSubmitter;
+  public fieldSpriteBatchHandler: FieldSpriteBatchHandler;
+  public spriteSubmitter: SpriteSubmitter;
+  public spriteBatchHandler: SpriteBatchHandler;
 
   private playTimeTimer: Phaser.Time.TimerEvent;
 
@@ -377,6 +380,7 @@ export class BattleScene extends SceneBase {
     const defaultMoves = [MoveId.TACKLE, MoveId.TAIL_WHIP, MoveId.FOCUS_ENERGY, MoveId.STRUGGLE];
 
     await Promise.all([
+      this.initExpSprites(),
       this.initVariantData(),
       initCommonAnims().then(() => loadCommonAnimAssets(true)),
       Promise.all(defaultMoves.map(m => initMoveAnim(m))).then(() => loadMoveAnimAssets(defaultMoves, true)),
@@ -401,10 +405,20 @@ export class BattleScene extends SceneBase {
 
     this.load.setBaseURL();
 
-    this.spritePipeline = new SpritePipeline(this.game);
-    this.renderer.pipelines.add("Sprite", this.spritePipeline);
-    this.fieldSpritePipeline = new FieldSpritePipeline(this.game);
-    this.renderer.pipelines.add("FieldSprite", this.fieldSpritePipeline);
+    this.invertFilter = this.cameras.main.filters.external.addColorMatrix().setActive(false);
+    this.invertFilter.colorMatrix.negative();
+
+    // Condition check needed for when running headless mode during tests
+    if (this.renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) {
+      this.spriteSubmitter = new SpriteSubmitter(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(SpriteSubmitter.NAME, this.spriteSubmitter);
+      this.spriteBatchHandler = new SpriteBatchHandler(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(SpriteBatchHandler.NAME, this.spriteBatchHandler);
+      this.fieldSpriteSubmitter = new FieldSpriteSubmitter(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(FieldSpriteSubmitter.NAME, this.fieldSpriteSubmitter);
+      this.fieldSpriteBatchHandler = new FieldSpriteBatchHandler(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(FieldSpriteBatchHandler.NAME, this.fieldSpriteBatchHandler);
+    }
 
     this.launchBattle();
   }
@@ -421,14 +435,16 @@ export class BattleScene extends SceneBase {
     this.arenaBg = this.add
       .sprite(0, 0, `${biomeKey}_bg`)
       .setName("sprite-arena-bg")
-      .setPipeline(this.fieldSpritePipeline)
+      .setRenderNodeRole("Submitter", this.fieldSpriteSubmitter)
+      .setRenderNodeRole("BatchHandler", this.fieldSpriteBatchHandler)
       .setScale(6)
       .setOrigin(0)
       .setSize(320, 240);
     this.arenaBgTransition = this.add
       .sprite(0, 0, `${biomeKey}_bg`)
       .setName("sprite-arena-bg-transition")
-      .setPipeline(this.fieldSpritePipeline)
+      .setRenderNodeRole("Submitter", this.fieldSpriteSubmitter)
+      .setRenderNodeRole("BatchHandler", this.fieldSpriteBatchHandler)
       .setScale(6)
       .setOrigin(0)
       .setSize(320, 240)
@@ -764,7 +780,7 @@ export class BattleScene extends SceneBase {
   /**
    * Returns an array of Pokemon on both sides of the battle - player first, then enemy.
    * Does not actually check if the pokemon are on the field or not, and always has length 4 regardless of battle type.
-   * @param activeOnly - Whether to consider only active pokemon (as described by {@linkcode Pokemon.isActive()}); default `false`.
+   * @param activeOnly - Whether to consider only active pokemon (as described by {@linkcode Pokemon#isActive()}); default `false`.
    * If `true`, will also remove all `null` values from the array.
    * @returns An array of {@linkcode Pokemon}, as described above.
    *
@@ -908,7 +924,7 @@ export class BattleScene extends SceneBase {
       pokemon.generateFusionSpecies();
     }
 
-    if (boss && !dataSource) {
+    if (boss && !dataSource && !this.gameMode.dailyConfig?.boss?.ivs) {
       const secondaryIvs = getIvsFromId(randSeedInt(4294967296));
 
       for (let s = 0; s < pokemon.ivs.length; s++) {
@@ -1143,6 +1159,11 @@ export class BattleScene extends SceneBase {
     if (this.currentBattle?.mysteryEncounter?.introVisuals) {
       this.field.remove(this.currentBattle.mysteryEncounter?.introVisuals, true);
     }
+
+    // Same for trainers, which would otherwise stay on the field into the next run
+    this.currentBattle?.trainer?.destroy();
+    this.lastEnemyTrainer?.destroy();
+    this.lastEnemyTrainer = null;
 
     this.currentBattle = null!; // TODO: this should never be `null`, probably needs multiple scenes
 
@@ -1548,17 +1569,20 @@ export class BattleScene extends SceneBase {
       this.arena.updatePoolsForTimeOfDay();
     }
 
-    // use the old value of `double` to ensure both combatants get recalled properly when going from double to single battles
+    // use the old value of `double` to ensure both combatants are handled properly when going from double to single battles
     const playerField = this.getPlayerParty().slice(0, 1 + Number(lastBattle.double));
     if (resetArenaState) {
-      this.arena.resetArenaEffects();
-
-      playerField.forEach((pokemon, index) => {
+      // Remove the tag so that Tatsugiri is ejected, and will be recalled correctly
+      for (const pokemon of playerField) {
         pokemon.lapseTag(BattlerTagType.COMMANDED);
-        if (pokemon.isOnField()) {
-          this.phaseManager.pushNew("ReturnPhase", index);
-        }
-      });
+      }
+    }
+
+    // Recalls, repositions and sends out the player's Pokemon as needed for the new battle
+    this.phaseManager.unshiftNew("PartyReorderSwitchPhase", resetArenaState);
+
+    if (resetArenaState) {
+      this.arena.resetArenaEffects();
 
       for (const pokemon of this.getPlayerParty()) {
         pokemon.resetBattleAndWaveData();
@@ -1595,7 +1619,7 @@ export class BattleScene extends SceneBase {
     this.arena = new Arena(biome, playerFaints);
     this.eventTarget.dispatchEvent(new NewArenaEvent());
 
-    this.arenaBg.pipelineData = {
+    this.arenaBg.renderNodeData[globalScene.fieldSpriteSubmitter.name] = {
       terrainColorRatio: this.arena.bgTerrainColorRatioForBiome,
     };
 
@@ -2036,14 +2060,10 @@ export class BattleScene extends SceneBase {
     frame?: string | number,
     terrainColorRatio = 0,
   ): Phaser.GameObjects.Sprite {
-    const ret = this.add //
+    return this.add
       .sprite(x, y, texture, frame)
-      .setPipeline(this.fieldSpritePipeline);
-    if (terrainColorRatio) {
-      ret.pipelineData["terrainColorRatio"] = terrainColorRatio;
-    }
-
-    return ret;
+      .setRenderNodeRole("Submitter", this.fieldSpriteSubmitter, terrainColorRatio ? { terrainColorRatio } : undefined)
+      .setRenderNodeRole("BatchHandler", this.fieldSpriteBatchHandler);
   }
 
   addPokemonSprite(
@@ -2066,13 +2086,15 @@ export class BattleScene extends SceneBase {
     hasShadow = false,
     ignoreOverride = false,
   ): Phaser.GameObjects.Sprite {
-    sprite.setPipeline(this.spritePipeline, {
-      tone: [0.0, 0.0, 0.0, 0.0],
-      hasShadow,
-      ignoreOverride,
-      teraColor: pokemon ? getTypeRgb(pokemon.getTeraType()) : undefined,
-      isTerastallized: pokemon ? pokemon.isTerastallized : false,
-    });
+    sprite
+      .setRenderNodeRole("Submitter", this.spriteSubmitter, {
+        hasShadow,
+        ignoreOverride,
+        teraColor: pokemon ? getTypeRgb(pokemon.getTeraType()) : undefined,
+        isTerastallized: pokemon ? pokemon.isTerastallized : false,
+      })
+      .setRenderNodeRole("BatchHandler", this.spriteBatchHandler);
+
     this.spriteTeraSparkleHandler.add(sprite);
     return sprite;
   }
@@ -2348,11 +2370,7 @@ export class BattleScene extends SceneBase {
   }
 
   toggleInvert(invert: boolean): void {
-    if (invert) {
-      this.cameras.main.setPostPipeline(InvertPostFX);
-    } else {
-      this.cameras.main.removePostPipeline("InvertPostFX");
-    }
+    this.invertFilter?.setActive(invert);
   }
 
   addMoney(amount: number): void {
@@ -2382,7 +2400,7 @@ export class BattleScene extends SceneBase {
     // We check against modifier.type to stop a bug related to loading in a pokemon that has a form change item, which prior to some patch
     // that changed form change modifiers worked, had previously set the `type` field to null.
     // TODO: This is not the right place to check for this; it should ideally go in a session migrator.
-    if (!modifier || !modifier.type) {
+    if (!modifier?.type) {
       return false;
     }
     let success = false;
@@ -2407,9 +2425,7 @@ export class BattleScene extends SceneBase {
             fullItemName: modifier.type.name,
             itemName: defaultModifierType.name,
           }),
-          undefined,
-          false,
-          3000,
+          { prompt: false, promptDelay: 3000 },
         );
         return this.addModifier(defaultModifierType.newModifier(), ignoreUpdate, playSound, false, instant);
       }
@@ -2427,9 +2443,7 @@ export class BattleScene extends SceneBase {
       }
 
       if (modifier instanceof ConsumablePokemonModifier) {
-        for (const p in this.party) {
-          const pokemon = this.party[p];
-
+        for (const pokemon of this.party) {
           const args: unknown[] = [];
           if (modifier instanceof PokemonHpRestoreModifier) {
             if ((modifier as PokemonHpRestoreModifier).fainted) {
@@ -2449,11 +2463,9 @@ export class BattleScene extends SceneBase {
             const result = modifier.apply(pokemon, ...args);
             success ||= result;
           }
-        }
 
-        this.party.forEach(p => {
-          p.updateInfo(instant);
-        });
+          pokemon.updateInfo(instant);
+        }
       } else {
         const args = [this];
         if (modifier.shouldApply(...args)) {
@@ -3264,7 +3276,7 @@ export class BattleScene extends SceneBase {
     }
 
     audioManager.fadeOutBgm(2000, true);
-    this.ui.showDialogue(classicFinalBossDialogue.firstStageWin, pokemon.species.name, undefined, () => {
+    this.ui.showDialogue(classicFinalBossDialogue.firstStageWin, pokemon.species.name, () => {
       const finalBossMBH = getModifierType(modifierTypes.MINI_BLACK_HOLE).newModifier(
         pokemon,
       ) as TurnHeldItemTransferModifier;
@@ -3534,7 +3546,6 @@ export class BattleScene extends SceneBase {
     ];
 
     // Adjust tier weights by previously encountered events to lower odds of only Common/Great in run
-    // biome-ignore format: biome sucks at formatting this line
     for (const seenEncounterData of this.mysteryEncounterSaveData.encounteredEvents) {
       if (seenEncounterData.tier === MysteryEncounterTier.COMMON) {
         tierWeights[0] -= 6;
@@ -3569,14 +3580,12 @@ export class BattleScene extends SceneBase {
     // If no valid encounters exist at tier, checks next tier down, continuing until there are some encounters available
     while (availableEncounters.length === 0 && tier !== null) {
       availableEncounters = biomeMysteryEncounters
-        .filter(encounterType => {
-          const encounterCandidate = allMysteryEncounters[encounterType];
+        .filter(eType => {
+          const encounterCandidate = allMysteryEncounters[eType];
           if (!encounterCandidate) {
             return false;
           }
-          if (
-            timedEventManager.getMysteryEncounterTierForEvent(encounterType, encounterCandidate.encounterTier) !== tier
-          ) {
+          if (timedEventManager.getMysteryEncounterTierForEvent(eType, encounterCandidate.encounterTier) !== tier) {
             return false;
           }
           const disallowedGameModes = encounterCandidate.disallowedGameModes;
@@ -3593,14 +3602,14 @@ export class BattleScene extends SceneBase {
           if (!encounterCandidate.meetsRequirements()) {
             return false;
           }
-          if (previousEncounter !== null && encounterType === previousEncounter) {
+          if (previousEncounter !== null && eType === previousEncounter) {
             return false;
           }
           return !(
             this.mysteryEncounterSaveData.encounteredEvents.length > 0
             && encounterCandidate.maxAllowedEncounters
             && encounterCandidate.maxAllowedEncounters > 0
-            && this.mysteryEncounterSaveData.encounteredEvents.filter(e => e.type === encounterType).length
+            && this.mysteryEncounterSaveData.encounteredEvents.filter(e => e.type === eType).length
               >= encounterCandidate.maxAllowedEncounters
           );
         })

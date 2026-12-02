@@ -15,11 +15,12 @@ import type { EnemyPokemon } from "#field/pokemon";
 import type { PersistentModifier } from "#modifiers/modifier";
 import type { TrainerConfig } from "#trainers/trainer-config";
 import { trainerConfigs } from "#trainers/trainer-config";
-import { TrainerPartyCompoundTemplate, type TrainerPartyTemplate } from "#trainers/trainer-party-template";
+import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
 import { randSeedInt, randSeedItem } from "#utils/common";
 import { getRandomLocaleEntry } from "#utils/i18n";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export class Trainer extends Phaser.GameObjects.Container {
   public config: TrainerConfig;
@@ -29,6 +30,7 @@ export class Trainer extends Phaser.GameObjects.Container {
   public nameKey: string;
   public partnerNameKey: string | undefined;
   public originalIndexes: { [key: number]: number } = {};
+  private representedSpecies: Partial<Record<SpeciesId, SpeciesId[]>> = {};
 
   /**
    * Create a new Trainer.
@@ -105,19 +107,19 @@ export class Trainer extends Phaser.GameObjects.Container {
         break;
     }
 
-    const getSprite = (hasShadow?: boolean, forceFemale?: boolean) => {
-      const ret = globalScene.addFieldSprite(
-        0,
-        0,
-        this.config.getSpriteKey(variant === TrainerVariant.FEMALE || forceFemale, this.isDouble()),
-      );
-      ret.setOrigin(0.5, 1);
-      ret.setPipeline(globalScene.spritePipeline, {
-        tone: [0.0, 0.0, 0.0, 0.0],
-        hasShadow: !!hasShadow,
-      });
-      return ret;
-    };
+    const getSprite = (hasShadow?: boolean, forceFemale?: boolean): Phaser.GameObjects.Sprite =>
+      globalScene
+        .addFieldSprite(
+          0,
+          0,
+          this.config.getSpriteKey(variant === TrainerVariant.FEMALE || forceFemale, this.isDouble()),
+        )
+        .setOrigin(0.5, 1)
+        .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+          tone: [0.0, 0.0, 0.0, 0.0],
+          hasShadow: !!hasShadow,
+        })
+        .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
 
     const sprite = getSprite(true);
     const tintSprite = getSprite();
@@ -158,7 +160,9 @@ export class Trainer extends Phaser.GameObjects.Container {
     let name = this.config.getTitle(trainerSlot, this.variant);
 
     // Determine the title to include based on the configuration and includeTitle flag.
-    let title = includeTitle && this.config.title ? this.config.title : null;
+    const baseTitle =
+      this.variant === TrainerVariant.FEMALE && this.config.titleFemale ? this.config.titleFemale : this.config.title;
+    let title = includeTitle && baseTitle ? baseTitle : null;
     const evilTeamTitles = ["grunt"];
     if (this.name === "" && evilTeamTitles.some(t => name.toLocaleLowerCase().includes(t))) {
       // This is a evil team grunt so we localize it by only using the "name" as the title
@@ -259,15 +263,15 @@ export class Trainer extends Phaser.GameObjects.Container {
     return this.config.partyTemplates[this.partyTemplateIndex];
   }
 
-  getPartyLevels(waveIndex: number): number[] {
+  public getPartyLevels(waveIndex: number): number[] {
     const ret: number[] = [];
-    const partyTemplate = this.getPartyTemplate();
+    let partyTemplate = this.getPartyTemplate();
 
     const difficultyWaveIndex = globalScene.gameMode.getWaveForDifficulty(waveIndex);
     const baseLevel = 1 + difficultyWaveIndex / 2 + Math.pow(difficultyWaveIndex / 25, 2);
 
     if (this.isDouble() && partyTemplate.size < 2) {
-      partyTemplate.size = 2;
+      partyTemplate = new TrainerPartyTemplate(2, partyTemplate.strength);
     }
 
     for (let i = 0; i < partyTemplate.size; i++) {
@@ -276,19 +280,25 @@ export class Trainer extends Phaser.GameObjects.Container {
       const strength = partyTemplate.getStrength(i);
 
       switch (strength) {
-        case PartyMemberStrength.WEAKER:
+        case PartyMemberStrength.WEAKEST:
           multiplier = 0.95;
           break;
+        case PartyMemberStrength.WEAKER:
+          multiplier = 1;
+          break;
         case PartyMemberStrength.WEAK:
-          multiplier = 1.0;
+          multiplier = 1.05;
           break;
         case PartyMemberStrength.AVERAGE:
-          multiplier = 1.1;
+          multiplier = 1.12;
           break;
         case PartyMemberStrength.STRONG:
-          multiplier = 1.2;
+          multiplier = 1.22;
           break;
         case PartyMemberStrength.STRONGER:
+          multiplier = 1.24;
+          break;
+        case PartyMemberStrength.STRONGEST:
           multiplier = 1.25;
           break;
       }
@@ -296,7 +306,7 @@ export class Trainer extends Phaser.GameObjects.Container {
       let levelOffset = 0;
 
       if (strength < PartyMemberStrength.STRONG) {
-        multiplier = Math.min(multiplier + 0.025 * Math.floor(difficultyWaveIndex / 25), 1.2);
+        multiplier = Math.min(multiplier + 0.025 * Math.floor(difficultyWaveIndex / 25), 1.225);
         levelOffset = -Math.floor((difficultyWaveIndex / 50) * (PartyMemberStrength.STRONG - strength));
       }
 
@@ -307,143 +317,146 @@ export class Trainer extends Phaser.GameObjects.Container {
     return ret;
   }
 
-  genPartyMember(index: number): EnemyPokemon {
+  public genPartyMember(index: number): EnemyPokemon {
     const battle = globalScene.currentBattle;
     const level = battle.enemyLevels?.[index]!; // TODO: is this bang correct?
 
-    let ret: EnemyPokemon;
+    let ret!: EnemyPokemon;
+    const genMon = () => {
+      const template = this.getPartyTemplate();
+      const strength: PartyMemberStrength = template.getStrength(index);
 
-    globalScene.executeWithSeedOffset(
-      () => {
-        const template = this.getPartyTemplate();
-        const strength: PartyMemberStrength = template.getStrength(index);
-
-        // If the battle is not one of the named trainer doubles
-        if (!(this.config.trainerTypeDouble && this.isDouble() && !this.config.doubleOnly)) {
-          if (Object.hasOwn(this.config.partyMemberFuncs, index)) {
-            ret = this.config.partyMemberFuncs[index](level, strength, template.getEvoThresholdKind(index));
-            return;
-          }
-          if (Object.hasOwn(this.config.partyMemberFuncs, index - template.size)) {
-            ret = this.config.partyMemberFuncs[index - template.size](
-              level,
-              template.getStrength(index),
-              template.getEvoThresholdKind(index),
-            );
-            return;
-          }
+      if (!(this.config.trainerTypeDouble && this.isDouble() && !this.config.doubleOnly)) {
+        if (Object.hasOwn(this.config.partyMemberFuncs, index)) {
+          ret = this.config.partyMemberFuncs[index](level, strength, template.getEvoThresholdKind(index));
+          this.representedSpecies[ret.species.speciesId] = speciesDataRegistry.getPrevolutionChain(
+            ret.species.speciesId,
+          );
+          return;
         }
-        let offset = 0;
-
-        if (template instanceof TrainerPartyCompoundTemplate) {
-          for (const innerTemplate of template.templates) {
-            if (offset + innerTemplate.size > index) {
-              break;
-            }
-            offset += innerTemplate.size;
-          }
+        if (Object.hasOwn(this.config.partyMemberFuncs, index - template.size)) {
+          ret = this.config.partyMemberFuncs[index - template.size](
+            level,
+            template.getStrength(index),
+            template.getEvoThresholdKind(index),
+          );
+          this.representedSpecies[ret.species.speciesId] = speciesDataRegistry.getPrevolutionChain(
+            ret.species.speciesId,
+          );
+          return;
         }
+      }
+      let offset = 0;
 
-        // Create an empty species pool (which will be set to one of the species pools based on the index)
-        let newSpeciesPool: SpeciesId[] = [];
-        let useNewSpeciesPool = false;
+      if (template instanceof TrainerPartyCompoundTemplate) {
+        for (const innerTemplate of template.templates) {
+          if (offset + innerTemplate.size > index) {
+            break;
+          }
+          offset += innerTemplate.size;
+        }
+      }
 
-        // If we are in a double battle of named trainers, we need to use alternate species pools (generate half the party from each trainer)
-        if (this.config.trainerTypeDouble && this.isDouble() && !this.config.doubleOnly) {
-          // Use the new species pool for this party generation
-          useNewSpeciesPool = true;
+      let newSpeciesPool: SpeciesId[] = [];
+      let useNewSpeciesPool = false;
 
-          // Get the species pool for the partner trainer and the current trainer
-          const speciesPoolPartner = signatureSpecies[TrainerType[this.config.trainerTypeDouble]];
-          const speciesPool = signatureSpecies[TrainerType[this.config.trainerType]];
+      // If we are in a double battle of named trainers,
+      // we need to use alternate species pools (generate half the party from each trainer)
+      if (this.config.trainerTypeDouble && this.isDouble() && !this.config.doubleOnly) {
+        useNewSpeciesPool = true;
 
-          // Get the species that are already in the enemy party so we dont generate the same species twice
-          const AlreadyUsedSpecies = battle.enemyParty.map(p => p.species.speciesId);
+        const speciesPoolPartner = signatureSpecies[TrainerType[this.config.trainerTypeDouble]];
+        const speciesPool = signatureSpecies[TrainerType[this.config.trainerType]];
 
-          // Filter out the species that are already in the enemy party from the main trainer species pool
-          const speciesPoolFiltered = speciesPool
-            .filter(species => {
-              // Since some species pools have arrays in them (use either of those species), we need to check if one of the species is already in the party and filter the whole array if it is
-              if (Array.isArray(species)) {
-                return !species.some(s => AlreadyUsedSpecies.includes(s));
-              }
-              return !AlreadyUsedSpecies.includes(species);
-            })
-            .flat();
+        // Get the species that are already in the enemy party so we dont generate the same species twice
+        const alreadyUsedSpecies = battle.enemyParty.map(p => p.species.speciesId);
 
-          // Filter out the species that are already in the enemy party from the partner trainer species pool
-          const speciesPoolPartnerFiltered = speciesPoolPartner
-            .filter(species => {
-              // Since some species pools have arrays in them (use either of those species), we need to check if one of the species is already in the party and filter the whole array if it is
-              if (Array.isArray(species)) {
-                return !species.some(s => AlreadyUsedSpecies.includes(s));
-              }
-              return !AlreadyUsedSpecies.includes(species);
-            })
-            .flat();
-
-          // If the index is even, use the species pool for the main trainer (that way he only uses his own pokemon in battle)
-          if (!(index % 2)) {
-            // Since the only currently allowed double battle with named trainers is Tate & Liza, we need to make sure that Solrock is the first pokemon in the party for Tate and Lunatone for Liza
-            if (index === 0 && TrainerType[this.config.trainerType] === TrainerType[TrainerType.TATE]) {
-              newSpeciesPool = [SpeciesId.SOLROCK];
-            } else if (index === 0 && TrainerType[this.config.trainerType] === TrainerType[TrainerType.LIZA]) {
-              newSpeciesPool = [SpeciesId.LUNATONE];
-            } else {
-              newSpeciesPool = speciesPoolFiltered;
+        // Filter out the species that are already in the enemy party from the main trainer species pool
+        const speciesPoolFiltered = speciesPool
+          .filter(sp => {
+            // Since some species pools have arrays in them (use either of those species),
+            // we need to check if one of the species is already in the party and filter the whole array if it is
+            if (Array.isArray(sp)) {
+              return !sp.some(s => alreadyUsedSpecies.includes(s));
             }
-            // If the index is odd, use the species pool for the partner trainer (that way he only uses his own pokemon in battle)
-            // Since the only currently allowed double battle with named trainers is Tate & Liza, we need to make sure that Solrock is the first pokemon in the party for Tate and Lunatone for Liza
-          } else if (index === 1 && TrainerType[this.config.trainerTypeDouble] === TrainerType[TrainerType.TATE]) {
+            return !alreadyUsedSpecies.includes(sp);
+          })
+          .flat();
+
+        // Filter out the species that are already in the enemy party from the partner trainer species pool
+        const speciesPoolPartnerFiltered = speciesPoolPartner
+          .filter(sp => {
+            // Since some species pools have arrays in them (use either of those species),
+            // we need to check if one of the species is already in the party and filter the whole array if it is
+            if (Array.isArray(sp)) {
+              return !sp.some(s => alreadyUsedSpecies.includes(s));
+            }
+            return !alreadyUsedSpecies.includes(sp);
+          })
+          .flat();
+
+        // If the index is even, use the species pool for the main trainer (that way he only uses his own pokemon in battle)
+        if (!(index % 2)) {
+          // Since the only currently allowed double battle with named trainers is Tate & Liza,
+          // we need to make sure that Solrock is the first pokemon in the party for Tate and Lunatone for Liza
+          if (index === 0 && TrainerType[this.config.trainerType] === TrainerType[TrainerType.TATE]) {
             newSpeciesPool = [SpeciesId.SOLROCK];
-          } else if (index === 1 && TrainerType[this.config.trainerTypeDouble] === TrainerType[TrainerType.LIZA]) {
+          } else if (index === 0 && TrainerType[this.config.trainerType] === TrainerType[TrainerType.LIZA]) {
             newSpeciesPool = [SpeciesId.LUNATONE];
           } else {
-            newSpeciesPool = speciesPoolPartnerFiltered;
+            newSpeciesPool = speciesPoolFiltered;
           }
-          // Fallback for when the species pool is empty
-          if (newSpeciesPool.length === 0) {
-            // If all pokemon from this pool are already in the party, generate a random species
-            useNewSpeciesPool = false;
-          }
+          // If the index is odd, use the species pool for the partner trainer (that way he only uses his own pokemon in battle)
+          // Since the only currently allowed double battle with named trainers is Tate & Liza,
+          // we need to make sure that Solrock is the first pokemon in the party for Tate and Lunatone for Liza
+        } else if (index === 1 && TrainerType[this.config.trainerTypeDouble] === TrainerType[TrainerType.TATE]) {
+          newSpeciesPool = [SpeciesId.SOLROCK];
+        } else if (index === 1 && TrainerType[this.config.trainerTypeDouble] === TrainerType[TrainerType.LIZA]) {
+          newSpeciesPool = [SpeciesId.LUNATONE];
+        } else {
+          newSpeciesPool = speciesPoolPartnerFiltered;
         }
-
-        // If useNewSpeciesPool is true, we need to generate a new species from the new species pool, otherwise we generate a random species
-        let species = useNewSpeciesPool
-          ? // TODO: should this use `randSeedItem`?
-            speciesDataRegistry.getSpecies(newSpeciesPool[Math.floor(randSeedInt(newSpeciesPool.length))])
-          : template.isSameSpecies(index) && index > offset
-            ? speciesDataRegistry.getSpecies(
-                battle.enemyParty[offset].species.getTrainerSpeciesForLevel(
-                  level,
-                  false,
-                  template.getStrength(offset),
-                  template.evoLevelThresholdKind,
-                ),
-              )
-            : this.genNewPartyMemberSpecies(level, strength);
-
-        // If the species is from newSpeciesPool, we need to adjust it based on the level and strength
-        if (newSpeciesPool) {
-          species = speciesDataRegistry.getSpecies(
-            species.getSpeciesForLevel(level, true, true, strength, template.evoLevelThresholdKind),
-          );
+        if (newSpeciesPool.length === 0) {
+          useNewSpeciesPool = false;
         }
+      }
 
-        ret = globalScene.addEnemyPokemon(
-          species,
-          level,
-          !this.isDouble() || !(index % 2) ? TrainerSlot.TRAINER : TrainerSlot.TRAINER_PARTNER,
+      let species = this.genNewPartyMemberSpecies(level, strength);
+      if (useNewSpeciesPool) {
+        species = speciesDataRegistry.getSpecies(randSeedItem(newSpeciesPool));
+      } else if (template.isSameSpecies(index) && index > offset) {
+        species = speciesDataRegistry.getSpecies(
+          battle.enemyParty[offset].species.getTrainerSpeciesForLevel(
+            level,
+            false,
+            template.getStrength(offset),
+            template.evoLevelThresholdKind,
+          ),
         );
-      },
-      this.config.hasStaticParty
-        ? this.config.getDerivedType() + ((index + 1) << 8)
-        : globalScene.currentBattle.waveIndex
-            + (this.config.getDerivedType() << 10)
-            + (((this.config.useSameSeedForAllMembers ? 0 : index) + 1) << 8),
-    );
+      }
 
-    return ret!; // TODO: is this bang correct?
+      if (newSpeciesPool) {
+        species = speciesDataRegistry.getSpecies(
+          species.getSpeciesForLevel(level, true, true, strength, template.evoLevelThresholdKind),
+        );
+      }
+
+      ret = globalScene.addEnemyPokemon(
+        species,
+        level,
+        !this.isDouble() || !(index % 2) ? TrainerSlot.TRAINER : TrainerSlot.TRAINER_PARTNER,
+      );
+      this.representedSpecies[species.speciesId] = speciesDataRegistry.getPrevolutionChain(species.speciesId);
+    };
+    const seedOffset = this.config.hasStaticParty
+      ? this.config.getDerivedType() + ((index + 1) << 8)
+      : globalScene.currentBattle.waveIndex
+        + (this.config.getDerivedType() << 10)
+        + (((this.config.useSameSeedForAllMembers ? 0 : index) + 1) << 8);
+
+    globalScene.executeWithSeedOffset(genMon, seedOffset);
+
+    return ret;
   }
 
   genNewPartyMemberSpecies(level: number, strength: PartyMemberStrength, attempt?: number): PokemonSpecies {
@@ -488,7 +501,14 @@ export class Trainer extends Phaser.GameObjects.Container {
 
     console.log(ret.getName());
 
-    if (speciesDataRegistry.hasPrevolution(baseSpecies.speciesId) && ret.speciesId !== baseSpecies.speciesId) {
+    const specialtyType = this.config.specialtyType;
+    // Retry if a species that loses the specialty type on evolution is generated after it would evolve
+    if (this.config.hasSpecialtyType() && baseSpecies.isOfType(specialtyType) && !ret.isOfType(specialtyType)) {
+      retry = true;
+    }
+
+    // Retry if an evolved mon was rolled but it wouldn't be evolved at this point
+    if (speciesDataRegistry.getPrevolutionChain(baseSpecies.speciesId).includes(ret.speciesId)) {
       retry = true;
     } else if (template.isBalanced(battle.enemyParty.length)) {
       const partyMemberTypes = battle.enemyParty.flatMap(p => p.getTypes());
@@ -500,56 +520,35 @@ export class Trainer extends Phaser.GameObjects.Container {
       }
     }
 
-    // Prompts reroll of party member species if doesn't fit specialty type.
-    // Can be removed by adding a type parameter to getTrainerSpeciesForLevel and filtering the list of evolutions for that type.
-    if (!retry && this.config.hasSpecialtyType() && !ret.isOfType(this.config.specialtyType)) {
-      retry = true;
-      console.log("Attempting reroll of species evolution to fit specialty type...");
-      let evoAttempt = 0;
-      while (retry && evoAttempt++ < 10) {
-        ret = speciesDataRegistry.getSpecies(
-          baseSpecies.getTrainerSpeciesForLevel(level, true, strength, template.evoLevelThresholdKind),
-        );
-        console.log(ret.name);
-        if (ret.isOfType(this.config.specialtyType)) {
-          retry = false;
+    // Retry if a mon or its prevolution(s) is already in the party
+    if (!retry) {
+      let currentSpeciesId: SpeciesId | null = ret.speciesId;
+      while (currentSpeciesId !== null) {
+        if (currentSpeciesId in this.representedSpecies) {
+          retry = true;
+          break;
+        }
+        currentSpeciesId = speciesDataRegistry.getPrevolution(currentSpeciesId);
+      }
+    }
+
+    // Retry if the evolution of the mon is already in the party
+    if (!retry) {
+      const preEvolutionLines = Object.values(this.representedSpecies);
+      for (const line of preEvolutionLines) {
+        if (line.includes(ret.speciesId)) {
+          retry = true;
+          break;
         }
       }
     }
 
-    // Prompts reroll of party member species if species already present in the enemy party
-    if (this.checkDuplicateSpecies(baseSpecies.speciesId)) {
-      console.log("Duplicate species detected, prompting reroll...");
-      retry = true;
-    }
-
-    if (retry && (attempt ?? 0) < 10) {
+    if (retry && (attempt ?? 0) < 25) {
       console.log("Rerolling party member...");
       ret = this.genNewPartyMemberSpecies(level, strength, (attempt ?? 0) + 1);
     }
 
     return ret;
-  }
-
-  /**
-   * Checks if the enemy trainer already has the Pokemon species in their party
-   * @param baseSpecies - The base {@linkcode SpeciesId} of the current Pokemon
-   * @returns `true` if the species is already present in the party
-   */
-  checkDuplicateSpecies(baseSpecies: SpeciesId): boolean {
-    const staticSpecies = (signatureSpecies[TrainerType[this.config.trainerType]] ?? []).flat(1).map(s => {
-      let root = s;
-      while (speciesDataRegistry.hasPrevolution(root)) {
-        root = speciesDataRegistry.getPrevolution(root)!;
-      }
-      return root;
-    });
-
-    const currentSpecies = globalScene.getEnemyParty().map(p => {
-      return p.species.getRootSpeciesId();
-    });
-
-    return currentSpecies.includes(baseSpecies) || staticSpecies.includes(baseSpecies);
   }
 
   getPartyMemberMatchupScores(trainerSlot: TrainerSlot = TrainerSlot.NONE, forSwitch = false): [number, number][] {
@@ -740,9 +739,11 @@ export class Trainer extends Phaser.GameObjects.Container {
 
   tint(color: number, alpha?: number, duration?: number, ease?: string): void {
     const tintSprites = this.getTintSprites();
-    tintSprites.map(tintSprite => {
-      tintSprite.setTintFill(color);
-      tintSprite.setVisible(true);
+    tintSprites.forEach(tintSprite => {
+      tintSprite //
+        .setTint(color)
+        .setTintMode(Phaser.TintModes.FILL)
+        .setVisible(true);
 
       if (duration) {
         tintSprite.setAlpha(0);

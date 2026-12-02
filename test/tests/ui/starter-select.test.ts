@@ -41,7 +41,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -56,7 +56,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -100,7 +100,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -116,7 +116,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -161,7 +161,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -179,7 +179,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -225,7 +225,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -241,7 +241,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -285,7 +285,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -301,7 +301,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -344,7 +344,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -362,7 +362,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -405,7 +405,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -422,7 +422,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -465,7 +465,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -481,7 +481,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });
@@ -528,7 +528,7 @@ describe.todo("UI - Starter select", () => {
     await game.runToTitle();
     game.onNextPrompt("TitlePhase", UiMode.TITLE, () => {
       const currentPhase = game.scene.phaseManager.getCurrentPhase() as TitlePhase;
-      currentPhase.gameMode = GameModes.CLASSIC;
+      currentPhase["gameMode"] = GameModes.CLASSIC;
       currentPhase.end();
     });
     game.onNextPrompt("SelectStarterPhase", UiMode.STARTER_SELECT, () => {
@@ -545,7 +545,7 @@ describe.todo("UI - Starter select", () => {
     await new Promise<void>(resolve => {
       game.onNextPrompt("SelectStarterPhase", UiMode.OPTION_SELECT, () => {
         optionSelectUiHandler = game.scene.ui.getHandler() as OptionSelectUiHandler;
-        options = optionSelectUiHandler.getOptionsWithScroll();
+        options = optionSelectUiHandler["options"];
         resolve();
       });
     });

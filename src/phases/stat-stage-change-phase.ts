@@ -14,11 +14,13 @@ import { ResetNegativeStatStageModifier } from "#modifiers/modifier";
 import { PokemonPhase } from "#phases/pokemon-phase";
 import type { ConditionalUserFieldProtectStatAbAttrParams, PreStatStageChangeAbAttrParams } from "#types/ability-types";
 import type { StatChange, StatStageChangePhaseOptions } from "#types/stat-change";
-import type { Mutable } from "#types/type-helpers";
 import { playTween } from "#utils/anim-utils";
 import { deepCopy } from "#utils/data";
+import { addMask } from "#utils/mask-utils";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
+import Phaser from "phaser";
+import type { Writable } from "type-fest";
 
 /**
  * Phase responsible for resolving, animating, and applying one or more stat changes.
@@ -94,7 +96,7 @@ export class StatStageChangePhase extends PokemonPhase {
     applyAbAttrs("StatStageChangeMultiplierAbAttr", { pokemon, numStages: multiplier });
 
     for (const change of this.options.changes) {
-      (change as Mutable<StatChange>).stages *= multiplier.value;
+      (change as Writable<StatChange>).stages *= multiplier.value;
     }
   }
 
@@ -227,7 +229,8 @@ export class StatStageChangePhase extends PokemonPhase {
    * @param applied - The clamped per-stat deltas to apply
    */
   private applyStatChangesAndEnd(pokemon: Pokemon, applied: readonly StatChange[]): void {
-    this.queueStatChangeMessages(applied);
+    this.queueStatChangeMessages(pokemon, applied);
+
     this.updateStatStages(pokemon, applied);
     this.triggerReactionAbilities(pokemon);
     this.checkWhiteHerb(pokemon);
@@ -237,20 +240,64 @@ export class StatStageChangePhase extends PokemonPhase {
   }
 
   /**
-   * Queue one battle message per distinct stage change magnitude.
-   *
+   * Queue all messages for the stat changes being applied.
+   * @param pokemon - The `Pokemon` receiving the stat changes
    * @param applied - The applied changes
    */
-  private queueStatChangeMessages(applied: readonly StatChange[]): void {
+  private queueStatChangeMessages(pokemon: Pokemon, applied: readonly StatChange[]): void {
+    if (this.options.message != null) {
+      globalScene.phaseManager.queueMessage(this.options.message(pokemon));
+      return;
+    }
+
     for (const [_, group] of Map.groupBy(applied, c => c.stages)) {
       globalScene.phaseManager.queueMessage(this.buildStatStageChangeMessage(group));
     }
   }
 
   /**
+   * Build a stat change message for a group of changes that share the same magnitude.
+   *
+   * @param changes - The changes described by this message (all sharing one {@linkcode StatChange.stages | stages} value)
+   * @returns The localised message string
+   */
+  private buildStatStageChangeMessage(changes: readonly StatChange[]): string {
+    const relStages = changes[0].stages;
+    return i18next.t(getStatStageChangeDescriptionKey(Math.abs(relStages), this.isIncrease), {
+      pokemonNameWithAffix: getPokemonNameWithAffix(this.getPokemon()),
+      stats: this.formatStatsFragment(changes),
+      count: changes.length,
+    });
+  }
+
+  /**
+   * Format a list of changes into a localised stat-name fragment (e.g. `"Attack, Defense, and Speed"`).
+   *
+   * @param changes - The changes whose stat names should be listed
+   * @returns The localised fragment, or the generic `"stats"` string for 5+
+   */
+  private formatStatsFragment(changes: readonly StatChange[]): string {
+    if (changes.length >= 5) {
+      return i18next.t("battle:stats");
+    }
+
+    if (changes.length === 1) {
+      return i18next.t(getStatKey(changes[0].stat));
+    }
+
+    const allButLast = changes
+      .slice(0, -1)
+      .map(c => i18next.t(getStatKey(c.stat)))
+      .join(", ");
+    const oxfordComma = changes.length > 2 ? "," : "";
+    const last = i18next.t(getStatKey(changes.at(-1)!.stat));
+    return `${allButLast}${oxfordComma} ${i18next.t("battle:statsAnd")} ${last}`;
+  }
+
+  /**
    * Write each clamped change to the target's stat stages and flag turn data accordingly.
    *
-   * @param pokemon - The Pokemon receiving the stat changes
+   * @param pokemon - The `Pokemon` receiving the stat changes
    * @param applied - The applied changes
    */
   private updateStatStages(pokemon: Pokemon, applied: readonly StatChange[]): void {
@@ -326,8 +373,6 @@ export class StatStageChangePhase extends PokemonPhase {
    * @param onComplete - Callback for after the animation completes
    */
   private async playStatChangeAnimation(pokemon: Pokemon): Promise<void> {
-    pokemon.enableMask();
-
     const scale = pokemon.getSpriteScale() * globalScene.field.scale;
 
     const tileX = (this.player ? 106 : 236) * scale;
@@ -339,71 +384,37 @@ export class StatStageChangePhase extends PokemonPhase {
     const spriteColor = this.isIncrease ? Stat[Stat.ATK].toLowerCase() : Stat[Stat.SPD].toLowerCase();
     const statSprite = globalScene.add.tileSprite(tileX, tileY, tileWidth, tileHeight, "battle_stats", spriteColor);
     statSprite
-      .setPipeline(globalScene.fieldSpritePipeline)
+      // TODO: Make a tileSpriteBatchHandler for tile sprites; reusing fieldSpriteSubmitter will not work
+      // .setRenderNodeRole("Submitter", globalScene.fieldSpriteSubmitter)
+      // .setRenderNodeRole("BatchHandler", globalScene.fieldSpriteBatchHandler)
       .setAlpha(0)
       .setScale(6)
-      .setOrigin(0.5, 1)
-      .setMask(new Phaser.Display.Masks.BitmapMask(globalScene, pokemon.maskSprite ?? undefined));
+      .setOrigin(0.5, 1);
+    addMask(statSprite, pokemon.getSprite(), true);
 
     audioManager.playSound(`se/stat_${this.isIncrease ? "up" : "down"}`);
 
-    await playTween({
-      targets: statSprite,
-      duration: 250,
-      alpha: 0.8375,
-    });
+    try {
+      await playTween({
+        targets: statSprite,
+        duration: 250,
+        alpha: 0.8375,
+      });
 
-    await playTween({
-      targets: statSprite,
-      duration: 1500,
-      y: `${this.isIncrease ? "-" : "+"}=${160 * 6}`,
-    });
+      await playTween({
+        targets: statSprite,
+        duration: 1500,
+        y: `${this.isIncrease ? "-" : "+"}=${160 * 6}`,
+      });
 
-    await playTween({
-      targets: statSprite,
-      duration: 250,
-      alpha: 0,
-    });
-
-    pokemon.disableMask();
-  }
-
-  /**
-   * Build a stat change message for a group of changes that share the same magnitude.
-   *
-   * @param changes - The changes described by this message (all sharing one {@linkcode StatChange.stages | stages} value)
-   * @returns The localised message string
-   */
-  private buildStatStageChangeMessage(changes: readonly StatChange[]): string {
-    const relStages = changes[0].stages;
-    return i18next.t(getStatStageChangeDescriptionKey(Math.abs(relStages), this.isIncrease), {
-      pokemonNameWithAffix: getPokemonNameWithAffix(this.getPokemon()),
-      stats: this.formatStatsFragment(changes),
-      count: changes.length,
-    });
-  }
-
-  /**
-   * Format a list of changes into a localised stat-name fragment (e.g. `"Attack, Defense, and Speed"`).
-   *
-   * @param changes - The changes whose stat names should be listed
-   * @returns The localised fragment, or the generic `"stats"` string for 5+
-   */
-  private formatStatsFragment(changes: readonly StatChange[]): string {
-    if (changes.length >= 5) {
-      return i18next.t("battle:stats");
+      await playTween({
+        targets: statSprite,
+        duration: 250,
+        alpha: 0,
+      });
+    } finally {
+      // clean up the sprite
+      statSprite.destroy();
     }
-
-    if (changes.length === 1) {
-      return i18next.t(getStatKey(changes[0].stat));
-    }
-
-    const allButLast = changes
-      .slice(0, -1)
-      .map(c => i18next.t(getStatKey(c.stat)))
-      .join(", ");
-    const oxfordComma = changes.length > 2 ? "," : "";
-    const last = i18next.t(getStatKey(changes.at(-1)!.stat));
-    return `${allButLast}${oxfordComma} ${i18next.t("battle:statsAnd")} ${last}`;
   }
 }

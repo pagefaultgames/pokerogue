@@ -6,6 +6,7 @@ import { Device } from "#enums/devices";
 import { PlayerGender } from "#enums/player-gender";
 import { TextStyle } from "#enums/text-style";
 import { UiMode } from "#enums/ui-mode";
+import type { ShowDialogueOptions, ShowTextOptions, ShowTextPromiseOptions } from "#types/ui-types";
 import { AchvBar } from "#ui/achv-bar";
 import { AchvsUiHandler } from "#ui/achvs-ui-handler";
 import { AdminUiHandler } from "#ui/admin-ui-handler";
@@ -63,6 +64,7 @@ import { addWindow } from "#ui/ui-theme";
 import { UnavailableModalUiHandler } from "#ui/unavailable-modal-ui-handler";
 import { executeIf } from "#utils/common";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 const transitionModes = [
   UiMode.SAVE_SLOT,
@@ -112,14 +114,10 @@ const noTransitionModes = [
 
 // biome-ignore lint/style/useNamingConvention: a unique case (only 2 letters)
 export class UI extends Phaser.GameObjects.Container {
-  private mode: UiMode;
-  private modeChain: UiMode[];
-  public handlers: UiHandler[];
-  private overlay: Phaser.GameObjects.Rectangle;
-  public achvBar: AchvBar;
-  public bgmBar: BgmBar;
-  public savingIcon: SavingIconContainer;
+  private _mode: UiMode = UiMode.MESSAGE;
+  private _modeChain: UiMode[] = [];
 
+  private overlay: Phaser.GameObjects.Rectangle;
   private tooltipContainer: Phaser.GameObjects.Container;
   private tooltipBg: Phaser.GameObjects.NineSlice;
   private tooltipTitle: Phaser.GameObjects.Text;
@@ -127,11 +125,15 @@ export class UI extends Phaser.GameObjects.Container {
 
   private overlayActive: boolean;
 
+  public handlers: UiHandler[];
+
+  public achvBar: AchvBar;
+  public bgmBar: BgmBar;
+  public savingIcon: SavingIconContainer;
+
   constructor() {
     super(globalScene, 0, globalScene.scaledCanvas.height);
 
-    this.mode = UiMode.MESSAGE;
-    this.modeChain = [];
     this.handlers = [
       new BattleMessageUiHandler(),
       new TitleUiHandler(),
@@ -159,12 +161,13 @@ export class UI extends Phaser.GameObjects.Container {
       new GamepadBindingUiHandler(),
       new SettingsKeyboardUiHandler(),
       new KeyboardBindingUiHandler(),
+      // end settings
       new AchvsUiHandler(),
       new GameStatsUiHandler(),
       new EggListUiHandler(),
       new EggGachaUiHandler(),
       new PokedexUiHandler(),
-      new PokedexScanUiHandler(UiMode.TEST_DIALOGUE),
+      new PokedexScanUiHandler(),
       new PokedexPageUiHandler(),
       new LoginOrRegisterUiHandler(),
       new LoginFormUiHandler(),
@@ -176,7 +179,7 @@ export class UI extends Phaser.GameObjects.Container {
       new RenameRunFormUiHandler(),
       new RunHistoryUiHandler(),
       new RunInfoUiHandler(),
-      new TestDialogueUiHandler(UiMode.TEST_DIALOGUE),
+      new TestDialogueUiHandler(),
       new AutoCompleteUiHandler(),
       new AdminUiHandler(),
       new MysteryEncounterUiHandler(),
@@ -185,8 +188,16 @@ export class UI extends Phaser.GameObjects.Container {
     ];
   }
 
-  setup(): void {
-    this.setName(`ui-${UiMode[this.mode]}`);
+  public get mode(): UiMode {
+    return this._mode;
+  }
+
+  public get modeChain(): UiMode[] {
+    return this._modeChain;
+  }
+
+  public setup(): void {
+    this.setName(`ui-${UiMode[this._mode]}`);
     for (const handler of this.handlers) {
       handler.setup();
     }
@@ -232,20 +243,28 @@ export class UI extends Phaser.GameObjects.Container {
     globalScene.uiContainer.add(this.tooltipContainer);
   }
 
-  getHandler<H extends UiHandler = UiHandler>(): H {
+  public getHandler<H extends UiHandler = UiHandler>(): H {
     return this.handlers[this.mode] as H;
   }
 
-  getMessageHandler(): BattleMessageUiHandler {
+  public getMessageHandler(): BattleMessageUiHandler {
     return this.handlers[UiMode.MESSAGE] as BattleMessageUiHandler;
   }
 
-  processInfoButton(pressed: boolean) {
+  public getCurrentMessageHandler(): MessageUiHandler {
+    const handler = this.getHandler();
+    if (handler instanceof MessageUiHandler && handler.message) {
+      return handler;
+    }
+    return this.getMessageHandler();
+  }
+
+  public processInfoButton(pressed: boolean) {
     if (this.overlayActive) {
       return false;
     }
 
-    if ([UiMode.CONFIRM, UiMode.COMMAND, UiMode.FIGHT, UiMode.MESSAGE, UiMode.TARGET_SELECT].includes(this.mode)) {
+    if ([UiMode.CONFIRM, UiMode.COMMAND, UiMode.FIGHT, UiMode.MESSAGE, UiMode.TARGET_SELECT].includes(this._mode)) {
       globalScene?.processInfoButton(pressed);
       return true;
     }
@@ -258,7 +277,7 @@ export class UI extends Phaser.GameObjects.Container {
    * @param button The {@linkcode Button} being inputted
    * @returns true if the input attempt succeeds
    */
-  processInput(button: Button): boolean {
+  public processInput(button: Button): boolean {
     if (this.overlayActive) {
       return false;
     }
@@ -272,56 +291,64 @@ export class UI extends Phaser.GameObjects.Container {
     return handler.processInput(button);
   }
 
-  showTextPromise(text: string, callbackDelay = 0, prompt = true, promptDelay?: number | null): Promise<void> {
-    return new Promise<void>(resolve => {
-      this.showText(text ?? "", null, () => resolve(), callbackDelay, prompt, promptDelay);
-    });
+  public async showTextPromise(
+    text: string,
+    { callbackDelay = 0, prompt = true, promptDelay }: ShowTextPromiseOptions = {},
+  ): Promise<void> {
+    const { promise, resolve } = Promise.withResolvers<void>();
+
+    this.showText(text, { callback: () => resolve(), callbackDelay, prompt, promptDelay });
+
+    return await promise;
   }
 
-  showText(
-    text: string,
-    delay?: number | null,
-    callback?: (() => void) | null,
-    callbackDelay?: number | null,
-    prompt?: boolean | null,
-    promptDelay?: number | null,
-  ): void {
-    const pokename: string[] = [];
-    const repname = ["#POKEMON1", "#POKEMON2"];
+  public showText(text: string, { delay, callback, callbackDelay, prompt, promptDelay }: ShowTextOptions = {}): void {
+    const pkmnName: string[] = [];
+    const repName = ["#POKEMON1", "#POKEMON2"];
+
     for (let p = 0; p < globalScene.getPlayerField().length; p++) {
-      pokename.push(globalScene.getPlayerField()[p].getNameToRender());
-      text = text.split(pokename[p]).join(repname[p]);
+      pkmnName.push(globalScene.getPlayerField()[p].getNameToRender());
+      text = text.split(pkmnName[p]).join(repName[p]);
     }
-    if (prompt && text.indexOf("$") > -1) {
+
+    if (prompt && text.includes("$")) {
       const messagePages = text.split(/\$/g).map(m => m.trim());
       let showMessageAndCallback = () => callback?.();
+
       for (let p = messagePages.length - 1; p >= 0; p--) {
         const originalFunc = showMessageAndCallback;
-        messagePages[p] = messagePages[p].split(repname[0]).join(pokename[0]);
-        messagePages[p] = messagePages[p].split(repname[1]).join(pokename[1]);
-        showMessageAndCallback = () => this.showText(messagePages[p], null, originalFunc, null, true);
+        messagePages[p] = messagePages[p].split(repName[0]).join(pkmnName[0]);
+        messagePages[p] = messagePages[p].split(repName[1]).join(pkmnName[1]);
+        showMessageAndCallback = () => this.showText(messagePages[p], { callback: originalFunc, prompt: true });
       }
+
       showMessageAndCallback();
     } else {
-      const handler = this.getHandler();
       for (let p = 0; p < globalScene.getPlayerField().length; p++) {
-        text = text.split(repname[p]).join(pokename[p]);
+        text = text.split(repName[p]).join(pkmnName[p]);
       }
-      if (handler instanceof MessageUiHandler) {
-        (handler as MessageUiHandler).showText(text, delay, callback, callbackDelay, prompt, promptDelay);
-      } else {
-        this.getMessageHandler().showText(text, delay, callback, callbackDelay, prompt, promptDelay);
-      }
+
+      this.getCurrentMessageHandler().showText(text, { delay, callback, callbackDelay, prompt, promptDelay });
     }
   }
 
-  showDialogue(
+  public async showDialoguePromise(
     keyOrText: string,
-    name: string | undefined,
-    delay: number | null = 0,
+    name: string,
+    { delay = 0, callbackDelay, promptDelay }: Omit<ShowDialogueOptions, "name"> = {},
+  ): Promise<void> {
+    const { promise, resolve } = Promise.withResolvers<void>();
+
+    this.showDialogue(keyOrText, name, () => resolve(), { delay, callbackDelay, promptDelay });
+
+    return await promise;
+  }
+
+  public showDialogue(
+    keyOrText: string,
+    name: string,
     callback: () => void,
-    callbackDelay?: number,
-    promptDelay?: number,
+    { delay = 0, callbackDelay, promptDelay }: Omit<ShowDialogueOptions, "name"> = {},
   ): void {
     // Get localized dialogue (if available)
     let hasi18n = false;
@@ -346,40 +373,20 @@ export class UI extends Phaser.GameObjects.Container {
       hasi18n && globalScene.gameData.saveSeenDialogue(keyOrText);
       callback();
     };
-    if (text.indexOf("$") > -1) {
+    if (text.includes("$")) {
       const messagePages = text.split(/\$/g).map(m => m.trim());
       for (let p = messagePages.length - 1; p >= 0; p--) {
         const originalFunc = showMessageAndCallback;
-        showMessageAndCallback = () => this.showDialogue(messagePages[p], name, null, originalFunc);
+        showMessageAndCallback = () => this.showDialogue(messagePages[p], name, originalFunc);
       }
       showMessageAndCallback();
     } else {
-      const handler = this.getHandler();
-      if (handler instanceof MessageUiHandler) {
-        (handler as MessageUiHandler).showDialogue(
-          text,
-          name,
-          delay,
-          showMessageAndCallback,
-          callbackDelay,
-          true,
-          promptDelay,
-        );
-      } else {
-        this.getMessageHandler().showDialogue(
-          text,
-          name,
-          delay,
-          showMessageAndCallback,
-          callbackDelay,
-          true,
-          promptDelay,
-        );
-      }
+      const handler = this.getCurrentMessageHandler();
+      handler.showDialogue(text, showMessageAndCallback, { name, delay, callbackDelay, promptDelay });
     }
   }
 
-  shouldSkipDialogue(i18nKey: string): boolean {
+  public shouldSkipDialogue(i18nKey: string): boolean {
     if (
       i18next.exists(i18nKey)
       && settings.general.skipSeenDialogues
@@ -390,7 +397,7 @@ export class UI extends Phaser.GameObjects.Container {
     return false;
   }
 
-  getTooltip(): { visible: boolean; title: string; content: string } {
+  public getTooltip(): { visible: boolean; title: string; content: string } {
     return {
       visible: this.tooltipContainer.visible,
       title: this.tooltipTitle.text,
@@ -398,7 +405,7 @@ export class UI extends Phaser.GameObjects.Container {
     };
   }
 
-  showTooltip(title: string, content: string, overlap?: boolean): void {
+  public showTooltip(title: string, content: string, overlap?: boolean): void {
     this.tooltipContainer.setVisible(true);
     this.editTooltip(title, content);
     if (overlap) {
@@ -408,7 +415,7 @@ export class UI extends Phaser.GameObjects.Container {
     }
   }
 
-  editTooltip(title: string, content: string): void {
+  public editTooltip(title: string, content: string): void {
     this.tooltipTitle.setText(title || "");
     const wrappedContent = this.tooltipContent.runWordWrap(content);
     this.tooltipContent.setText(wrappedContent);
@@ -421,12 +428,12 @@ export class UI extends Phaser.GameObjects.Container {
     this.tooltipTitle.x = this.tooltipBg.width / 2;
   }
 
-  hideTooltip(): void {
+  public hideTooltip(): void {
     this.tooltipContainer.setVisible(false);
     this.tooltipTitle.clearTint();
   }
 
-  update(): void {
+  public override update(): void {
     if (this.tooltipContainer.visible) {
       const isTouch = globalScene.inputMethod === "touch";
       const pointerX = globalScene.game.input.activePointer.x;
@@ -459,16 +466,11 @@ export class UI extends Phaser.GameObjects.Container {
     }
   }
 
-  clearText(): void {
-    const handler = this.getHandler();
-    if (handler instanceof MessageUiHandler) {
-      (handler as MessageUiHandler).clearText();
-    } else {
-      this.getMessageHandler().clearText();
-    }
+  public clearText(): void {
+    this.getCurrentMessageHandler().clearText();
   }
 
-  setCursor(cursor: number): boolean {
+  public setCursor(cursor: number): boolean {
     const changed = this.getHandler().setCursor(cursor);
     if (changed) {
       this.playSelect();
@@ -477,15 +479,15 @@ export class UI extends Phaser.GameObjects.Container {
     return changed;
   }
 
-  playSelect(): void {
+  public playSelect(): void {
     audioManager.playSound("ui/select");
   }
 
-  playError(): void {
+  public playError(): void {
     audioManager.playSound("ui/error");
   }
 
-  fadeOut(duration: number): Promise<void> {
+  public fadeOut(duration: number): Promise<void> {
     return new Promise(resolve => {
       if (this.overlayActive) {
         return resolve();
@@ -503,7 +505,7 @@ export class UI extends Phaser.GameObjects.Container {
     });
   }
 
-  fadeIn(duration: number): Promise<void> {
+  public fadeIn(duration: number): Promise<void> {
     return new Promise(resolve => {
       if (!this.overlayActive) {
         return resolve();
@@ -531,20 +533,20 @@ export class UI extends Phaser.GameObjects.Container {
     args: any[],
   ): Promise<void> {
     return new Promise(resolve => {
-      if (this.mode === mode && !forceTransition) {
+      if (this._mode === mode && !forceTransition) {
         resolve();
         return;
       }
       const doSetMode = () => {
-        if (this.mode !== mode) {
+        if (this._mode !== mode) {
           if (clear) {
             this.getHandler().clear();
           }
-          if (chainMode && this.mode && !clear) {
-            this.modeChain.push(this.mode);
+          if (chainMode && this._mode && !clear) {
+            this._modeChain.push(this._mode);
             globalScene.updateGameInfo();
           }
-          this.mode = mode;
+          this._mode = mode;
           const touchControls = document?.getElementById("touchControls");
           if (touchControls) {
             touchControls.dataset.uiMode = UiMode[mode];
@@ -555,10 +557,10 @@ export class UI extends Phaser.GameObjects.Container {
       };
       if (
         (!chainMode
-          && (transitionModes.indexOf(this.mode) > -1 || transitionModes.indexOf(mode) > -1)
-          && noTransitionModes.indexOf(this.mode) === -1
-          && noTransitionModes.indexOf(mode) === -1)
-        || (chainMode && noTransitionModes.indexOf(mode) === -1)
+          && (transitionModes.includes(this._mode) || transitionModes.includes(mode))
+          && !noTransitionModes.includes(this._mode)
+          && !noTransitionModes.includes(mode))
+        || (chainMode && !noTransitionModes.includes(mode))
       ) {
         this.fadeOut(250).then(() => {
           globalScene.time.delayedCall(100, () => {
@@ -572,46 +574,42 @@ export class UI extends Phaser.GameObjects.Container {
     });
   }
 
-  getMode(): UiMode {
-    return this.mode;
-  }
-
-  setMode(mode: UiMode, ...args: any[]): Promise<void> {
+  public setMode(mode: UiMode, ...args: any[]): Promise<void> {
     return this.setModeInternal(mode, true, false, false, args);
   }
 
-  setModeForceTransition(mode: UiMode, ...args: any[]): Promise<void> {
+  public setModeForceTransition(mode: UiMode, ...args: any[]): Promise<void> {
     return this.setModeInternal(mode, true, true, false, args);
   }
 
-  setModeWithoutClear(mode: UiMode, ...args: any[]): Promise<void> {
+  public setModeWithoutClear(mode: UiMode, ...args: any[]): Promise<void> {
     return this.setModeInternal(mode, false, false, false, args);
   }
 
-  setOverlayMode(mode: UiMode, ...args: any[]): Promise<void> {
+  public setOverlayMode(mode: UiMode, ...args: any[]): Promise<void> {
     return this.setModeInternal(mode, false, false, true, args);
   }
 
-  resetModeChain(): void {
-    this.modeChain = [];
+  public resetModeChain(): void {
+    this._modeChain = [];
     globalScene.updateGameInfo();
   }
 
-  revertMode(): Promise<boolean> {
+  public revertMode(): Promise<boolean> {
     return new Promise<boolean>(resolve => {
-      if (this?.modeChain?.length === 0) {
+      if (this?._modeChain?.length === 0) {
         return resolve(false);
       }
 
-      const lastMode = this.mode;
+      const lastMode = this._mode;
 
       const doRevertMode = () => {
         this.getHandler().clear();
-        this.mode = this.modeChain.pop()!; // TODO: is this bang correct?
+        this._mode = this._modeChain.pop()!; // TODO: is this bang correct?
         globalScene.updateGameInfo();
         const touchControls = document.getElementById("touchControls");
         if (touchControls) {
-          touchControls.dataset.uiMode = UiMode[this.mode];
+          touchControls.dataset.uiMode = UiMode[this._mode];
         }
         resolve(true);
       };
@@ -629,24 +627,20 @@ export class UI extends Phaser.GameObjects.Container {
     });
   }
 
-  revertModes(): Promise<void> {
+  public revertModes(): Promise<void> {
     return new Promise<void>(resolve => {
-      if (this?.modeChain?.length === 0) {
+      if (this?._modeChain?.length === 0) {
         return resolve();
       }
       this.revertMode().then(success => executeIf(success, this.revertModes).then(() => resolve()));
     });
   }
 
-  public getModeChain(): UiMode[] {
-    return this.modeChain;
-  }
-
   /**
    * getGamepadType - returns the type of gamepad being used
    * inputMethod could be "keyboard" or "touch" or "gamepad"
    * if inputMethod is "keyboard" or "touch", then the inputMethod is returned
-   * if inputMethod is "gamepad", then the gamepad type is returned it could be "xbox" or "dualshock"
+   * if inputMethod is "gamepad", then the gamepad type is returned (e.g. "xbox", "dualshock", or "procon")
    * @returns gamepad type
    */
   public getGamepadType(): string {

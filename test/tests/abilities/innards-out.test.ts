@@ -27,7 +27,7 @@ describe("Abilities - Innards Out", () => {
       .startingLevel(100);
   });
 
-  it("should damage opppnents that faint the ability holder for equal damage", async () => {
+  it("should damage opponents that faint the ability holder for equal damage", async () => {
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const magikarp = game.field.getEnemyPokemon();
@@ -35,9 +35,48 @@ describe("Abilities - Innards Out", () => {
     game.move.use(MoveId.X_SCISSOR);
     await game.toEndOfTurn();
 
-    expect(magikarp.isFainted()).toBe(true);
+    expect(magikarp).toHaveFainted();
     const feebas = game.field.getPlayerPokemon();
-    expect(feebas.getInverseHp()).toBe(20);
+    expect(feebas).toHaveTakenDamage(20);
+  });
+
+  it("should not activate if the ability holder lost Innards Out via Skill Swap before fainting", async () => {
+    await game.classicMode.startBattle(SpeciesId.FEEBAS);
+
+    const feebas = game.field.getPlayerPokemon();
+    const magikarp = game.field.getEnemyPokemon();
+
+    game.move.use(MoveId.SKILL_SWAP);
+    await game.toNextTurn();
+
+    expect(magikarp.getAbility().id).toBe(AbilityId.BALL_FETCH);
+    expect(feebas.getAbility().id).toBe(AbilityId.INNARDS_OUT);
+
+    magikarp.hp = 20;
+    game.move.use(MoveId.X_SCISSOR);
+    await game.toEndOfTurn();
+
+    expect(magikarp).toHaveFainted();
+    expect(feebas).toHaveFullHp();
+  });
+
+  it("should not activate if the ability holder's ability was suppressed before fainting", async () => {
+    await game.classicMode.startBattle(SpeciesId.FEEBAS);
+
+    const feebas = game.field.getPlayerPokemon();
+    const magikarp = game.field.getEnemyPokemon();
+
+    game.move.use(MoveId.GASTRO_ACID);
+    await game.toNextTurn();
+
+    expect(magikarp.summonData.abilitySuppressed).toBe(true);
+
+    magikarp.hp = 20;
+    game.move.use(MoveId.X_SCISSOR);
+    await game.toEndOfTurn();
+
+    expect(magikarp).toHaveFainted();
+    expect(feebas).toHaveFullHp();
   });
 
   it("should not damage an ally in Double Battles", async () => {
@@ -52,7 +91,7 @@ describe("Abilities - Innards Out", () => {
     await game.move.forceEnemyMove(MoveId.SURF);
     await game.toEndOfTurn();
 
-    expect(magikarp1.isFainted()).toBe(true);
-    expect(magikarp2.getInverseHp()).toBe(0);
+    expect(magikarp1).toHaveFainted();
+    expect(magikarp2).toHaveFullHp();
   });
 });

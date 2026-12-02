@@ -47,7 +47,8 @@ describe("Abilities - Honey Gather", () => {
     game.scene.money = 1000;
 
     game.move.select(MoveId.ROAR);
-    await game.toNextTurn();
+
+    await game.toNextWave();
 
     expect(game.scene.money).toBe(1000);
     expect(game.scene.currentBattle.waveIndex).toBe(2);
@@ -57,15 +58,12 @@ describe("Abilities - Honey Gather", () => {
     await game.classicMode.startBattle(SpeciesId.MILOTIC);
     game.scene.money = 1000;
 
-    // something weird is going on with the test framework, so this is required to prevent a crash
-    const enemy = game.field.getEnemyPokemon();
-    vi.spyOn(enemy, "scene", "get").mockReturnValue(game.scene);
     // Expects next wave so run must succeed
     vi.spyOn(activeOverrides, "RUN_SUCCESS_OVERRIDE", "get").mockReturnValue(true);
 
     const commandPhase = game.scene.phaseManager.getCurrentPhase() as CommandPhase;
     commandPhase.handleCommand(Command.RUN, 0);
-    await game.toNextTurn();
+    await game.toNextWave();
 
     expect(game.scene.money).toBe(1000);
     expect(game.scene.currentBattle.waveIndex).toBe(2);

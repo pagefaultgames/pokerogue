@@ -17,6 +17,7 @@ import { Status } from "#data/status-effect";
 import type { AiType } from "#enums/ai-type";
 import { BattleType } from "#enums/battle-type";
 import type { BattlerTagType } from "#enums/battler-tag-type";
+import { ChallengeType } from "#enums/challenge-type";
 import { FieldPosition } from "#enums/field-position";
 import { ModifierPoolType } from "#enums/modifier-pool-type";
 import type { MoveId } from "#enums/move-id";
@@ -49,11 +50,13 @@ import type { TrainerConfig } from "#trainers/trainer-config";
 import { trainerConfigs } from "#trainers/trainer-config";
 import type { HeldModifierConfig } from "#types/held-modifier-config";
 import type { RandomEncounterParams } from "#types/pokemon-common";
-import type { OptionSelectConfig, OptionSelectItem } from "#types/ui-types";
+import type { OptionSelectItem, OptionSelectModeConfig } from "#types/ui-types";
 import type { PartyOption, PokemonSelectFilter } from "#ui/party-ui-handler";
 import { coerceArray } from "#utils/array";
+import { applyChallenges } from "#utils/challenge-utils";
 import { BooleanHolder, randSeedInt, randSeedItem } from "#utils/common";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 /**
  * Animates exclamation sprite over trainer's head at start of encounter
@@ -359,10 +362,11 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
       }
 
       // Set moves
-      if (config?.moveSet && config.moveSet.length > 0) {
+      if (config.moveSet && config.moveSet.length > 0) {
         const moves = config.moveSet.map(m => new PokemonMove(m));
         enemyPokemon.moveset = moves;
         enemyPokemon.summonData.moveset = moves;
+        applyChallenges(ChallengeType.ME_MOVESET_MODIFY, enemyPokemon);
       }
 
       // Set tags
@@ -478,11 +482,8 @@ export function updatePlayerMoney(moneyAmount: number, playSound = true, showMes
   if (showMessage) {
     const i18nKey = isIncrease ? "receive" : "paid";
     const amount = isIncrease ? moneyAmount : -moneyAmount;
-    globalScene.phaseManager.queueMessage(
-      i18next.t(`mysteryEncounterMessages:${i18nKey}Money`, { amount }),
-      null,
-      true,
-    );
+    const text = i18next.t(`mysteryEncounterMessages:${i18nKey}Money`, { amount });
+    globalScene.phaseManager.queueMessage(text, { prompt: true });
   }
 }
 
@@ -539,7 +540,7 @@ export function selectPokemonForOption(
   selectablePokemonFilter?: PokemonSelectFilter,
 ): Promise<boolean> {
   return new Promise(resolve => {
-    const modeToSetOnExit = globalScene.ui.getMode();
+    const modeToSetOnExit = globalScene.ui.mode;
 
     // Open party screen to choose pokemon
     globalScene.ui.setMode(
@@ -570,6 +571,7 @@ export function selectPokemonForOption(
           const fullOptions = secondaryOptions
             .map(option => {
               // Update handler to resolve promise
+              // TODO: don't update the handler like this
               const onSelect = option.handler;
               option.handler = () => {
                 onSelect();
@@ -591,22 +593,17 @@ export function selectPokemonForOption(
                 return true;
               },
               onHover: () => {
-                showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), 0, 0, false);
+                showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), { delay: 0, prompt: false });
               },
             });
 
-          const config: OptionSelectConfig = {
-            options: fullOptions,
-            maxOptions: 7,
-            yOffset: 0,
-            supportHover: true,
-          };
+          const config: OptionSelectModeConfig = { options: fullOptions, maxOptions: 7, yOffset: 48 };
 
           // Do hover over the starting selection option
           if (fullOptions[0]?.onHover) {
             fullOptions[0].onHover();
           }
-          globalScene.ui.setModeWithoutClear(UiMode.OPTION_SELECT, config, null, true);
+          globalScene.ui.setModeWithoutClear(UiMode.OPTION_SELECT, config);
         };
 
         const textPromptKey = globalScene.currentBattle.mysteryEncounter?.selectedOption?.dialogue?.secondOptionPrompt;
@@ -641,9 +638,9 @@ export function selectOptionThenPokemon(
   onHoverOverCancelOption?: () => void,
 ): Promise<PokemonAndOptionSelected | null> {
   return new Promise<PokemonAndOptionSelected | null>(resolve => {
-    const modeToSetOnExit = globalScene.ui.getMode();
+    const modeToSetOnExit = globalScene.ui.mode;
 
-    const displayOptions = async (config: OptionSelectConfig) => {
+    const displayOptions = async (cfg: OptionSelectModeConfig) => {
       await globalScene.ui.setMode(UiMode.MESSAGE);
       if (optionSelectPromptKey) {
         showEncounterText(optionSelectPromptKey);
@@ -652,7 +649,7 @@ export function selectOptionThenPokemon(
       if (fullOptions[0]?.onHover) {
         fullOptions[0].onHover();
       }
-      globalScene.ui.setMode(UiMode.OPTION_SELECT, config);
+      globalScene.ui.setMode(UiMode.OPTION_SELECT, cfg);
     };
 
     const selectPokemonAfterOption = (selectedOptionIndex: number) => {
@@ -684,6 +681,7 @@ export function selectOptionThenPokemon(
     const fullOptions = options
       .map((option, index) => {
         // Update handler to resolve promise
+        // TODO: don't update the handler like this
         const onSelect = option.handler;
         option.handler = () => {
           onSelect();
@@ -704,15 +702,14 @@ export function selectOptionThenPokemon(
           if (onHoverOverCancelOption) {
             onHoverOverCancelOption();
           }
-          showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), 0, 0, false);
+          showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), { delay: 0, prompt: false });
         },
       });
 
-    const config: OptionSelectConfig = {
+    const config: OptionSelectModeConfig = {
       options: fullOptions,
       maxOptions: 7,
-      yOffset: 0,
-      supportHover: true,
+      yOffset: 48,
     };
 
     displayOptions(config);
@@ -973,7 +970,7 @@ export function handleMysteryEncounterBattleStartEffects(): void {
  */
 export function handleMysteryEncounterTurnStartEffects(): boolean {
   const encounter = globalScene.currentBattle.mysteryEncounter;
-  if (globalScene.currentBattle.isBattleMysteryEncounter() && encounter && encounter.onTurnStart) {
+  if (globalScene.currentBattle.isBattleMysteryEncounter() && encounter?.onTurnStart) {
     return encounter.onTurnStart();
   }
 
