@@ -7242,7 +7242,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       [40, MoveId.PAYBACK],
       [44, MoveId.PSYCHIC],
       [50, MoveId.BOUNCE],
-      [50, MoveId.FUTURE_SIGHT], // ZA Level Up
+      [55, MoveId.FUTURE_SIGHT], // ZA Level Up
     ],
     tms: [
       MoveId.BODY_SLAM,

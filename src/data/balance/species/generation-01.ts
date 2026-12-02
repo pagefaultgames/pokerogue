@@ -14050,6 +14050,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.PSYCHIC,
       MoveId.AGILITY,
       MoveId.DOUBLE_TEAM,
+      MoveId.CONFUSE_RAY,
       MoveId.SELF_DESTRUCT,
       MoveId.SWIFT,
       MoveId.DREAM_EATER,

@@ -8137,7 +8137,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       [60, MoveId.ZAP_CANNON],
       [64, MoveId.HYPER_BEAM],
     ],
-    tms: [MoveId.UPROAR, MoveId.EMBARGO, MoveId.DARK_PULSE, MoveId.NASTY_PLOT, MoveId.OMINOUS_WIND],
+    tms: [MoveId.UPROAR, MoveId.METAL_SOUND, MoveId.EMBARGO, MoveId.DARK_PULSE, MoveId.NASTY_PLOT, MoveId.OMINOUS_WIND],
   };
   generationFourSpeciesData[SpeciesId.GALLADE] = {
     species: new PokemonSpecies({
