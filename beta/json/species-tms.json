@@ -53697,6 +53697,12 @@
     "dexNum": 133,
     "id": "EEVEE",
     "form": null,
+    "move": "PLAY_ROUGH"
+  },
+  {
+    "dexNum": 133,
+    "id": "EEVEE",
+    "form": null,
     "move": "CONFIDE"
   },
   {
@@ -54112,6 +54118,12 @@
     "id": "VAPOREON",
     "form": null,
     "move": "WORK_UP"
+  },
+  {
+    "dexNum": 134,
+    "id": "VAPOREON",
+    "form": null,
+    "move": "PLAY_ROUGH"
   },
   {
     "dexNum": 134,
@@ -54555,6 +54567,12 @@
     "dexNum": 135,
     "id": "JOLTEON",
     "form": null,
+    "move": "PLAY_ROUGH"
+  },
+  {
+    "dexNum": 135,
+    "id": "JOLTEON",
+    "form": null,
     "move": "CONFIDE"
   },
   {
@@ -54964,6 +54982,12 @@
     "id": "FLAREON",
     "form": null,
     "move": "WORK_UP"
+  },
+  {
+    "dexNum": 136,
+    "id": "FLAREON",
+    "form": null,
+    "move": "PLAY_ROUGH"
   },
   {
     "dexNum": 136,
@@ -81873,6 +81897,12 @@
     "dexNum": 196,
     "id": "ESPEON",
     "form": null,
+    "move": "PLAY_ROUGH"
+  },
+  {
+    "dexNum": 196,
+    "id": "ESPEON",
+    "form": null,
     "move": "CONFIDE"
   },
   {
@@ -82324,6 +82354,12 @@
     "id": "UMBREON",
     "form": null,
     "move": "WORK_UP"
+  },
+  {
+    "dexNum": 197,
+    "id": "UMBREON",
+    "form": null,
+    "move": "PLAY_ROUGH"
   },
   {
     "dexNum": 197,
@@ -193359,6 +193395,12 @@
     "dexNum": 470,
     "id": "LEAFEON",
     "form": null,
+    "move": "PLAY_ROUGH"
+  },
+  {
+    "dexNum": 470,
+    "id": "LEAFEON",
+    "form": null,
     "move": "CONFIDE"
   },
   {
@@ -193768,6 +193810,12 @@
     "id": "GLACEON",
     "form": null,
     "move": "WORK_UP"
+  },
+  {
+    "dexNum": 471,
+    "id": "GLACEON",
+    "form": null,
+    "move": "PLAY_ROUGH"
   },
   {
     "dexNum": 471,
@@ -281355,12 +281403,6 @@
     "dexNum": 700,
     "id": "SYLVEON",
     "form": null,
-    "move": "PLAY_ROUGH"
-  },
-  {
-    "dexNum": 700,
-    "id": "SYLVEON",
-    "form": null,
     "move": "MYSTICAL_FIRE"
   },
   {
@@ -281632,6 +281674,12 @@
     "id": "SYLVEON",
     "form": null,
     "move": "WORK_UP"
+  },
+  {
+    "dexNum": 700,
+    "id": "SYLVEON",
+    "form": null,
+    "move": "PLAY_ROUGH"
   },
   {
     "dexNum": 700,

@@ -86196,6 +86196,15 @@
     "dexNum": 500,
     "id": "EMBOAR",
     "form": null,
+    "moveId": 303,
+    "move": "SLACK_OFF",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 500,
+    "id": "EMBOAR",
+    "form": null,
     "moveId": 33,
     "move": "TACKLE",
     "level": 1,
