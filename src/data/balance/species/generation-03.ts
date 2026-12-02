@@ -5503,7 +5503,14 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       [53, MoveId.COUNTER],
       [53, MoveId.AXE_KICK],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.BLAZE_KICK, MoveId.AURA_SPHERE, MoveId.ENERGY_BALL, MoveId.GIGA_IMPACT],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.BLAZE_KICK,
+      MoveId.AURA_SPHERE,
+      MoveId.ENERGY_BALL,
+      MoveId.GIGA_IMPACT,
+      MoveId.COACHING,
+    ],
   };
   generationThreeSpeciesData[SpeciesId.ELECTRIKE] = {
     species: new PokemonSpecies({
@@ -5728,6 +5735,8 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.ELECTRIC_TERRAIN,
       MoveId.SUPERCELL_SLAM,
+      MoveId.POUNCE,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationThreeSpeciesData[SpeciesId.PLUSLE] = {
@@ -6669,6 +6678,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.AVALANCHE,
       MoveId.BULLDOZE,
       MoveId.NIGHT_SLASH,
+      MoveId.CHILLING_WATER,
     ],
   };
   generationThreeSpeciesData[SpeciesId.WAILMER] = {
@@ -7069,6 +7079,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.ROCK_POLISH,
       MoveId.GIGA_IMPACT,
       MoveId.SMACK_DOWN,
+      MoveId.BURNING_JEALOUSY,
     ],
   };
   generationThreeSpeciesData[SpeciesId.TORKOAL] = {
@@ -10193,6 +10204,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.HURRICANE,
       MoveId.CONFIDE,
       MoveId.TERA_BLAST,
+      MoveId.CHILLING_WATER,
     ],
   };
   generationThreeSpeciesData[SpeciesId.KECLEON] = {
@@ -11041,6 +11053,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.DISARMING_VOICE,
       MoveId.DRAINING_KISS,
       MoveId.EXPANDING_FORCE,
+      MoveId.SCREECH,
     ],
   };
   generationThreeSpeciesData[SpeciesId.ABSOL] = {
@@ -11276,6 +11289,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.TERA_BLAST,
       MoveId.NIGHT_SLASH,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationThreeSpeciesData[SpeciesId.WYNAUT] = {

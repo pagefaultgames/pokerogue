@@ -304,6 +304,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.DRAGON_TAIL,
       MoveId.PETAL_BLIZZARD,
       MoveId.BODY_PRESS,
+      MoveId.POLLEN_PUFF,
     ],
   };
   generationTwoSpeciesData[SpeciesId.CYNDAQUIL] = {
@@ -1582,6 +1583,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.SMART_STRIKE,
       MoveId.STOMPING_TANTRUM,
       MoveId.FIRST_IMPRESSION,
+      MoveId.ASSURANCE,
     ],
   };
   generationTwoSpeciesData[SpeciesId.CROBAT] = {
@@ -2926,6 +2928,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.METEOR_BEAM,
       MoveId.DRAGON_CHEER,
       MoveId.SUPERCELL_SLAM,
+      MoveId.RISING_VOLTAGE,
     ],
   };
   generationTwoSpeciesData[SpeciesId.BELLOSSOM] = {
@@ -8587,7 +8590,14 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       [60, MoveId.NASTY_PLOT],
       [62, MoveId.INFERNO],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.STRENGTH, MoveId.ENDEAVOR, MoveId.GIGA_IMPACT, MoveId.THROAT_CHOP],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.STRENGTH,
+      MoveId.ENDEAVOR,
+      MoveId.GIGA_IMPACT,
+      MoveId.THROAT_CHOP,
+      MoveId.SCORCHING_SANDS,
+    ],
   };
   generationTwoSpeciesData[SpeciesId.KINGDRA] = {
     species: new PokemonSpecies({

@@ -1695,7 +1695,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       [49, MoveId.SYNTHESIS],
       [52, MoveId.PETAL_DANCE],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.GIGA_IMPACT, MoveId.GRASSY_TERRAIN, MoveId.VENOM_DRENCH],
+    tms: [MoveId.HYPER_BEAM, MoveId.GIGA_IMPACT, MoveId.GRASSY_TERRAIN, MoveId.VENOM_DRENCH, MoveId.TRAILBLAZE],
   };
   generationFourSpeciesData[SpeciesId.CRANIDOS] = {
     species: new PokemonSpecies({
@@ -1888,6 +1888,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.BODY_PRESS,
       MoveId.BREAKING_SWIPE,
       MoveId.SUPERCELL_SLAM,
+      MoveId.METEOR_BEAM,
     ],
   };
   generationFourSpeciesData[SpeciesId.SHIELDON] = {
@@ -2063,6 +2064,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.STOMPING_TANTRUM,
       MoveId.BODY_PRESS,
       MoveId.METEOR_BEAM,
+      MoveId.STEEL_ROLLER,
     ],
   };
   generationFourSpeciesData[SpeciesId.BURMY] = {
@@ -3846,6 +3848,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.TRIPLE_AXEL,
       MoveId.TERA_BLAST,
+      MoveId.DRAINING_KISS,
     ],
   };
   generationFourSpeciesData[SpeciesId.LOPUNNY] = {
@@ -3980,6 +3983,8 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.ACROBATICS,
       MoveId.BRUTAL_SWING,
+      MoveId.TRAILBLAZE,
+      MoveId.POUNCE,
     ],
   };
   generationFourSpeciesData[SpeciesId.MISMAGIUS] = {
@@ -5008,6 +5013,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.INFESTATION,
       MoveId.PSYCHIC_TERRAIN,
       MoveId.TERA_BLAST,
+      MoveId.HAZE,
     ],
   };
   generationFourSpeciesData[SpeciesId.HAPPINY] = {

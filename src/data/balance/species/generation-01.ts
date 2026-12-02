@@ -1538,6 +1538,10 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.BUG_BUZZ,
+      MoveId.CROSS_POISON,
+      MoveId.POLLEN_PUFF,
+      MoveId.SKITTER_SMACK,
     ],
   };
   generationOneSpeciesData[SpeciesId.PIDGEY] = {
@@ -6601,6 +6605,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.COACHING,
       MoveId.TERA_BLAST,
+      MoveId.BRUTAL_SWING,
     ],
   };
   generationOneSpeciesData[SpeciesId.MACHOKE] = {
@@ -12143,6 +12148,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.EXPANDING_FORCE,
       MoveId.METEOR_BEAM,
       MoveId.CHILLING_WATER,
+      MoveId.ICE_SPINNER,
     ],
   };
   generationOneSpeciesData[SpeciesId.MR_MIME] = {
@@ -12758,6 +12764,9 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.THROAT_CHOP,
       MoveId.BRUTAL_SWING,
       MoveId.TERA_BLAST,
+      MoveId.HARD_PRESS,
+      MoveId.LUNGE,
+      MoveId.POUNCE,
     ],
   };
   generationOneSpeciesData[SpeciesId.TAUROS] = {

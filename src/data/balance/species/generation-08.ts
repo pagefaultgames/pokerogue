@@ -1076,6 +1076,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.WORK_UP,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.FEATHER_DANCE,
     ],
   };
   generationEightSpeciesData[SpeciesId.CORVISQUIRE] = {
@@ -5613,6 +5614,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.TRIPLE_AXEL,
       MoveId.TERA_BLAST,
       MoveId.SNOWSCAPE,
+      MoveId.ICE_SPINNER,
     ],
   };
   generationEightSpeciesData[SpeciesId.RUNERIGUS] = {
@@ -9517,6 +9519,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.RISING_VOLTAGE,
       MoveId.TERA_BLAST,
       MoveId.SUPERCELL_SLAM,
+      MoveId.SAFEGUARD,
     ],
   };
   generationEightSpeciesData[SpeciesId.REGIDRAGO] = {
@@ -9610,6 +9613,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.SCALE_SHOT,
       MoveId.TERA_BLAST,
       MoveId.DRAGON_CHEER,
+      MoveId.SAFEGUARD,
     ],
   };
   generationEightSpeciesData[SpeciesId.GLASTRIER] = {
@@ -10965,6 +10969,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.TRAILBLAZE,
       MoveId.NIGHT_SLASH,
       MoveId.OUTRAGE,
+      MoveId.BULK_UP,
     ],
   };
   generationEightSpeciesData[SpeciesId.GALAR_PONYTA] = {
@@ -13210,6 +13215,8 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.BULLDOZE,
       MoveId.STOMPING_TANTRUM,
       MoveId.POLTERGEIST,
+      MoveId.MEGA_KICK,
+      MoveId.MYSTICAL_FIRE,
     ],
   };
   generationEightSpeciesData[SpeciesId.HISUI_QWILFISH] = {
@@ -13526,6 +13533,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.SMART_STRIKE,
       MoveId.LASH_OUT,
       MoveId.UPPER_HAND,
+      MoveId.SUPERPOWER,
     ],
   };
   generationEightSpeciesData[SpeciesId.HISUI_LILLIGANT] = {
