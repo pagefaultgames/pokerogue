@@ -355,10 +355,13 @@ export class ScrollableGridHelper<TCell extends GridCell, TData> extends Phaser.
       return;
     }
     const cfg = this.config.cursor ?? { texture: "select_cursor_highlight", width: 16, height: 16 };
-    // Fall back to the texture's native frame dimensions, matching how a plain Image would render
-    const sourceFrame = globalScene.textures.get(cfg.texture).get();
-    const width = cfg.width ?? sourceFrame.width;
-    const height = cfg.height ?? sourceFrame.height;
+    let width = cfg.width;
+    let height = cfg.height;
+    if (width == null || height == null) {
+      const sourceFrame = globalScene.textures.get(cfg.texture).get();
+      width ??= sourceFrame.width;
+      height ??= sourceFrame.height;
+    }
     const slice = this.sliceFromConfig(cfg);
 
     // Rebuild cursor if any portion has changed
