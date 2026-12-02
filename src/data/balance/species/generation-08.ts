@@ -9519,7 +9519,6 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.RISING_VOLTAGE,
       MoveId.TERA_BLAST,
       MoveId.SUPERCELL_SLAM,
-      MoveId.SAFEGUARD,
     ],
   };
   generationEightSpeciesData[SpeciesId.REGIDRAGO] = {
@@ -9613,7 +9612,6 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.SCALE_SHOT,
       MoveId.TERA_BLAST,
       MoveId.DRAGON_CHEER,
-      MoveId.SAFEGUARD,
     ],
   };
   generationEightSpeciesData[SpeciesId.GLASTRIER] = {
