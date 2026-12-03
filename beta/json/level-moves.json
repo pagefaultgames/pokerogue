@@ -24222,6 +24222,15 @@
     "dexNum": 137,
     "id": "PORYGON",
     "form": null,
+    "moveId": 120,
+    "move": "SELF_DESTRUCT",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 137,
+    "id": "PORYGON",
+    "form": null,
     "moveId": 33,
     "move": "TACKLE",
     "level": 1,
@@ -40863,6 +40872,15 @@
     "dexNum": 233,
     "id": "PORYGON2",
     "form": null,
+    "moveId": 120,
+    "move": "SELF_DESTRUCT",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 233,
+    "id": "PORYGON2",
+    "form": null,
     "moveId": 33,
     "move": "TACKLE",
     "level": 1,
@@ -56838,6 +56856,15 @@
     "dexNum": 325,
     "id": "SPOINK",
     "form": null,
+    "moveId": 316,
+    "move": "ODOR_SLEUTH",
+    "level": 1,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 325,
+    "id": "SPOINK",
+    "form": null,
     "moveId": 149,
     "move": "PSYWAVE",
     "level": 4,
@@ -56865,15 +56892,6 @@
     "dexNum": 325,
     "id": "SPOINK",
     "form": null,
-    "moveId": 316,
-    "move": "ODOR_SLEUTH",
-    "level": 10,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 325,
-    "id": "SPOINK",
-    "form": null,
     "moveId": 60,
     "move": "PSYBEAM",
     "level": 14,
@@ -56892,9 +56910,18 @@
     "dexNum": 325,
     "id": "SPOINK",
     "form": null,
+    "moveId": 95,
+    "move": "HYPNOSIS",
+    "level": 18,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 325,
+    "id": "SPOINK",
+    "form": null,
     "moveId": 109,
     "move": "CONFUSE_RAY",
-    "level": 18,
+    "level": 21,
     "source": "LEVEL"
   },
   {
@@ -56979,6 +57006,15 @@
     "source": "LEVEL"
   },
   {
+    "dexNum": 325,
+    "id": "SPOINK",
+    "form": null,
+    "moveId": 248,
+    "move": "FUTURE_SIGHT",
+    "level": 55,
+    "source": "LEVEL"
+  },
+  {
     "dexNum": 326,
     "id": "GRUMPIG",
     "form": null,
@@ -56986,6 +57022,15 @@
     "move": "TEETER_DANCE",
     "level": "EVOLVE_MOVE",
     "source": "EVOLUTION"
+  },
+  {
+    "dexNum": 326,
+    "id": "GRUMPIG",
+    "form": null,
+    "moveId": 562,
+    "move": "BELCH",
+    "level": 1,
+    "source": "LEVEL"
   },
   {
     "dexNum": 326,
@@ -57000,8 +57045,8 @@
     "dexNum": 326,
     "id": "GRUMPIG",
     "form": null,
-    "moveId": 562,
-    "move": "BELCH",
+    "moveId": 316,
+    "move": "ODOR_SLEUTH",
     "level": 1,
     "source": "LEVEL"
   },
@@ -57036,15 +57081,6 @@
     "dexNum": 326,
     "id": "GRUMPIG",
     "form": null,
-    "moveId": 316,
-    "move": "ODOR_SLEUTH",
-    "level": 10,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 326,
-    "id": "GRUMPIG",
-    "form": null,
     "moveId": 60,
     "move": "PSYBEAM",
     "level": 14,
@@ -57063,9 +57099,18 @@
     "dexNum": 326,
     "id": "GRUMPIG",
     "form": null,
+    "moveId": 95,
+    "move": "HYPNOSIS",
+    "level": 18,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 326,
+    "id": "GRUMPIG",
+    "form": null,
     "moveId": 109,
     "move": "CONFUSE_RAY",
-    "level": 18,
+    "level": 21,
     "source": "LEVEL"
   },
   {
@@ -57147,6 +57192,15 @@
     "moveId": 340,
     "move": "BOUNCE",
     "level": 60,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 326,
+    "id": "GRUMPIG",
+    "form": null,
+    "moveId": 248,
+    "move": "FUTURE_SIGHT",
+    "level": 65,
     "source": "LEVEL"
   },
   {
@@ -65478,6 +65532,15 @@
     "dexNum": 377,
     "id": "REGIROCK",
     "form": null,
+    "moveId": 68,
+    "move": "COUNTER",
+    "level": 1,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 377,
+    "id": "REGIROCK",
+    "form": null,
     "moveId": 523,
     "move": "BULLDOZE",
     "level": 6,
@@ -65613,6 +65676,15 @@
     "dexNum": 378,
     "id": "REGICE",
     "form": null,
+    "moveId": 243,
+    "move": "MIRROR_COAT",
+    "level": 1,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 378,
+    "id": "REGICE",
+    "form": null,
     "moveId": 523,
     "move": "BULLDOZE",
     "level": 6,
@@ -65741,6 +65813,15 @@
     "form": null,
     "moveId": 451,
     "move": "CHARGE_BEAM",
+    "level": 1,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 379,
+    "id": "REGISTEEL",
+    "form": null,
+    "moveId": 368,
+    "move": "METAL_BURST",
     "level": 1,
     "source": "LEVEL"
   },
@@ -66090,6 +66171,15 @@
     "dexNum": 381,
     "id": "LATIOS",
     "form": null,
+    "moveId": 377,
+    "move": "HEAL_BLOCK",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 381,
+    "id": "LATIOS",
+    "form": null,
     "moveId": 493,
     "move": "SIMPLE_BEAM",
     "level": "RELEARN_MOVE",
@@ -66225,8 +66315,8 @@
     "dexNum": 381,
     "id": "LATIOS",
     "form": null,
-    "moveId": 377,
-    "move": "HEAL_BLOCK",
+    "moveId": 273,
+    "move": "WISH",
     "level": 32,
     "source": "LEVEL"
   },
@@ -81390,6 +81480,15 @@
     "dexNum": 474,
     "id": "PORYGON_Z",
     "form": null,
+    "moveId": 120,
+    "move": "SELF_DESTRUCT",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 474,
+    "id": "PORYGON_Z",
+    "form": null,
     "moveId": 33,
     "move": "TACKLE",
     "level": 1,
@@ -84279,6 +84378,15 @@
     "dexNum": 488,
     "id": "CRESSELIA",
     "form": null,
+    "moveId": 502,
+    "move": "ALLY_SWITCH",
+    "level": 1,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 488,
+    "id": "CRESSELIA",
+    "form": null,
     "moveId": 54,
     "move": "MIST",
     "level": 6,
@@ -84306,18 +84414,9 @@
     "dexNum": 488,
     "id": "CRESSELIA",
     "form": null,
-    "moveId": 502,
-    "move": "ALLY_SWITCH",
-    "level": 24,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 488,
-    "id": "CRESSELIA",
-    "form": null,
     "moveId": 236,
     "move": "MOONLIGHT",
-    "level": 27,
+    "level": 24,
     "source": "LEVEL"
   },
   {
@@ -84326,7 +84425,7 @@
     "form": null,
     "moveId": 163,
     "move": "SLASH",
-    "level": 30,
+    "level": 27,
     "source": "LEVEL"
   },
   {
@@ -84335,7 +84434,7 @@
     "form": null,
     "moveId": 427,
     "move": "PSYCHO_CUT",
-    "level": 36,
+    "level": 30,
     "source": "LEVEL"
   },
   {
@@ -84344,7 +84443,7 @@
     "form": null,
     "moveId": 375,
     "move": "PSYCHO_SHIFT",
-    "level": 42,
+    "level": 36,
     "source": "LEVEL"
   },
   {
@@ -84353,7 +84452,7 @@
     "form": null,
     "moveId": 219,
     "move": "SAFEGUARD",
-    "level": 48,
+    "level": 42,
     "source": "LEVEL"
   },
   {
@@ -84362,7 +84461,7 @@
     "form": null,
     "moveId": 94,
     "move": "PSYCHIC",
-    "level": 54,
+    "level": 48,
     "source": "LEVEL"
   },
   {
@@ -84371,7 +84470,7 @@
     "form": null,
     "moveId": 585,
     "move": "MOONBLAST",
-    "level": 60,
+    "level": 54,
     "source": "LEVEL"
   },
   {
@@ -84380,6 +84479,15 @@
     "form": null,
     "moveId": 248,
     "move": "FUTURE_SIGHT",
+    "level": 60,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 488,
+    "id": "CRESSELIA",
+    "form": null,
+    "moveId": 849,
+    "move": "LUNAR_BLESSING",
     "level": 66,
     "source": "LEVEL"
   },
@@ -84389,15 +84497,6 @@
     "form": null,
     "moveId": 461,
     "move": "LUNAR_DANCE",
-    "level": 72,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 488,
-    "id": "CRESSELIA",
-    "form": null,
-    "moveId": 849,
-    "move": "LUNAR_BLESSING",
     "level": 72,
     "source": "LEVEL"
   },
@@ -109056,8 +109155,8 @@
     "dexNum": 639,
     "id": "TERRAKION",
     "form": null,
-    "moveId": 484,
-    "move": "HEAVY_SLAM",
+    "moveId": 442,
+    "move": "IRON_HEAD",
     "level": 67,
     "source": "LEVEL"
   },
@@ -147279,6 +147378,15 @@
     "dexNum": 894,
     "id": "REGIELEKI",
     "form": null,
+    "moveId": 219,
+    "move": "SAFEGUARD",
+    "level": 1,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 894,
+    "id": "REGIELEKI",
+    "form": null,
     "moveId": 527,
     "move": "ELECTROWEB",
     "level": 6,
@@ -147407,6 +147515,15 @@
     "form": null,
     "moveId": 239,
     "move": "TWISTER",
+    "level": 1,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 895,
+    "id": "REGIDRAGO",
+    "form": null,
+    "moveId": 219,
+    "move": "SAFEGUARD",
     "level": 1,
     "source": "LEVEL"
   },
