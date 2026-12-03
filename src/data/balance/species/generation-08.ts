@@ -1076,6 +1076,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.WORK_UP,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.FEATHER_DANCE,
     ],
   };
   generationEightSpeciesData[SpeciesId.CORVISQUIRE] = {
@@ -5613,6 +5614,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.TRIPLE_AXEL,
       MoveId.TERA_BLAST,
       MoveId.SNOWSCAPE,
+      MoveId.ICE_SPINNER,
     ],
   };
   generationEightSpeciesData[SpeciesId.RUNERIGUS] = {
@@ -9456,6 +9458,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.THUNDER_SHOCK],
       [1, MoveId.RAPID_SPIN],
+      [1, MoveId.SAFEGUARD], // Champions
       [6, MoveId.ELECTROWEB],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.SHOCK_WAVE],
@@ -9493,6 +9496,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.ENDURE,
       MoveId.SLEEP_TALK,
       MoveId.RETURN,
+      MoveId.SAFEGUARD,
       MoveId.HIDDEN_POWER,
       MoveId.RAIN_DANCE,
       MoveId.ANCIENT_POWER,
@@ -9552,6 +9556,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.VISE_GRIP],
       [1, MoveId.TWISTER],
+      [1, MoveId.SAFEGUARD], // Champions
       [6, MoveId.BITE],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.DRAGON_BREATH],
@@ -9587,6 +9592,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.ENDURE,
       MoveId.SLEEP_TALK,
       MoveId.RETURN,
+      MoveId.SAFEGUARD,
       MoveId.HIDDEN_POWER,
       MoveId.CRUNCH,
       MoveId.ANCIENT_POWER,
@@ -10961,6 +10967,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.TRAILBLAZE,
       MoveId.NIGHT_SLASH,
       MoveId.OUTRAGE,
+      MoveId.BULK_UP,
     ],
   };
   generationEightSpeciesData[SpeciesId.GALAR_PONYTA] = {
@@ -13206,6 +13213,8 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.BULLDOZE,
       MoveId.STOMPING_TANTRUM,
       MoveId.POLTERGEIST,
+      MoveId.MEGA_KICK,
+      MoveId.MYSTICAL_FIRE,
     ],
   };
   generationEightSpeciesData[SpeciesId.HISUI_QWILFISH] = {
@@ -13522,6 +13531,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.SMART_STRIKE,
       MoveId.LASH_OUT,
       MoveId.UPPER_HAND,
+      MoveId.SUPERPOWER,
     ],
   };
   generationEightSpeciesData[SpeciesId.HISUI_LILLIGANT] = {
