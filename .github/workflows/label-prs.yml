@@ -29,6 +29,7 @@ jobs:
             .nvmrc
             .github/scripts/apply-labels.mts
           sparse-checkout-cone-mode: false
+          allow-unsafe-pr-checkout: true
 
       - name: Install pnpm
         uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
