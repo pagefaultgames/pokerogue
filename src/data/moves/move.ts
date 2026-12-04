@@ -5239,6 +5239,9 @@ export class LastMoveDoublePowerAttr extends VariablePowerAttr {
   apply(_user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
     const power = args[0] as NumberHolder;
     for (const p of globalScene.phaseManager.dynamicQueueManager.getLastTurnOrder().slice(0, -1).reverse()) {
+      if (!p.isOnField()) {
+        break;
+      }
       const [lastMove] = p.getLastXMoves(1);
       if (lastMove.result !== MoveResult.FAIL) {
         if (lastMove.result === MoveResult.SUCCESS && lastMove.move === this.move) {
