@@ -162,8 +162,6 @@ export class LoadingScene extends SceneBase {
       // Load character sprites
       .loadAtlas("c_rival_m", "character", "rival_m")
       .loadAtlas("c_rival_f", "character", "rival_f")
-      .loadAtlas("c_halloween_rival_m", "events", "halloween_rival_m")
-      .loadAtlas("c_halloween_rival_f", "events", "halloween_rival_f")
 
       // Load pokemon-related images
       .loadImage("pkmn__back__sub", "pokemon/back", "sub.png")
@@ -600,14 +598,19 @@ export class LoadingScene extends SceneBase {
   private loadEventImages(lang: string): this {
     if (timedEventManager.activeEventHasBanner()) {
       const availableLangs = timedEventManager.getEventBannerLangs();
+      const bannerKey = timedEventManager.getEventBannerKey();
+      const bannerBases = timedEventManager.getBannerBases();
       // fallback to EN banner if translation not found
       if (!availableLangs.includes(lang)) {
         lang = "en";
       }
-      this.loadImage(`${timedEventManager.getEventBannerFilename()}-${lang}`, "events");
+      this.loadImage(`${bannerKey}-${lang}`, `events/${bannerKey}`);
+      for (let i = 0; i < bannerBases; i++) {
+        this.loadImage(`${bannerKey}-${i + 1}`, `events/${bannerKey}`);
+      }
     }
     if (timedEventManager.getLogoKey() !== "logo") {
-      this.loadImage(timedEventManager.getLogoKey(), "events");
+      this.loadImage(timedEventManager.getLogoKey(), "events/logos");
     }
     return this;
   }
