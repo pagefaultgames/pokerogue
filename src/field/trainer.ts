@@ -166,7 +166,9 @@ export class Trainer extends Phaser.GameObjects.Container {
     const evilTeamTitles = ["grunt"];
     if (this.name === "" && evilTeamTitles.some(t => name.toLocaleLowerCase().includes(t))) {
       // This is a evil team grunt so we localize it by only using the "name" as the title
-      title = i18next.t(`trainerClasses:${toCamelCase(name)}`);
+      const trainerClass =
+        this.variant === TrainerVariant.DOUBLE ? this.config.getTitle(TrainerSlot.NONE, this.variant) : name;
+      title = i18next.t(`trainerClasses:${toCamelCase(trainerClass)}`);
       console.log("Localized grunt name: " + title);
       // Since grunts are not named we can just return the title
       return title;
