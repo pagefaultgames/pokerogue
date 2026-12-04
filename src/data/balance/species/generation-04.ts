@@ -1695,7 +1695,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       [49, MoveId.SYNTHESIS],
       [52, MoveId.PETAL_DANCE],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.GIGA_IMPACT, MoveId.GRASSY_TERRAIN, MoveId.VENOM_DRENCH],
+    tms: [MoveId.HYPER_BEAM, MoveId.GIGA_IMPACT, MoveId.GRASSY_TERRAIN, MoveId.VENOM_DRENCH, MoveId.TRAILBLAZE],
   };
   generationFourSpeciesData[SpeciesId.CRANIDOS] = {
     species: new PokemonSpecies({
@@ -1888,6 +1888,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.BODY_PRESS,
       MoveId.BREAKING_SWIPE,
       MoveId.SUPERCELL_SLAM,
+      MoveId.METEOR_BEAM,
     ],
   };
   generationFourSpeciesData[SpeciesId.SHIELDON] = {
@@ -2063,6 +2064,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.STOMPING_TANTRUM,
       MoveId.BODY_PRESS,
       MoveId.METEOR_BEAM,
+      MoveId.STEEL_ROLLER,
     ],
   };
   generationFourSpeciesData[SpeciesId.BURMY] = {
@@ -3846,6 +3848,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.TRIPLE_AXEL,
       MoveId.TERA_BLAST,
+      MoveId.DRAINING_KISS,
     ],
   };
   generationFourSpeciesData[SpeciesId.LOPUNNY] = {
@@ -3980,6 +3983,8 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.ACROBATICS,
       MoveId.BRUTAL_SWING,
+      MoveId.TRAILBLAZE,
+      MoveId.POUNCE,
     ],
   };
   generationFourSpeciesData[SpeciesId.MISMAGIUS] = {
@@ -5008,6 +5013,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.INFESTATION,
       MoveId.PSYCHIC_TERRAIN,
       MoveId.TERA_BLAST,
+      MoveId.HAZE,
     ],
   };
   generationFourSpeciesData[SpeciesId.HAPPINY] = {
@@ -8112,6 +8118,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
     evolutions: [],
     passives: AbilityId.PROTEAN,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.SELF_DESTRUCT], // ZA / Champions
       [1, MoveId.TACKLE],
       [1, MoveId.DEFENSE_CURL],
       [1, MoveId.CONVERSION],
@@ -8136,7 +8143,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       [60, MoveId.ZAP_CANNON],
       [64, MoveId.HYPER_BEAM],
     ],
-    tms: [MoveId.UPROAR, MoveId.EMBARGO, MoveId.DARK_PULSE, MoveId.NASTY_PLOT, MoveId.OMINOUS_WIND],
+    tms: [MoveId.UPROAR, MoveId.METAL_SOUND, MoveId.EMBARGO, MoveId.DARK_PULSE, MoveId.NASTY_PLOT, MoveId.OMINOUS_WIND],
   };
   generationFourSpeciesData[SpeciesId.GALLADE] = {
     species: new PokemonSpecies({
@@ -9745,9 +9752,9 @@ export function initGenerationFour(): SpeciesDataMapConfig {
           type2: PokemonType.STEEL,
           height: 2.8,
           weight: 570,
-          ability1: AbilityId.FLASH_FIRE,
+          ability1: AbilityId.WATER_COMPACTION,
           ability2: AbilityId.NONE,
-          abilityHidden: AbilityId.FLASH_FIRE,
+          abilityHidden: AbilityId.WATER_COMPACTION,
           baseTotal: 700,
           baseHp: 91,
           baseAtk: 120,
@@ -9874,7 +9881,6 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
       MoveId.HARD_PRESS,
-      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationFourSpeciesData[SpeciesId.REGIGIGAS] = {
@@ -10241,20 +10247,20 @@ export function initGenerationFour(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.CONFUSION],
       [1, MoveId.DOUBLE_TEAM],
+      [1, MoveId.ALLY_SWITCH],
       [6, MoveId.MIST],
       [12, MoveId.AURORA_BEAM],
       [18, MoveId.PSYBEAM],
-      [24, MoveId.ALLY_SWITCH],
-      [27, MoveId.MOONLIGHT],
-      [30, MoveId.SLASH],
-      [36, MoveId.PSYCHO_CUT],
-      [42, MoveId.PSYCHO_SHIFT],
-      [48, MoveId.SAFEGUARD],
-      [54, MoveId.PSYCHIC],
-      [60, MoveId.MOONBLAST],
-      [66, MoveId.FUTURE_SIGHT],
+      [24, MoveId.MOONLIGHT],
+      [27, MoveId.SLASH],
+      [30, MoveId.PSYCHO_CUT],
+      [36, MoveId.PSYCHO_SHIFT],
+      [42, MoveId.SAFEGUARD],
+      [48, MoveId.PSYCHIC],
+      [54, MoveId.MOONBLAST],
+      [60, MoveId.FUTURE_SIGHT],
+      [66, MoveId.LUNAR_BLESSING],
       [72, MoveId.LUNAR_DANCE],
-      [72, MoveId.LUNAR_BLESSING],
     ],
     tms: [
       MoveId.BODY_SLAM,
