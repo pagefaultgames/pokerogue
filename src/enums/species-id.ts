@@ -2053,6 +2053,8 @@ export enum SpeciesId {
   ALOLA_RATTATA = 2019,
   /**{@link https://bulbapedia.bulbagarden.net/wiki/Raticate_(Pokémon) | Source} */
   ALOLA_RATICATE = 2020,
+  /**{@link https://bulbapedia.bulbagarden.net/wiki/Pikachu_(Pokémon) | Source} */
+  COSPLAY_PIKACHU = 2025,
   /**{@link https://bulbapedia.bulbagarden.net/wiki/Raichu_(Pokémon) | Source} */
   ALOLA_RAICHU = 2026,
   /**{@link https://bulbapedia.bulbagarden.net/wiki/Sandshrew_(Pokémon) | Source} */

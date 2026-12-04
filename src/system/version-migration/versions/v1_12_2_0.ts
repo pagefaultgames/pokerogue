@@ -20,6 +20,10 @@ const addPityTracker = {
   version: "1.12.2.0",
   migrate: (data): void => {
     for (const speciesId of speciesDataRegistry.getAllStarters()) {
+      if (!data.starterData[speciesId]) {
+        // skip starters that have been added in a later version
+        continue;
+      }
       if (data.starterData[speciesId].pity == null) {
         data.starterData[speciesId].pity = [0, 0];
       }

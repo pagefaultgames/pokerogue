@@ -30,6 +30,7 @@ import * as v1_12_0_3 from "#system/v1_12_0_3";
 import * as v1_12_0_10 from "#system/v1_12_0_10";
 import * as v1_12_1_0 from "#system/v1_12_1_0";
 import * as v1_12_2_0 from "#system/v1_12_2_0";
+import * as v1_12_3_0 from "#system/v1_12_3_0";
 
 // biome-ignore-end lint/performance/noNamespaceImport: Convenience (there's no need to worry about tree-shaking/etc here)
 
@@ -103,6 +104,7 @@ const systemMigrators = [
   ...v1_12_0_10.systemMigrators,
   ...v1_12_1_0.systemMigrators,
   ...v1_12_2_0.systemMigrators,
+  ...v1_12_3_0.systemMigrators,
 ] as const satisfies readonly SystemSaveMigrator[];
 
 /** All session save migrators. */
@@ -112,6 +114,7 @@ const sessionMigrators = [
   ...v1_9_0.sessionMigrators,
   ...v1_10_0.sessionMigrators,
   ...v1_12_0_0.sessionMigrators,
+  ...v1_12_3_0.sessionMigrators,
 ] as const satisfies readonly SessionSaveMigrator[];
 
 /** All settings migrators. */
@@ -193,6 +196,7 @@ export function applySessionVersionMigration(data: Record<string, unknown> | nul
     }
 
     applyMigrators(sessionMigrators, data as SessionSaveMigratorIn, prevVersion);
+    data.gameVersion = LATEST_VERSION;
     console.log(`Session data successfully migrated to v${LATEST_VERSION}!`);
   }
 }
