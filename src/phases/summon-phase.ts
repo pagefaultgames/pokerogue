@@ -3,7 +3,7 @@ import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { getPokemonNameWithAffix } from "#app/messages";
-import { SpeciesFormChangeActiveTrigger } from "#data/form-change-triggers";
+import { SpeciesFormChangeActiveTrigger, SpeciesFormChangePreSummonTrigger } from "#data/form-change-triggers";
 import { getPokeballAtlasKey, getPokeballTintColor } from "#data/pokeball";
 import { BattleType } from "#enums/battle-type";
 import { FieldPosition } from "#enums/field-position";
@@ -27,14 +27,13 @@ export class SummonPhase extends PartyMemberPokemonPhase {
   start() {
     super.start();
 
-    applyAbAttrs("PreSummonAbAttr", { pokemon: this.getPokemon() });
-    this.preSummon();
+    void this.preSummon();
   }
 
   /**
    * Sends out a Pokemon before the battle begins and shows the appropriate messages
    */
-  preSummon(): void {
+  async preSummon(): Promise<void> {
     const partyMember = this.getPokemon();
     // If the Pokemon about to be sent out is fainted, illegal under a challenge, or no longer in the party for some reason, switch to the first non-fainted legal Pokemon
     if (!partyMember.isAllowedInBattle() || (this.player && !this.getParty().some(p => p.id === partyMember.id))) {
@@ -71,10 +70,14 @@ export class SummonPhase extends PartyMemberPokemonPhase {
       );
     }
 
+    const summonMember = this.getPokemon();
+    await globalScene.triggerSilentFormChange(summonMember, SpeciesFormChangePreSummonTrigger);
+    applyAbAttrs("PreSummonAbAttr", { pokemon: summonMember });
+
     if (this.player) {
       globalScene.ui.showText(
         i18next.t("battle:playerGo", {
-          pokemonName: getPokemonNameWithAffix(this.getPokemon()),
+          pokemonName: getPokemonNameWithAffix(summonMember),
         }),
       );
       if (this.player) {
@@ -101,7 +104,7 @@ export class SummonPhase extends PartyMemberPokemonPhase {
       const trainerName = globalScene.currentBattle.trainer?.getName(
         this.fieldIndex % 2 ? TrainerSlot.TRAINER_PARTNER : TrainerSlot.TRAINER,
       );
-      const pokemonName = this.getPokemon().getNameToRender();
+      const pokemonName = summonMember.getNameToRender();
       const message = i18next.t("battle:trainerSendOut", {
         trainerName,
         pokemonName,
