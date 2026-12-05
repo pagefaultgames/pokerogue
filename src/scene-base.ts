@@ -33,7 +33,7 @@ export class SceneBase extends Phaser.Scene {
   public loadImage(key: string, folder: string, filename = `${key}.png`): this {
     const eventReplacment = timedEventManager.getEventImageReplacement(key);
     if (eventReplacment) {
-      folder = "events";
+      folder = "events/replacements";
       filename = `${eventReplacment}.png`;
     }
     this.load.image(key, getCachedUrl(`images/${folder}/${filename}`));
@@ -65,7 +65,7 @@ export class SceneBase extends Phaser.Scene {
     }
     const eventReplacment = timedEventManager.getEventImageReplacement(key);
     if (eventReplacment) {
-      folder = "events/";
+      folder = "events/replacements";
       filenameRoot = `${eventReplacment}`;
     }
     this.load.atlas(
