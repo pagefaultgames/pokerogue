@@ -79,6 +79,7 @@ export interface DisplaySettings {
 }
 
 export interface AudioSettings {
+  allowOriginalMusic: boolean;
   enableAudio: boolean;
   bgmVolume: number;
   fieldVolume: number;
@@ -135,7 +136,7 @@ export type DisplaySettingsKey = keyof DisplaySettings | "language";
 export type AudioSettingsKey = keyof AudioSettings;
 
 /** All keys for changing the volume settings */
-export type VolumeSettingsKey = Exclude<AudioSettingsKey, "musicPreference" | "enableAudio">;
+export type VolumeSettingsKey = Exclude<AudioSettingsKey, "musicPreference" | "enableAudio" | "allowOriginalMusic">;
 
 /** All keys for the gamepad settings */
 export type GamepadSettingsKey = keyof GamepadSettings;

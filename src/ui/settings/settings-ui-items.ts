@@ -454,6 +454,11 @@ export const audioSettingsUiItems: SettingsUiItem<AudioSettingsKey>[] = [
     ],
     requiresReload: true,
   },
+  {
+    key: "allowOriginalMusic",
+    label: t("settings:allowOriginalMusic"),
+    options: useOnOffOptions(),
+  },
 ];
 
 // #endregion Audio Settings

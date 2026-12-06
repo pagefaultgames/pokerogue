@@ -1,12 +1,52 @@
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
+import { settings } from "#app/global-settings-manager";
 import { BackgroundMusic } from "#audio/background-music";
 import { PRSFX_SOUND_ADJUSTMENT_RATIO } from "#constants/app-constants";
+import { biomeBgmLoopPoints } from "#data/biome-bgm-loop-points";
 import { VolumeSetting } from "#enums/volume-setting";
 import { fixedInt } from "#utils/common";
 import Phaser from "phaser";
 
 export type AnySound = Phaser.Sound.WebAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.NoAudioSound;
+
+/** Replacement tracks used when original/custom music is disabled. */
+const ORIGINAL_MUSIC_REPLACEMENTS: Record<string, string> = {
+  title: "menu",
+  winter_title: "menu",
+  halloween_title: "menu",
+  title_afd: "menu",
+  title_afd_2: "menu",
+  battle_rival_3_afd: "battle_rival_3",
+  battle_trainer_afd: "battle_trainer",
+  abyss: "temple",
+  cave: "mountain",
+  construction_site: "factory",
+  desert: "badlands",
+  end: "end_summit",
+  fairy_cave: "meadow",
+  forest: "grass",
+  graveyard: "temple",
+  ice_cave: "mountain",
+  island: "beach",
+  jungle: "grass",
+  laboratory: "factory",
+  lake: "beach",
+  metropolis: "town",
+  plains: "grass",
+  power_plant: "factory",
+  ruins: "temple",
+  sea: "beach",
+  seabed: "beach",
+  slum: "town",
+  snowy_forest: "mountain",
+  space: "end_summit",
+  swamp: "badlands",
+  tall_grass: "grass",
+  volcano: "badlands",
+  wasteland: "badlands",
+  mystery_encounter_delibirdy: "mystery_encounter_fun_and_games",
+};
 
 interface GameVolume {
   main: number;
@@ -119,13 +159,15 @@ export class AudioManager {
       return null;
     }
 
-    const resolvedName = timedEventManager.getEventBgmReplacement(
+    const eventBgm = timedEventManager.getEventBgmReplacement(
       bgmName ?? globalScene.currentBattle?.getBgmOverride() ?? globalScene.arena?.bgm,
     );
 
-    if (!resolvedName) {
+    if (!eventBgm) {
       return null;
     }
+
+    const resolvedName = this.resolveAllowedBgm(eventBgm);
 
     if (this.currentBgm && this.currentBgm.key === resolvedName) {
       this.currentBgm.play(this.getVolume(VolumeSetting.BGM)); // no-op if already playing
@@ -195,6 +237,26 @@ export class AudioManager {
   }
 
   /**
+   * Fix the current music state when the original music setting is toggled.
+   */
+  public onAllowOriginalMusicChange(): void {
+    // this works for both toggle on and off because playBgm accepts undefined as a parameter
+    this.playBgm(this.currentBgm == null ? undefined : ORIGINAL_MUSIC_REPLACEMENTS[this.currentBgm.key], true);
+  }
+
+  /**
+   * Provide a substitute track if needed when original music is disabled.
+   * @param bgmName - The bgm key to check
+   * @returns - The same key, or its replacement if it needs to be replaced
+   */
+  private resolveAllowedBgm(bgmName: string): string {
+    if (!settings.audio.allowOriginalMusic) {
+      return ORIGINAL_MUSIC_REPLACEMENTS[bgmName] ?? bgmName;
+    }
+    return bgmName;
+  }
+
+  /**
    * Replace the current BGM track with `bgmName`, then resume it after `bgmName` finishes.
    * @param bgmName - The key for the replacement track
    * @returns The newly-created {@linkcode BackgroundMusic} object
@@ -204,7 +266,7 @@ export class AudioManager {
       return null;
     }
 
-    const tempBgm = new BackgroundMusic(bgmName, false, this.canStreamBgm);
+    const tempBgm = new BackgroundMusic(this.resolveAllowedBgm(bgmName), false, this.canStreamBgm);
     tempBgm.onEnd(() => {
       this.currentBgm?.resume();
       tempBgm.destroy();
@@ -496,6 +558,6 @@ export class AudioManager {
         return 13.686;
     }
 
-    return 0;
+    return biomeBgmLoopPoints?.[bgmName] ?? 0;
   }
 }

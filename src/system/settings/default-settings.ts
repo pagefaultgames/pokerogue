@@ -70,6 +70,7 @@ const defaultDisplaySettings: DisplaySettings = {
 };
 
 const defaultAudioSettings: AudioSettings = {
+  allowOriginalMusic: true,
   enableAudio: true,
   bgmVolume: 0.5,
   fieldVolume: 0.5,
