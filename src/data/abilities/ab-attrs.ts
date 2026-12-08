@@ -4930,7 +4930,7 @@ export class PostFaintFormChangeAbAttr extends PostFaintAbAttr {
   private readonly formFunc: (p: Pokemon) => number;
 
   constructor(formFunc: (p: Pokemon) => number) {
-    super(true);
+    super(false);
 
     this.formFunc = formFunc;
   }
