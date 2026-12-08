@@ -211,7 +211,7 @@ export class LearnMovePhase extends PlayerPartyMemberPokemonPhase {
 
     pokemon.setMove(index, this.moveId);
     await initMoveAnim(this.moveId);
-    await loadMoveAnimAssets([this.moveId], true);
+    await loadMoveAnimAssets([this.moveId]);
 
     await globalScene.ui.setMode(this.messageMode);
 
