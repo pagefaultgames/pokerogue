@@ -17,7 +17,7 @@ inherit from. It contains shared properties and methods common to both types of 
 <p>Typically you would never instantiate this class directly, although you could certainly
 use it to create your own variation of Tweens from.</p>
 </div></section>
-<section class="tsd-panel tsd-hierarchy" data-refl="278468">
+<section class="tsd-panel tsd-hierarchy" data-refl="278718">
 <h4>Hierarchy (<a href="../hierarchy.html#src/audio/audio-manager.BaseTween">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="src_audio_audio-manager.EventEmitter.html" class="tsd-signature-type tsd-kind-class">EventEmitter</a>
@@ -112,12 +112,12 @@ use it to create your own variation of Tweens from.</p>
 <h3 class="tsd-anchor-link" id="constructor"><span>constructor</span><a href="#constructor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="constructorbasetween"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">BaseTween</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">parent</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.TweenManager.html" class="tsd-signature-type tsd-kind-class">TweenManager</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TweenChain.html" class="tsd-signature-type tsd-kind-class">TweenChain</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">BaseTween</a><a href="#constructorbasetween" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="constructorbasetween"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">BaseTween</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">parent</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.TweenChain.html" class="tsd-signature-type tsd-kind-class">TweenChain</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TweenManager.html" class="tsd-signature-type tsd-kind-class">TweenManager</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">BaseTween</a><a href="#constructorbasetween" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">parent</span>: <a href="src_audio_audio-manager.TweenManager.html" class="tsd-signature-type tsd-kind-class">TweenManager</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TweenChain.html" class="tsd-signature-type tsd-kind-class">TweenChain</a></span>
+<li><span><span class="tsd-kind-parameter">parent</span>: <a href="src_audio_audio-manager.TweenChain.html" class="tsd-signature-type tsd-kind-class">TweenChain</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TweenManager.html" class="tsd-signature-type tsd-kind-class">TweenManager</a></span>
 <div class="tsd-comment tsd-typography"><p>A reference to the Tween Manager, or Tween Chain, that owns this Tween.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">BaseTween</a></h4><aside class="tsd-sources">
@@ -174,7 +174,7 @@ set to loop forever.</p>
 <li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:145659</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="data"><span>data</span><a href="#data" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-signature"><span class="tsd-kind-property">data</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.TweenData.html" class="tsd-signature-type tsd-kind-class">TweenData</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tween.html" class="tsd-signature-type tsd-kind-class">Tween</a><span class="tsd-signature-symbol">[]</span></div>
+<div class="tsd-signature"><span class="tsd-kind-property">data</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Tween.html" class="tsd-signature-type tsd-kind-class">Tween</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TweenData.html" class="tsd-signature-type tsd-kind-class">TweenData</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>The main data array. For a Tween, this contains all of the <code>TweenData</code> objects, each
 containing a unique property and target that is being tweened.</p>
 <p>For a TweenChain, this contains an array of <code>Tween</code> instances, which are being played
@@ -219,7 +219,7 @@ as long as this Tween is paused and hasn't started playback.</p>
 <li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:145641</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="parent"><span>parent</span><a href="#parent" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-signature"><span class="tsd-kind-property">parent</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.TweenManager.html" class="tsd-signature-type tsd-kind-class">TweenManager</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TweenChain.html" class="tsd-signature-type tsd-kind-class">TweenChain</a></div>
+<div class="tsd-signature"><span class="tsd-kind-property">parent</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.TweenChain.html" class="tsd-signature-type tsd-kind-class">TweenChain</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TweenManager.html" class="tsd-signature-type tsd-kind-class">TweenManager</a></div>
 <div class="tsd-comment tsd-typography"><p>A reference to the Tween Manager, or Tween Chain, that owns this Tween.</p>
 </div><aside class="tsd-sources">
 <ul>
