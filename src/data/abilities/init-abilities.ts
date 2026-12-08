@@ -18,6 +18,7 @@ import {
   BonusCritAbAttr,
   BypassBurnDamageReductionAbAttr,
   BypassSpeedChanceAbAttr,
+  BypassSubstituteAbAttr,
   ChangeMovePriorityAbAttr,
   ChangeMovePriorityInBracketAbAttr,
   CommanderAbAttr,
@@ -310,6 +311,7 @@ export function initAbilities() {
     new AbBuilder(AbilityId.FLASH_FIRE, 3) //
       .attr(TypeImmunityAddBattlerTagAbAttr, PokemonType.FIRE, BattlerTagType.FIRE_BOOST, 1)
       .ignorable()
+      .edgeCase() // Fire Boost tag should be retained when form changing
       .build(),
     new AbBuilder(AbilityId.SHIELD_DUST, 3) //
       .attr(IgnoreMoveEffectsAbAttr)
@@ -950,7 +952,7 @@ export function initAbilities() {
         (user, _target, move) =>
           move.category === MoveCategory.PHYSICAL
           && (user.status?.effect === StatusEffect.POISON || user.status?.effect === StatusEffect.TOXIC),
-        1.5,
+        2,
       )
       .build(),
     new AbBuilder(AbilityId.FLARE_BOOST, 5) //
@@ -1687,6 +1689,7 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.STALWART, 8) //
       .attr(BlockRedirectAbAttr)
+      .attr(BypassSubstituteAbAttr)
       .build(),
     new AbBuilder(AbilityId.STEAM_ENGINE, 8) //
       .attr(
@@ -2209,6 +2212,9 @@ export function initAbilities() {
         0.5,
       )
       .ignorable()
+      .build(),
+    new AbBuilder(AbilityId.SPECIAL_ORDER, 9) //
+      .attr(PostSummonStatStageChangeAbAttr, [{ stat: Stat.SPATK, stages: 1 }], true)
       .build(),
   );
 }
