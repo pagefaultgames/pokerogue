@@ -6491,7 +6491,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
         preFormKey: "busted",
         evoFormKey: "disguised",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
     ],
