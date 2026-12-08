@@ -17,7 +17,8 @@ export class LoadMoveAnimPhase extends Phase {
   public override start(): void {
     initMoveAnim(this.moveId)
       .then(() => {
-        // Keep them loaded until the turn ends, as moves loaded this way usually aren't in any moveset that would
+        // Keep them loaded until the turn ends,
+        // as moves loaded this way usually aren't in any moveset (e.g. called via Metronome)
         globalScene.currentBattle.turnAssets.push(...getMoveAnimAssetRequests([this.moveId]));
         return loadMoveAnimAssets([this.moveId]);
       })

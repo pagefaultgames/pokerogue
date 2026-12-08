@@ -1006,7 +1006,7 @@ export function getBiomeKey(biomeId: BiomeId): string {
 }
 
 /**
- * Get the textures a biome's arena uses: its background, both bases and, for biomes that have them, its props.
+ * Get the textures a biome's arena uses: its background, both bases and -- for biomes that have them -- its props.
  * @param biomeId - The biome to get textures for
  * @returns The requests for the biome's textures
  */

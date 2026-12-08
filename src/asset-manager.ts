@@ -29,8 +29,9 @@ export function getAssetId(ref: AssetRef): string {
 
 /**
  * Where loaded assets live, and what is currently using them.
- * Kept separate from {@linkcode AssetManager} so the manager does not depend on any particular scene, and can be tested
- * without Phaser.
+ * @remarks
+ * Kept separate from {@linkcode AssetManager} so the manager does not depend on any particular scene,
+ * and can be tested without Phaser.
  */
 export interface AssetStore {
   hasTexture(key: string): boolean;
@@ -54,6 +55,7 @@ export interface AssetStore {
 
 /**
  * An {@linkcode AssetStore} backed by a Phaser game.
+ *
  * Textures, animations, the audio cache and the sound manager all belong to the game, so they are shared by every scene.
  */
 export class PhaserAssetStore implements AssetStore {
@@ -186,10 +188,10 @@ export class AssetManager {
 
   /**
    * Load any of the given assets that aren't loaded yet, and track them so they can be unloaded once unused.
+   *
    * Assets that were already loaded by other code are not tracked.
    * @param requests - The assets to load
    * @param scene - The scene whose loader to use
-   * @returns A promise that resolves once all of the requested assets have finished loading (or failed to)
    */
   public async load(requests: Iterable<AssetRequest>, scene: Phaser.Scene): Promise<void> {
     const requestList = [...requests];
@@ -224,6 +226,7 @@ export class AssetManager {
 
   /**
    * Start tracking assets that were already loaded elsewhere, so they can be unloaded once unused.
+   *
    * Assets that aren't loaded are ignored.
    * @param refs - The assets to track
    */
@@ -307,10 +310,10 @@ export class AssetManager {
   }
 
   /**
-   * Get every asset that must not be unloaded: retained ones, ones listed by a root provider, and optionally textures
-   * used by game objects.
-   * @param includeTexturesInUse - Whether to look for textures used by game objects; skipped when only audio is being
-   * checked, as it means walking every game object
+   * Get every asset that must not be unloaded: retained ones, ones listed by a root provider,
+   * and optionally textures used by game objects.
+   * @param includeTexturesInUse - Whether to look for textures used by game objects;
+   * skipped when only audio is being checked, as it means walking every game object
    * @returns The ids of the needed assets
    */
   private getNeededAssetIds(includeTexturesInUse: boolean): Set<string> {

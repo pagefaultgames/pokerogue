@@ -850,7 +850,7 @@ export class TrainerConfig {
    * @param variant - The trainer variant to get assets for
    * @returns The requests for the trainer's assets
    */
-  getAssetRequests(variant: TrainerVariant): AssetRequest[] {
+  public getAssetRequests(variant: TrainerVariant): AssetRequest[] {
     const requests = atlasAsset(
       this.getSpriteKey(variant === TrainerVariant.FEMALE, false),
       "trainer",
@@ -863,7 +863,7 @@ export class TrainerConfig {
     return requests;
   }
 
-  loadAssets(variant: TrainerVariant): Promise<void> {
+  public loadAssets(variant: TrainerVariant): Promise<void> {
     return assetManager.load(this.getAssetRequests(variant), globalScene);
   }
 

@@ -439,9 +439,9 @@ export class BattleScene extends SceneBase {
   }
 
   /**
-   * @returns Every asset the current run may use without loading it again first: both parties', the current trainer's
-   * and mystery encounter's, the current turn's, the current biome's, and the animations of delayed attacks that have
-   * yet to land
+   * @returns Every asset the current run may use without loading it again first: \
+   * both parties', the current trainer's and mystery encounter's, the current turn's, \
+   * the current biome's, and the animations of delayed attacks that have yet to land.
    */
   private getRequiredAssets(): AssetRef[] {
     const assets: AssetRef[] = [];

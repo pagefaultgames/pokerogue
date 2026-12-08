@@ -457,6 +457,7 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
  * @see {@linkcode MysteryEncounter.startOfBattleEffects}
  * @remarks
  * This promise does not need to be awaited if called in an encounter's `onInit` (will just load lazily).
+ *
  * The animations are kept loaded until the current encounter is over.
  * @param moves
  */

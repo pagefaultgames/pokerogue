@@ -781,7 +781,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @param useIllusion - Whether to consider this pokemon's active illusion; default `false`
    * @returns A promise that resolves once all the corresponding assets have been loaded.
    */
-  async loadAssets(ignoreOverride = true, useIllusion = false): Promise<void> {
+  public async loadAssets(ignoreOverride = true, useIllusion = false): Promise<void> {
     /** Promises that are loading assets and can be run concurrently. */
     const loadPromises: Promise<void>[] = [];
     // Assets for moves
@@ -816,8 +816,10 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
   /**
    * Get every asset this Pokémon may use without loading it again first.
-   * Covers its own appearance, any Transform or Illusion it is under, both halves of a fusion (including the sprites
-   * the fusion palette is read from), its moves' animations, and the animations of moves it still has queued.
+   * @remarks
+   * Covers its own appearance, any Transform or Illusion it is under, \
+   * both halves of a fusion (including the sprites the fusion palette is read from), \
+   * its moves' animations, and the animations of moves it still has queued.
    * @returns The assets this Pokémon needs
    */
   public getRequiredAssets(): AssetRef[] {
@@ -5572,7 +5574,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     return [spriteKey, backSpriteKey, fusionSpriteKey, fusionBackSpriteKey];
   }
 
-  updateFusionPalette(ignoreOverride?: boolean): void {
+  protected updateFusionPalette(ignoreOverride?: boolean): void {
     if (!this.getFusionSpeciesForm(ignoreOverride)) {
       [this.getSprite(), this.getTintSprite()]
         .filter(s => !!s)

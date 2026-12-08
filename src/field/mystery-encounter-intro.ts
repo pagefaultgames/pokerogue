@@ -232,7 +232,7 @@ export class MysteryEncounterIntroVisuals extends Phaser.GameObjects.Container {
    * Get the assets needed to show the sprites that were defined on construction.
    * @returns The requests for the sprites' atlases, along with their animations
    */
-  getAssetRequests(): AssetRequest[] {
+  public getAssetRequests(): AssetRequest[] {
     return this.spriteConfigs.flatMap(config => {
       if (config.isPokemon) {
         return [pokemonAtlasAsset(config.spriteKey, config.fileRoot, undefined, INTRO_SPRITE_ANIM)];
@@ -244,10 +244,8 @@ export class MysteryEncounterIntroVisuals extends Phaser.GameObjects.Container {
     });
   }
 
-  /**
-   * Loads the assets that were defined on construction (async)
-   */
-  async loadAssets(): Promise<void> {
+  /** Loads the assets that were defined on construction (async) */
+  public async loadAssets(): Promise<void> {
     const shinyPromises: Promise<void>[] = [];
     for (const config of this.spriteConfigs) {
       if (config.isPokemon && config.isShiny && config.variant != null) {

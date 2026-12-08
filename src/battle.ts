@@ -81,8 +81,8 @@ export class Battle {
    */
   public lastMove: MoveId = MoveId.NONE;
   /**
-   * Assets loaded for this turn only, such as the animation of a move called by Metronome, which no moveset would
-   * otherwise keep loaded. They are kept until the turn ends.
+   * Assets loaded for this turn only, such as the animation of a move called by Metronome, \
+   * which no moveset would otherwise keep loaded. They are kept until the turn ends.
    */
   public turnAssets: AssetRef[] = [];
   public battleSeed: string = randomString(16, true);

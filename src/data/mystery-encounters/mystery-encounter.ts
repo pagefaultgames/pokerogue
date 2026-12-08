@@ -123,9 +123,10 @@ export class MysteryEncounter implements IMysteryEncounter {
    */
   encounterAnimations?: EncounterAnim[];
   /**
-   * Assets the encounter's own code uses, such as sound effects or extra images, other than its intro sprites and
-   * encounter animations.
-   * Specify here so that they are loaded on initialization of the encounter, and kept until it is over
+   * Assets the encounter's own code uses, such as sound effects or extra images,
+   * other than its intro sprites and encounter animations.
+   * @remarks
+   * Specify here so that they are loaded on initialization of the encounter, and kept until it is over.
    */
   assets?: AssetRequest[];
   /**
@@ -296,8 +297,8 @@ export class MysteryEncounter implements IMysteryEncounter {
    */
   loadAssets: Promise<void>[];
   /**
-   * Moves whose animations were loaded with `loadCustomMovesForEncounter`, so they are kept loaded until the
-   * encounter is over
+   * Moves whose animations were loaded with `loadCustomMovesForEncounter`,
+   * so they are kept loaded until the encounter is over
    */
   customMoves: MoveId[];
   /**
@@ -349,8 +350,8 @@ export class MysteryEncounter implements IMysteryEncounter {
   }
 
   /**
-   * Get every asset this encounter may use without loading it again first: the exclamation bubble, its declared
-   * assets, its encounter animations, its intro sprites and its custom moves' animations.
+   * Get every asset this encounter may use without loading it again first: the exclamation bubble, \
+   * its declared assets, its encounter animations, its intro sprites and its custom moves' animations.
    * @returns The assets this encounter needs
    */
   getRequiredAssets(): AssetRef[] {
@@ -365,8 +366,8 @@ export class MysteryEncounter implements IMysteryEncounter {
 
   /**
    * Load the exclamation bubble and the assets declared with {@linkcode MysteryEncounterBuilder.withAssets}.
+   *
    * Intro sprites and encounter animations are loaded separately.
-   * @returns A promise that resolves once the assets have loaded
    */
   loadDeclaredAssets(): Promise<void> {
     return assetManager.load([...getEncounterExclaimAssets(), ...(this.assets ?? [])], globalScene);
@@ -790,7 +791,7 @@ export class MysteryEncounterBuilder implements Partial<IMysteryEncounter> {
    * sprites and encounter animations.
    * They are loaded on encounter init, and kept until the encounter is over
    * @param assets - The assets, as built by the helpers in `asset-requests.ts`
-   * @returns
+   * @returns `this`
    */
   withAssets(
     ...assets: (AssetRequest | readonly AssetRequest[])[]

@@ -598,7 +598,8 @@ export function loadCommonAnimAssets(): Promise<void> {
 }
 
 /**
- * Loads encounter animation assets to scene
+ * Loads encounter animation assets to scene.
+ *
  * MUST be called after {@linkcode initEncounterAnims()} to load all required animations properly
  * @param anims - The encounter animations to load assets for
  */
@@ -608,7 +609,8 @@ export function loadEncounterAnimAssets(anims: readonly EncounterAnim[]): Promis
 
 /**
  * Loads the assets for the given moves' animations, including their charge animations.
- * MUST be called after {@linkcode initMoveAnim} for each move to load all required animations properly
+ *
+ * MUST be called after {@linkcode initMoveAnim} for each move to load all required animations properly.
  * @param moveIds - The moves to load assets for
  */
 export function loadMoveAnimAssets(moveIds: readonly MoveId[]): Promise<void> {

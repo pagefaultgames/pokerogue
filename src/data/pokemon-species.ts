@@ -708,13 +708,13 @@ export abstract class PokemonSpeciesForm {
   /**
    * Get the assets needed to show this species form: its sprite (along with its animation) and its cry (if audio is enabled).
    * @param female - Whether to use the female sprite
-   * @param formIndex - The form to use
+   * @param formIndex - (Optional) The form to use
    * @param shiny - (Default `false`) Whether to use the shiny sprite
-   * @param variant - The shiny variant to use
+   * @param variant - (Optional) The shiny variant to use
    * @param back - (Default `false`) Whether to use the back sprite
    * @returns The requests for this species form's assets
    */
-  getAssetRequests(
+  public getAssetRequests(
     female: boolean,
     formIndex?: number,
     shiny = false,
@@ -733,7 +733,13 @@ export abstract class PokemonSpeciesForm {
     return requests;
   }
 
-  async loadAssets(female: boolean, formIndex?: number, shiny = false, variant?: Variant, back = false): Promise<void> {
+  public async loadAssets(
+    female: boolean,
+    formIndex?: number,
+    shiny = false,
+    variant?: Variant,
+    back = false,
+  ): Promise<void> {
     // We need to populate the color cache for this species' variant
     const spriteKey = this.getSpriteKey(female, formIndex, shiny, variant, back);
     if (variant != null) {

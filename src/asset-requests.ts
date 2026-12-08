@@ -95,7 +95,7 @@ export function spritesheetAsset(
  * @param key - The texture key
  * @param folder - The folder under `images/`; may be empty
  * @param filenameRoot - (Default `key`) The file name without extension
- * @param anim - If set, the animation to create from the atlas once it loads
+ * @param anim - (Optional) The animation to create from the atlas once it loads
  * @returns The asset requests needed for the atlas.
  */
 export function atlasAsset(key: string, folder: string, filenameRoot = key, anim?: AnimSpec): AtlasAssetRequest[] {
@@ -173,7 +173,7 @@ export function seAsset(key: string, folder = "se", filenames: string | string[]
 
 /**
  * Build the request for a Pokémon cry.
- * @param key - The cry's audio key, e.g. `cry/25`
+ * @param key - The cry's audio key, e.g. `"cry/25"`
  * @returns The asset request needed for the Pokémon cry.
  */
 export function cryAsset(key: string): AudioAssetRequest {
