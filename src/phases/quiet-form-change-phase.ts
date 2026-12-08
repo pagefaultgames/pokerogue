@@ -9,6 +9,7 @@ import { BattlerTagType } from "#enums/battler-tag-type";
 import type { Pokemon } from "#field/pokemon";
 import { BattlePhase } from "#phases/battle-phase";
 import { playTween } from "#utils/anim-utils";
+import Phaser from "phaser";
 
 /**
  * Phase handling mid-battle form changes that do not occur in the Party modal
@@ -21,7 +22,7 @@ export class QuietFormChangePhase extends BattlePhase {
   public readonly pokemon: Pokemon;
   protected readonly formChange: SpeciesFormChange;
   /** The Pokemon's prior name before changing forms. */
-  // TODO: remove? it's unused
+  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: lint rule bug (destructured objects aren't recognized)
   private preName: string;
 
   constructor(pokemon: Pokemon, formChange: SpeciesFormChange) {
@@ -31,7 +32,7 @@ export class QuietFormChangePhase extends BattlePhase {
     this.formChange = formChange;
   }
 
-  async start(): Promise<void> {
+  public override async start(): Promise<void> {
     super.start();
 
     this.preName = getPokemonNameWithAffix(this.pokemon);
@@ -57,7 +58,7 @@ export class QuietFormChangePhase extends BattlePhase {
         return;
       }
       await this.doChangeForm();
-      this.showFormChangeTextAndEnd();
+      await this.showFormChangeTextAndEnd();
     }
   }
 
@@ -66,10 +67,12 @@ export class QuietFormChangePhase extends BattlePhase {
    * @remarks
    * Does not actually change the user's form.
    */
-  private showFormChangeTextAndEnd(): void {
+  private async showFormChangeTextAndEnd(): Promise<void> {
     const { pokemon, formChange, preName } = this;
     const { ui } = globalScene;
-    ui.showText(getSpeciesFormChangeMessage(pokemon, formChange, preName), null, () => this.end(), 1500);
+
+    await ui.showTextPromise(getSpeciesFormChangeMessage(pokemon, formChange, preName), { callbackDelay: 1500 });
+    this.end();
   }
 
   /**
@@ -84,7 +87,7 @@ export class QuietFormChangePhase extends BattlePhase {
     }
 
     await this.doChangeForm();
-    this.showFormChangeTextAndEnd();
+    await this.showFormChangeTextAndEnd();
   }
 
   /**
@@ -119,10 +122,12 @@ export class QuietFormChangePhase extends BattlePhase {
 
     pokemonTintSprite // formatting
       .setAlpha(0)
-      .setTintFill(0xffffff);
+      .setTint(0xffffff)
+      .setTintMode(Phaser.TintModes.FILL);
     pokemonFormTintSprite // formatting
       .setVisible(false)
-      .setTintFill(0xffffff);
+      .setTint(0xffffff)
+      .setTintMode(Phaser.TintModes.FILL);
 
     audioManager.playSound("battle_anims/PRSFX- Transform");
 
@@ -169,7 +174,7 @@ export class QuietFormChangePhase extends BattlePhase {
     });
     pokemonTintSprite.setVisible(false);
 
-    this.showFormChangeTextAndEnd();
+    await this.showFormChangeTextAndEnd();
   }
 
   private getPokemonSprite(): Phaser.GameObjects.Sprite {
@@ -181,18 +186,22 @@ export class QuietFormChangePhase extends BattlePhase {
     );
     sprite.setOrigin(0.5, 1);
     const spriteKey = this.pokemon.getBattleSpriteKey();
-    sprite.play(spriteKey).stop();
-    sprite.setPipeline(globalScene.spritePipeline, {
-      tone: [0.0, 0.0, 0.0, 0.0],
-      hasShadow: false,
-      teraColor: getTypeRgb(this.pokemon.getTeraType()),
-      isTerastallized: this.pokemon.isTerastallized,
-    });
+    sprite
+      .play(spriteKey)
+      .stop()
+      .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+        tone: [0.0, 0.0, 0.0, 0.0],
+        hasShadow: false,
+        teraColor: getTypeRgb(this.pokemon.getTeraType()),
+        isTerastallized: this.pokemon.isTerastallized,
+      })
+      .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
     ["spriteColors", "fusionSpriteColors"].forEach(k => {
       if (this.pokemon.summonData.speciesForm) {
         k += "Base";
       }
-      sprite.pipelineData[k] = this.pokemon.getSprite().pipelineData[k];
+      sprite.renderNodeData[globalScene.spriteSubmitter.name][k] =
+        this.pokemon.getSprite().renderNodeData[globalScene.spriteSubmitter.name][k];
     });
     globalScene.field.add(sprite);
     return sprite;

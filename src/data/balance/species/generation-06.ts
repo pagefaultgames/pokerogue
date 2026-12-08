@@ -339,6 +339,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.HIGH_HORSEPOWER,
       MoveId.BODY_PRESS,
       MoveId.COACHING,
+      MoveId.STEEL_ROLLER,
     ],
   };
   generationSixSpeciesData[SpeciesId.FENNEKIN] = {
@@ -942,6 +943,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.LOW_SWEEP,
       MoveId.BRUTAL_SWING,
       MoveId.UPPER_HAND,
+      MoveId.SKITTER_SMACK,
     ],
   };
   generationSixSpeciesData[SpeciesId.BUNNELBY] = {
@@ -4260,6 +4262,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.THROAT_CHOP,
       MoveId.STOMPING_TANTRUM,
       MoveId.NIGHT_SLASH,
+      MoveId.BRUTAL_SWING,
     ],
   };
   generationSixSpeciesData[SpeciesId.FURFROU] = {
@@ -4659,7 +4662,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       new SpeciesFormEvolution({
         speciesId: SpeciesId.MEOWSTIC,
         preFormKey: "",
-        evoFormKey: "",
+        evoFormKey: "male",
         level: 25,
         condition: {
           key: EvoCondKey.GENDER,
@@ -5116,7 +5119,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       [50, MoveId.SWORDS_DANCE],
       [56, MoveId.SACRED_SWORD],
     ],
-    tms: [MoveId.DUAL_CHOP],
+    tms: [MoveId.DUAL_CHOP, MoveId.ZEN_HEADBUTT],
   };
   generationSixSpeciesData[SpeciesId.AEGISLASH] = {
     species: new PokemonSpecies({
@@ -5244,7 +5247,14 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       [56, MoveId.SACRED_SWORD],
       [62, MoveId.HEAD_SMASH],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.SUNNY_DAY, MoveId.SHADOW_BALL, MoveId.AIR_SLASH, MoveId.GIGA_IMPACT],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.SUNNY_DAY,
+      MoveId.SHADOW_BALL,
+      MoveId.AIR_SLASH,
+      MoveId.GIGA_IMPACT,
+      MoveId.POLTERGEIST,
+    ],
   };
   generationSixSpeciesData[SpeciesId.SPRITZEE] = {
     species: new PokemonSpecies({
@@ -5422,6 +5432,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.OMINOUS_WIND,
       MoveId.PSYSHOCK,
+      MoveId.ALLURING_VOICE,
     ],
   };
   generationSixSpeciesData[SpeciesId.SWIRLIX] = {
@@ -5709,6 +5720,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
       MoveId.NIGHT_SLASH,
+      MoveId.ZEN_HEADBUTT,
     ],
   };
   generationSixSpeciesData[SpeciesId.MALAMAR] = {
@@ -5832,6 +5844,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.TRAILBLAZE,
       MoveId.PSYCHIC_NOISE,
+      MoveId.POISON_JAB,
     ],
   };
   generationSixSpeciesData[SpeciesId.BINACLE] = {
@@ -6654,6 +6667,8 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.EERIE_IMPULSE,
       MoveId.BRUTAL_SWING,
       MoveId.BREAKING_SWIPE,
+      MoveId.POUNCE,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationSixSpeciesData[SpeciesId.TYRUNT] = {
@@ -6780,6 +6795,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.METEOR_BEAM,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
+      MoveId.DRAGON_CHEER,
     ],
   };
   generationSixSpeciesData[SpeciesId.TYRANTRUM] = {
@@ -7014,7 +7030,15 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       [60, MoveId.BLIZZARD],
       [66, MoveId.HYPER_BEAM],
     ],
-    tms: [MoveId.THUNDER, MoveId.EARTHQUAKE, MoveId.PSYCHIC, MoveId.ICICLE_SPEAR, MoveId.GIGA_IMPACT],
+    tms: [
+      MoveId.THUNDER,
+      MoveId.EARTHQUAKE,
+      MoveId.PSYCHIC,
+      MoveId.ICICLE_SPEAR,
+      MoveId.GIGA_IMPACT,
+      MoveId.CHILLING_WATER,
+      MoveId.ICE_SPINNER,
+    ],
   };
   generationSixSpeciesData[SpeciesId.SYLVEON] = {
     species: new PokemonSpecies({
@@ -7081,7 +7105,6 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.DISARMING_VOICE,
       MoveId.DRAINING_KISS,
       MoveId.MISTY_TERRAIN,
-      MoveId.PLAY_ROUGH,
       MoveId.MYSTICAL_FIRE,
       MoveId.DAZZLING_GLEAM,
       MoveId.MISTY_EXPLOSION,
@@ -7289,6 +7312,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
       MoveId.UPPER_HAND,
+      MoveId.AIR_SLASH,
     ],
   };
   generationSixSpeciesData[SpeciesId.DEDENNE] = {
@@ -8100,7 +8124,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       canChangeForm: false,
       forms: [
         new PokemonForm({
-          formName: "Average Size",
+          formName: "Medium Variety",
           formKey: "",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
@@ -8124,7 +8148,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           isStarterSelectable: true,
         }),
         new PokemonForm({
-          formName: "Small Size",
+          formName: "Small Variety",
           formKey: "small",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
@@ -8144,11 +8168,11 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           baseFriendship: 50,
           baseExp: 67,
           genderDiffs: false,
-          formSpriteKey: "",
+          formSpriteKey: null,
           isStarterSelectable: true,
         }),
         new PokemonForm({
-          formName: "Large Size",
+          formName: "Large Variety",
           formKey: "large",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
@@ -8168,12 +8192,12 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           baseFriendship: 50,
           baseExp: 67,
           genderDiffs: false,
-          formSpriteKey: "",
+          formSpriteKey: null,
           isStarterSelectable: true,
         }),
         new PokemonForm({
-          formName: "Super Size",
-          formKey: "super",
+          formName: "Jumbo Variety",
+          formKey: "jumbo",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
           height: 0.8,
@@ -8192,7 +8216,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           baseFriendship: 50,
           baseExp: 67,
           genderDiffs: false,
-          formSpriteKey: "",
+          formSpriteKey: null,
           isStarterSelectable: true,
         }),
       ],
@@ -8328,7 +8352,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       canChangeForm: false,
       forms: [
         new PokemonForm({
-          formName: "Average Size",
+          formName: "Medium Variety",
           formKey: "",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
@@ -8352,7 +8376,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           isStarterSelectable: true,
         }),
         new PokemonForm({
-          formName: "Small Size",
+          formName: "Small Variety",
           formKey: "small",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
@@ -8372,11 +8396,11 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           baseFriendship: 50,
           baseExp: 173,
           genderDiffs: false,
-          formSpriteKey: "",
+          formSpriteKey: null,
           isStarterSelectable: true,
         }),
         new PokemonForm({
-          formName: "Large Size",
+          formName: "Large Variety",
           formKey: "large",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
@@ -8396,12 +8420,12 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           baseFriendship: 50,
           baseExp: 173,
           genderDiffs: false,
-          formSpriteKey: "",
+          formSpriteKey: null,
           isStarterSelectable: true,
         }),
         new PokemonForm({
-          formName: "Super Size",
-          formKey: "super",
+          formName: "Jumbo Variety",
+          formKey: "jumbo",
           type1: PokemonType.GHOST,
           type2: PokemonType.GRASS,
           height: 1.7,
@@ -8420,7 +8444,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
           baseFriendship: 50,
           baseExp: 173,
           genderDiffs: false,
-          formSpriteKey: "",
+          formSpriteKey: null,
           isStarterSelectable: true,
         }),
       ],

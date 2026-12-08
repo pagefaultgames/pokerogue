@@ -1,7 +1,8 @@
+import { atlasAsset, imageAsset, queueAssetRequest, seAsset, spritesheetAsset } from "#app/asset-requests";
 import { audioManager } from "#app/global-audio-manager";
-import { timedEventManager } from "#app/global-event-manager";
-import { coerceArray } from "#utils/array";
+import type { AssetRequest } from "#types/asset-set";
 import { getCachedUrl } from "#utils/fetch-utils";
+import Phaser from "phaser";
 
 export const legacyCompatibleImages: string[] = [];
 
@@ -30,52 +31,15 @@ export class SceneBase extends Phaser.Scene {
   }
 
   public loadImage(key: string, folder: string, filename = `${key}.png`): this {
-    const eventReplacment = timedEventManager.getEventImageReplacement(key);
-    if (eventReplacment) {
-      folder = "events";
-      filename = `${eventReplacment}.png`;
-    }
-    this.load.image(key, getCachedUrl(`images/${folder}/${filename}`));
-    if (folder.startsWith("ui")) {
-      folder = folder.replace("ui", "ui/legacy");
-      this.load.image(`${key}_legacy`, getCachedUrl(`images/${folder}/${filename}`));
-    }
-    return this;
+    return this.queueAssets(imageAsset(key, folder, filename));
   }
 
   public loadSpritesheet(key: string, folder: string, size: number, filename = `${key}.png`): this {
-    this.load.spritesheet(key, getCachedUrl(`images/${folder}/${filename}`), {
-      frameWidth: size,
-      frameHeight: size,
-    });
-    if (folder.startsWith("ui")) {
-      folder = folder.replace("ui", "ui/legacy");
-      this.load.spritesheet(`${key}_legacy`, getCachedUrl(`images/${folder}/${filename}`), {
-        frameWidth: size,
-        frameHeight: size,
-      });
-    }
-    return this;
+    return this.queueAssets(spritesheetAsset(key, folder, size, filename));
   }
 
   public loadAtlas(key: string, folder: string, filenameRoot = key): this {
-    if (folder) {
-      folder += "/";
-    }
-    this.load.atlas(
-      key,
-      getCachedUrl(`images/${folder}${filenameRoot}.png`),
-      getCachedUrl(`images/${folder}${filenameRoot}.json`),
-    );
-    if (folder.startsWith("ui")) {
-      folder = folder.replace("ui", "ui/legacy");
-      this.load.atlas(
-        `${key}_legacy`,
-        getCachedUrl(`images/${folder}${filenameRoot}.png`),
-        getCachedUrl(`images/${folder}${filenameRoot}.json`),
-      );
-    }
-    return this;
+    return this.queueAssets(atlasAsset(key, folder, filenameRoot));
   }
 
   public loadSe(key: string, folder = "se", filenames: string | string[] = `${key}.wav`): this {
@@ -83,35 +47,78 @@ export class SceneBase extends Phaser.Scene {
       return this;
     }
 
-    folder += "/";
+    return this.queueAssets(seAsset(key, folder, filenames));
+  }
 
-    filenames = coerceArray(filenames);
-    for (const f of filenames as string[]) {
-      // TODO: Use actual path joining logic
-      this.load.audio(folder + key, getCachedUrl(`audio/${folder}${f}`));
+  /**
+   * Queue the given requests on this scene's loader, without tracking them.
+   * Assets loaded this way are never unloaded; use the asset manager for anything that should be.
+   * @param requests - The requests to queue
+   */
+  protected queueAssets(requests: readonly AssetRequest[]): this {
+    for (const request of requests) {
+      queueAssetRequest(this.load, request);
     }
     return this;
   }
 
   public async loadBgm(key: string): Promise<void> {
-    if (!audioManager.isAudioEnabled || this.cache.audio.exists(key)) {
-      return;
+    const { promise, resolve, reject } = Promise.withResolvers<void>();
+
+    const completeEvent = `filecomplete-audio-${key}`;
+
+    const onComplete = () => {
+      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+      resolve();
+    };
+
+    const onError = (file: Phaser.Loader.File) => {
+      if (file.key === key) {
+        this.load.off(completeEvent, onComplete);
+        this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+        reject(new Error(`Failed to load BGM: ${key}`));
+      }
+    };
+
+    this.load.once(completeEvent, onComplete);
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+    this.load.start();
+
+    return await promise;
+  }
+
+  /**
+   * Load a BGM file as compressed bytes for streaming.
+   * This allows the game to either decode on demand, or
+   * fallback to normal loading if streaming is not supported on the device.
+   * @param key - The name of the audio file as it appears in the `audio/bgm` directory (without the file extension)
+   * @param extension - (Default `"mp3"`) File extension to load
+   * @returns A promise that resolves to the loaded ArrayBuffer of the BGM file
+   */
+  public async loadBgmBytes(key: string, extension = "mp3"): Promise<ArrayBuffer> {
+    const cached: ArrayBuffer | undefined = this.cache.binary.get(key);
+    if (cached != null) {
+      return cached;
     }
 
-    this.load.audio(key, getCachedUrl(`audio/bgm/${key}.mp3`));
-    await new Promise<void>((resolve, reject) => {
-      const onError = (file: Phaser.Loader.File) => {
-        if (file.key === key) {
-          this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-          reject(new Error(`Failed to load BGM: ${key}`));
-        }
-      };
-      this.load.once(`filecomplete-audio-${key}`, () => {
+    this.load.binary(key, getCachedUrl(`audio/bgm/${key}.${extension}`));
+    const { promise, resolve, reject } = Promise.withResolvers<ArrayBuffer>();
+
+    const completeEvent = `filecomplete-binary-${key}`;
+    const onComplete = (_key: string, _type: string, data: ArrayBuffer) => {
+      this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+      resolve(data);
+    };
+    const onError = (file: Phaser.Loader.File) => {
+      if (file.key === key) {
+        this.load.off(completeEvent, onComplete);
         this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-        resolve();
-      });
-      this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
-      this.load.start();
-    });
+        reject(new Error(`Failed to load BGM bytes: ${key}`));
+      }
+    };
+    this.load.once(completeEvent, onComplete);
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+    this.load.start();
+    return await promise;
   }
 }

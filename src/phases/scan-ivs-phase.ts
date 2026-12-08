@@ -9,6 +9,7 @@ import { PokemonPhase } from "#phases/pokemon-phase";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import { getTextColor } from "#ui/text";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export class ScanIvsPhase extends PokemonPhase {
   public readonly phaseName = "ScanIvsPhase";
@@ -50,26 +51,24 @@ export class ScanIvsPhase extends PokemonPhase {
       return;
     }
 
-    ui.showText(
-      i18next.t("battle:ivScannerUseQuestion", { pokemonName: getPokemonNameWithAffix(pokemon) }),
-      null,
-      () => {
-        const options: ConfirmModeConfig = {
-          yesHandler: () => {
-            ui.setMode(UiMode.MESSAGE);
-            ui.clearText();
-            ui.getMessageHandler()
-              .promptIvs(pokemon.id, pokemon.ivs)
-              .then(() => this.end());
-          },
-          noHandler: () => {
-            ui.setMode(UiMode.MESSAGE);
-            ui.clearText();
-            this.end();
-          },
-        };
-        ui.setMode(UiMode.CONFIRM, options);
+    const options: ConfirmModeConfig = {
+      yesHandler: () => {
+        ui.setMode(UiMode.MESSAGE);
+        ui.clearText();
+        ui.getMessageHandler()
+          .promptIvs(pokemon.id, pokemon.ivs)
+          .then(() => this.end());
       },
+      noHandler: () => {
+        ui.setMode(UiMode.MESSAGE);
+        ui.clearText();
+        this.end();
+      },
+    };
+
+    ui.showText(
+      i18next.t("battle:ivScannerUseQuestion", { pokemonName: getPokemonNameWithAffix(pokemon) }), //
+      { callback: () => ui.setMode(UiMode.CONFIRM, options) },
     );
   }
 }

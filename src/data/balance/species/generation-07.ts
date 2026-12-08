@@ -6901,6 +6901,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.SCALE_SHOT,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
+      MoveId.DRAGON_CHEER,
     ],
   };
   generationSevenSpeciesData[SpeciesId.DHELMISE] = {
@@ -12237,6 +12238,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.LOW_SWEEP,
       MoveId.BRUTAL_SWING,
       MoveId.UPPER_HAND,
+      MoveId.SKITTER_SMACK,
     ],
   };
   //#endregion Regional Variants

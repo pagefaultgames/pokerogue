@@ -47,6 +47,7 @@ import { hslToHex } from "#utils/color-utils";
 import { BooleanHolder, NumberHolder, randSeedFloat, toDmgValue } from "#utils/common";
 import { getModifierType } from "#utils/modifier-utils";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export type ModifierPredicate = (modifier: Modifier) => boolean;
 
@@ -2953,7 +2954,7 @@ export class MoneyInterestModifier extends PersistentModifier {
       moneyAmount: formattedMoneyAmount,
       typeName: this.type.name,
     });
-    globalScene.phaseManager.queueMessage(message, undefined, true);
+    globalScene.phaseManager.queueMessage(message, { prompt: true });
 
     return true;
   }
