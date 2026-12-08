@@ -16,6 +16,7 @@ import type { PersistentModifier } from "#modifiers/modifier";
 import type { TrainerConfig } from "#trainers/trainer-config";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
+import type { AssetRef } from "#types/asset-set";
 import { randSeedInt, randSeedItem } from "#utils/common";
 import { getRandomLocaleEntry } from "#utils/i18n";
 import { toCamelCase } from "#utils/strings";
@@ -160,11 +161,15 @@ export class Trainer extends Phaser.GameObjects.Container {
     let name = this.config.getTitle(trainerSlot, this.variant);
 
     // Determine the title to include based on the configuration and includeTitle flag.
-    let title = includeTitle && this.config.title ? this.config.title : null;
+    const baseTitle =
+      this.variant === TrainerVariant.FEMALE && this.config.titleFemale ? this.config.titleFemale : this.config.title;
+    let title = includeTitle && baseTitle ? baseTitle : null;
     const evilTeamTitles = ["grunt"];
     if (this.name === "" && evilTeamTitles.some(t => name.toLocaleLowerCase().includes(t))) {
       // This is a evil team grunt so we localize it by only using the "name" as the title
-      title = i18next.t(`trainerClasses:${toCamelCase(name)}`);
+      const trainerClass =
+        this.variant === TrainerVariant.DOUBLE ? this.config.getTitle(TrainerSlot.NONE, this.variant) : name;
+      title = i18next.t(`trainerClasses:${toCamelCase(trainerClass)}`);
       console.log("Localized grunt name: " + title);
       // Since grunts are not named we can just return the title
       return title;
@@ -499,6 +504,12 @@ export class Trainer extends Phaser.GameObjects.Container {
 
     console.log(ret.getName());
 
+    const specialtyType = this.config.specialtyType;
+    // Retry if a species that loses the specialty type on evolution is generated after it would evolve
+    if (this.config.hasSpecialtyType() && baseSpecies.isOfType(specialtyType) && !ret.isOfType(specialtyType)) {
+      retry = true;
+    }
+
     // Retry if an evolved mon was rolled but it wouldn't be evolved at this point
     if (speciesDataRegistry.getPrevolutionChain(baseSpecies.speciesId).includes(ret.speciesId)) {
       retry = true;
@@ -651,6 +662,13 @@ export class Trainer extends Phaser.GameObjects.Container {
 
   loadAssets(): Promise<void> {
     return this.config.loadAssets(this.variant);
+  }
+
+  /**
+   * @returns The assets this trainer needs; the ones {@linkcode loadAssets} loads
+   */
+  getRequiredAssets(): AssetRef[] {
+    return this.config.getAssetRequests(this.variant);
   }
 
   initSprite(): void {
