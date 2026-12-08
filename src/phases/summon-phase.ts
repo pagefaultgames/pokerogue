@@ -24,10 +24,22 @@ export class SummonPhase extends PartyMemberPokemonPhase {
     this.loaded = loaded;
   }
 
-  start() {
+  public override async start(): Promise<void> {
     super.start();
 
-    void this.preSummon();
+    await this.preSummon();
+  }
+
+  /**
+   * Apply effects that need to happen before the pokemon is visibly sent out, like
+   * silent form changes and {@linkcode PreSummonAbAttr}s.
+   * @param pokemon - The Pokemon about to be sent out
+   * @remarks
+   * Subclasses that override {@linkcode preSummon} need to call this.
+   */
+  protected async applyPreSummonEffects(pokemon: Pokemon): Promise<void> {
+    await globalScene.triggerSilentFormChange(pokemon, SpeciesFormChangePreSummonTrigger);
+    applyAbAttrs("PreSummonAbAttr", { pokemon });
   }
 
   /**
@@ -71,8 +83,7 @@ export class SummonPhase extends PartyMemberPokemonPhase {
     }
 
     const summonMember = this.getPokemon();
-    await globalScene.triggerSilentFormChange(summonMember, SpeciesFormChangePreSummonTrigger);
-    applyAbAttrs("PreSummonAbAttr", { pokemon: summonMember });
+    await this.applyPreSummonEffects(summonMember);
 
     if (this.player) {
       globalScene.ui.showText(

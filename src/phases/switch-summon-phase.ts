@@ -4,7 +4,7 @@ import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { SubstituteTag } from "#data/battler-tags";
 import { allMoves } from "#data/data-lists";
-import { SpeciesFormChangeActiveTrigger, SpeciesFormChangePreSummonTrigger } from "#data/form-change-triggers";
+import { SpeciesFormChangeActiveTrigger } from "#data/form-change-triggers";
 import { getPokeballTintColor } from "#data/pokeball";
 import { ArenaTagSide } from "#enums/arena-tag-side";
 import { Command } from "#enums/command";
@@ -14,6 +14,7 @@ import type { Pokemon } from "#field/pokemon";
 import { SwitchEffectTransferModifier } from "#modifiers/modifier";
 import { SummonPhase } from "#phases/summon-phase";
 import type { MoveAttrString } from "#types/move-types";
+import { playTween } from "#utils/anim-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import i18next from "i18next";
 
@@ -47,10 +48,6 @@ export class SwitchSummonPhase extends SummonPhase {
     this.doReturn = doReturn;
   }
 
-  start(): void {
-    super.start();
-  }
-
   async preSummon(): Promise<void> {
     if (!this.player) {
       if (this.slotIndex === -1) {
@@ -74,7 +71,8 @@ export class SwitchSummonPhase extends SummonPhase {
         await this.switchAndSummon();
         return;
       }
-      globalScene.time.delayedCall(750, () => void this.switchAndSummon());
+      await new Promise<void>(resolve => globalScene.time.delayedCall(750, resolve));
+      await this.switchAndSummon();
       return;
     }
 
@@ -111,16 +109,15 @@ export class SwitchSummonPhase extends SummonPhase {
     audioManager.playSound("se/pb_rel");
     pokemon.hideInfo();
     pokemon.tint(getPokeballTintColor(pokemon.getPokeball(true)), 1, 250, "Sine.easeIn");
-    globalScene.tweens.add({
+    await playTween({
       targets: pokemon,
       duration: 250,
       ease: "Sine.easeIn",
       scale: 0.5,
-      onComplete: () => {
-        globalScene.time.delayedCall(750, () => void this.switchAndSummon());
-        pokemon.leaveField(this.switchType === SwitchType.SWITCH, false);
-      },
     });
+    pokemon.leaveField(this.switchType === SwitchType.SWITCH, false);
+    await new Promise<void>(resolve => globalScene.time.delayedCall(750, resolve));
+    await this.switchAndSummon();
   }
 
   async switchAndSummon(): Promise<void> {
@@ -146,9 +143,9 @@ export class SwitchSummonPhase extends SummonPhase {
       this.lastPokemon.leaveField(this.switchType === SwitchType.SWITCH);
     }
 
-    await globalScene.triggerSilentFormChange(switchedInPokemon, SpeciesFormChangePreSummonTrigger);
-
-    applyAbAttrs("PreSummonAbAttr", { pokemon: switchedInPokemon });
+    if (switchedInPokemon) {
+      await this.applyPreSummonEffects(switchedInPokemon);
+    }
     applyAbAttrs("PreSwitchOutAbAttr", { pokemon: this.lastPokemon });
     if (!switchedInPokemon) {
       this.end();
