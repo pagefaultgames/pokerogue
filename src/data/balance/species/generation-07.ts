@@ -12122,7 +12122,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
         preFormKey: "ash",
         evoFormKey: "battle-bond",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
     ],

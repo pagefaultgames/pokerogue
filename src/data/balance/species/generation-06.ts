@@ -9350,7 +9350,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
         preFormKey: "complete",
         evoFormKey: "50-pc",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
       new SpeciesFormChange({
@@ -9366,7 +9366,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
         preFormKey: "10-complete",
         evoFormKey: "10-pc",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
       new SpeciesFormChange({
