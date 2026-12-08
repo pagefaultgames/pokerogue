@@ -5218,7 +5218,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
         preFormKey: "blade",
         evoFormKey: "shield",
         trigger: new SpeciesFormChangeActiveTrigger(false),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
     ],
