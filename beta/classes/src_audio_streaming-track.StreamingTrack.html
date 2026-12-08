@@ -22,7 +22,7 @@ instead of decoding the whole file up front.</p>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">StreamingTrack</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L53">src/audio/streaming-track.ts:53</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L53">src/audio/streaming-track.ts:53</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -102,7 +102,7 @@ instead of decoding the whole file up front.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">StreamingTrack</a></h4><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.EventEmitter.html">EventEmitter</a>.<a href="src_audio_audio-manager.EventEmitter.html#constructor">constructor</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L101">src/audio/streaming-track.ts:101</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L101">src/audio/streaming-track.ts:101</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -112,7 +112,7 @@ instead of decoding the whole file up front.</p>
 <div class="tsd-comment tsd-typography"><p>Intended to be the same as Phaser's audio context.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L55">src/audio/streaming-track.ts:55</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L55">src/audio/streaming-track.ts:55</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="generation"><code class="tsd-tag">Private</code><span>generation</span><a href="#generation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">generation</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol"> = 0</span></div>
@@ -126,61 +126,61 @@ This is necessary as an <code>async</code> loop can't be cancelled from outside.
 Without this, a loop from before a seek or restart would keep scheduling audio alongside the new one.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L75">src/audio/streaming-track.ts:75</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L75">src/audio/streaming-track.ts:75</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="nodes"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>nodes</span><a href="#nodes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">nodes</span><span class="tsd-signature-symbol">:</span> <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Set" class="tsd-signature-type external" target="_blank">Set</a><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/src_audio_audio-manager.AudioBufferSourceNode.html" class="tsd-signature-type tsd-kind-interface">AudioBufferSourceNode</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol"> = ...</span></div>
 <div class="tsd-comment tsd-typography"><p>Set of decoded buffers that are scheduled or playing.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L59">src/audio/streaming-track.ts:59</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L59">src/audio/streaming-track.ts:59</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="options"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>options</span><a href="#options" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">options</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/src_audio_streaming-track.StreamingTrackOptions.html" class="tsd-signature-type tsd-kind-interface">StreamingTrackOptions</a></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L62">src/audio/streaming-track.ts:62</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L62">src/audio/streaming-track.ts:62</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="output"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>output</span><a href="#output" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">output</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/src_audio_audio-manager.GainNode.html" class="tsd-signature-type tsd-kind-interface">GainNode</a></div>
 <div class="tsd-comment tsd-typography"><p>This track's volume control, between its buffers and Phaser's master output.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L57">src/audio/streaming-track.ts:57</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L57">src/audio/streaming-track.ts:57</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="passes"><code class="tsd-tag">Private</code><span>passes</span><a href="#passes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">passes</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/src_audio_streaming-track.Pass.html" class="tsd-signature-type tsd-kind-interface">Pass</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol"> = []</span></div>
 <div class="tsd-comment tsd-typography"><p>The most recent passes through the track, oldest first, used to work out the current position.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L65">src/audio/streaming-track.ts:65</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L65">src/audio/streaming-track.ts:65</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="paused"><code class="tsd-tag">Private</code><span>paused</span><a href="#paused" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">paused</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></div>
 <div class="tsd-comment tsd-typography"><p>Whether playback was paused and can be resumed from <a href="#pausedat" class="tsd-kind-property"><code>pausedAt</code></a>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L79">src/audio/streaming-track.ts:79</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L79">src/audio/streaming-track.ts:79</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="pausedat"><code class="tsd-tag">Private</code><span>paused<wbr/>At</span><a href="#pausedat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">pausedAt</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol"> = 0</span></div>
 <div class="tsd-comment tsd-typography"><p>Track position to resume from, in seconds; the position when paused, or <code>0</code> once stopped or finished.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L81">src/audio/streaming-track.ts:81</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L81">src/audio/streaming-track.ts:81</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="playing"><code class="tsd-tag">Private</code><span>playing</span><a href="#playing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">playing</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol"> = false</span></div>
 <div class="tsd-comment tsd-typography"><p>Whether audio is currently scheduled or playing; <code>false</code> while paused, stopped or finished.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L77">src/audio/streaming-track.ts:77</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L77">src/audio/streaming-track.ts:77</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="sink"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>sink</span><a href="#sink" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">sink</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_streaming-track.AudioBufferSink.html" class="tsd-signature-type tsd-kind-class">AudioBufferSink</a></div>
 <div class="tsd-comment tsd-typography"><p>Mediabunny's decoder for the track</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L61">src/audio/streaming-track.ts:61</a></li></ul></aside></section></section></details>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L61">src/audio/streaming-track.ts:61</a></li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Accessors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="accessors-1">Accessors<a href="#accessors-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -192,7 +192,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 <div class="tsd-description">
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L117">src/audio/streaming-track.ts:117</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L117">src/audio/streaming-track.ts:117</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="isplaying"><span>is<wbr/>Playing</span><a href="#isplaying" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -201,7 +201,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 <div class="tsd-description">
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L113">src/audio/streaming-track.ts:113</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L113">src/audio/streaming-track.ts:113</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="seek"><span>seek</span><a href="#seek" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -212,7 +212,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L122">src/audio/streaming-track.ts:122</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L122">src/audio/streaming-track.ts:122</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -252,7 +252,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.EventEmitter.html">EventEmitter</a>.<a href="src_audio_audio-manager.EventEmitter.html#destroy">destroy</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L181">src/audio/streaming-track.ts:181</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L181">src/audio/streaming-track.ts:181</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="emit"><span>emit</span><a href="#emit" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -307,7 +307,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L171">src/audio/streaming-track.ts:171</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L171">src/audio/streaming-track.ts:171</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="finish"><code class="tsd-tag">Private</code><span>finish</span><a href="#finish" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -318,7 +318,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L344">src/audio/streaming-track.ts:344</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L344">src/audio/streaming-track.ts:344</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="halt"><code class="tsd-tag">Private</code><span>halt</span><a href="#halt" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -329,7 +329,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L204">src/audio/streaming-track.ts:204</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L204">src/audio/streaming-track.ts:204</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="iscurrent"><code class="tsd-tag">Private</code><span>is<wbr/>Current</span><a href="#iscurrent" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -345,7 +345,7 @@ Without this, a loop from before a seek or restart would keep scheduling audio a
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4><p>Whether <code>gen</code> still refers to the active playback, i.e. it hasn't been stopped or restarted since</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L339">src/audio/streaming-track.ts:339</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L339">src/audio/streaming-track.ts:339</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="listenercount"><span>listener<wbr/>Count</span><a href="#listenercount" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -471,7 +471,7 @@ the first time the event is emitted, so it will never be called more than once.<
 <div class="tsd-description">
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L130">src/audio/streaming-track.ts:130</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L130">src/audio/streaming-track.ts:130</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="play"><span>play</span><a href="#play" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -484,7 +484,7 @@ the first time the event is emitted, so it will never be called more than once.<
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">config</span>: <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">seek</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L126">src/audio/streaming-track.ts:126</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L126">src/audio/streaming-track.ts:126</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="position"><code class="tsd-tag">Private</code><span>position</span><a href="#position" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -496,7 +496,7 @@ the first time the event is emitted, so it will never be called more than once.<
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The position in seconds within the pass now playing, or <code>0</code> if nothing has been scheduled yet</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L219">src/audio/streaming-track.ts:219</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L219">src/audio/streaming-track.ts:219</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="pump"><code class="tsd-tag">Private</code><span>pump</span><a href="#pump" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -517,7 +517,7 @@ until it finishes naturally or playback is cancelled.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="tsd-signature-type external" target="_blank">Promise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L236">src/audio/streaming-track.ts:236</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L236">src/audio/streaming-track.ts:236</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="recordpass"><code class="tsd-tag">Private</code><span>record<wbr/>Pass</span><a href="#recordpass" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -538,7 +538,7 @@ until it finishes naturally or playback is cancelled.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The context time corresponding to track time 0 in this pass</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L304">src/audio/streaming-track.ts:304</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L304">src/audio/streaming-track.ts:304</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="removealllisteners"><span>remove<wbr/>All<wbr/>Listeners</span><a href="#removealllisteners" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -594,7 +594,7 @@ until it finishes naturally or playback is cancelled.</p>
 <div class="tsd-description">
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L139">src/audio/streaming-track.ts:139</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L139">src/audio/streaming-track.ts:139</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="schedule"><code class="tsd-tag">Private</code><span>schedule</span><a href="#schedule" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -617,7 +617,7 @@ until it finishes naturally or playback is cancelled.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L356">src/audio/streaming-track.ts:356</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L356">src/audio/streaming-track.ts:356</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="schedulepass"><code class="tsd-tag">Private</code><span>schedule<wbr/>Pass</span><a href="#schedulepass" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -641,7 +641,7 @@ until it finishes naturally or playback is cancelled.</p>
 <h4 class="tsd-returns-title">Returns <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="tsd-signature-type external" target="_blank">Promise</a><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">&gt;</span></h4><p>The context time at which the pass ends, or <code>null</code> if playback was cancelled</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L269">src/audio/streaming-track.ts:269</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L269">src/audio/streaming-track.ts:269</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="setvolume"><span>set<wbr/>Volume</span><a href="#setvolume" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -659,7 +659,7 @@ until it finishes naturally or playback is cancelled.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p><code>this</code></p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L159">src/audio/streaming-track.ts:159</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L159">src/audio/streaming-track.ts:159</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="shutdown"><span>shutdown</span><a href="#shutdown" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -690,7 +690,7 @@ bindings are cleared and no stale references remain.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L191">src/audio/streaming-track.ts:191</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L191">src/audio/streaming-track.ts:191</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="stop"><span>stop</span><a href="#stop" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -699,7 +699,7 @@ bindings are cleared and no stale references remain.</p>
 <div class="tsd-description">
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L145">src/audio/streaming-track.ts:145</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L145">src/audio/streaming-track.ts:145</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="waitforcontexttime"><code class="tsd-tag">Private</code><span>wait<wbr/>For<wbr/>Context<wbr/>Time</span><a href="#waitforcontexttime" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -724,7 +724,7 @@ bindings are cleared and no stale references remain.</p>
 <h4 class="tsd-anchor-link" id="remarks-1">Remarks<a href="#remarks-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>This keeps waiting while the audio context is suspended, since its clock stops advancing.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L323">src/audio/streaming-track.ts:323</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L323">src/audio/streaming-track.ts:323</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="create"><code class="tsd-tag">Static</code><span>create</span><a href="#create" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -748,7 +748,7 @@ bindings are cleared and no stale references remain.</p>
 <h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the file can't be demuxed or decoded on this device</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/b090a6a279aed0953f0e0f500a1dd53aee9f0e24/src/audio/streaming-track.ts#L89">src/audio/streaming-track.ts:89</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/pagefaultgames/pokerogue/blob/c499aebc766101549ade7cb9e006acdd67f5b8c5/src/audio/streaming-track.ts#L89">src/audio/streaming-track.ts:89</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
