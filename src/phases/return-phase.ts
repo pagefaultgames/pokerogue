@@ -9,7 +9,7 @@ export class ReturnPhase extends SwitchSummonPhase {
     super(SwitchType.SWITCH, fieldIndex, -1, true);
   }
 
-  async switchAndSummon(): Promise<void> {
+  protected async switchAndSummon(): Promise<void> {
     this.end();
   }
 

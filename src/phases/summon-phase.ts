@@ -45,7 +45,7 @@ export class SummonPhase extends PartyMemberPokemonPhase {
   /**
    * Sends out a Pokemon before the battle begins and shows the appropriate messages
    */
-  async preSummon(): Promise<void> {
+  protected async preSummon(): Promise<void> {
     const partyMember = this.getPokemon();
     // If the Pokemon about to be sent out is fainted, illegal under a challenge, or no longer in the party for some reason, switch to the first non-fainted legal Pokemon
     if (!partyMember.isAllowedInBattle() || (this.player && !this.getParty().some(p => p.id === partyMember.id))) {

@@ -48,7 +48,7 @@ export class SwitchSummonPhase extends SummonPhase {
     this.doReturn = doReturn;
   }
 
-  async preSummon(): Promise<void> {
+  protected async preSummon(): Promise<void> {
     if (!this.player) {
       if (this.slotIndex === -1) {
         //@ts-expect-error
@@ -120,7 +120,7 @@ export class SwitchSummonPhase extends SummonPhase {
     await this.switchAndSummon();
   }
 
-  async switchAndSummon(): Promise<void> {
+  protected async switchAndSummon(): Promise<void> {
     const party = this.player ? this.getParty() : globalScene.getEnemyParty();
     const switchedInPokemon: Pokemon | undefined = party[this.slotIndex];
     this.lastPokemon = this.getPokemon();
