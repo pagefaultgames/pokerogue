@@ -496,6 +496,7 @@ export abstract class Move implements Localizable {
     const bypassed = new BooleanHolder(false);
     // TODO: Allow this to be simulated
     applyAbAttrs("InfiltratorAbAttr", { pokemon: user, bypassed });
+    applyAbAttrs("BypassSubstituteAbAttr", { pokemon: user, bypassed });
 
     return !bypassed.value && !this.hasFlag(MoveFlags.SOUND_BASED) && !this.hasFlag(MoveFlags.IGNORE_SUBSTITUTE);
   }
@@ -1880,7 +1881,7 @@ export class PreMoveMessageAttr extends MoveAttr {
 
     // TODO: Consider changing if/when MoveAttr `apply` return values become significant
     if (message) {
-      globalScene.phaseManager.queueMessage(message, 500);
+      globalScene.phaseManager.queueMessage(message, { callbackDelay: 500 });
       return true;
     }
     return false;
@@ -2203,7 +2204,7 @@ export class MessageAttr extends MoveEffectAttr {
 
     // TODO: Consider changing if/when MoveAttr `apply` return values become significant
     if (message) {
-      globalScene.phaseManager.queueMessage(message, 500);
+      globalScene.phaseManager.queueMessage(message, { callbackDelay: 500 });
       return true;
     }
     return false;
@@ -5238,6 +5239,9 @@ export class LastMoveDoublePowerAttr extends VariablePowerAttr {
   apply(_user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
     const power = args[0] as NumberHolder;
     for (const p of globalScene.phaseManager.dynamicQueueManager.getLastTurnOrder().slice(0, -1).reverse()) {
+      if (!p.isOnField()) {
+        break;
+      }
       const [lastMove] = p.getLastXMoves(1);
       if (lastMove.result !== MoveResult.FAIL) {
         if (lastMove.result === MoveResult.SUCCESS && lastMove.move === this.move) {
@@ -7178,8 +7182,7 @@ export class RevivalBlessingAttr extends MoveEffectAttr {
       }
       globalScene.phaseManager.queueMessage(
         i18next.t("moveTriggers:revivalBlessing", { pokemonName: getPokemonNameWithAffix(pokemon) }),
-        0,
-        true,
+        { callbackDelay: 0, prompt: true },
       );
       const allyPokemon = user.getAlly();
       if (
@@ -7326,9 +7329,7 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
         switchOutTarget.leaveField(false);
         globalScene.phaseManager.queueMessage(
           i18next.t("moveTriggers:fled", { pokemonName: getPokemonNameWithAffix(switchOutTarget) }),
-          null,
-          true,
-          500,
+          { prompt: true, promptDelay: 500 },
         );
 
         // in double battles redirect potential moves off fled pokemon
@@ -9710,7 +9711,7 @@ export function initMoves() {
     new StatusMove(MoveId.MIMIC, PokemonType.NORMAL, -1, 10, -1, 0, 1) //
       .attr(MovesetCopyMoveAttr)
       .ignoresSubstitute(),
-    new StatusMove(MoveId.SCREECH, PokemonType.NORMAL, 85, 40, -1, 0, 1) //
+    new StatusMove(MoveId.SCREECH, PokemonType.NORMAL, 100, 40, -1, 0, 1) //
       .attr(StatStageChangeAttr, [Stat.DEF], -2)
       .soundBased()
       .reflectable(),
@@ -9872,7 +9873,7 @@ export function initMoves() {
     new SelfStatusMove(MoveId.REST, PokemonType.PSYCHIC, -1, 5, -1, 0, 1) //
       .attr(RestAttr, 3)
       .healingMove(),
-    new AttackMove(MoveId.ROCK_SLIDE, PokemonType.ROCK, MoveCategory.PHYSICAL, 75, 90, 10, 30, 0, 1)
+    new AttackMove(MoveId.ROCK_SLIDE, PokemonType.ROCK, MoveCategory.PHYSICAL, 75, 95, 10, 20, 0, 1)
       .attr(FlinchAttr)
       .makesContact(false)
       .target(MoveTarget.ALL_NEAR_ENEMIES),
@@ -10070,7 +10071,7 @@ export function initMoves() {
     new AttackMove(MoveId.FURY_CUTTER, PokemonType.BUG, MoveCategory.PHYSICAL, 40, 95, 20, -1, 0, 2)
       .attr(ConsecutiveUseDoublePowerAttr, 3, true)
       .slicingMove(),
-    new AttackMove(MoveId.STEEL_WING, PokemonType.STEEL, MoveCategory.PHYSICAL, 70, 90, 25, 10, 0, 2) //
+    new AttackMove(MoveId.STEEL_WING, PokemonType.STEEL, MoveCategory.PHYSICAL, 70, 100, 25, 10, 0, 2) //
       .attr(StatStageChangeAttr, [Stat.DEF], 1, true),
     new StatusMove(MoveId.MEAN_LOOK, PokemonType.NORMAL, -1, 5, -1, 0, 2)
       .condition(failIfGhostTypeCondition)
@@ -10481,7 +10482,7 @@ export function initMoves() {
     new AttackMove(MoveId.SILVER_WIND, PokemonType.BUG, MoveCategory.SPECIAL, 60, 100, 5, 10, 0, 3)
       .attr(StatStageChangeAttr, [Stat.ATK, Stat.DEF, Stat.SPATK, Stat.SPDEF, Stat.SPD], 1, true)
       .windMove(),
-    new StatusMove(MoveId.METAL_SOUND, PokemonType.STEEL, 85, 40, -1, 0, 3)
+    new StatusMove(MoveId.METAL_SOUND, PokemonType.STEEL, 100, 40, -1, 0, 3)
       .attr(StatStageChangeAttr, [Stat.SPDEF], -2)
       .soundBased()
       .reflectable(),
@@ -10872,8 +10873,10 @@ export function initMoves() {
       .attr(HighCritAttr)
       .makesContact(false),
     new StatusMove(MoveId.CAPTIVATE, PokemonType.NORMAL, 100, 20, -1, 0, 4)
-      .attr(StatStageChangeAttr, [Stat.SPATK], -2)
-      .condition((user, target, _move) => target.isOppositeGender(user))
+      .attr(StatStageChangeAttr, [Stat.SPATK], -2, false, {
+        condition: (user, target, _move) => target.isOppositeGender(user),
+      })
+      .condition((user, _target, _move) => user.getOpponents().some(opp => opp.isOppositeGender(user)))
       .target(MoveTarget.ALL_NEAR_ENEMIES)
       .reflectable(),
     new StatusMove(MoveId.STEALTH_ROCK, PokemonType.ROCK, -1, 20, -1, 0, 4)
@@ -11176,7 +11179,7 @@ export function initMoves() {
       )
       .makesContact(false)
       .target(MoveTarget.ALL_NEAR_OTHERS),
-    new AttackMove(MoveId.FROST_BREATH, PokemonType.ICE, MoveCategory.SPECIAL, 60, 90, 10, -1, 0, 5) //
+    new AttackMove(MoveId.FROST_BREATH, PokemonType.ICE, MoveCategory.SPECIAL, 60, 100, 10, -1, 0, 5) //
       .attr(CritOnlyAttr),
     new AttackMove(MoveId.DRAGON_TAIL, PokemonType.DRAGON, MoveCategory.PHYSICAL, 60, 90, 10, -1, -6, 5)
       .attr(ForceSwitchOutAttr, false, SwitchType.FORCE_SWITCH)

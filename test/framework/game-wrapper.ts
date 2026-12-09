@@ -1,4 +1,5 @@
 import { BattleScene } from "#app/battle-scene";
+import { initGlobalAssetManager } from "#app/global-asset-manager";
 import { timedEventManager } from "#app/global-event-manager";
 import { FieldSpriteBatchHandler, FieldSpriteSubmitter } from "#app/render-nodes/field-sprite";
 import { SpriteBatchHandler, SpriteSubmitter } from "#app/render-nodes/sprite";
@@ -35,9 +36,10 @@ export class GameWrapper {
       vi.spyOn(appConstants, "bypassLogin", "get").mockReturnValue(true);
     }
     this.game = phaserGame;
+    initGlobalAssetManager(phaserGame);
     // TODO: Move these mocks elsewhere
     MoveAnim.prototype.getAnim = () => ({ frames: {} }) as any;
-    Pokemon.prototype.updateFusionPalette = () => null;
+    Pokemon.prototype["updateFusionPalette"] = () => null;
     Pokemon.prototype.cry = () => null;
     Pokemon.prototype.faintCry = cb => {
       if (cb) {
@@ -144,10 +146,10 @@ export class GameWrapper {
       // @ts-expect-error
       chain: data => {
         // TODO: our mock of `chain` should have the same signature as the real one, which returns the chain
-        // @ts-expect-error
-        data?.tweens?.forEach(tween => tween.onComplete?.());
-        // @ts-expect-error
-        data.onComplete?.();
+        // @ts-expect-error: missing params for `onComplete`
+        (data as Phaser.Types.Tweens.TweenChainBuilderConfig)?.tweens?.forEach(tween => tween.onComplete?.());
+        // @ts-expect-error: missing params for `onComplete`
+        (data as Phaser.Types.Tweens.TweenChainBuilderConfig).onComplete?.();
       },
       // @ts-expect-error
       addCounter: data => {

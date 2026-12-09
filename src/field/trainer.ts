@@ -16,6 +16,7 @@ import type { PersistentModifier } from "#modifiers/modifier";
 import type { TrainerConfig } from "#trainers/trainer-config";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
+import type { AssetRef } from "#types/asset-set";
 import { randSeedInt, randSeedItem } from "#utils/common";
 import { getRandomLocaleEntry } from "#utils/i18n";
 import { toCamelCase } from "#utils/strings";
@@ -166,7 +167,9 @@ export class Trainer extends Phaser.GameObjects.Container {
     const evilTeamTitles = ["grunt"];
     if (this.name === "" && evilTeamTitles.some(t => name.toLocaleLowerCase().includes(t))) {
       // This is a evil team grunt so we localize it by only using the "name" as the title
-      title = i18next.t(`trainerClasses:${toCamelCase(name)}`);
+      const trainerClass =
+        this.variant === TrainerVariant.DOUBLE ? this.config.getTitle(TrainerSlot.NONE, this.variant) : name;
+      title = i18next.t(`trainerClasses:${toCamelCase(trainerClass)}`);
       console.log("Localized grunt name: " + title);
       // Since grunts are not named we can just return the title
       return title;
@@ -680,6 +683,13 @@ export class Trainer extends Phaser.GameObjects.Container {
 
   loadAssets(): Promise<void> {
     return this.config.loadAssets(this.variant);
+  }
+
+  /**
+   * @returns The assets this trainer needs; the ones {@linkcode loadAssets} loads
+   */
+  getRequiredAssets(): AssetRef[] {
+    return this.config.getAssetRequests(this.variant);
   }
 
   initSprite(): void {
