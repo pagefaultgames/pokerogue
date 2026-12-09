@@ -19,6 +19,8 @@ jobs:
   label-prs:
     name: Label PR
     runs-on: ubuntu-latest
+    # TODO: find out why following github's docs didn't work
+    if: false
     steps:
       - name: Check out Git repository
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # 7.0.0
