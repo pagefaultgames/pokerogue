@@ -16,10 +16,12 @@ import type { PersistentModifier } from "#modifiers/modifier";
 import type { TrainerConfig } from "#trainers/trainer-config";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
+import type { AssetRef } from "#types/asset-set";
 import { randSeedInt, randSeedItem } from "#utils/common";
 import { getRandomLocaleEntry } from "#utils/i18n";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export class Trainer extends Phaser.GameObjects.Container {
   public config: TrainerConfig;
@@ -29,6 +31,7 @@ export class Trainer extends Phaser.GameObjects.Container {
   public nameKey: string;
   public partnerNameKey: string | undefined;
   public originalIndexes: { [key: number]: number } = {};
+  private representedSpecies: Partial<Record<SpeciesId, SpeciesId[]>> = {};
 
   /**
    * Create a new Trainer.
@@ -105,19 +108,19 @@ export class Trainer extends Phaser.GameObjects.Container {
         break;
     }
 
-    const getSprite = (hasShadow?: boolean, forceFemale?: boolean) => {
-      const ret = globalScene.addFieldSprite(
-        0,
-        0,
-        this.config.getSpriteKey(variant === TrainerVariant.FEMALE || forceFemale, this.isDouble()),
-      );
-      ret.setOrigin(0.5, 1);
-      ret.setPipeline(globalScene.spritePipeline, {
-        tone: [0.0, 0.0, 0.0, 0.0],
-        hasShadow: !!hasShadow,
-      });
-      return ret;
-    };
+    const getSprite = (hasShadow?: boolean, forceFemale?: boolean): Phaser.GameObjects.Sprite =>
+      globalScene
+        .addFieldSprite(
+          0,
+          0,
+          this.config.getSpriteKey(variant === TrainerVariant.FEMALE || forceFemale, this.isDouble()),
+        )
+        .setOrigin(0.5, 1)
+        .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+          tone: [0.0, 0.0, 0.0, 0.0],
+          hasShadow: !!hasShadow,
+        })
+        .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
 
     const sprite = getSprite(true);
     const tintSprite = getSprite();
@@ -158,11 +161,15 @@ export class Trainer extends Phaser.GameObjects.Container {
     let name = this.config.getTitle(trainerSlot, this.variant);
 
     // Determine the title to include based on the configuration and includeTitle flag.
-    let title = includeTitle && this.config.title ? this.config.title : null;
+    const baseTitle =
+      this.variant === TrainerVariant.FEMALE && this.config.titleFemale ? this.config.titleFemale : this.config.title;
+    let title = includeTitle && baseTitle ? baseTitle : null;
     const evilTeamTitles = ["grunt"];
     if (this.name === "" && evilTeamTitles.some(t => name.toLocaleLowerCase().includes(t))) {
       // This is a evil team grunt so we localize it by only using the "name" as the title
-      title = i18next.t(`trainerClasses:${toCamelCase(name)}`);
+      const trainerClass =
+        this.variant === TrainerVariant.DOUBLE ? this.config.getTitle(TrainerSlot.NONE, this.variant) : name;
+      title = i18next.t(`trainerClasses:${toCamelCase(trainerClass)}`);
       console.log("Localized grunt name: " + title);
       // Since grunts are not named we can just return the title
       return title;
@@ -325,6 +332,9 @@ export class Trainer extends Phaser.GameObjects.Container {
       if (!(this.config.trainerTypeDouble && this.isDouble() && !this.config.doubleOnly)) {
         if (Object.hasOwn(this.config.partyMemberFuncs, index)) {
           ret = this.config.partyMemberFuncs[index](level, strength, template.getEvoThresholdKind(index));
+          this.representedSpecies[ret.species.speciesId] = speciesDataRegistry.getPrevolutionChain(
+            ret.species.speciesId,
+          );
           return;
         }
         if (Object.hasOwn(this.config.partyMemberFuncs, index - template.size)) {
@@ -332,6 +342,9 @@ export class Trainer extends Phaser.GameObjects.Container {
             level,
             template.getStrength(index),
             template.getEvoThresholdKind(index),
+          );
+          this.representedSpecies[ret.species.speciesId] = speciesDataRegistry.getPrevolutionChain(
+            ret.species.speciesId,
           );
           return;
         }
@@ -436,6 +449,7 @@ export class Trainer extends Phaser.GameObjects.Container {
         level,
         !this.isDouble() || !(index % 2) ? TrainerSlot.TRAINER : TrainerSlot.TRAINER_PARTNER,
       );
+      this.representedSpecies[species.speciesId] = speciesDataRegistry.getPrevolutionChain(species.speciesId);
     };
     const seedOffset = this.config.hasStaticParty
       ? this.config.getDerivedType() + ((index + 1) << 8)
@@ -490,6 +504,12 @@ export class Trainer extends Phaser.GameObjects.Container {
 
     console.log(ret.getName());
 
+    const specialtyType = this.config.specialtyType;
+    // Retry if a species that loses the specialty type on evolution is generated after it would evolve
+    if (this.config.hasSpecialtyType() && baseSpecies.isOfType(specialtyType) && !ret.isOfType(specialtyType)) {
+      retry = true;
+    }
+
     // Retry if an evolved mon was rolled but it wouldn't be evolved at this point
     if (speciesDataRegistry.getPrevolutionChain(baseSpecies.speciesId).includes(ret.speciesId)) {
       retry = true;
@@ -503,10 +523,27 @@ export class Trainer extends Phaser.GameObjects.Container {
       }
     }
 
-    // Prompts reroll of party member species if species already present in the enemy party
-    if (this.checkDuplicateSpecies(ret.speciesId)) {
-      console.log("Duplicate species detected, prompting reroll...");
-      retry = true;
+    // Retry if a mon or its prevolution(s) is already in the party
+    if (!retry) {
+      let currentSpeciesId: SpeciesId | null = ret.speciesId;
+      while (currentSpeciesId !== null) {
+        if (currentSpeciesId in this.representedSpecies) {
+          retry = true;
+          break;
+        }
+        currentSpeciesId = speciesDataRegistry.getPrevolution(currentSpeciesId);
+      }
+    }
+
+    // Retry if the evolution of the mon is already in the party
+    if (!retry) {
+      const preEvolutionLines = Object.values(this.representedSpecies);
+      for (const line of preEvolutionLines) {
+        if (line.includes(ret.speciesId)) {
+          retry = true;
+          break;
+        }
+      }
     }
 
     if (retry && (attempt ?? 0) < 25) {
@@ -515,27 +552,6 @@ export class Trainer extends Phaser.GameObjects.Container {
     }
 
     return ret;
-  }
-
-  /**
-   * Checks if the enemy trainer already has the Pokemon species in their party
-   * @param baseSpecies - The base {@linkcode SpeciesId} of the current Pokemon
-   * @returns `true` if the species is already present in the party
-   */
-  checkDuplicateSpecies(baseSpecies: SpeciesId): boolean {
-    const staticSpecies = (signatureSpecies[TrainerType[this.config.trainerType]] ?? []).flat(1).map(s => {
-      let root = s;
-      while (speciesDataRegistry.hasPrevolution(root)) {
-        root = speciesDataRegistry.getPrevolution(root)!;
-      }
-      return root;
-    });
-
-    const currentSpecies = globalScene.getEnemyParty().map(p => {
-      return p.species.getRootSpeciesId();
-    });
-
-    return currentSpecies.includes(baseSpecies) || staticSpecies.includes(baseSpecies);
   }
 
   getPartyMemberMatchupScores(trainerSlot: TrainerSlot = TrainerSlot.NONE, forSwitch = false): [number, number][] {
@@ -648,6 +664,13 @@ export class Trainer extends Phaser.GameObjects.Container {
     return this.config.loadAssets(this.variant);
   }
 
+  /**
+   * @returns The assets this trainer needs; the ones {@linkcode loadAssets} loads
+   */
+  getRequiredAssets(): AssetRef[] {
+    return this.config.getAssetRequests(this.variant);
+  }
+
   initSprite(): void {
     this.getSprites().map((sprite, i) => sprite.setTexture(this.getKey(!!i)).setFrame(0));
     this.getTintSprites().map((tintSprite, i) => tintSprite.setTexture(this.getKey(!!i)).setFrame(0));
@@ -726,9 +749,11 @@ export class Trainer extends Phaser.GameObjects.Container {
 
   tint(color: number, alpha?: number, duration?: number, ease?: string): void {
     const tintSprites = this.getTintSprites();
-    tintSprites.map(tintSprite => {
-      tintSprite.setTintFill(color);
-      tintSprite.setVisible(true);
+    tintSprites.forEach(tintSprite => {
+      tintSprite //
+        .setTint(color)
+        .setTintMode(Phaser.TintModes.FILL)
+        .setVisible(true);
 
       if (duration) {
         tintSprite.setAlpha(0);

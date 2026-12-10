@@ -80,6 +80,7 @@ import { BooleanHolder, type NumberHolder, toDmgValue } from "#utils/common";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
+import Phaser from "phaser";
 import type { Writable } from "type-fest";
 
 /** Interface containing the serializable fields of ArenaTagData. */
@@ -231,7 +232,7 @@ export abstract class ArenaTag implements BaseArenaTag {
     return this.turnCount < 1 || --this.turnCount > 0;
   }
 
-  protected getMoveName(): string | null {
+  public getMoveName(): string | null {
     return this.sourceMove ? allMoves[this.sourceMove].name : null;
   }
 

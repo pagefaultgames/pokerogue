@@ -655,6 +655,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     },
     levelMoves: [
       [RELEARN_MOVE, MoveId.HAMMER_ARM],
+      [RELEARN_MOVE, MoveId.SLACK_OFF],
       [1, MoveId.TACKLE],
       [3, MoveId.TAIL_WHIP],
       [5, MoveId.EMBER],
@@ -1116,6 +1117,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.POWER_UP_PUNCH,
       MoveId.STOMPING_TANTRUM,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.LILLIPUP] = {
@@ -1493,6 +1495,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.PSYCHIC_FANGS,
       MoveId.SKITTER_SMACK,
       MoveId.BURNING_JEALOUSY,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.PANSAGE] = {
@@ -1676,6 +1679,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.SOLAR_BLADE,
       MoveId.THROAT_CHOP,
+      MoveId.GRASSY_GLIDE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.PANSEAR] = {
@@ -1860,6 +1864,8 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.THROAT_CHOP,
       MoveId.SCORCHING_SANDS,
+      MoveId.BURNING_JEALOUSY,
+      MoveId.TEMPER_FLARE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.PANPOUR] = {
@@ -3386,6 +3392,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.THROAT_CHOP,
       MoveId.STOMPING_TANTRUM,
       MoveId.TERA_BLAST,
+      MoveId.CHILLING_WATER,
     ],
   };
   generationFiveSpeciesData[SpeciesId.TIMBURR] = {
@@ -8217,7 +8224,14 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [52, MoveId.BLIZZARD],
       [60, MoveId.SHEER_COLD],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.BEAT_UP, MoveId.WEATHER_BALL, MoveId.GIGA_IMPACT, MoveId.CHILLING_WATER],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.BEAT_UP,
+      MoveId.WEATHER_BALL,
+      MoveId.GIGA_IMPACT,
+      MoveId.CHILLING_WATER,
+      MoveId.ICE_SPINNER,
+    ],
   };
   generationFiveSpeciesData[SpeciesId.DEERLING] = {
     species: new PokemonSpecies({
@@ -13424,8 +13438,8 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [49, MoveId.QUICK_GUARD],
       [55, MoveId.STONE_EDGE],
       [61, MoveId.CLOSE_COMBAT],
-      [67, MoveId.HEAVY_SLAM],
-      [73, MoveId.HEAD_SMASH],
+      [67, MoveId.IRON_HEAD], // TM, replacement for ZA Heavy Slam
+      [73, MoveId.HEAD_SMASH], // ZA / Champions
       [79, MoveId.MEGAHORN],
     ],
     tms: [
@@ -13547,7 +13561,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [55, MoveId.LEAF_BLADE],
       [61, MoveId.CLOSE_COMBAT],
       [67, MoveId.AIR_SLASH],
-      [73, MoveId.HORN_LEECH],
+      [73, MoveId.HORN_LEECH], // ZA / Champions
       [79, MoveId.MEGAHORN],
     ],
     tms: [
