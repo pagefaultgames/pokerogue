@@ -50,6 +50,7 @@ import { allAbilities, allMoves } from "#data/data-lists";
 import { getLevelTotalExp } from "#data/exp";
 import {
   SpeciesFormChangeActiveTrigger,
+  SpeciesFormChangeArenaResetTrigger,
   SpeciesFormChangeItemTrigger,
   SpeciesFormChangeLapseTeraTrigger,
   SpeciesFormChangeMoveLearnedTrigger,
@@ -5410,6 +5411,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   public resetBattleAndWaveData(): void {
     this.battleData = new PokemonBattleData();
     this.resetWaveData();
+    globalScene.triggerPokemonFormChange(this, SpeciesFormChangeArenaResetTrigger);
   }
 
   /**

@@ -2932,6 +2932,20 @@ export class BattleScene extends SceneBase {
     return null;
   }
 
+  /**
+   * Apply any non-silent form changes for the given pokemon and trigger.
+   * @param pokemon - The pokemon to check
+   * @param formChangeTriggerType - The type of form change to evaluate
+   * @param delayed - (Default `false`) Whether to push the form change phase to the end of the queue
+   * instead of unshifting it (ignored if `modal` applies)
+   * @param modal - (Default `false`) Whether to override the current phase and display the form
+   * change as a UI overlay for non-quiet player form changes
+   * @returns `true` if a matching form change was found, `false` otherwise
+   *
+   * @remarks
+   * Unlike {@linkcode triggerSilentFormChange}, this method queues a {@linkcode Phase} rather than
+   * applying the form change immediately via a promise.
+   */
   triggerPokemonFormChange(
     pokemon: Pokemon,
     formChangeTriggerType: Constructor<SpeciesFormChangeTrigger>,
@@ -2964,7 +2978,7 @@ export class BattleScene extends SceneBase {
       }
       if (matchingFormChange) {
         let phase: Phase;
-        if (pokemon.isPlayer() && !matchingFormChange.quiet) {
+        if (pokemon.isPlayer() && !matchingFormChange.quiet && !matchingFormChange.silent) {
           phase = this.phaseManager.create("FormChangePhase", pokemon, matchingFormChange, modal);
         } else {
           phase = this.phaseManager.create("QuietFormChangePhase", pokemon, matchingFormChange);
@@ -2981,6 +2995,37 @@ export class BattleScene extends SceneBase {
     }
 
     return false;
+  }
+
+  /**
+   * Apply any silent form changes for the given pokemon and trigger.
+   * @param pokemon - The pokemon to check
+   * @param triggerType - The type of form change to evaluate
+   * @returns A promise resolving either immediately to `undefined` or when the form change completes
+   *
+   * @remarks
+   * The main difference between this and {@linkcode triggerPokemonFormChange} is that this change
+   * happens immediately via a promise, where the latter instead queues a Phase. Silent form
+   * changes are used for forms like Xerneas Neutral/Active which have no visible animation.
+   */
+  public async triggerSilentFormChange(
+    pokemon: Pokemon,
+    triggerType: Constructor<SpeciesFormChangeTrigger>,
+  ): Promise<void> {
+    if (!speciesDataRegistry.hasFormChanges(pokemon.species.speciesId)) {
+      return undefined;
+    }
+
+    const matchingFormChanges = speciesDataRegistry
+      .getFormChanges(pokemon.species.speciesId)
+      .filter(fc => fc.silent && fc.findTrigger(triggerType) && fc.canChange(pokemon));
+    if (matchingFormChanges.length === 0) {
+      return undefined;
+    }
+
+    for (const fc of matchingFormChanges) {
+      await pokemon.changeForm(fc);
+    }
   }
 
   triggerPokemonBattleAnim(

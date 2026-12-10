@@ -14,6 +14,11 @@ import Phaser from "phaser";
 /**
  * Phase handling mid-battle form changes that do not occur in the Party modal
  * and do not show an evolution dialogue.
+ *
+ * @remarks
+ * "Quiet" means only that the evolution animation is not played. By default,
+ * quiet form changes are still animated on the field. A form change can be
+ * further configured as "silent", which means that it happens offscreen entirely.
  */
 // TODO: Rename as the term "quiet" can be confusing
 export class QuietFormChangePhase extends BattlePhase {
@@ -22,7 +27,6 @@ export class QuietFormChangePhase extends BattlePhase {
   public readonly pokemon: Pokemon;
   protected readonly formChange: SpeciesFormChange;
   /** The Pokemon's prior name before changing forms. */
-  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: lint rule bug (destructured objects aren't recognized)
   private preName: string;
 
   constructor(pokemon: Pokemon, formChange: SpeciesFormChange) {
@@ -39,6 +43,12 @@ export class QuietFormChangePhase extends BattlePhase {
 
     // Don't do anything if the user is already in the same form.
     if (this.pokemon.formIndex === this.pokemon.species.forms.findIndex(f => f.formKey === this.formChange.formKey)) {
+      super.end();
+      return;
+    }
+
+    if (this.formChange.silent) {
+      await this.doChangeForm();
       super.end();
       return;
     }
