@@ -333,6 +333,11 @@ export class BattleScene extends SceneBase {
         return;
       }
 
+      if (key === "allowOriginalMusic") {
+        audioManager.onAllowOriginalMusicChange();
+        return;
+      }
+
       if (key === "enableTouchControls") {
         const touchControls = document.getElementById("touchControls");
         if (touchControls && typeof value === "boolean") {
