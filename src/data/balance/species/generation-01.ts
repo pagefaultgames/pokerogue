@@ -2606,7 +2606,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       0: AbilityId.TRANSISTOR,
       1: AbilityId.STURDY,
       2: AbilityId.COSTAR,
-      3: AbilityId.IRON_FIST,
+      3: AbilityId.STEELY_SPIRIT,
       4: AbilityId.QUEENLY_MAJESTY,
       5: AbilityId.MISTY_SURGE,
       6: AbilityId.TINTED_LENS,
@@ -5129,7 +5129,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       ],
     }),
     starter: SpeciesId.MEOWTH,
-    starterCost: 3,
+    starterCost: 2,
     evolutions: [
       new SpeciesFormEvolution({
         speciesId: SpeciesId.PERSIAN,
@@ -8909,7 +8909,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.SHELLDER,
     evolutions: [],
-    passives: AbilityId.ICE_SCALES,
+    passives: AbilityId.STURDY,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.SPIKE_CANNON],
       [1, MoveId.TACKLE],

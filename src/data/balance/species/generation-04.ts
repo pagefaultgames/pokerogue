@@ -7999,7 +7999,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.GLIGAR,
     evolutions: [],
-    passives: AbilityId.TOXIC_BOOST,
+    passives: AbilityId.TOUGH_CLAWS,
     levelMoves: [
       [RELEARN_MOVE, MoveId.THUNDER_FANG],
       [RELEARN_MOVE, MoveId.ICE_FANG],

@@ -2823,8 +2823,8 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       }),
     ],
     passives: {
-      0: AbilityId.WELL_BAKED_BODY,
-      1: AbilityId.WELL_BAKED_BODY,
+      0: AbilityId.HARVEST,
+      1: AbilityId.HARVEST,
     },
     levelMoves: [
       [EVOLVE_MOVE, MoveId.HEADBUTT],
@@ -4257,7 +4257,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     ],
     eggTier: EggTier.COMMON,
     passives: {
-      0: AbilityId.WATER_ABSORB,
+      0: AbilityId.STURDY,
       1: AbilityId.STURDY,
     },
     levelMoves: [
@@ -4400,7 +4400,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     starter: SpeciesId.SINISTEA,
     evolutions: [],
     passives: {
-      0: AbilityId.WATER_ABSORB,
+      0: AbilityId.STURDY,
       1: AbilityId.STURDY,
     },
     levelMoves: [
@@ -9935,7 +9935,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     ],
     eggTier: EggTier.LEGENDARY,
     passives: {
-      0: AbilityId.HARVEST,
+      0: AbilityId.BATTLE_BOND,
       1: AbilityId.FILTER,
       2: AbilityId.DAZZLING,
     },
@@ -11171,7 +11171,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       }),
     ],
     eggTier: EggTier.RARE,
-    passives: AbilityId.OBLIVIOUS,
+    passives: AbilityId.LINGERING_AROMA,
     levelMoves: [
       [1, MoveId.TACKLE],
       [1, MoveId.CURSE],

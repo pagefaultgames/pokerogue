@@ -11245,7 +11245,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       genderDiffs: false,
     }),
     starter: SpeciesId.ALOLA_MEOWTH,
-    starterCost: 3,
+    starterCost: 2,
     evolutions: [
       new SpeciesEvolution({
         speciesId: SpeciesId.ALOLA_PERSIAN,
