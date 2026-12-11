@@ -8,6 +8,7 @@ import { activeOverrides } from "#app/overrides";
 import { handleTutorial, Tutorial } from "#app/tutorial";
 import { initEncounterAnims, loadEncounterAnimAssets } from "#data/battle-anims";
 import { getCharVariantFromDialogue } from "#data/dialogue";
+import { SpeciesFormChangePreSummonTrigger } from "#data/form-change-triggers";
 import { getNatureName } from "#data/nature";
 import { BattleType } from "#enums/battle-type";
 import { BattlerIndex } from "#enums/battler-index";
@@ -232,6 +233,12 @@ export class EncounterPhase extends BattlePhase {
             enemyPokemon.initBattleInfo();
           }
         }
+      }
+    }
+
+    if (battle.battleType === BattleType.WILD) {
+      for (const enemyPokemon of battle.enemyParty.slice(0, battle.double ? 2 : 1)) {
+        loadEnemyAssets.push(globalScene.triggerSilentFormChange(enemyPokemon, SpeciesFormChangePreSummonTrigger));
       }
     }
 
