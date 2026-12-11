@@ -1154,13 +1154,8 @@ export class PokedexPageUiHandler extends MessageUiHandler {
    * @param speciesId the id of the species to check
    * @returns the id of the corresponding starter
    */
+  // TODO: Remove
   private getStarterSpeciesId(speciesId: SpeciesId): StarterSpeciesId {
-    if (speciesId === SpeciesId.PIKACHU) {
-      if ([0, 1, 8].includes(this.formIndex)) {
-        return SpeciesId.PICHU;
-      }
-      return SpeciesId.PIKACHU;
-    }
     return speciesDataRegistry.getSpeciesData(speciesId).starter;
   }
 

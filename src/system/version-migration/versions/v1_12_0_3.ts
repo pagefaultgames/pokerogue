@@ -191,9 +191,11 @@ const fixDexData = {
 
       if (starterEntry == null) {
         console.warn("Missing starter data for %s (%d)!", species, speciesId);
+        continue;
       }
       if (dexEntry == null) {
         console.warn("Missing dex data for %s (%d)!", species, speciesId);
+        continue;
       }
 
       const hasStarterData =
