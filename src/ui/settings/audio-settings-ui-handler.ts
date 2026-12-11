@@ -5,6 +5,6 @@ export class SettingsAudioUiHandler extends BaseSettingsUiHandler {
   constructor() {
     super("audio", audioSettingsUiItems);
 
-    this.rowsToDisplay = 7;
+    this.rowsToDisplay = 8;
   }
 }
