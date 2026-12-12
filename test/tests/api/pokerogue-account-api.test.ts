@@ -33,7 +33,7 @@ describe("Pokerogue Account API", () => {
         lastSessionSlot: -1,
         discordId: "23235353543535",
         googleId: "1ed1d1d11d1d1d1d1d1",
-        hasAdminRole: false,
+        adminRoles: [],
       };
       server.use(http.get(`${apiBase}/account/info`, () => HttpResponse.json(expectedAccountInfo)));
 
