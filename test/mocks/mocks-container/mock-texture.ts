@@ -36,6 +36,11 @@ export class MockTexture implements MockGameObject {
     this.firstFrame = "firstFrame";
   }
 
+  /** Mocks getting a frame from the texture, defaulting to the first frame. */
+  get(name?: string | number) {
+    return this.frames[name ?? this.firstFrame] ?? this.frames[this.firstFrame];
+  }
+
   /** Mocks the function call that gets an HTMLImageElement, see {@link Pokemon.updateFusionPalette} */
   getSourceImage() {
     return null;
