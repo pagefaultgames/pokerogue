@@ -515,7 +515,6 @@ export class MenuUiHandler extends OptionSelectUiHandler {
                         },
                       ],
                     },
-                    // mode is our AdminMode enum
                     mode,
                   );
                   return true;

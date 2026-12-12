@@ -14,9 +14,9 @@ export function getAdminModeName(adminMode: AdminMode): string {
     case AdminMode.ACCOUNT_MANAGE:
       return "Account Manage";
     case AdminMode.DAILY_SEED:
-      return "Daily Seed";
+      return "Daily Seed (Coming Soon)";
     case AdminMode.INBOX:
-      return "Inbox";
+      return "Inbox (Coming Soon)";
     default:
       adminMode satisfies never;
       return "";
