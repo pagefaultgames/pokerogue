@@ -2,9 +2,11 @@ import type { PreAttackModifyDamageAbAttrParams, UngroundedAbAttr } from "#abili
 import type { Ability } from "#abilities/ability";
 import { applyAbAttrs, applyOnGainAbAttrs, applyOnLoseAbAttrs } from "#abilities/apply-ab-attrs";
 import { generateMoveset } from "#ai/ai-moveset-gen";
+import { POKEMON_SPRITE_ANIM, pokemonAtlasAsset } from "#app/asset-requests";
 import type { Battle } from "#app/battle";
 import type { BattleScene } from "#app/battle-scene";
 import { PLAYER_PARTY_MAX_SIZE, RARE_CANDY_FRIENDSHIP_CAP } from "#app/constants";
+import { assetManager } from "#app/global-asset-manager";
 import { audioManager } from "#app/global-audio-manager";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
@@ -25,6 +27,7 @@ import type { FORCED_RIVAL_SIGNATURE_MOVES } from "#balance/signature-moves";
 import { getStarterValueFriendshipCap, TRAINER_MAX_FRIENDSHIP_WAVE, TRAINER_MIN_FRIENDSHIP } from "#balance/starters";
 import type { SuppressAbilitiesTag } from "#data/arena-tag";
 import { NoCritTag, WeakenMoveScreenTag } from "#data/arena-tag";
+import { getMoveAnimAssetRequests } from "#data/battle-anims";
 import {
   AutotomizedTag,
   BattlerTag,
@@ -47,6 +50,7 @@ import { allAbilities, allMoves } from "#data/data-lists";
 import { getLevelTotalExp } from "#data/exp";
 import {
   SpeciesFormChangeActiveTrigger,
+  SpeciesFormChangeArenaResetTrigger,
   SpeciesFormChangeItemTrigger,
   SpeciesFormChangeLapseTeraTrigger,
   SpeciesFormChangeMoveLearnedTrigger,
@@ -148,6 +152,7 @@ import type { PokemonData } from "#system/pokemon-data";
 import { RibbonData } from "#system/ribbon-data";
 import { awardRibbonsToSpeciesLine } from "#system/ribbon-methods";
 import type { AbAttrMap, AbAttrString, TypeMultiplierAbAttrParams } from "#types/ability-types";
+import type { AssetRef, AssetRequest } from "#types/asset-set";
 import type { Constructor } from "#types/common";
 import type {
   GetAttackDamageParams,
@@ -191,12 +196,24 @@ import { ValueHolder } from "#utils/value-holder";
 import { QuantizerCelebi } from "@material/material-color-utilities";
 import i18next from "i18next";
 import Phaser from "phaser";
-import SoundFade from "phaser3-rex-plugins/plugins/soundfade";
+import SoundFade from "phaser4-rex-plugins/plugins/soundfade";
 import type { NonEmptyTuple, Writable } from "type-fest";
 import type { LevelMoveContext } from "../@types/level-moves";
 import { getBaseLearnableMoveSource, getLevelMoves } from "./learnsets";
 
 type LearnableLevelMoves = [level: number | null, move: MoveId, source: LearnableMoveSource][];
+
+/**
+ * The arguments {@linkcode PokemonSpeciesForm.loadAssets} and {@linkcode PokemonSpeciesForm.getAssetRequests}
+ * take for one of a Pokémon's species forms.
+ */
+interface SpeciesFormAssetParams {
+  speciesForm: PokemonSpeciesForm;
+  female: boolean;
+  formIndex: number | undefined;
+  shiny: boolean | undefined;
+  variant: Variant | undefined;
+}
 
 export abstract class Pokemon extends Phaser.GameObjects.Container {
   /**
@@ -305,9 +322,6 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
   /** The position of this Pokémon on the field */
   public fieldPosition: FieldPosition;
-
-  public maskEnabled: boolean;
-  public maskSprite: Phaser.GameObjects.Sprite | null;
 
   /**
    * The set of all TMs that have been used on this Pokémon
@@ -522,24 +536,17 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
     globalScene.fieldUI.addAt(this.battleInfo, 0);
 
-    const getSprite = (hasShadow?: boolean) => {
-      const ret = globalScene.addPokemonSprite(
-        this,
-        0,
-        0,
-        `pkmn__${this.isPlayer() ? "back__" : ""}sub`,
-        undefined,
-        true,
-      );
-      ret.setOrigin(0.5, 1);
-      ret.setPipeline(globalScene.spritePipeline, {
-        tone: [0.0, 0.0, 0.0, 0.0],
-        hasShadow: !!hasShadow,
-        teraColor: getTypeRgb(this.getTeraType()),
-        isTerastallized: this.isTerastallized,
-      });
-      return ret;
-    };
+    const getSprite = (hasShadow?: boolean): Phaser.GameObjects.Sprite =>
+      globalScene
+        .addPokemonSprite(this, 0, 0, `pkmn__${this.isPlayer() ? "back__" : ""}sub`, undefined, true)
+        .setOrigin(0.5, 1)
+        .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+          tone: [0.0, 0.0, 0.0, 0.0],
+          hasShadow: !!hasShadow,
+          teraColor: getTypeRgb(this.getTeraType()),
+          isTerastallized: this.isTerastallized,
+        })
+        .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
 
     this.setScale(this.getSpriteScale());
 
@@ -775,48 +782,19 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @param useIllusion - Whether to consider this pokemon's active illusion; default `false`
    * @returns A promise that resolves once all the corresponding assets have been loaded.
    */
-  async loadAssets(ignoreOverride = true, useIllusion = false): Promise<void> {
+  public async loadAssets(ignoreOverride = true, useIllusion = false): Promise<void> {
     /** Promises that are loading assets and can be run concurrently. */
     const loadPromises: Promise<void>[] = [];
     // Assets for moves
     loadPromises.push(loadMoveAnimations(this.getMoveset().map(m => m.getMove().id)));
 
-    /** alias for `this.summonData.illusion`; bangs on this are safe when guarded with `useIllusion` being true   */
-    const illusion = this.summonData.illusion;
-    useIllusion = useIllusion && !!illusion;
+    useIllusion = useIllusion && !!this.summonData.illusion;
 
     // Load the assets for the species form
-    const formIndex = useIllusion ? illusion!.formIndex : this.formIndex;
-    loadPromises.push(
-      this.getSpeciesForm(false, useIllusion).loadAssets(
-        this.getGender(useIllusion) === Gender.FEMALE,
-        formIndex,
-        this.isShiny(useIllusion),
-        this.getVariant(useIllusion),
-      ),
-    );
-
-    if (this.isPlayer() || this.getFusionSpeciesForm(false, useIllusion)) {
-      globalScene.loadPokemonAtlas(
-        this.getBattleSpriteKey(true, ignoreOverride),
-        this.getBattleSpriteAtlasPath(true, ignoreOverride),
-      );
+    for (const { speciesForm, female, formIndex, shiny, variant } of this.getSpeciesFormAssetParams(useIllusion)) {
+      loadPromises.push(speciesForm.loadAssets(female, formIndex, shiny, variant));
     }
-    if (this.getFusionSpeciesForm()) {
-      const { fusionFormIndex, fusionShiny, fusionVariant } = useIllusion ? illusion! : this;
-      loadPromises.push(
-        this.getFusionSpeciesForm(false, useIllusion).loadAssets(
-          this.getFusionGender(false, useIllusion) === Gender.FEMALE,
-          fusionFormIndex,
-          fusionShiny,
-          fusionVariant,
-        ),
-      );
-      globalScene.loadPokemonAtlas(
-        this.getFusionBattleSpriteKey(true, ignoreOverride),
-        this.getFusionBattleSpriteAtlasPath(true, ignoreOverride),
-      );
-    }
+    loadPromises.push(assetManager.load(this.getBackSpriteAssetRequests(ignoreOverride, useIllusion), globalScene));
 
     if (this.isShiny(true)) {
       loadPromises.push(populateVariantColors(this, false, ignoreOverride));
@@ -827,42 +805,6 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
     await Promise.allSettled(loadPromises);
 
-    // This must be initiated before we queue loading, otherwise the load could have finished before
-    // we reach the line of code that adds the listener, causing a deadlock.
-    const waitOnLoadPromise = new Promise<void>(resolve =>
-      globalScene.load.once(Phaser.Loader.Events.COMPLETE, resolve),
-    );
-
-    if (!globalScene.load.isLoading()) {
-      globalScene.load.start();
-    }
-
-    // Wait for the assets we queued to load to finish loading, then...
-    // See https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises#creating_a_promise_around_an_old_callback_api
-    await waitOnLoadPromise;
-
-    // With the sprites loaded, generate the animation frame information
-    if (this.isPlayer()) {
-      const originalWarn = console.warn;
-      // Ignore warnings for missing frames, because there will be a lot
-      console.warn = () => {};
-      const battleSpriteKey = this.getBattleSpriteKey(this.isPlayer(), ignoreOverride);
-      const battleFrameNames = globalScene.anims.generateFrameNames(battleSpriteKey, {
-        zeroPad: 4,
-        suffix: ".png",
-        start: 1,
-        end: 400,
-      });
-      console.warn = originalWarn;
-      if (!globalScene.anims.exists(battleSpriteKey)) {
-        globalScene.anims.create({
-          key: battleSpriteKey,
-          frames: battleFrameNames,
-          frameRate: 10,
-          repeat: -1,
-        });
-      }
-    }
     // With everything loaded, now begin playing the animation.
     this.playAnim();
 
@@ -871,6 +813,104 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     if (this.summonData.speciesForm) {
       this.updateFusionPalette(true);
     }
+  }
+
+  /**
+   * Get every asset this Pokémon may use without loading it again first.
+   * @remarks
+   * Covers its own appearance, any Transform or Illusion it is under, \
+   * both halves of a fusion (including the sprites the fusion palette is read from), \
+   * its moves' animations, and the animations of moves it still has queued.
+   * @returns The assets this Pokémon needs
+   */
+  public getRequiredAssets(): AssetRef[] {
+    const assets: AssetRef[] = [];
+    // `true` covers this Pokémon's own appearance, `false` any Transform it is under
+    for (const ignoreOverride of [true, false]) {
+      for (const useIllusion of [false, true]) {
+        for (const params of this.getSpeciesFormAssetParams(useIllusion, ignoreOverride)) {
+          const { speciesForm, female, formIndex, shiny, variant } = params;
+          assets.push(...speciesForm.getAssetRequests(female, formIndex, shiny, variant));
+        }
+        assets.push(...this.getBackSpriteAssetRequests(ignoreOverride, useIllusion));
+      }
+      assets.push(...getMoveAnimAssetRequests(this.getMoveset(ignoreOverride).map(m => m.getMove().id)));
+      if (this.getFusionSpeciesForm(ignoreOverride)) {
+        for (const key of this.getFusionPaletteSpriteKeys(ignoreOverride)) {
+          assets.push({ kind: "atlas", key });
+        }
+      }
+    }
+    // Moves still to come, such as the second turn of a charging move or forced moves, like Outrage
+    // which may not be in the moveset (e.g. when called by Metronome)
+    assets.push(...getMoveAnimAssetRequests(this.getMoveQueue().map(turnMove => turnMove.move)));
+    return assets;
+  }
+
+  /**
+   * Get the species forms whose front sprite and cry {@linkcode loadAssets} loads, along with how to load them.
+   * @param useIllusion - Whether to use the Pokémon this one is disguised as with Illusion, if any
+   * @param ignoreOverride - (Default `false`) Whether to ignore any Transform this Pokémon is under
+   * @returns The params for this Pokémon's species form, and for its fusion's if it is fused
+   */
+  private getSpeciesFormAssetParams(useIllusion: boolean, ignoreOverride = false): SpeciesFormAssetParams[] {
+    /** alias for `this.summonData.illusion`; bangs on this are safe when guarded with `useIllusion` being true   */
+    const illusion = this.summonData.illusion;
+    useIllusion = useIllusion && !!illusion;
+
+    const params: SpeciesFormAssetParams[] = [
+      {
+        speciesForm: this.getSpeciesForm(ignoreOverride, useIllusion),
+        female: this.getGender(useIllusion) === Gender.FEMALE,
+        formIndex: useIllusion ? illusion!.formIndex : this.formIndex,
+        shiny: this.isShiny(useIllusion),
+        variant: this.getVariant(useIllusion),
+      },
+    ];
+    if (this.getFusionSpeciesForm()) {
+      const { fusionFormIndex, fusionShiny, fusionVariant } = useIllusion ? illusion! : this;
+      params.push({
+        speciesForm: this.getFusionSpeciesForm(ignoreOverride, useIllusion),
+        female: this.getFusionGender(false, useIllusion) === Gender.FEMALE,
+        formIndex: fusionFormIndex,
+        shiny: fusionShiny,
+        variant: fusionVariant,
+      });
+    }
+    return params;
+  }
+
+  /**
+   * Get the back sprites {@linkcode loadAssets} loads: this Pokémon's own if it is on the player's side or fused,
+   * and its fusion's if it is fused.
+   * @param ignoreOverride - Whether to ignore any Transform this Pokémon is under
+   * @param useIllusion - Whether to use the Pokémon this one is disguised as with Illusion, if any
+   * @returns The requests for the back sprites
+   */
+  private getBackSpriteAssetRequests(ignoreOverride: boolean, useIllusion: boolean): AssetRequest[] {
+    const requests: AssetRequest[] = [];
+    if (this.isPlayer() || this.getFusionSpeciesForm(false, useIllusion)) {
+      requests.push(
+        pokemonAtlasAsset(
+          this.getBattleSpriteKey(true, ignoreOverride),
+          this.getBattleSpriteAtlasPath(true, ignoreOverride),
+          undefined,
+          // Only the player's side shows its back sprite, so only it needs the animation
+          this.isPlayer() ? POKEMON_SPRITE_ANIM : null,
+        ),
+      );
+    }
+    if (this.getFusionSpeciesForm()) {
+      requests.push(
+        pokemonAtlasAsset(
+          this.getFusionBattleSpriteKey(true, ignoreOverride),
+          this.getFusionBattleSpriteAtlasPath(true, ignoreOverride),
+          undefined,
+          null,
+        ),
+      );
+    }
+    return requests;
   }
 
   /**
@@ -1158,7 +1198,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   getTintSprite(): Phaser.GameObjects.Sprite | null {
-    return this.maskEnabled ? this.maskSprite : (this.getAt(1) as Phaser.GameObjects.Sprite);
+    return this.getAt(1) as Phaser.GameObjects.Sprite;
   }
 
   getSpriteScale(): number {
@@ -1212,13 +1252,11 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     this.setScale(this.getSpriteScale());
   }
 
-  async updateSpritePipelineData(): Promise<void> {
-    [this.getSprite(), this.getTintSprite()]
-      .filter(s => !!s)
-      .forEach(s => {
-        s.pipelineData["teraColor"] = getTypeRgb(this.getTeraType());
-        s.pipelineData["isTerastallized"] = this.isTerastallized;
-      });
+  async updateRenderNodeData(): Promise<void> {
+    [this.getSprite(), this.getTintSprite()].forEach(s => {
+      s?.setRenderNodeData(globalScene.spriteSubmitter, "teraColor", getTypeRgb(this.getTeraType()));
+      s?.setRenderNodeData(globalScene.spriteSubmitter, "isTerastallized", this.isTerastallized);
+    });
     await this.updateInfo(true);
   }
 
@@ -1569,11 +1607,13 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       }
     }
 
-    const highestStatBoost = this.findTag(
-      t => t instanceof HighestStatBoostTag && (t as HighestStatBoostTag).stat === stat,
-    ) as HighestStatBoostTag;
-    if (highestStatBoost) {
-      ret *= highestStatBoost.multiplier;
+    if (!ignoreAbility) {
+      const highestStatBoost = this.findTag(
+        t => t instanceof HighestStatBoostTag && (t as HighestStatBoostTag).stat === stat,
+      ) as HighestStatBoostTag;
+      if (highestStatBoost) {
+        ret *= highestStatBoost.multiplier;
+      }
     }
 
     return Math.max(Math.floor(ret), 1);
@@ -2395,10 +2435,11 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     if (globalScene.movesetGenInProgress) {
       return true;
     }
+
     if (this.isTransformed() && ability.hasAttr("NoTransformAbilityAbAttr")) {
       return false;
     }
-    const arena = globalScene?.arena;
+    const { arena } = globalScene;
     if (arena.ignoreAbilities && arena.ignoringEffectSource !== this.getBattlerIndex() && ability.ignorable) {
       return false;
     }
@@ -3359,12 +3400,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       }
       this.battleInfo.setX(this.battleInfo.x + (this.isPlayer() ? 150 : this.isBoss() ? -198 : -150));
       this.battleInfo.setVisible(true);
-      if (this.isPlayer()) {
-        // TODO: How do you get this to not require a private property access?
-        this["battleInfo"].expMaskRect.x += 150;
-      }
       globalScene.tweens.add({
-        targets: [this.battleInfo, this.battleInfo.expMaskRect],
+        targets: this.battleInfo,
         x: this.isPlayer() ? "-=150" : `+=${this.isBoss() ? 246 : 150}`,
         duration: 1000,
         ease: "Cubic.easeOut",
@@ -3377,15 +3414,11 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     return new Promise(resolve => {
       if (this.battleInfo?.visible) {
         globalScene.tweens.add({
-          targets: [this.battleInfo, this.battleInfo.expMaskRect],
+          targets: this.battleInfo,
           x: this.isPlayer() ? "+=150" : `-=${this.isBoss() ? 246 : 150}`,
           duration: 500,
           ease: "Cubic.easeIn",
           onComplete: () => {
-            if (this.isPlayer()) {
-              // TODO: How do you get this to not require a private property access?
-              this["battleInfo"].expMaskRect.x -= 150;
-            }
             this.battleInfo.setVisible(false);
             this.battleInfo.setX(this.battleInfo.x - (this.isPlayer() ? 150 : this.isBoss() ? -198 : -150));
             resolve();
@@ -5378,6 +5411,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   public resetBattleAndWaveData(): void {
     this.battleData = new PokemonBattleData();
     this.resetWaveData();
+    globalScene.triggerPokemonFormChange(this, SpeciesFormChangeArenaResetTrigger);
   }
 
   /**
@@ -5400,14 +5434,14 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * terastallized to no longer terastallized:
    * - Resetting stellar type boosts
    * - Updating the Pokémon's terastallization-dependent form
-   * - Adjusting the sprite pipeline to remove the Tera effect
+   * - Adjusting the sprite render node data to remove the Tera effect
    */
   resetTera(): void {
     const wasTerastallized = this.isTerastallized;
     this.isTerastallized = false;
     this.stellarTypesBoosted = [];
     if (wasTerastallized) {
-      this.updateSpritePipelineData();
+      this.updateRenderNodeData();
       globalScene.triggerPokemonFormChange(this, SpeciesFormChangeLapseTeraTrigger);
     }
   }
@@ -5459,8 +5493,10 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
   tint(color: number, alpha?: number, duration?: number, ease?: string) {
     const tintSprite = this.getTintSprite();
-    tintSprite?.setTintFill(color);
-    tintSprite?.setVisible(true);
+    tintSprite //
+      ?.setTint(color)
+      .setTintMode(Phaser.TintModes.FILL)
+      .setVisible(true);
 
     if (duration) {
       tintSprite?.setAlpha(0);
@@ -5496,29 +5532,6 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     }
   }
 
-  enableMask() {
-    if (!this.maskEnabled) {
-      this.maskSprite = this.getTintSprite();
-      this.maskSprite?.setVisible(true);
-      this.maskSprite?.setPosition(
-        this.x * this.parentContainer.scale + this.parentContainer.x,
-        this.y * this.parentContainer.scale + this.parentContainer.y,
-      );
-      this.maskSprite?.setScale(this.getSpriteScale() * this.parentContainer.scale);
-      this.maskEnabled = true;
-    }
-  }
-
-  disableMask() {
-    if (this.maskEnabled) {
-      this.maskSprite?.setVisible(false);
-      this.maskSprite?.setPosition(0, 0);
-      this.maskSprite?.setScale(this.getSpriteScale());
-      this.maskSprite = null;
-      this.maskEnabled = false;
-    }
-  }
-
   /** Play the shiny sparkle animation and effects, if applicable */
   sparkle(): void {
     if (this.shinySparkle) {
@@ -5526,17 +5539,16 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     }
   }
 
-  updateFusionPalette(ignoreOverride?: boolean): void {
-    if (!this.getFusionSpeciesForm(ignoreOverride)) {
-      [this.getSprite(), this.getTintSprite()]
-        .filter(s => !!s)
-        .map(s => {
-          s.pipelineData[`spriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`] = [];
-          s.pipelineData[`fusionSpriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`] = [];
-        });
-      return;
-    }
-
+  /**
+   * Get the keys of the textures {@linkcode updateFusionPalette} reads a fused Pokémon's colors from.
+   * @param ignoreOverride - Whether to ignore any Transform this Pokémon is under
+   * @returns The keys of the front and back sprites of this Pokémon's species form, then of its fusion's
+   * @remarks
+   * Must only be called on a fused Pokémon.
+   */
+  private getFusionPaletteSpriteKeys(
+    ignoreOverride?: boolean,
+  ): [spriteKey: string, backSpriteKey: string, fusionSpriteKey: string, fusionBackSpriteKey: string] {
     const speciesForm = this.getSpeciesForm(ignoreOverride);
     const fusionSpeciesForm = this.getFusionSpeciesForm(ignoreOverride);
 
@@ -5563,6 +5575,27 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
         this.fusionVariant,
       )
       .replace("pkmn__", "pkmn__back__");
+
+    return [spriteKey, backSpriteKey, fusionSpriteKey, fusionBackSpriteKey];
+  }
+
+  protected updateFusionPalette(ignoreOverride?: boolean): void {
+    if (!this.getFusionSpeciesForm(ignoreOverride)) {
+      [this.getSprite(), this.getTintSprite()]
+        .filter(s => !!s)
+        .forEach(s => {
+          s.renderNodeData[globalScene.spriteSubmitter.name][
+            `spriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`
+          ] = [];
+          s.renderNodeData[globalScene.spriteSubmitter.name][
+            `fusionSpriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`
+          ] = [];
+        });
+      return;
+    }
+
+    const [spriteKey, backSpriteKey, fusionSpriteKey, fusionBackSpriteKey] =
+      this.getFusionPaletteSpriteKeys(ignoreOverride);
 
     const sourceTexture = globalScene.textures.get(spriteKey);
     const sourceBackTexture = globalScene.textures.get(backSpriteKey);
@@ -5842,9 +5875,16 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     [this.getSprite(), this.getTintSprite()]
       .filter(s => !!s)
       .forEach(s => {
-        s.pipelineData[`spriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`] = spriteColors;
-        s.pipelineData[`fusionSpriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`] =
-          fusionSpriteColors;
+        s.setRenderNodeData(
+          globalScene.spriteSubmitter,
+          `spriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`,
+          spriteColors,
+        ) //
+          .setRenderNodeData(
+            globalScene.spriteSubmitter,
+            `fusionSpriteColors${ignoreOverride && this.summonData.speciesForm ? "Base" : ""}`,
+            fusionSpriteColors,
+          );
       });
 
     canvas.remove();
@@ -6920,7 +6960,7 @@ export class EnemyPokemon extends Pokemon {
                 const doesNotFail =
                   !globalScene.arena.isMoveWeatherCancelled(this, move)
                   && !globalScene.arena.isMoveTerrainCancelled(this, [p.getBattlerIndex()], move)
-                  && (move.applyConditions(this, p, -1)
+                  && (move.applyConditions(this, p, -1, true)
                     || [MoveId.SUCKER_PUNCH, MoveId.UPPER_HAND, MoveId.THUNDERCLAP].includes(move.id));
                 return (
                   doesNotFail
@@ -6977,7 +7017,7 @@ export class EnemyPokemon extends Pokemon {
               }
               // If this move is unimplemented, or the move is known to fail when used, set its target score to -20
               if (
-                (move.isUnimplemented || !move.applyConditions(this, target, -1))
+                (move.isUnimplemented || !move.applyConditions(this, target, -1, true))
                 && ![MoveId.SUCKER_PUNCH, MoveId.UPPER_HAND, MoveId.THUNDERCLAP].includes(move.id)
               ) {
                 targetScore = -20;

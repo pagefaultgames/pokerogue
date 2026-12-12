@@ -1,3 +1,4 @@
+import { assetManager } from "#app/global-asset-manager";
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
@@ -23,10 +24,9 @@ import { UiMode } from "#enums/ui-mode";
 import { getVariantIcon, getVariantTint } from "#sprites/variant";
 import type { GameData } from "#system/game-data";
 import { SettingKeyboard } from "#system/settings-keyboard";
-import type { DexEntry } from "#types/dex-data";
-import type { AllStarterPreferences, DexAttrProps, StarterPreferences } from "#types/save-data";
+import type { AllStarterPreferences, DexAttrProps, DexEntry, StarterPreferences } from "#types/save-data";
 import type { SpeciesDetails } from "#types/starter-select-types";
-import type { ConfirmModeConfig } from "#types/ui-types";
+import type { ConfirmModeConfig, PokedexShowTextOptions } from "#types/ui-types";
 import { DropDown, DropDownLabel, DropDownOption, DropDownState, DropDownType, SortCriteria } from "#ui/dropdown";
 import { FilterBar } from "#ui/filter-bar";
 import { FilterText, FilterTextRow } from "#ui/filter-text";
@@ -44,6 +44,7 @@ import { enumValueToKey } from "#utils/enums";
 import { getDexNumber, getPokerusStarters, getStarterColors } from "#utils/pokemon-utils";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 interface LanguageSetting {
   starterInfoTextSize: string;
@@ -565,11 +566,13 @@ export class PokedexUiHandler extends MessageUiHandler {
 
     this.starterSelectContainer.add(starterBoxContainer);
 
-    this.pokemonSprite = globalScene.add.sprite(96, 143, "pkmn__sub");
-    this.pokemonSprite.setPipeline(globalScene.spritePipeline, {
-      tone: [0.0, 0.0, 0.0, 0.0],
-      ignoreTimeTint: true,
-    });
+    this.pokemonSprite = globalScene.add
+      .sprite(96, 143, "pkmn__sub")
+      .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+        tone: [0.0, 0.0, 0.0, 0.0],
+        ignoreTimeTint: true,
+      })
+      .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
     this.starterSelectContainer.add(this.pokemonSprite);
 
     this.type1Icon = globalScene.add.sprite(10, 158, getLocalizedSpriteKey("types"));
@@ -809,16 +812,12 @@ export class PokedexUiHandler extends MessageUiHandler {
     this.filterText.setValsToDefault();
   }
 
-  showText(
+  // TODO: this seems unused
+  public override showText(
     text: string,
-    delay?: number,
-    callback?: () => void,
-    callbackDelay?: number,
-    prompt?: boolean,
-    promptDelay?: number,
-    moveToTop?: boolean,
-  ) {
-    super.showText(text, delay, callback, callbackDelay, prompt, promptDelay);
+    { delay, callback, callbackDelay, prompt, promptDelay, moveToTop }: PokedexShowTextOptions = {},
+  ): void {
+    super.showText(text, { delay, callback, callbackDelay, prompt, promptDelay });
 
     const singleLine = text?.indexOf("\n") === -1;
 
@@ -2211,18 +2210,20 @@ export class PokedexUiHandler extends MessageUiHandler {
       this.assetLoadCancelled = assetLoadCancelled;
 
       if (shouldUpdateSprite) {
-        species.loadAssets(female!, formIndex, shiny, variant, true).then(() => {
+        species.loadAssets(female!, formIndex, shiny, variant).then(() => {
           // TODO: is this bang correct?
           if (assetLoadCancelled.value) {
             return;
           }
           this.assetLoadCancelled = null;
           this.speciesLoaded.set(species.speciesId, true);
-          this.pokemonSprite.play(species.getSpriteKey(female!, formIndex, shiny, variant)); // TODO: is this bang correct?
-          this.pokemonSprite.setPipelineData("shiny", shiny);
-          this.pokemonSprite.setPipelineData("variant", variant);
-          this.pokemonSprite.setPipelineData("spriteKey", species.getSpriteKey(female!, formIndex, shiny, variant)); // TODO: is this bang correct?
-          this.pokemonSprite.setVisible(true);
+          const spriteKey = species.getSpriteKey(female!, formIndex, shiny, variant); // TODO: is this bang correct?
+          this.pokemonSprite
+            .play(spriteKey)
+            .setRenderNodeData(globalScene.spriteSubmitter, "shiny", shiny)
+            .setRenderNodeData(globalScene.spriteSubmitter, "variant", variant)
+            .setRenderNodeData(globalScene.spriteSubmitter, "spriteKey", spriteKey)
+            .setVisible(true);
         });
       } else {
         this.pokemonSprite.setVisible(!(this.filterMode || this.filterTextMode));
@@ -2325,6 +2326,8 @@ export class PokedexUiHandler extends MessageUiHandler {
         this.clearText();
         this.clear();
         ui.revertMode();
+        // Unload the sprites and cries of every species browsed, and anything else no longer needed
+        assetManager.sweep();
       },
       noHandler: () => {
         ui.setMode(UiMode.POKEDEX, "refresh");
@@ -2333,9 +2336,10 @@ export class PokedexUiHandler extends MessageUiHandler {
       },
       yOffset: 29,
     };
-    ui.showText(i18next.t("pokedexUiHandler:confirmExit"), null, () => {
-      ui.setModeWithoutClear(UiMode.CONFIRM, confirmExitConfig);
-    });
+    ui.showText(
+      i18next.t("pokedexUiHandler:confirmExit"), //
+      { callback: () => ui.setModeWithoutClear(UiMode.CONFIRM, confirmExitConfig) },
+    );
 
     return true;
   }
