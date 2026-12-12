@@ -9,7 +9,10 @@ import { UiMode } from "#enums/ui-mode";
 import type { ShowDialogueOptions, ShowTextOptions, ShowTextPromiseOptions } from "#types/ui-types";
 import { AchvBar } from "#ui/achv-bar";
 import { AchvsUiHandler } from "#ui/achvs-ui-handler";
-import { AdminUiHandler } from "#ui/admin-ui-handler";
+import { AdminAccountView } from "#ui/admin-account-view";
+import { AdminDailyView } from "#ui/admin-daily-view";
+import { AdminInboxView } from "#ui/admin-inbox-view";
+import { AdminLinkView } from "#ui/admin-link-view";
 import { AlertModalUiHandler } from "#ui/alert-modal-ui-handler";
 import { SettingsAudioUiHandler } from "#ui/audio-settings-ui-handler";
 import { AutoCompleteUiHandler } from "#ui/autocomplete-ui-handler";
@@ -105,11 +108,14 @@ const noTransitionModes = [
   UiMode.RENAME_RUN,
   UiMode.TEST_DIALOGUE,
   UiMode.AUTO_COMPLETE,
-  UiMode.ADMIN,
   UiMode.MYSTERY_ENCOUNTER,
   UiMode.RUN_INFO,
   UiMode.CHANGE_PASSWORD_FORM,
   UiMode.ALERT_MODAL,
+  UiMode.ADMIN_ACCOUNT_VIEW,
+  UiMode.ADMIN_LINK_VIEW,
+  UiMode.ADMIN_DAILY_VIEW,
+  UiMode.ADMIN_INBOX_VIEW,
 ];
 
 // biome-ignore lint/style/useNamingConvention: a unique case (only 2 letters)
@@ -181,10 +187,14 @@ export class UI extends Phaser.GameObjects.Container {
       new RunInfoUiHandler(),
       new TestDialogueUiHandler(),
       new AutoCompleteUiHandler(),
-      new AdminUiHandler(),
       new MysteryEncounterUiHandler(),
       new ChangePasswordFormUiHandler(),
       new AlertModalUiHandler(),
+      // ADMIN
+      new AdminAccountView(),
+      new AdminLinkView(),
+      new AdminDailyView(),
+      new AdminInboxView(),
     ];
   }
 

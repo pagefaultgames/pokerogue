@@ -1,10 +1,11 @@
 import { pokerogueApi } from "#api/api";
 import { loggedInUser, updateUserInfo } from "#app/account";
+import { getAdminModeName, getAdminOptionsForUser, getAdminUiMode } from "#app/admin";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { handleTutorial, Tutorial } from "#app/tutorial";
 import { bypassLogin, isApp, isBeta, isDev } from "#constants/app-constants";
-import { AdminMode, getAdminModeName } from "#enums/admin-mode";
+import { AdminMode } from "#enums/admin";
 import { Button } from "#enums/buttons";
 import { GameDataType } from "#enums/game-data-type";
 import { TextStyle } from "#enums/text-style";
@@ -486,15 +487,13 @@ export class MenuUiHandler extends OptionSelectUiHandler {
         keepOpen: true,
       },
     ];
-    if (bypassLogin || loggedInUser?.hasAdminRole) {
+    if (loggedInUser?.adminRoles?.length) {
       communityOptions.push({
         label: "Admin",
         handler: () => {
-          // this is here so that we can skip the menu populating enums that aren't meant for the menu
-          const skippedAdminModes: AdminMode[] = [AdminMode.ADMIN];
           const options: OptionSelectItem[] = [];
           Object.values(AdminMode)
-            .filter(v => !skippedAdminModes.includes(v))
+            .filter(mode => getAdminOptionsForUser().includes(mode))
             .forEach(mode => {
               // this gets all the enums in a way we can use
               options.push({
@@ -502,7 +501,7 @@ export class MenuUiHandler extends OptionSelectUiHandler {
                 handler: () => {
                   ui.playSelect();
                   ui.setOverlayMode(
-                    UiMode.ADMIN,
+                    getAdminUiMode(mode),
                     {
                       buttonActions: [
                         // we double revert here and below to go back 2 layers of menus
