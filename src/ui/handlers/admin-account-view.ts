@@ -82,22 +82,28 @@ export class AdminAccountView extends BaseAdminView {
         .setOrigin()
         .setInteractive()
         .setVisible(false)
-        .on("pointerdown", () => {
+        .on("pointerdown", async () => {
           const config = this.getButtonActions();
+          const searchResult = this.searchResult;
+          const tempGameData = this.tempGameData;
           const linkConfig = {
             username: this.inputs[0].text,
             discordId: this.inputs[1].text,
             googleId: this.inputs[2].text,
           };
-          this.adminLinkUnlink(linkConfig, service, "Unlink").then(response => {
-            globalScene.ui.setMode(UiMode.LOADING, { buttonActions: [] });
-            return this.showResult(
-              UiMode.ADMIN_ACCOUNT_VIEW,
-              config,
-              `${response.error ? "Failed to unlink" : "Successfully unlinked"} ${service}`,
-              response.error,
-            );
-          });
+          await globalScene.ui.setMode(UiMode.LOADING, { buttonActions: [] });
+          const response = await this.adminLinkUnlink(linkConfig, service, "Unlink");
+          if (!response.error && searchResult) {
+            searchResult[`${service}Id`] = "";
+          }
+          this.searchResult = searchResult;
+          this.tempGameData = tempGameData;
+          await this.showResult(
+            UiMode.ADMIN_ACCOUNT_VIEW,
+            config,
+            `${response.error ? "Failed to unlink" : "Successfully unlinked"} ${service}`,
+            response.error,
+          );
         });
       this.addInteractionHoverEffect(img);
       this.modalContainer.add(img);
@@ -117,6 +123,9 @@ export class AdminAccountView extends BaseAdminView {
     if (!super.show(args)) {
       return false;
     }
+    if (this.searchResult) {
+      this.populateFields();
+    }
 
     const originalSubmitAction = this.submitAction;
     this.submitAction = async () => {
@@ -130,7 +139,6 @@ export class AdminAccountView extends BaseAdminView {
 
       config = this.getButtonActions();
       await this.showResult(UiMode.ADMIN_ACCOUNT_VIEW, config, "", false);
-      this.populateFields();
     };
 
     return true;
@@ -211,6 +219,8 @@ export class AdminAccountView extends BaseAdminView {
 
   public override clear(): void {
     super.clear();
+    this.searchResult = null;
+    this.tempGameData = null;
     this.unlinkButtons.discord?.setVisible(false);
     this.unlinkButtons.google?.setVisible(false);
   }
