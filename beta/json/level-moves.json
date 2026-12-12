@@ -146766,8 +146766,8 @@
     "dexNum": 890,
     "id": "ETERNATUS",
     "form": null,
-    "moveId": 322,
-    "move": "COSMIC_POWER",
+    "moveId": 482,
+    "move": "SLUDGE_WAVE",
     "level": 64,
     "source": "LEVEL"
   },
@@ -146777,6 +146777,15 @@
     "form": null,
     "moveId": 105,
     "move": "RECOVER",
+    "level": 72,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 890,
+    "id": "ETERNATUS",
+    "form": null,
+    "moveId": 322,
+    "move": "COSMIC_POWER",
     "level": 72,
     "source": "LEVEL"
   },
