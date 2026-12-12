@@ -7819,7 +7819,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
     starterCost: 2,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.OCTILLERY, level: 25 })],
     eggTier: EggTier.COMMON,
-    passives: AbilityId.SIMPLE,
+    passives: AbilityId.SPECIAL_ORDER,
     levelMoves: [
       [1, MoveId.WATER_GUN],
       [1, MoveId.HELPING_HAND],
@@ -7924,7 +7924,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.REMORAID,
     evolutions: [],
-    passives: AbilityId.SIMPLE,
+    passives: AbilityId.SPECIAL_ORDER,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.OCTAZOOKA],
       [1, MoveId.WRAP],

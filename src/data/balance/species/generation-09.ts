@@ -6304,9 +6304,9 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       0: AbilityId.FRIEND_GUARD,
       1: AbilityId.FRIEND_GUARD,
       2: AbilityId.FRIEND_GUARD,
-      3: AbilityId.PARENTAL_BOND,
-      4: AbilityId.PARENTAL_BOND,
-      5: AbilityId.PARENTAL_BOND,
+      3: AbilityId.SUPREME_OVERLORD,
+      4: AbilityId.SUPREME_OVERLORD,
+      5: AbilityId.SUPREME_OVERLORD,
     },
     levelMoves: [
       [1, MoveId.WATER_GUN],

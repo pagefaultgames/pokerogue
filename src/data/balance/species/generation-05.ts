@@ -12870,7 +12870,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     starterCost: 4,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.ZWEILOUS, level: 50 })],
     eggTier: EggTier.RARE,
-    passives: AbilityId.NO_GUARD,
+    passives: AbilityId.SHEER_FORCE,
     levelMoves: [
       [1, MoveId.TACKLE],
       [1, MoveId.FOCUS_ENERGY],
@@ -12977,7 +12977,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.DEINO,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.HYDREIGON, level: 64 })],
-    passives: AbilityId.NO_GUARD,
+    passives: AbilityId.SHEER_FORCE,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.DOUBLE_HIT],
       [1, MoveId.TACKLE],
@@ -14604,8 +14604,8 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     eggTier: EggTier.LEGENDARY,
     passives: {
       0: AbilityId.SNOW_WARNING,
-      1: AbilityId.HADRON_ENGINE,
-      2: AbilityId.ORICHALCUM_PULSE,
+      1: AbilityId.SNOW_WARNING,
+      2: AbilityId.SNOW_WARNING,
     },
     levelMoves: [
       [RELEARN_MOVE, MoveId.FREEZE_DRY],

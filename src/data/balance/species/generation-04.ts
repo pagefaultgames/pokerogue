@@ -7051,7 +7051,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
     starterCost: 2,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.ABOMASNOW, level: 40 })],
     eggTier: EggTier.COMMON,
-    passives: AbilityId.SLUSH_RUSH,
+    passives: AbilityId.SNOW_CLOAK,
     levelMoves: [
       [1, MoveId.LEER],
       [1, MoveId.POWDER_SNOW],
@@ -7213,7 +7213,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
       }),
     ],
     passives: {
-      0: AbilityId.SLUSH_RUSH,
+      0: AbilityId.SNOW_CLOAK,
       1: AbilityId.GRASSY_SURGE,
     },
     levelMoves: [
@@ -7999,7 +7999,7 @@ export function initGenerationFour(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.GLIGAR,
     evolutions: [],
-    passives: AbilityId.TOXIC_BOOST,
+    passives: AbilityId.TOUGH_CLAWS,
     levelMoves: [
       [RELEARN_MOVE, MoveId.THUNDER_FANG],
       [RELEARN_MOVE, MoveId.ICE_FANG],

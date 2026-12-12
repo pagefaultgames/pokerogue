@@ -5879,7 +5879,7 @@ export function initGenerationSix(): SpeciesDataMapConfig {
     starterCost: 3,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.BARBARACLE, level: 39 })],
     eggTier: EggTier.COMMON,
-    passives: AbilityId.SAP_SIPPER,
+    passives: AbilityId.COMPOUND_EYES,
     levelMoves: [
       [1, MoveId.SCRATCH],
       [1, MoveId.SAND_ATTACK],
@@ -6060,8 +6060,8 @@ export function initGenerationSix(): SpeciesDataMapConfig {
       }),
     ],
     passives: {
-      0: AbilityId.SAP_SIPPER,
-      1: AbilityId.NO_GUARD,
+      0: AbilityId.COMPOUND_EYES,
+      1: AbilityId.COMPOUND_EYES,
     },
     levelMoves: [
       [1, MoveId.SCRATCH],
