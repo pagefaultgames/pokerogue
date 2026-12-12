@@ -1,6 +1,8 @@
 import { MockContainer } from "#test/mocks/mocks-container/mock-container";
 
 export class MockNineslice extends MockContainer {
+  public type = "NineSlice";
+
   private texture;
   private leftWidth;
   private rightWidth;
