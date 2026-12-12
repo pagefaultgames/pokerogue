@@ -48,7 +48,7 @@ export function getAdminUiMode(adminMode: AdminMode): UiMode {
  * Get an Array of available AdminMode options for the logged in user.
  * @returns An array of {@linkcode AdminMode} options that the logged in user has access to.
  * @privateRemarks
- * The real checks happen server side, so this function should only be used for UI purposes..
+ * The real checks happen server side, so this function should only be used for UI purposes.
  */
 export function getAdminOptionsForUser(): AdminMode[] {
   if (!loggedInUser?.adminRoles) {
