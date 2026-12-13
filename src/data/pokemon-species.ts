@@ -1,5 +1,7 @@
 import { determineEnemySpecies } from "#ai/ai-species-gen";
+import { cryAsset, pokemonAtlasAsset } from "#app/asset-requests";
 import type { GameMode } from "#app/game-mode";
+import { assetManager } from "#app/global-asset-manager";
 import { audioManager } from "#app/global-audio-manager";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
@@ -10,6 +12,7 @@ import { speciesEggMoves } from "#balance/egg-moves";
 import type { GrowthRate } from "#data/exp";
 import { Gender } from "#data/gender";
 import { AbilityId } from "#enums/ability-id";
+import { ChallengeType } from "#enums/challenge-type";
 import { DexAttr } from "#enums/dex-attr";
 import { EvoLevelThresholdKind } from "#enums/evo-level-threshold-kind";
 import type { MoveId } from "#enums/move-id";
@@ -23,16 +26,20 @@ import { loadPokemonVariantAssets } from "#sprites/pokemon-sprite";
 import { hasExpSprite } from "#sprites/sprite-utils";
 import type { Variant, VariantSet } from "#sprites/variant";
 import { populateVariantColorCache, variantColorCache, variantData } from "#sprites/variant";
+import type { AssetRequest } from "#types/asset-set";
 import type { LevelMoves } from "#types/level-moves";
 import type { Localizable } from "#types/locales";
 import type { StarterMoveset } from "#types/save-data";
 import type { EvolutionLevel, EvolutionLevelWithThreshold } from "#types/species-gen-types";
+import { applyChallenges } from "#utils/challenge-utils";
 import { argbFromRgba, rgbaFromArgb } from "#utils/color-utils";
 import { randSeedFloat } from "#utils/common";
-import { getPokemonSpeciesForm } from "#utils/pokemon-utils";
 import { toCamelCase, toPascalCase } from "#utils/strings";
+import { ValueHolder } from "#utils/value-holder";
 import { QuantizerCelebi } from "@material/material-color-utilities";
 import i18next from "i18next";
+import type Phaser from "phaser";
+import type { If, IsNumericLiteral } from "type-fest";
 
 export enum Region {
   NORMAL,
@@ -109,7 +116,6 @@ export abstract class PokemonSpeciesForm {
   public speciesId: SpeciesId;
   protected _formIndex: number;
   protected _generation: number;
-  // TODO: Make these not accept UNKNOWN or STELLAR
   readonly type1: RegularPokemonType;
   readonly type2: RegularPokemonType | null;
   readonly height: number;
@@ -159,6 +165,7 @@ export abstract class PokemonSpeciesForm {
     return ret;
   }
 
+  // TODO: This is pointless. Remove these getters and make the fields public.
   get generation(): number {
     return this._generation;
   }
@@ -179,38 +186,41 @@ export abstract class PokemonSpeciesForm {
     return this.type1 === type || (this.type2 !== null && this.type2 === type);
   }
 
-  /**
-   * Method to get the total number of abilities a Pokemon species has.
-   * @returns Number of abilities
-   */
-  getAbilityCount(): number {
+  /** @returns The total number of abilities a Pokemon species has */
+  public getAbilityCount(): number {
     return this.abilityHidden === AbilityId.NONE ? 2 : 3;
   }
 
   /**
    * Method to get the ability of a Pokemon species.
-   * @param abilityIndex Which ability to get (should only be 0-2)
+   * @param abilityIndex - Which ability to get (should only be 0-2)
    * @returns The id of the Ability
    */
-  getAbility(abilityIndex: number): AbilityId {
-    let ret: AbilityId;
+  public getAbility<I extends number>(abilityIndex: If<IsNumericLiteral<I>, 0 | 1 | 2, I>): AbilityId {
+    const abilityId = new ValueHolder(AbilityId.NONE);
+
     if (abilityIndex === 0) {
-      ret = this.ability1;
+      abilityId.value = this.ability1;
     } else if (abilityIndex === 1) {
-      ret = this.ability2;
+      abilityId.value = this.ability2;
     } else {
-      ret = this.abilityHidden;
+      abilityId.value = this.abilityHidden;
     }
-    return ret;
+
+    applyChallenges(ChallengeType.SPECIES_ABILITY_MODIFY, this.speciesId, abilityId);
+
+    return abilityId.value;
   }
 
   /**
    * Method to get the passive ability of a Pokemon species
-   * @param formIndex The form index to use, defaults to form for this species instance
+   * @param formIndex - The form index to use, defaults to form for this species instance
    * @returns The id of the ability
    */
-  getPassiveAbility(formIndex = this.formIndex): AbilityId {
-    return speciesDataRegistry.getPassive(this.speciesId, formIndex);
+  public getPassiveAbility(formIndex = this.formIndex): AbilityId {
+    const abilityId = new ValueHolder(speciesDataRegistry.getPassive(this.speciesId, formIndex));
+    applyChallenges(ChallengeType.PASSIVE_ABILITY_MODIFY, this.speciesId, abilityId);
+    return abilityId.value;
   }
 
   /**
@@ -220,6 +230,7 @@ export abstract class PokemonSpeciesForm {
    */
   public getLevelMoves(form?: string | number): LevelMoves {
     const levelMoves = speciesDataRegistry.getLevelMoves(this.speciesId, form);
+    applyChallenges(ChallengeType.LEVEL_UP_MOVESET, this, levelMoves);
     return levelMoves.sort((a, b) => a[0] - b[0]);
   }
 
@@ -453,7 +464,7 @@ export abstract class PokemonSpeciesForm {
 
     const replacementSpecies = timedEventManager.getEventPokemonSpriteReplacement(this.speciesId, formIndex);
     const generation = replacementSpecies
-      ? getPokemonSpeciesForm(replacementSpecies.speciesId, replacementSpecies.formIndex).generation
+      ? speciesDataRegistry.getPokemonSpeciesForm(replacementSpecies.speciesId, replacementSpecies.formIndex).generation
       : this.generation;
     return `pokemon_icons_${generation}${isVariant ? "v" : ""}`;
   }
@@ -482,6 +493,8 @@ export abstract class PokemonSpeciesForm {
     switch (this.speciesId) {
       case SpeciesId.DODUO:
       case SpeciesId.DODRIO:
+      case SpeciesId.HYPNO:
+      case SpeciesId.OCTILLERY:
       case SpeciesId.TORCHIC:
       case SpeciesId.COMBUSKEN:
       case SpeciesId.GIBLE:
@@ -494,6 +507,7 @@ export abstract class PokemonSpeciesForm {
         ret += female ? "-f" : "";
         break;
       case SpeciesId.MEGANIUM:
+      case SpeciesId.STEELIX:
       case SpeciesId.BLAZIKEN:
       case SpeciesId.GARCHOMP:
       case SpeciesId.PYROAR: {
@@ -507,9 +521,9 @@ export abstract class PokemonSpeciesForm {
 
     let formSpriteKey = this.getFormSpriteKey(formIndex);
     if (replacement) {
-      formSpriteKey = getPokemonSpeciesForm(replacement.speciesId, replacement.formIndex).getFormSpriteKey(
-        replacement.formIndex,
-      );
+      formSpriteKey = speciesDataRegistry
+        .getPokemonSpeciesForm(replacement.speciesId, replacement.formIndex)
+        .getFormSpriteKey(replacement.formIndex);
     }
     if (formSpriteKey) {
       switch (this.speciesId) {
@@ -691,58 +705,57 @@ export abstract class PokemonSpeciesForm {
     );
   }
 
-  async loadAssets(
+  /**
+   * Get the assets needed to show this species form: its sprite (along with its animation) and its cry (if audio is enabled).
+   * @param female - Whether to use the female sprite
+   * @param formIndex - (Optional) The form to use
+   * @param shiny - (Default `false`) Whether to use the shiny sprite
+   * @param variant - (Optional) The shiny variant to use
+   * @param back - (Default `false`) Whether to use the back sprite
+   * @returns The requests for this species form's assets
+   */
+  public getAssetRequests(
     female: boolean,
     formIndex?: number,
     shiny = false,
     variant?: Variant,
-    startLoad = false,
+    back = false,
+  ): AssetRequest[] {
+    const requests: AssetRequest[] = [
+      pokemonAtlasAsset(
+        this.getSpriteKey(female, formIndex, shiny, variant, back),
+        this.getSpriteAtlasPath(female, formIndex, shiny, variant, back),
+      ),
+    ];
+    if (audioManager.isAudioEnabled) {
+      requests.push(cryAsset(this.getCryKey(formIndex)));
+    }
+    return requests;
+  }
+
+  public async loadAssets(
+    female: boolean,
+    formIndex?: number,
+    shiny = false,
+    variant?: Variant,
     back = false,
   ): Promise<void> {
     // We need to populate the color cache for this species' variant
     const spriteKey = this.getSpriteKey(female, formIndex, shiny, variant, back);
-    globalScene.loadPokemonAtlas(spriteKey, this.getSpriteAtlasPath(female, formIndex, shiny, variant, back));
-    globalScene.load.audio(this.getCryKey(formIndex), `audio/${this.getCryKey(formIndex)}.m4a`);
     if (variant != null) {
       await this.loadVariantColors(spriteKey, female, variant, back, formIndex);
     }
-    return new Promise<void>(resolve => {
-      globalScene.load.once(Phaser.Loader.Events.COMPLETE, () => {
-        const originalWarn = console.warn;
-        // Ignore warnings for missing frames, because there will be a lot
-        console.warn = () => {};
-        const frameNames = globalScene.anims.generateFrameNames(spriteKey, {
-          zeroPad: 4,
-          suffix: ".png",
-          start: 1,
-          end: 400,
-        });
-        console.warn = originalWarn;
-        if (globalScene.anims.exists(spriteKey)) {
-          globalScene.anims.get(spriteKey).frameRate = 10;
-        } else {
-          globalScene.anims.create({
-            key: this.getSpriteKey(female, formIndex, shiny, variant, back),
-            frames: frameNames,
-            frameRate: 10,
-            repeat: -1,
-          });
-        }
-        const spritePath = this.getSpriteAtlasPath(female, formIndex, shiny, variant, back)
-          .replace("variant/", "")
-          .replace(/_[1-3]$/, "");
-        if (variant != null) {
-          loadPokemonVariantAssets(spriteKey, spritePath, variant).then(() => resolve());
-        }
-      });
-      if (startLoad) {
-        if (!globalScene.load.isLoading()) {
-          globalScene.load.start();
-        }
-      } else {
-        resolve();
-      }
-    });
+    await assetManager.load(this.getAssetRequests(female, formIndex, shiny, variant, back), globalScene);
+    if (globalScene.anims.exists(spriteKey)) {
+      // Bang is safe since we just checked that the animation exists
+      globalScene.anims.get(spriteKey)!.frameRate = 10;
+    }
+    if (variant != null) {
+      const spritePath = this.getSpriteAtlasPath(female, formIndex, shiny, variant, back)
+        .replace("variant/", "")
+        .replace(/_[1-3]$/, "");
+      await loadPokemonVariantAssets(spriteKey, spritePath, variant);
+    }
   }
 
   cry(soundConfig?: Phaser.Types.Sound.SoundConfig, ignorePlay?: boolean): AnySound | null {
@@ -973,7 +986,7 @@ export class PokemonSpecies extends PokemonSpeciesForm implements Localizable {
   }
 
   getFormKey(formIndex = this.formIndex): string {
-    return this.forms[formIndex].formKey ?? "";
+    return this.forms[formIndex]?.formKey ?? "";
   }
 
   /**

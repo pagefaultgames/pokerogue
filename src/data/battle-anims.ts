@@ -1,3 +1,5 @@
+import { imageAsset, seAsset, spritesheetAsset } from "#app/asset-requests";
+import { assetManager } from "#app/global-asset-manager";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
@@ -9,6 +11,7 @@ import { AnimBlendType, AnimFocus, AnimFrameTarget, ChargeAnim, CommonAnim } fro
 import { MoveFlags } from "#enums/move-flags";
 import { MoveId } from "#enums/move-id";
 import type { Pokemon } from "#field/pokemon";
+import type { AssetRequest } from "#types/asset-set";
 import type { nil } from "#types/common";
 import { coerceArray } from "#utils/array";
 import { getFrameMs } from "#utils/common";
@@ -590,75 +593,93 @@ function populateMoveChargeAnim(chargeAnim: ChargeAnim, animSource: any) {
   chargeAnims.set(chargeAnim, [chargeAnims.get(chargeAnim) as AnimConfig, moveChargeAnim]);
 }
 
-export function loadCommonAnimAssets(startLoad?: boolean): Promise<void> {
-  return new Promise(resolve => {
-    loadAnimAssets(Array.from(commonAnims.values()), startLoad).then(() => resolve());
-  });
+export function loadCommonAnimAssets(): Promise<void> {
+  return assetManager.load(getCommonAnimAssetRequests(), globalScene);
 }
 
 /**
- * Loads encounter animation assets to scene
+ * Loads encounter animation assets to scene.
+ *
  * MUST be called after {@linkcode initEncounterAnims()} to load all required animations properly
- * @param startLoad
+ * @param anims - The encounter animations to load assets for
  */
-export async function loadEncounterAnimAssets(startLoad?: boolean): Promise<void> {
-  await loadAnimAssets(Array.from(encounterAnims.values()), startLoad);
+export function loadEncounterAnimAssets(anims: readonly EncounterAnim[]): Promise<void> {
+  return assetManager.load(getEncounterAnimAssetRequests(anims), globalScene);
 }
 
-export function loadMoveAnimAssets(moveIds: MoveId[], startLoad?: boolean): Promise<void> {
-  return new Promise(resolve => {
-    const moveAnimations = moveIds.flatMap(m => moveAnims.get(m) as AnimConfig);
-    for (const moveId of moveIds) {
-      const chargeAnimSource = allMoves[moveId].isChargingMove()
-        ? allMoves[moveId]
-        : (allMoves[moveId].getAttrs("DelayedAttackAttr")[0] ?? allMoves[moveId].getAttrs("BeakBlastHeaderAttr")[0]);
-      if (chargeAnimSource) {
-        const moveChargeAnims = chargeAnims.get(chargeAnimSource.chargeAnim);
-        moveAnimations.push(moveChargeAnims instanceof AnimConfig ? moveChargeAnims : moveChargeAnims![0]); // TODO: is the bang correct?
-        if (Array.isArray(moveChargeAnims)) {
-          moveAnimations.push(moveChargeAnims[1]);
-        }
-      }
-    }
-    loadAnimAssets(moveAnimations, startLoad).then(() => resolve());
-  });
+/**
+ * Loads the assets for the given moves' animations, including their charge animations.
+ *
+ * MUST be called after {@linkcode initMoveAnim} for each move to load all required animations properly.
+ * @param moveIds - The moves to load assets for
+ */
+export function loadMoveAnimAssets(moveIds: readonly MoveId[]): Promise<void> {
+  return assetManager.load(getMoveAnimAssetRequests(moveIds), globalScene);
 }
 
-function loadAnimAssets(anims: AnimConfig[], startLoad?: boolean): Promise<void> {
-  return new Promise(resolve => {
-    const backgrounds = new Set<string>();
-    const sounds = new Set<string>();
-    for (const a of anims) {
-      if (a.frames?.length === 0) {
-        continue;
-      }
-      const animSounds = a.getSoundResourceNames();
-      for (const ms of animSounds) {
-        sounds.add(ms);
-      }
-      const animBackgrounds = a.getBackgroundResourceNames();
-      for (const abg of animBackgrounds) {
-        backgrounds.add(abg);
-      }
-      if (a.graphic) {
-        globalScene.loadSpritesheet(a.graphic, "battle_anims", 96);
+/**
+ * @returns The requests for the assets used by every common animation
+ */
+export function getCommonAnimAssetRequests(): AssetRequest[] {
+  return getAnimAssetRequests(Array.from(commonAnims.values()));
+}
+
+/**
+ * @param anims - The encounter animations to get assets for
+ * @returns The requests for the assets used by the given encounter animations; ones not yet initialized are skipped
+ */
+export function getEncounterAnimAssetRequests(anims: readonly EncounterAnim[]): AssetRequest[] {
+  return getAnimAssetRequests(anims.map(a => encounterAnims.get(a)).filter(a => a != null));
+}
+
+/**
+ * @param moveIds - The moves to get assets for
+ * @returns The requests for the assets used by the given moves' animations, including their charge animations;
+ * ones not yet initialized are skipped
+ */
+export function getMoveAnimAssetRequests(moveIds: readonly MoveId[]): AssetRequest[] {
+  const moveAnimations = moveIds.flatMap(m => moveAnims.get(m) ?? []);
+  for (const moveId of moveIds) {
+    const chargeAnimSource = allMoves[moveId].isChargingMove()
+      ? allMoves[moveId]
+      : (allMoves[moveId].getAttrs("DelayedAttackAttr")[0] ?? allMoves[moveId].getAttrs("BeakBlastHeaderAttr")[0]);
+    if (chargeAnimSource) {
+      const moveChargeAnims = chargeAnims.get(chargeAnimSource.chargeAnim);
+      if (moveChargeAnims != null) {
+        moveAnimations.push(...coerceArray(moveChargeAnims));
       }
     }
-    for (const bg of backgrounds) {
-      globalScene.loadImage(bg, "battle_anims");
+  }
+  return getAnimAssetRequests(moveAnimations);
+}
+
+/**
+ * @param anims - The animations to get assets for
+ * @returns The requests for the spritesheets, backgrounds and sounds the given animations use
+ */
+function getAnimAssetRequests(anims: readonly AnimConfig[]): AssetRequest[] {
+  const graphics = new Set<string>();
+  const backgrounds = new Set<string>();
+  const sounds = new Set<string>();
+  for (const a of anims) {
+    if (a.frames?.length === 0) {
+      continue;
     }
-    for (const s of sounds) {
-      globalScene.loadSe(s, "battle_anims", s);
+    for (const ms of a.getSoundResourceNames()) {
+      sounds.add(ms);
     }
-    if (startLoad) {
-      globalScene.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
-      if (!globalScene.load.isLoading()) {
-        globalScene.load.start();
-      }
-    } else {
-      resolve();
+    for (const abg of a.getBackgroundResourceNames()) {
+      backgrounds.add(abg);
     }
-  });
+    if (a.graphic) {
+      graphics.add(a.graphic);
+    }
+  }
+  return [
+    ...graphics.values().flatMap(graphic => spritesheetAsset(graphic, "battle_anims", 96)),
+    ...backgrounds.values().flatMap(bg => imageAsset(bg, "battle_anims")),
+    ...sounds.values().flatMap(s => seAsset(s, "battle_anims", s)),
+  ];
 }
 
 interface GraphicFrameData {
@@ -862,24 +883,28 @@ export abstract class BattleAnim {
     const spritePriorities: number[] = [];
 
     const cleanUpAndComplete = () => {
-      userSprite.setPosition(0, 0);
-      userSprite.setScale(1);
-      userSprite.setAlpha(1);
-      userSprite.pipelineData["tone"] = [0.0, 0.0, 0.0, 0.0];
-      userSprite.setAngle(0);
+      userSprite
+        .setPosition(0, 0)
+        .setScale(1)
+        .setAlpha(1)
+        .setRenderNodeData(globalScene.spriteSubmitter, "tone", [0.0, 0.0, 0.0, 0.0])
+        .setAngle(0);
       if (targetSubstitute) {
         targetSprite.setPosition(
           target.x - target.getSubstituteOffset()[0],
           target.y - target.getSubstituteOffset()[1],
         );
-        targetSprite.setScale(target.getSpriteScale() * (target.isPlayer() ? 0.5 : 1));
-        targetSprite.setAlpha(1);
+        targetSprite //
+          .setScale(target.getSpriteScale() * (target.isPlayer() ? 0.5 : 1))
+          .setAlpha(1);
       } else {
-        targetSprite.setPosition(0, 0);
-        targetSprite.setScale(1);
-        targetSprite.setAlpha(1);
+        // The Substitute doll is a field sprite, which has no `SpriteSubmitter` render node data (and no tone)
+        targetSprite //
+          .setPosition(0, 0)
+          .setScale(1)
+          .setAlpha(1)
+          .setRenderNodeData(globalScene.spriteSubmitter, "tone", [0.0, 0.0, 0.0, 0.0]);
       }
-      targetSprite.pipelineData["tone"] = [0.0, 0.0, 0.0, 0.0];
       targetSprite.setAngle(0);
 
       // Remove animation event listeners to enable sprites to be freed.
@@ -1027,20 +1052,30 @@ export abstract class BattleAnim {
             if ((isUser ? u : t) === sprites.length) {
               if (isUser || !targetSubstitute) {
                 const sprite = globalScene.addPokemonSprite(
-                  isUser ? user! : target,
+                  isUser ? user : target,
                   0,
                   0,
-                  spriteSource!.texture,
-                  spriteSource!.frame.name,
+                  spriteSource.texture,
+                  spriteSource.frame.name,
                   true,
-                ); // TODO: are those bangs correct?
-                ["spriteColors", "fusionSpriteColors"].map(
-                  k => (sprite.pipelineData[k] = (isUser ? user! : target).getSprite().pipelineData[k]),
-                ); // TODO: are those bangs correct?
-                sprite.setPipelineData("spriteKey", (isUser ? user! : target).getBattleSpriteKey());
-                sprite.setPipelineData("shiny", (isUser ? user : target).shiny);
-                sprite.setPipelineData("variant", (isUser ? user : target).variant);
-                sprite.setPipelineData("ignoreFieldPos", true);
+                );
+                ["spriteColors", "fusionSpriteColors"].forEach(k =>
+                  sprite.setRenderNodeData(
+                    globalScene.spriteSubmitter,
+                    k,
+                    (isUser ? user : target).getSprite().renderNodeData[globalScene.spriteSubmitter.name][k],
+                  ),
+                );
+
+                sprite
+                  .setRenderNodeData(
+                    globalScene.spriteSubmitter,
+                    "spriteKey",
+                    (isUser ? user : target).getBattleSpriteKey(),
+                  )
+                  .setRenderNodeData(globalScene.spriteSubmitter, "shiny", (isUser ? user : target).shiny)
+                  .setRenderNodeData(globalScene.spriteSubmitter, "variant", (isUser ? user : target).variant)
+                  .setRenderNodeData(globalScene.spriteSubmitter, "ignoreFieldPos", true);
                 spriteSource.on("animationupdate", (_anim, frame) => sprite.setFrame(frame.textureFrame));
                 globalScene.field.add(sprite);
                 sprites.push(sprite);
@@ -1055,33 +1090,30 @@ export abstract class BattleAnim {
             const spriteIndex = isUser ? u++ : t++;
             const pokemonSprite = sprites[spriteIndex];
             const graphicFrameData = frameData.get(frame.target)!.get(spriteIndex)!; // TODO: are the bangs correct?
-            const spriteSourceScale =
-              isUser || !targetSubstitute
-                ? spriteSource.parentContainer.scale
-                : target.getSpriteScale() * (target.isPlayer() ? 0.5 : 1);
-            pokemonSprite.setPosition(
-              graphicFrameData.x,
-              graphicFrameData.y - (spriteSource.height / 2) * (spriteSourceScale - 1),
-            );
+            const isPokemonSprite = isUser || !targetSubstitute;
+            const spriteSourceScale = isPokemonSprite
+              ? spriteSource.parentContainer.scale
+              : target.getSpriteScale() * (target.isPlayer() ? 0.5 : 1);
 
-            pokemonSprite.setAngle(graphicFrameData.angle);
-            pokemonSprite.setScale(
-              graphicFrameData.scaleX * spriteSourceScale,
-              graphicFrameData.scaleY * spriteSourceScale,
-            );
+            let blendMode = Phaser.BlendModes.DIFFERENCE;
+            if (frame.blendType === AnimBlendType.NORMAL) {
+              blendMode = Phaser.BlendModes.NORMAL;
+            } else if (frame.blendType === AnimBlendType.ADD) {
+              blendMode = Phaser.BlendModes.ADD;
+            }
 
-            pokemonSprite.setData("locked", frame.locked);
-
-            pokemonSprite.setAlpha(frame.opacity / 255);
-            pokemonSprite.pipelineData["tone"] = frame.tone;
-            pokemonSprite.setVisible(frame.visible && (isUser ? user.visible : target.visible));
-            pokemonSprite.setBlendMode(
-              frame.blendType === AnimBlendType.NORMAL
-                ? Phaser.BlendModes.NORMAL
-                : frame.blendType === AnimBlendType.ADD
-                  ? Phaser.BlendModes.ADD
-                  : Phaser.BlendModes.DIFFERENCE,
-            );
+            pokemonSprite
+              .setPosition(graphicFrameData.x, graphicFrameData.y - (spriteSource.height / 2) * (spriteSourceScale - 1))
+              .setAngle(graphicFrameData.angle)
+              .setScale(graphicFrameData.scaleX * spriteSourceScale, graphicFrameData.scaleY * spriteSourceScale)
+              .setData("locked", frame.locked)
+              .setAlpha(frame.opacity / 255)
+              .setVisible(frame.visible && (isUser ? user.visible : target.visible))
+              .setBlendMode(blendMode);
+            // Substitute doll copies are field sprites, which lack `SpriteSubmitter` render node data (and tone support)
+            if (isPokemonSprite) {
+              pokemonSprite.setRenderNodeData(globalScene.spriteSubmitter, "tone", frame.tone);
+            }
           }
         }
         if (anim?.frameTimedEvents.has(f)) {

@@ -70,12 +70,14 @@ const defaultDisplaySettings: DisplaySettings = {
 };
 
 const defaultAudioSettings: AudioSettings = {
+  enableAudio: true,
   bgmVolume: 0.5,
   fieldVolume: 0.5,
   masterVolume: 0.3,
   musicPreference: MusicPreference.ALL_GENS,
   soundEffectsVolume: 0.5,
   uiVolume: 0.5,
+  uninterruptedBiomeBgm: false,
 };
 
 const defaultGamepadSettings: GamepadSettings = {

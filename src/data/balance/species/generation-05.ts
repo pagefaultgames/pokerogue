@@ -655,6 +655,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     },
     levelMoves: [
       [RELEARN_MOVE, MoveId.HAMMER_ARM],
+      [RELEARN_MOVE, MoveId.SLACK_OFF],
       [1, MoveId.TACKLE],
       [3, MoveId.TAIL_WHIP],
       [5, MoveId.EMBER],
@@ -802,6 +803,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.SNOWSCAPE,
       MoveId.CHILLING_WATER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.DEWOTT] = {
@@ -1115,6 +1117,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.POWER_UP_PUNCH,
       MoveId.STOMPING_TANTRUM,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.LILLIPUP] = {
@@ -1425,6 +1428,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.CONFIDE,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.LIEPARD] = {
@@ -1491,6 +1495,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.PSYCHIC_FANGS,
       MoveId.SKITTER_SMACK,
       MoveId.BURNING_JEALOUSY,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.PANSAGE] = {
@@ -1674,6 +1679,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.SOLAR_BLADE,
       MoveId.THROAT_CHOP,
+      MoveId.GRASSY_GLIDE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.PANSEAR] = {
@@ -1858,6 +1864,8 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.THROAT_CHOP,
       MoveId.SCORCHING_SANDS,
+      MoveId.BURNING_JEALOUSY,
+      MoveId.TEMPER_FLARE,
     ],
   };
   generationFiveSpeciesData[SpeciesId.PANPOUR] = {
@@ -2318,6 +2326,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.CONFIDE,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.TRANQUILL] = {
@@ -3383,6 +3392,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.THROAT_CHOP,
       MoveId.STOMPING_TANTRUM,
       MoveId.TERA_BLAST,
+      MoveId.CHILLING_WATER,
     ],
   };
   generationFiveSpeciesData[SpeciesId.TIMBURR] = {
@@ -5801,6 +5811,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.CONFIDE,
       MoveId.SKITTER_SMACK,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.CRUSTLE] = {
@@ -7199,6 +7210,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.LOW_SWEEP,
       MoveId.THROAT_CHOP,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.MINCCINO] = {
@@ -8212,7 +8224,14 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [52, MoveId.BLIZZARD],
       [60, MoveId.SHEER_COLD],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.BEAT_UP, MoveId.WEATHER_BALL, MoveId.GIGA_IMPACT, MoveId.CHILLING_WATER],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.BEAT_UP,
+      MoveId.WEATHER_BALL,
+      MoveId.GIGA_IMPACT,
+      MoveId.CHILLING_WATER,
+      MoveId.ICE_SPINNER,
+    ],
   };
   generationFiveSpeciesData[SpeciesId.DEERLING] = {
     species: new PokemonSpecies({
@@ -8804,6 +8823,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.CONFIDE,
       MoveId.INFESTATION,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.ESCAVALIER] = {
@@ -8962,6 +8982,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.CONFIDE,
       MoveId.POLLEN_PUFF,
       MoveId.TERA_BLAST,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationFiveSpeciesData[SpeciesId.AMOONGUSS] = {
@@ -10589,9 +10610,9 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [6, MoveId.FALSE_SWIPE],
       [9, MoveId.ASSURANCE],
       [12, MoveId.TAUNT],
-      [15, MoveId.SLASH],
-      [18, MoveId.DUAL_CHOP],
-      [21, MoveId.SCARY_FACE],
+      [15, MoveId.DUAL_CHOP],
+      [18, MoveId.SCARY_FACE],
+      [21, MoveId.SLASH],
       [24, MoveId.DRAGON_RAGE],
       [27, MoveId.DRAGON_CLAW],
       [30, MoveId.CRUNCH],
@@ -10671,6 +10692,8 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
       MoveId.DRAGON_CHEER,
+      MoveId.NIGHT_SLASH,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationFiveSpeciesData[SpeciesId.FRAXURE] = {
@@ -10711,9 +10734,9 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [6, MoveId.FALSE_SWIPE],
       [9, MoveId.ASSURANCE],
       [12, MoveId.TAUNT],
-      [15, MoveId.SLASH],
-      [18, MoveId.DUAL_CHOP],
-      [21, MoveId.SCARY_FACE],
+      [15, MoveId.DUAL_CHOP],
+      [18, MoveId.SCARY_FACE],
+      [21, MoveId.SLASH],
       [24, MoveId.DRAGON_RAGE],
       [27, MoveId.DRAGON_CLAW],
       [30, MoveId.CRUNCH],
@@ -10765,9 +10788,9 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [6, MoveId.FALSE_SWIPE],
       [9, MoveId.ASSURANCE],
       [12, MoveId.TAUNT],
-      [15, MoveId.SLASH],
-      [18, MoveId.DUAL_CHOP],
-      [21, MoveId.SCARY_FACE],
+      [15, MoveId.DUAL_CHOP],
+      [18, MoveId.SCARY_FACE],
+      [21, MoveId.SLASH],
       [24, MoveId.DRAGON_RAGE],
       [27, MoveId.DRAGON_CLAW],
       [30, MoveId.CRUNCH],
@@ -10913,6 +10936,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.SNOWSCAPE,
       MoveId.TRAILBLAZE,
       MoveId.CHILLING_WATER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.BEARTIC] = {
@@ -11092,6 +11116,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.ICE_SPINNER,
       MoveId.SNOWSCAPE,
       MoveId.CHILLING_WATER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.SHELMET] = {
@@ -11597,11 +11622,11 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [9, MoveId.BITE],
       [13, MoveId.SCARY_FACE],
       [18, MoveId.METAL_CLAW],
-      [21, MoveId.SLASH],
+      [21, MoveId.CHIP_AWAY],
       [23, MoveId.DRAGON_RAGE],
       [25, MoveId.CRUNCH],
       [27, MoveId.DRAGON_CLAW],
-      [31, MoveId.CHIP_AWAY],
+      [31, MoveId.SLASH],
       [35, MoveId.REVENGE],
       [40, MoveId.NIGHT_SLASH],
       [45, MoveId.DRAGON_TAIL],
@@ -11688,6 +11713,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.LASH_OUT,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.GOLETT] = {
@@ -12070,6 +12096,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.STEEL_BEAM,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.BISHARP] = {
@@ -12703,6 +12730,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.BURNING_JEALOUSY,
       MoveId.SCORCHING_SANDS,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationFiveSpeciesData[SpeciesId.DURANT] = {
@@ -12809,6 +12837,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       MoveId.STEEL_BEAM,
       MoveId.SKITTER_SMACK,
       MoveId.TERA_BLAST,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationFiveSpeciesData[SpeciesId.DEINO] = {
@@ -12841,7 +12870,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     starterCost: 4,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.ZWEILOUS, level: 50 })],
     eggTier: EggTier.RARE,
-    passives: AbilityId.NO_GUARD,
+    passives: AbilityId.SHEER_FORCE,
     levelMoves: [
       [1, MoveId.TACKLE],
       [1, MoveId.FOCUS_ENERGY],
@@ -12948,7 +12977,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.DEINO,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.HYDREIGON, level: 64 })],
-    passives: AbilityId.NO_GUARD,
+    passives: AbilityId.SHEER_FORCE,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.DOUBLE_HIT],
       [1, MoveId.TACKLE],
@@ -13409,8 +13438,8 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [49, MoveId.QUICK_GUARD],
       [55, MoveId.STONE_EDGE],
       [61, MoveId.CLOSE_COMBAT],
-      [67, MoveId.HEAVY_SLAM],
-      [73, MoveId.HEAD_SMASH],
+      [67, MoveId.IRON_HEAD], // TM, replacement for ZA Heavy Slam
+      [73, MoveId.HEAD_SMASH], // ZA / Champions
       [79, MoveId.MEGAHORN],
     ],
     tms: [
@@ -13532,7 +13561,7 @@ export function initGenerationFive(): SpeciesDataMapConfig {
       [55, MoveId.LEAF_BLADE],
       [61, MoveId.CLOSE_COMBAT],
       [67, MoveId.AIR_SLASH],
-      [73, MoveId.HORN_LEECH],
+      [73, MoveId.HORN_LEECH], // ZA / Champions
       [79, MoveId.MEGAHORN],
     ],
     tms: [
@@ -14575,11 +14604,12 @@ export function initGenerationFive(): SpeciesDataMapConfig {
     eggTier: EggTier.LEGENDARY,
     passives: {
       0: AbilityId.SNOW_WARNING,
-      1: AbilityId.HADRON_ENGINE,
-      2: AbilityId.ORICHALCUM_PULSE,
+      1: AbilityId.SNOW_WARNING,
+      2: AbilityId.SNOW_WARNING,
     },
     levelMoves: [
       [RELEARN_MOVE, MoveId.FREEZE_DRY],
+      [RELEARN_MOVE, MoveId.ICICLE_SPEAR],
       [1, MoveId.ICY_WIND],
       [1, MoveId.NOBLE_ROAR],
       [8, MoveId.DRAGON_BREATH],

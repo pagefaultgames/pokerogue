@@ -46,30 +46,29 @@ import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
-import type { OptionSelectConfig } from "#types/ui-types";
+import type { ConfirmModeConfig } from "#types/ui-types";
 import { randSeedInt, randSeedShuffle } from "#utils/common";
 import { getRandomRegularPokemonType } from "#utils/pokemon-utils";
-import i18next from "i18next";
 
 /** the i18n namespace for the encounter */
 const namespace = "mysteryEncounters/clowningAround";
 
 const RANDOM_ABILITY_POOL = [
   AbilityId.STURDY,
-  AbilityId.PICKUP,
   AbilityId.INTIMIDATE,
+  AbilityId.SERENE_GRACE,
   AbilityId.GUTS,
-  AbilityId.DROUGHT,
-  AbilityId.DRIZZLE,
-  AbilityId.SNOW_WARNING,
-  AbilityId.SAND_STREAM,
-  AbilityId.ELECTRIC_SURGE,
-  AbilityId.PSYCHIC_SURGE,
-  AbilityId.GRASSY_SURGE,
-  AbilityId.MISTY_SURGE,
-  AbilityId.MAGICIAN,
+  AbilityId.DOWNLOAD,
+  AbilityId.MAGIC_GUARD,
+  AbilityId.MOLD_BREAKER,
+  AbilityId.UNAWARE,
   AbilityId.SHEER_FORCE,
+  AbilityId.FLARE_BOOST,
+  AbilityId.REGENERATOR,
   AbilityId.PRANKSTER,
+  // AbilityId.PROTEAN, TODO: Enable Protean when it is changed to once per time on field
+  // AbilityId.MAGICIAN, TODO: Enable Magician after it is nerfed in 1.13
+  AbilityId.OPPORTUNIST,
 ];
 
 /**
@@ -160,7 +159,7 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         {
           species: speciesDataRegistry.getSpecies(SpeciesId.MR_MIME),
           isBoss: true,
-          moveSet: [MoveId.TEETER_DANCE, MoveId.ALLY_SWITCH, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
+          moveSet: [MoveId.TEETER_DANCE, MoveId.METRONOME, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
         },
         {
           // Blacephalon has the random ability from pool, and 2 entirely random types to fit with the theme of the encounter
@@ -206,7 +205,7 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
 
         setEncounterRewards({ fillRemaining: true });
 
-        // TODO: when Magic Room and Wonder Room are implemented, add those to start of battle
+        // TODO: when Magic Room is implemented, add it to start of battle
         encounter.startOfBattleEffects.push(
           {
             // Mr. Mime copies the Blacephalon's random ability
@@ -308,9 +307,9 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
 
         // Shuffles Berries (if they have any)
         let numBerries = 0;
-        for (const m of items.filter(m => m instanceof BerryModifier)) {
-          numBerries += m.stackCount;
-          globalScene.removeModifier(m);
+        for (const mod of items.filter(m => m instanceof BerryModifier)) {
+          numBerries += mod.stackCount;
+          globalScene.removeModifier(mod);
         }
 
         generateItemsOfTier(mostHeldItemsPokemon, numBerries, "Berries");
@@ -321,15 +320,15 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         let numUltra = 0;
         let numRogue = 0;
 
-        for (const m of items.filter(m => m.isTransferable && !(m instanceof BerryModifier))) {
-          const type = m.type.withTierFromPool(ModifierPoolType.PLAYER, party);
+        for (const mod of items.filter(m => m.isTransferable && !(m instanceof BerryModifier))) {
+          const type = mod.type.withTierFromPool(ModifierPoolType.PLAYER, party);
           const tier = type.tier ?? ModifierTier.ULTRA;
           if (type.id === "GOLDEN_EGG" || tier === ModifierTier.ROGUE) {
-            numRogue += m.stackCount;
-            globalScene.removeModifier(m);
+            numRogue += mod.stackCount;
+            globalScene.removeModifier(mod);
           } else if (type.id === "LUCKY_EGG" || type.id === "SOOTHE_BELL" || tier === ModifierTier.ULTRA) {
-            numUltra += m.stackCount;
-            globalScene.removeModifier(m);
+            numUltra += mod.stackCount;
+            globalScene.removeModifier(mod);
           }
         }
 
@@ -448,30 +447,20 @@ async function handleSwapAbility(): Promise<boolean> {
 }
 
 function displayYesNoOptions(resolve: { (value: boolean | PromiseLike<boolean>): void; (arg0: boolean): void }): void {
-  showEncounterText(`${namespace}:option.1.abilityPrompt`, null, 500, false);
-  const fullOptions = [
-    {
-      label: i18next.t("menu:yes"),
-      handler: () => {
-        onYesAbilitySwap(resolve);
-        return true;
-      },
-    },
-    {
-      label: i18next.t("menu:no"),
-      handler: () => {
-        resolve(false);
-        return true;
-      },
-    },
-  ];
+  showEncounterText(`${namespace}:option.1.abilityPrompt`, { callbackDelay: 500, prompt: false });
 
-  const config: OptionSelectConfig = {
-    options: fullOptions,
-    maxOptions: 7,
-    yOffset: 0,
+  const confirmMenuConfig: ConfirmModeConfig = {
+    yesHandler: () => {
+      onYesAbilitySwap(resolve);
+      return true;
+    },
+    noHandler: () => {
+      resolve(false);
+      return true;
+    },
   };
-  globalScene.ui.setModeWithoutClear(UiMode.OPTION_SELECT, config, null, true);
+
+  globalScene.ui.setModeWithoutClear(UiMode.CONFIRM, confirmMenuConfig);
 }
 
 function onYesAbilitySwap(resolve: {
