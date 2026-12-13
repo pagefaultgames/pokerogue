@@ -23,6 +23,7 @@ import { MoneyMultiplierModifier, type PokemonHeldItemModifier } from "#modifier
 import type { CustomModifierSettings } from "#modifiers/modifier-type";
 import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { trainerConfigs } from "#trainers/trainer-config";
+import type { AssetRef } from "#types/asset-set";
 import type { NewBattleResolvedProps } from "#types/new-battle-props";
 import type { TurnMove } from "#types/turn-move";
 import {
@@ -38,6 +39,7 @@ import {
 import { getEnumValues } from "#utils/enums";
 import { randSeedUniqueItem } from "#utils/random";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export interface TurnCommand {
   command: Command;
@@ -74,6 +76,11 @@ export class Battle {
    * A tracker of the last {@linkcode MoveId} successfully used this battle.
    */
   public lastMove: MoveId = MoveId.NONE;
+  /**
+   * Assets loaded for this turn only, such as the animation of a move called by Metronome, \
+   * which no moveset would otherwise keep loaded. They are kept until the turn ends.
+   */
+  public turnAssets: AssetRef[] = [];
   public battleSeed: string = randomString(16, true);
   private battleSeedState: string | null = null;
   public moneyScattered = 0;
@@ -195,6 +202,7 @@ export class Battle {
     this.battleSeedState = null;
     this.enemyFaintedLastTurn = this.enemyFaintedThisTurn;
     this.enemyFaintedThisTurn = false;
+    this.turnAssets = [];
   }
 
   addParticipant(playerPokemon: PlayerPokemon): void {
@@ -207,17 +215,10 @@ export class Battle {
 
   addPostBattleLoot(enemyPokemon: EnemyPokemon): void {
     this.postBattleLoot.push(
-      ...globalScene
-        .findModifiers(
-          m => m.is("PokemonHeldItemModifier") && m.pokemonId === enemyPokemon.id && m.isTransferable,
-          false,
-        )
-        .map(i => {
-          const ret = i as PokemonHeldItemModifier;
-          //@ts-expect-error - this is awful to fix/change
-          ret.pokemonId = null;
-          return ret;
-        }),
+      ...(globalScene.findModifiers(
+        m => m.is("PokemonHeldItemModifier") && m.pokemonId === enemyPokemon.id && m.isTransferable,
+        false,
+      ) as PokemonHeldItemModifier[]),
     );
   }
 
@@ -236,7 +237,7 @@ export class Battle {
     const message = i18next.t("battle:moneyPickedUp", {
       moneyAmount: formattedMoneyAmount,
     });
-    globalScene.phaseManager.queueMessage(message, undefined, true);
+    globalScene.phaseManager.queueMessage(message, { prompt: true });
 
     globalScene.currentBattle.moneyScattered = 0;
   }

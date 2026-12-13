@@ -54,6 +54,7 @@ import type {
   OptionSelectIconConfig,
   OptionSelectItem,
   OptionSelectModeConfig,
+  ShowTextOptions,
   StarterSelectCallback,
 } from "#types/ui-types";
 import { DropDown, DropDownLabel, DropDownOption, DropDownState, DropDownType, SortCriteria } from "#ui/dropdown";
@@ -90,6 +91,11 @@ import { deepCopy, loadStarterPreferences, saveStarterPreferences } from "#utils
 import { getPokerusStarters, getStarterColors } from "#utils/pokemon-utils";
 import i18next from "i18next";
 import type { GameObjects } from "phaser";
+import Phaser from "phaser";
+
+interface StarterSelectShowTextOptions extends ShowTextOptions {
+  moveToTop?: boolean;
+}
 
 const COLUMNS = 9;
 const ROWS = 9;
@@ -306,6 +312,8 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     this.message = addTextObject(8, 8, "", TextStyle.WINDOW, { maxLines: 2 }) //
       .setOrigin(0);
     this.starterSelectMessageBoxContainer.add(this.message);
+
+    this.initNameBox(this.starterSelectMessageBoxContainer, 8);
 
     // arrow icon for the message box
     this.initPromptSprite(this.starterSelectMessageBoxContainer);
@@ -681,8 +689,16 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       starterPreferences.female !== undefined
       && !(starterPreferences.female ? caughtAttr & DexAttr.FEMALE : caughtAttr & DexAttr.MALE)
     ) {
-      // requested gender wasn't unlocked, purging setting
-      starterPreferences.female = undefined;
+      // If preference is female and DexAttr.FEMALE is not unlocked, set the preference to male
+      // This can happen in mono-gen challenge, which removes DexAttr.FEMALE from Snorunt
+      if (starterPreferences.female && caughtAttr & DexAttr.MALE) {
+        starterPreferences.female = false;
+      } else if (!starterPreferences.female && caughtAttr & DexAttr.FEMALE) {
+        starterPreferences.female = true;
+      } else {
+        // requested gender wasn't unlocked, purging setting
+        starterPreferences.female = undefined;
+      }
     }
 
     if (starterPreferences.abilityIndex !== undefined) {
@@ -759,14 +775,9 @@ export class StarterSelectUiHandler extends MessageUiHandler {
 
   public override showText(
     text: string,
-    delay?: number,
-    callback?: () => void,
-    callbackDelay?: number,
-    prompt?: boolean,
-    promptDelay?: number,
-    moveToTop?: boolean,
+    { delay, callback, callbackDelay, prompt, promptDelay, moveToTop }: StarterSelectShowTextOptions = {},
   ): void {
-    super.showText(text, delay, callback, callbackDelay, prompt, promptDelay);
+    super.showText(text, { delay, callback, callbackDelay, prompt, promptDelay });
 
     const singleLine = text?.indexOf("\n") === -1;
 
@@ -781,6 +792,8 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       this.starterSelectMessageBox.setOrigin(0, 1);
       this.message.setY(singleLine ? -22 : -37);
     }
+
+    this.nameBoxContainer?.setY(this.message.y - 16);
 
     this.starterSelectMessageBoxContainer.setVisible(text?.length > 0);
   }
@@ -1019,7 +1032,6 @@ export class StarterSelectUiHandler extends MessageUiHandler {
           // TODO: how can we get here if start button can't be selected? this appears to be redundant
           this.startCursorObj.setVisible(false);
           this.showRandomCursor();
-          this.setNoStarter();
         }
         success = true;
         break;
@@ -1088,7 +1100,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
         }
 
         const randomStarterId = validStarters[Math.floor(Math.random() * validStarters.length)];
-        this.setStarter(randomStarterId);
+        this.setStarter(randomStarterId, false);
 
         // TODO: this might not be needed if we change .addToParty
         const dexAttr = getDexAttrFromPreferences(randomStarterId, this.starterPreferences[randomStarterId]);
@@ -1100,7 +1112,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
         const moveset = this.starterMoveset?.slice(0) as StarterMoveset;
         const starterCost = globalScene.gameData.getSpeciesStarterValue(randomStarterId);
         const speciesForm = speciesDataRegistry.getPokemonSpeciesForm(randomStarterId, props.formIndex);
-        speciesForm.loadAssets(props.female, props.formIndex, props.shiny, props.variant, true).then(() => {
+        speciesForm.loadAssets(props.female, props.formIndex, props.shiny, props.variant).then(() => {
           if (this.tryUpdateValue(starterCost, true)) {
             this.addToParty(randomStarterId, dexAttr, abilityIndex, natureIndex, moveset, teraType);
             this.getUi().playSelect();
@@ -1373,6 +1385,16 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     const onScreenLastIndex = Math.min(this.filteredStarterIds.length - 1, ROWS * COLUMNS - 1);
 
     switch (button) {
+      case Button.ACTION:
+        this.openPokemonMenu();
+        return true;
+      case Button.CYCLE_SHINY:
+      case Button.CYCLE_FORM:
+      case Button.CYCLE_GENDER:
+      case Button.CYCLE_ABILITY:
+      case Button.CYCLE_NATURE:
+      case Button.CYCLE_TERA:
+        return this.processCycleButtonsInput(button);
       case Button.UP:
         if (this.partyIconsCursorIndex === 0) {
           // Up from first Pokemon in the team > go to Random selection
@@ -1457,7 +1479,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
         success = true;
         break;
       case Button.DOWN:
-        if (currentRow < numOfRows - 1 && this.cursor + 9 < this.filteredStarterIds.length) {
+        if (currentRow < numOfRows - 1 && this.scrollCursor * 9 + this.cursor + 9 < this.filteredStarterIds.length) {
           // This is not the last row of starters
           if (currentRow - this.scrollCursor === 8) {
             // This is the last visible row, but there are more rows underneath, so we need to scroll
@@ -1660,91 +1682,91 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       const showSwapOptions = (moveset: StarterMoveset) => {
         this.blockInput = true;
 
-        ui.setMode(UiMode.STARTER_SELECT).then(() => {
-          ui.showText(i18next.t("starterSelectUiHandler:selectMoveSwapOut"), null, () => {
-            this.moveInfoOverlay.show(allMoves[moveset[0]]);
+        const selectMoveSwapOutCallback = () => {
+          this.moveInfoOverlay.show(allMoves[moveset[0]]);
 
-            ui.setModeWithoutClear(UiMode.OPTION_SELECT, {
-              options: moveset
-                .map((m: MoveId, i: number) => {
-                  const option: OptionSelectItem = {
-                    label: allMoves[m].name,
-                    handler: () => {
-                      this.blockInput = true;
-                      ui.setMode(UiMode.STARTER_SELECT).then(() => {
-                        ui.showText(
-                          `${i18next.t("starterSelectUiHandler:selectMoveSwapWith")} ${allMoves[m].name}.`,
-                          null,
-                          () => {
-                            const possibleMoves = starterMoves.filter((sm: MoveId) => sm !== m);
-                            this.moveInfoOverlay.show(allMoves[possibleMoves[0]]);
+          ui.setModeWithoutClear(UiMode.OPTION_SELECT, {
+            options: moveset
+              .map((m: MoveId, i: number) => {
+                const selectMoveSwapWithCallback = () => {
+                  const possibleMoves = starterMoves.filter((sm: MoveId) => sm !== m);
+                  this.moveInfoOverlay.show(allMoves[possibleMoves[0]]);
 
-                            ui.setModeWithoutClear(UiMode.OPTION_SELECT, {
-                              options: possibleMoves
-                                .map(sm => {
-                                  // make an option for each available starter move
-                                  return {
-                                    label: allMoves[sm].name,
-                                    handler: () => {
-                                      this.switchMoveHandler(i, sm, m);
-                                      showSwapOptions(this.starterMoveset!); // TODO: is this bang correct?
-                                      return true;
-                                    },
-                                    onHover: () => {
-                                      this.moveInfoOverlay.show(allMoves[sm]);
-                                    },
-                                  } satisfies OptionSelectItem as OptionSelectItem;
-                                })
-                                .concat({
-                                  label: i18next.t("menu:cancel"),
-                                  handler: () => {
-                                    showSwapOptions(this.starterMoveset!); // TODO: is this bang correct?
-                                    return true;
-                                  },
-                                  onHover: () => {
-                                    this.moveInfoOverlay.clear();
-                                  },
-                                }),
-                              maxOptions: 8,
-                              yOffset: 29,
-                            } satisfies OptionSelectModeConfig as OptionSelectModeConfig);
-                            this.blockInput = false;
+                  ui.setModeWithoutClear(UiMode.OPTION_SELECT, {
+                    options: possibleMoves
+                      .map(sm => {
+                        // make an option for each available starter move
+                        return {
+                          label: allMoves[sm].name,
+                          handler: () => {
+                            this.switchMoveHandler(i, sm, m);
+                            showSwapOptions(this.starterMoveset!); // TODO: is this bang correct?
+                            return true;
                           },
-                        );
-                      });
-                      return true;
-                    },
-                    onHover: () => {
-                      this.moveInfoOverlay.show(allMoves[m]);
-                    },
-                  };
-                  return option;
-                })
-                .concat({
-                  label: i18next.t("menu:cancel"),
+                          onHover: () => {
+                            this.moveInfoOverlay.show(allMoves[sm]);
+                          },
+                        } satisfies OptionSelectItem as OptionSelectItem;
+                      })
+                      .concat({
+                        label: i18next.t("menu:cancel"),
+                        handler: () => {
+                          showSwapOptions(this.starterMoveset!); // TODO: is this bang correct?
+                          return true;
+                        },
+                        onHover: () => {
+                          this.moveInfoOverlay.clear();
+                        },
+                      }),
+                    maxOptions: 8,
+                    yOffset: 29,
+                  } satisfies OptionSelectModeConfig as OptionSelectModeConfig);
+                  this.blockInput = false;
+                };
+                const option: OptionSelectItem = {
+                  label: allMoves[m].name,
                   handler: () => {
-                    this.moveInfoOverlay.clear();
-                    this.clearText();
-                    // Only saved if moves were actually swapped
-                    if (this.hasSwappedMoves) {
-                      globalScene.gameData.saveSystem().then(success => {
-                        if (!success) {
-                          return globalScene.reset(true);
-                        }
-                      });
-                    }
-                    ui.setMode(UiMode.STARTER_SELECT);
+                    this.blockInput = true;
+                    ui.setMode(UiMode.STARTER_SELECT).then(() => {
+                      const text = `${i18next.t("starterSelectUiHandler:selectMoveSwapWith")} ${allMoves[m].name}.`;
+                      ui.showText(text, { callback: selectMoveSwapWithCallback });
+                    });
                     return true;
                   },
                   onHover: () => {
-                    this.moveInfoOverlay.clear();
+                    this.moveInfoOverlay.show(allMoves[m]);
                   },
-                }),
-              maxOptions: 8,
-              yOffset: 29,
-            } satisfies OptionSelectModeConfig as OptionSelectModeConfig);
-            this.blockInput = false;
-          });
+                };
+                return option;
+              })
+              .concat({
+                label: i18next.t("menu:cancel"),
+                handler: () => {
+                  this.moveInfoOverlay.clear();
+                  this.clearText();
+                  // Only saved if moves were actually swapped
+                  if (this.hasSwappedMoves) {
+                    globalScene.gameData.saveSystem().then(success => {
+                      if (!success) {
+                        return globalScene.reset(true);
+                      }
+                    });
+                  }
+                  ui.setMode(UiMode.STARTER_SELECT);
+                  return true;
+                },
+                onHover: () => {
+                  this.moveInfoOverlay.clear();
+                },
+              }),
+            maxOptions: 8,
+            yOffset: 29,
+          } satisfies OptionSelectModeConfig as OptionSelectModeConfig);
+          this.blockInput = false;
+        };
+
+        ui.setMode(UiMode.STARTER_SELECT).then(() => {
+          ui.showText(i18next.t("starterSelectUiHandler:selectMoveSwapOut"), { callback: selectMoveSwapOutCallback });
         });
       };
       options.push({
@@ -1761,40 +1783,41 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       const showNatureOptions = () => {
         this.blockInput = true;
 
-        ui.setMode(UiMode.STARTER_SELECT).then(() => {
-          ui.showText(i18next.t("starterSelectUiHandler:selectNature"), null, () => {
-            const { dexEntry } = getStarterData(this.lastStarterId);
-            const natures = globalScene.gameData.getNaturesForAttr(dexEntry?.natureAttr);
-            ui.setModeWithoutClear(UiMode.OPTION_SELECT, {
-              options: natures
-                .map((n: Nature, _i: number) => {
-                  const option: OptionSelectItem = {
-                    label: getNatureName(n, true, true, true),
-                    handler: () => {
-                      this.setNewNature(this.lastStarterId, n);
-                      this.clearText();
-                      ui.setMode(UiMode.STARTER_SELECT);
-                      // set nature for starter
-                      this.setStarterDetails(this.lastStarterId);
-                      this.blockInput = false;
-                      return true;
-                    },
-                  };
-                  return option;
-                })
-                .concat({
-                  label: i18next.t("menu:cancel"),
+        const selectNatureCallback = () => {
+          const { dexEntry } = getStarterData(this.lastStarterId);
+          const natures = globalScene.gameData.getNaturesForAttr(dexEntry?.natureAttr);
+          ui.setModeWithoutClear(UiMode.OPTION_SELECT, {
+            options: natures
+              .map((n: Nature) => {
+                return {
+                  label: getNatureName(n, true, true, true),
                   handler: () => {
+                    this.setNewNature(this.lastStarterId, n);
                     this.clearText();
                     ui.setMode(UiMode.STARTER_SELECT);
+                    // set nature for starter
+                    this.setStarterDetails(this.lastStarterId);
                     this.blockInput = false;
                     return true;
                   },
-                }),
-              maxOptions: 8,
-              yOffset: 29,
-            } satisfies OptionSelectModeConfig as OptionSelectModeConfig);
-          });
+                } satisfies OptionSelectItem as OptionSelectItem;
+              })
+              .concat({
+                label: i18next.t("menu:cancel"),
+                handler: () => {
+                  this.clearText();
+                  ui.setMode(UiMode.STARTER_SELECT);
+                  this.blockInput = false;
+                  return true;
+                },
+              }),
+            maxOptions: 8,
+            yOffset: 29,
+          } satisfies OptionSelectModeConfig as OptionSelectModeConfig);
+        };
+
+        ui.setMode(UiMode.STARTER_SELECT).then(() => {
+          ui.showText(i18next.t("starterSelectUiHandler:selectNature"), { callback: selectNatureCallback });
         });
       };
       options.push({
@@ -1874,6 +1897,9 @@ export class StarterSelectUiHandler extends MessageUiHandler {
                 this.starterSummary.updateName(
                   name.length > 0 ? name : speciesDataRegistry.getSpecies(this.lastStarterId).name,
                 );
+                if (isDupe) {
+                  this.partyStarters[removeIndex].nickname = starterPreferences.nickname;
+                }
                 ui.setMode(UiMode.STARTER_SELECT);
               },
               () => {
@@ -1909,6 +1935,10 @@ export class StarterSelectUiHandler extends MessageUiHandler {
             if (activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE || candyCount >= passiveCost) {
               persistentStarterData.passiveAttr |= PassiveAttr.UNLOCKED | PassiveAttr.ENABLED;
               starterData.passiveAttr = persistentStarterData.passiveAttr;
+              // isDupe indicates that the starter is in the party; removeIndex tells us where
+              if (isDupe) {
+                this.partyStarters[removeIndex].passive = true;
+              }
               if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE) {
                 persistentStarterData.candyCount -= passiveCost;
                 starterData.candyCount = persistentStarterData.candyCount;
@@ -1976,26 +2006,19 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       }
 
       // Same species egg menu option.
-      const hatchedCount = globalScene.gameData.dexData[this.lastStarterId].hatchedCount;
-      const sameSpeciesEggCost = getSameSpeciesEggCandyCounts(
-        speciesDataRegistry.getStarterCost(this.lastStarterId),
-        hatchedCount,
-      );
+      const sameSpeciesEggCost = getSameSpeciesEggCandyCounts(speciesDataRegistry.getStarterCost(this.lastStarterId));
       useCandiesOptions.push({
         label: `×${sameSpeciesEggCost} ${i18next.t("starterSelectUiHandler:sameSpeciesEgg")}`,
         handler: () => {
           if (activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE || candyCount >= sameSpeciesEggCost) {
             if (globalScene.gameData.eggs.length >= 99 && !activeOverrides.UNLIMITED_EGG_COUNT_OVERRIDE) {
               // Egg list full, show error message at the top of the screen and abort
-              this.showText(
-                i18next.t("egg:tooManyEggs"),
-                undefined,
-                () => this.showText("", 0, () => (this.tutorialActive = false)),
-                2000,
-                false,
-                undefined,
-                true,
-              );
+              this.showText(i18next.t("egg:tooManyEggs"), {
+                callback: () => this.showText("", { delay: 0, callback: () => (this.tutorialActive = false) }),
+                callbackDelay: 2000,
+                prompt: false,
+                moveToTop: true,
+              });
               return false;
             }
             if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE) {
@@ -2004,10 +2027,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
             }
             this.starterSummary.updateCandyCount(starterData.candyCount);
 
-            const egg = new Egg({
-              species: this.lastStarterId,
-              sourceType: EggSourceType.SAME_SPECIES_EGG,
-            });
+            const egg = new Egg({ species: this.lastStarterId, sourceType: EggSourceType.SAME_SPECIES_EGG });
             egg.addEggToGameData();
 
             globalScene.gameData.saveSystem().then(success => {
@@ -2700,7 +2720,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
    *
    * @param starterId - the id of the new starter
    */
-  private setStarter(starterId: StarterSpeciesId): void {
+  private setStarter(starterId: StarterSpeciesId, iconAnimation = true): void {
     const { dexEntry } = getStarterData(starterId);
 
     // Stop animation for the previously selected starter
@@ -2716,7 +2736,9 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     if (dexEntry?.caughtAttr) {
       this.setStarterDetails(starterId, false);
 
-      this.startIconAnimation(this.cursor);
+      if (iconAnimation) {
+        this.startIconAnimation(this.cursor);
+      }
 
       if (this.pokerusSpeciesIds.includes(starterId)) {
         handleTutorial(Tutorial.POKERUS);
@@ -2731,6 +2753,8 @@ export class StarterSelectUiHandler extends MessageUiHandler {
 
     // Set the cursors, using preferences if possible, default options otherwise
     this.starterSummary.setStarter(starterId, this.starterPreferences[starterId] ?? {});
+
+    this.lastStarterId = starterId;
 
     if (dexEntry?.caughtAttr) {
       this.setStarterDetails(starterId, false);
@@ -3004,7 +3028,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
 
   // TODO: Dedupe from pokedex
   protected updateStarterValueLabel(starter: StarterContainer): void {
-    const speciesId = starter.species.speciesId;
+    const speciesId = starter.species.speciesId as StarterSpeciesId;
     const baseStarterValue = speciesDataRegistry.getStarterCost(speciesId);
     if (baseStarterValue == null) {
       return;
@@ -3018,6 +3042,10 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     starter.label.setText(valueStr);
     let textStyle: TextStyle;
     switch (baseStarterValue - starterValue) {
+      case -2:
+      case -1:
+        textStyle = TextStyle.SUMMARY_RED;
+        break;
       case 0:
         textStyle = TextStyle.WINDOW;
         break;
@@ -3121,6 +3149,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     if (this.partyStarterIds.length === 0) {
       return false;
     }
+    this.blockInput = true;
 
     if (this.isPartyValid()) {
       const ui = this.getUi();
@@ -3148,18 +3177,19 @@ export class StarterSelectUiHandler extends MessageUiHandler {
         yOffset: 29,
       };
 
-      ui.showText(i18next.t("starterSelectUiHandler:confirmStartTeam"), null, () => {
-        ui.setModeWithoutClear(UiMode.CONFIRM, confirmStartOptions);
+      ui.showText(i18next.t("starterSelectUiHandler:confirmStartTeam"), {
+        callback: () => {
+          this.blockInput = false;
+          ui.setModeWithoutClear(UiMode.CONFIRM, confirmStartOptions);
+        },
       });
     } else {
+      this.blockInput = false;
       this.tutorialActive = true;
-      this.showText(
-        i18next.t("starterSelectUiHandler:invalidParty"),
-        undefined,
-        () => this.showText("", 0, () => (this.tutorialActive = false)),
-        undefined,
-        true,
-      );
+      this.showText(i18next.t("starterSelectUiHandler:invalidParty"), {
+        callback: () => this.showText("", { delay: 0, callback: () => (this.tutorialActive = false) }),
+        prompt: true,
+      });
     }
     return true;
   }
@@ -3244,9 +3274,10 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       noHandler: cancelExit,
       yOffset: 29,
     };
-    ui.showText(i18next.t("starterSelectUiHandler:confirmExit"), null, () => {
-      ui.setModeWithoutClear(UiMode.CONFIRM, options);
-    });
+    ui.showText(
+      i18next.t("starterSelectUiHandler:confirmExit"), //
+      { callback: () => ui.setModeWithoutClear(UiMode.CONFIRM, options) },
+    );
   }
 
   public override clear(): void {
@@ -3258,6 +3289,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     this.cursor = -1;
     this.oldCursor = -1;
     this.instructionsContainer.hideInstructions();
+    this.randomCursorObj.setVisible(false);
 
     this.starterSummary.clear();
 
@@ -3265,6 +3297,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     this.blockInput = false;
 
     while (this.partyStarterIds.length > 0) {
+      this.partyCursorObj.setVisible(false);
       this.popPartyStarter(this.partyStarterIds.length - 1);
     }
 

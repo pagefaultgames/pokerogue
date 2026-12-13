@@ -1,4 +1,5 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
+import { atlasAsset, imageAsset } from "#app/asset-requests";
 import type { Battle } from "#app/battle";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
@@ -20,6 +21,7 @@ import {
   getWeatherAnim,
   getWeatherClearMessage,
   getWeatherStartMessage,
+  isWeatherSuppressed,
   Weather,
 } from "#data/weather";
 import { AbilityId } from "#enums/ability-id";
@@ -45,6 +47,7 @@ import type { Pokemon } from "#field/pokemon";
 import { FieldEffectModifier } from "#modifiers/modifier";
 import type { Move } from "#moves/move";
 import { isFieldTargeted } from "#moves/move-utils";
+import type { AssetRequest } from "#types/asset-set";
 import type { ArenaPokemonPools, TrainerPools } from "#types/biomes";
 import type { Constructor } from "#types/common";
 import type { RGBArray } from "#types/sprite-types";
@@ -286,10 +289,16 @@ export class Arena {
 
   /**
    * Sets weather to the override specified in `overrides.ts`
+   *
+   * @remarks
+   * Before any call to this method, ensure that `activeOverrides.WEATHER_OVERRIDE` is not set to `WeatherType.NONE`
    */
   // TODO: make this apply at the start of a new biome like the terrain one - this would be a lot more useful for tests
   private overrideWeather(): void {
-    const weather = activeOverrides.WEATHER_OVERRIDE;
+    // the `as` cast is OK here, as the method is only called if `activeOverrides.WEATHER_OVERRIDE` is truthy
+    // and WeatherType.NONE is nonzero.
+    const weather = activeOverrides.WEATHER_OVERRIDE as Exclude<WeatherType, WeatherType.NONE>;
+
     this.weather = new Weather(weather, 0);
 
     this.eventTarget.dispatchEvent(new WeatherChangedEvent(weather, 0));
@@ -334,7 +343,10 @@ export class Arena {
     if (weather === WeatherType.NONE) {
       this.weather = null;
       this.eventTarget.dispatchEvent(new WeatherChangedEvent(WeatherType.NONE));
-      globalScene.phaseManager.queueMessage(getWeatherClearMessage(oldWeatherType));
+      // Cast is OK; `oldWEatherType` cannot be `WeatherType.NONE` here as `canSetWeather` would have returned false if it were
+      globalScene.phaseManager.queueMessage(
+        getWeatherClearMessage(oldWeatherType as Exclude<WeatherType, WeatherType.NONE>),
+      );
     } else {
       this.weather = new Weather(weather, weatherDuration.value, weatherDuration.value);
       // Use the durations stored on the `Weather` itself, as immutable weathers (Harsh Sun, etc.) ignore
@@ -349,9 +361,7 @@ export class Arena {
 
     for (const pokemon of inSpeedOrder(ArenaTagSide.BOTH)) {
       // TODO: Specify the type of tags which are being removed here
-      pokemon.findAndRemoveTags(
-        tag => "weatherTypes" in tag && !(tag.weatherTypes as WeatherType[]).find(w => w === weather),
-      );
+      pokemon.findAndRemoveTags(tag => "weatherTypes" in tag && !(tag.weatherTypes as WeatherType[]).includes(weather));
       applyAbAttrs("PostWeatherChangeAbAttr", { pokemon, weather });
     }
 
@@ -359,7 +369,7 @@ export class Arena {
   }
 
   public isMoveWeatherCancelled(user: Pokemon, move: Move): boolean {
-    return !!this.weather && !this.weather.isEffectSuppressed() && this.weather.isMoveWeatherCancelled(user, move);
+    return !!this.weather && !isWeatherSuppressed() && this.weather.isMoveWeatherCancelled(user, move);
   }
 
   /**
@@ -1032,6 +1042,35 @@ export class Arena {
 
 export function getBiomeKey(biomeId: BiomeId): string {
   return enumValueToKey(BiomeId, biomeId).toLowerCase();
+}
+
+/**
+ * Get the textures a biome's arena uses: its background, both bases and -- for biomes that have them -- its props.
+ * @param biomeId - The biome to get textures for
+ * @returns The requests for the biome's textures
+ */
+export function getBiomeAssetRequests(biomeId: BiomeId): AssetRequest[] {
+  const btKey = getBiomeKey(biomeId);
+  const isBaseAnimated = btKey === "end";
+  const baseAKey = `${btKey}_a`;
+  const baseBKey = `${btKey}_b`;
+
+  const requests: AssetRequest[] = imageAsset(`${btKey}_bg`, "arenas");
+  if (isBaseAnimated) {
+    requests.push(...atlasAsset(baseAKey, "arenas"), ...atlasAsset(baseBKey, "arenas"));
+  } else {
+    requests.push(...imageAsset(baseAKey, "arenas"), ...imageAsset(baseBKey, "arenas"));
+  }
+
+  if (getBiomeHasProps(biomeId)) {
+    for (let p = 1; p <= 3; p++) {
+      const isPropAnimated = p === 3 && ["power_plant", "end"].includes(btKey);
+      const propKey = `${btKey}_b_${p}`;
+      requests.push(...(isPropAnimated ? atlasAsset(propKey, "arenas") : imageAsset(propKey, "arenas")));
+    }
+  }
+
+  return requests;
 }
 
 export function getBiomeHasProps(biomeId: BiomeId): boolean {

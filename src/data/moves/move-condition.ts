@@ -37,8 +37,15 @@ export class MoveCondition {
     this.func = func;
   }
 
-  apply(user: Pokemon, target: Pokemon, move: Move): boolean {
-    return this.func(user, target, move);
+  /**
+   * @param user - The {@linkcode Pokemon} using the move
+   * @param target - The {@linkcode Pokemon} targeted by the move
+   * @param move - The {@linkcode Move} being used
+   * @param simulated - (Default `false`) Whether the check is only a prediction
+   * @returns Whether the condition passed
+   */
+  apply(user: Pokemon, target: Pokemon, move: Move, simulated = false): boolean {
+    return this.func(user, target, move, simulated);
   }
 
   getUserBenefitScore(_user: Pokemon, _target: Pokemon, _move: Move): number {
@@ -52,7 +59,7 @@ export class MoveCondition {
  */
 export class FirstMoveCondition extends MoveCondition {
   constructor() {
-    super(user => user.tempSummonData.waveTurnCount === 1);
+    super(user => user.summonData.waveTurnCount === 1);
   }
 
   // TODO: Update AI move selection logic to not require this method (and this class) at all
@@ -203,11 +210,8 @@ export const lastResortCondition = new MoveCondition((user, _target, move) => {
   return [...otherMovesInMoveset].every(m => movesInHistory.has(m));
 });
 
-export const failIfDampCondition = new MoveCondition((user, _target, move) => {
+export const failIfDampCondition = new MoveCondition((user, _target, move, simulated) => {
   const cancelled = new BooleanHolder(false);
-  // temporary workaround to prevent displaying the message during enemy command phase
-  // TODO: either move this, or make the move condition func have a `simulated` param
-  const simulated = globalScene.phaseManager.getCurrentPhase()?.is("EnemyCommandPhase");
   for (const p of inSpeedOrder(ArenaTagSide.BOTH)) {
     applyAbAttrs("FieldPreventExplosiveMovesAbAttr", { pokemon: p, cancelled, simulated });
   }
@@ -219,6 +223,19 @@ export const failIfDampCondition = new MoveCondition((user, _target, move) => {
   }
   return !cancelled.value;
 });
+
+export class RequireTypeCondition extends MoveCondition {
+  /** The required type that the user must have to use the move. */
+  public readonly requiredType: PokemonType;
+
+  constructor(requiredType: PokemonType) {
+    super(user => user.isOfType(requiredType, { returnOriginalTypesIfStellar: true }));
+    // Note: `this.requiredType` is not mutable, so instead of having the above
+    // lambda reference `this.requiredType`, it checks it directly, bypassing
+    // the need for the closure to retain an unnecessary reference to `this`
+    this.requiredType = requiredType;
+  }
+}
 
 /**
  * Condition used by counter-like moves if the user was hit by at least one qualifying attack this turn.

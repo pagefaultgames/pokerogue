@@ -39,6 +39,7 @@ import { SummaryUiMode } from "#ui/summary-ui-handler";
 import { applyChallenges } from "#utils/challenge-utils";
 import { BooleanHolder, randSeedInt } from "#utils/common";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 /** Will give +1 level every 10 waves */
 export const STANDARD_ENCOUNTER_BOOSTED_LEVEL_MODIFIER = 1;
@@ -530,10 +531,12 @@ export function trainerThrowPokeball(
                       audioManager.playSound("se/pb_lock");
                       globalScene.animations.addPokeballCaptureStars(pokeball);
 
-                      const pbTint = globalScene.add.sprite(pokeball.x, pokeball.y, "pb", "pb");
-                      pbTint.setOrigin(pokeball.originX, pokeball.originY);
-                      pbTint.setTintFill(0);
-                      pbTint.setAlpha(0);
+                      const pbTint = globalScene.add
+                        .sprite(pokeball.x, pokeball.y, "pb", "pb")
+                        .setOrigin(pokeball.originX, pokeball.originY)
+                        .setTint(0)
+                        .setTintMode(Phaser.TintModes.FILL)
+                        .setAlpha(0);
                       globalScene.field.add(pbTint);
                       globalScene.tweens.add({
                         targets: pbTint,
@@ -606,13 +609,8 @@ function failCatch(
     removePb(pokeball);
 
     globalScene.ui.showText(
-      i18next.t("battle:pokemonBrokeFree", {
-        pokemonName: pokemon.getNameToRender(),
-      }),
-      null,
-      () => resolve(),
-      null,
-      true,
+      i18next.t("battle:pokemonBrokeFree", { pokemonName: pokemon.getNameToRender() }), //
+      { callback: () => resolve(), prompt: true },
     );
   });
 }
@@ -783,9 +781,8 @@ export async function catchPokemon(
           };
 
           const promptRelease = (): void => {
-            ui.showText(i18next.t("battle:partyFull", { pokemonName: pokemon.getNameToRender() }), null, () => {
-              ui.setMode(UiMode.OPTION_SELECT, addToPartyMenuConfig);
-            });
+            const callback = () => ui.setMode(UiMode.OPTION_SELECT, addToPartyMenuConfig);
+            ui.showText(i18next.t("battle:partyFull", { pokemonName: pokemon.getNameToRender() }), { callback });
           };
 
           promptRelease();
@@ -805,11 +802,8 @@ export async function catchPokemon(
         catchMessage = "battle:pokemonCaughtButChallenge";
       }
       ui.showText(
-        i18next.t(catchMessage, { pokemonName: pokemon.getNameToRender() }),
-        null,
-        doPokemonCatchMenu,
-        0,
-        true,
+        i18next.t(catchMessage, { pokemonName: pokemon.getNameToRender() }), //
+        { callback: doPokemonCatchMenu, prompt: true },
       );
     } else {
       doPokemonCatchMenu();
@@ -858,15 +852,10 @@ export async function doPokemonFlee(pokemon: EnemyPokemon): Promise<void> {
         pokemon.setVisible(false);
         pokemon.leaveField(true, true, true);
         showEncounterText(
-          i18next.t("battle:pokemonFled", {
-            pokemonName: pokemon.getNameToRender(),
-          }),
-          null,
-          600,
-          false,
-        ).then(() => {
-          resolve();
-        });
+          i18next.t("battle:pokemonFled", { pokemonName: pokemon.getNameToRender() }), //
+          { callbackDelay: 600, prompt: false },
+        ) //
+          .then(() => resolve());
       },
     });
   });
@@ -892,15 +881,10 @@ export function doPlayerFlee(pokemon: EnemyPokemon): Promise<void> {
         pokemon.setVisible(false);
         pokemon.leaveField(true, true, true);
         showEncounterText(
-          i18next.t("battle:playerFled", {
-            pokemonName: pokemon.getNameToRender(),
-          }),
-          null,
-          600,
-          false,
-        ).then(() => {
-          resolve();
-        });
+          i18next.t("battle:playerFled", { pokemonName: pokemon.getNameToRender() }), //
+          { callbackDelay: 600, prompt: false },
+        ) //
+          .then(() => resolve());
       },
     });
   });
