@@ -150,7 +150,7 @@ export class EnemyBattleInfo extends BattleInfo {
   updateEffectiveness(effectiveness?: string) {
     this.currentEffectiveness = effectiveness;
 
-    if (settings.display.typeHintsMode === TypeHints.OFF || effectiveness === undefined || this.flyoutMenu.isVisible) {
+    if (settings.display.typeHintsMode === TypeHints.OFF || effectiveness === undefined) {
       this.effectivenessContainer.setVisible(false);
       return;
     }

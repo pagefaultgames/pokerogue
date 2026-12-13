@@ -27,7 +27,6 @@ const FLYOUT_HEIGHT = 23;
  * A Flyout Menu attached to each Pokemon's {@linkcode BattleInfo} object,
  * showing all revealed moves and their current PP counts.
  */
-// TODO: Stop tracking player move uses in this flyout
 export class BattleFlyout extends Phaser.GameObjects.Container {
   /** The Pokemon this object is linked to. */
   private pokemon: Pokemon;
@@ -90,7 +89,8 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
 
     this.flyoutContainer
       .add(this.flyoutText)
-      // TODO: What are these rectangles for?
+      // 2x2 crosshair grid dividers
+      // TODO: Do we still need these, or can we drop them? #212121 is very close to the background color already
       .add(
         new Phaser.GameObjects.Rectangle(
           globalScene,
@@ -190,12 +190,6 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
       ease: "Sine.easeInOut",
       alpha: visible ? 1 : 0,
     });
-  }
-
-  /** @returns Whether the flyout is currently visible. */
-  // TODO: Explain why this is even needed?
-  public get isVisible(): boolean {
-    return this.alpha > 0;
   }
 
   public override destroy(fromScene?: boolean): void {
