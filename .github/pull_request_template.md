@@ -53,7 +53,7 @@ Mark incomplete PRs as drafts until these items are met. Strike out inapplicable
 -->
 
 - The PR content is correctly formatted:
-  - [ ] **I'm targeting the right branch** (typically `beta`)
+  - [ ] **I'm targeting the right branch** (typically `beta`or `hotfix-*`)
   - [ ] **The current branch is not named `beta`, `main` or the name of another long-lived feature branch**
   - [ ] I have provided a clear explanation of the changes within the PR description
   - [ ] The PR title matches the Conventional Commits format (as described in [CONTRIBUTING.md](https://github.com/pagefaultgames/pokerogue/blob/beta/CONTRIBUTING.md#pr-title-format))
