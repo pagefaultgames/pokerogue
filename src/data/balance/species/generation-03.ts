@@ -5503,7 +5503,14 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       [53, MoveId.COUNTER],
       [53, MoveId.AXE_KICK],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.BLAZE_KICK, MoveId.AURA_SPHERE, MoveId.ENERGY_BALL, MoveId.GIGA_IMPACT],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.BLAZE_KICK,
+      MoveId.AURA_SPHERE,
+      MoveId.ENERGY_BALL,
+      MoveId.GIGA_IMPACT,
+      MoveId.COACHING,
+    ],
   };
   generationThreeSpeciesData[SpeciesId.ELECTRIKE] = {
     species: new PokemonSpecies({
@@ -5728,6 +5735,8 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.GIGA_IMPACT,
       MoveId.ELECTRIC_TERRAIN,
       MoveId.SUPERCELL_SLAM,
+      MoveId.POUNCE,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationThreeSpeciesData[SpeciesId.PLUSLE] = {
@@ -6669,6 +6678,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.AVALANCHE,
       MoveId.BULLDOZE,
       MoveId.NIGHT_SLASH,
+      MoveId.CHILLING_WATER,
     ],
   };
   generationThreeSpeciesData[SpeciesId.WAILMER] = {
@@ -7069,6 +7079,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.ROCK_POLISH,
       MoveId.GIGA_IMPACT,
       MoveId.SMACK_DOWN,
+      MoveId.BURNING_JEALOUSY,
     ],
   };
   generationThreeSpeciesData[SpeciesId.TORKOAL] = {
@@ -7225,13 +7236,14 @@ export function initGenerationThree(): SpeciesDataMapConfig {
     passives: AbilityId.PSYCHIC_SURGE,
     levelMoves: [
       [1, MoveId.SPLASH],
+      [1, MoveId.ODOR_SLEUTH],
       [4, MoveId.PSYWAVE],
       [7, MoveId.CONFUSION],
       [10, MoveId.GROWL],
-      [10, MoveId.ODOR_SLEUTH],
       [14, MoveId.PSYBEAM],
       [15, MoveId.PSYCH_UP],
-      [18, MoveId.CONFUSE_RAY],
+      [18, MoveId.HYPNOSIS], // ZA / Champions
+      [21, MoveId.CONFUSE_RAY],
       [21, MoveId.MAGIC_COAT],
       [26, MoveId.ZEN_HEADBUTT],
       [29, MoveId.REST],
@@ -7241,6 +7253,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       [40, MoveId.PAYBACK],
       [44, MoveId.PSYCHIC],
       [50, MoveId.BOUNCE],
+      [55, MoveId.FUTURE_SIGHT], // ZA Level Up
     ],
     tms: [
       MoveId.BODY_SLAM,
@@ -7350,15 +7363,16 @@ export function initGenerationThree(): SpeciesDataMapConfig {
     passives: AbilityId.PSYCHIC_SURGE,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.TEETER_DANCE],
-      [1, MoveId.SPLASH],
       [1, MoveId.BELCH],
+      [1, MoveId.SPLASH],
+      [1, MoveId.ODOR_SLEUTH],
       [4, MoveId.PSYWAVE],
       [7, MoveId.CONFUSION],
       [10, MoveId.GROWL],
-      [10, MoveId.ODOR_SLEUTH],
       [14, MoveId.PSYBEAM],
       [15, MoveId.PSYCH_UP],
-      [18, MoveId.CONFUSE_RAY],
+      [18, MoveId.HYPNOSIS], // ZA / Champions
+      [21, MoveId.CONFUSE_RAY],
       [21, MoveId.MAGIC_COAT],
       [26, MoveId.ZEN_HEADBUTT],
       [29, MoveId.POWER_GEM],
@@ -7368,6 +7382,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       [46, MoveId.PAYBACK],
       [52, MoveId.PSYCHIC],
       [60, MoveId.BOUNCE],
+      [65, MoveId.FUTURE_SIGHT], // ZA Level Up
     ],
     tms: [
       MoveId.MEGA_PUNCH,
@@ -8514,6 +8529,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.ICE_FANG,
       MoveId.FIRE_FANG,
       MoveId.ZEN_HEADBUTT,
+      MoveId.POWER_WHIP,
       MoveId.GUNK_SHOT,
       MoveId.IRON_HEAD,
       MoveId.VENOSHOCK,
@@ -8531,6 +8547,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.PSYCHIC_FANGS,
       MoveId.BREAKING_SWIPE,
+      MoveId.SCALE_SHOT,
       MoveId.SKITTER_SMACK,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
@@ -10187,6 +10204,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.HURRICANE,
       MoveId.CONFIDE,
       MoveId.TERA_BLAST,
+      MoveId.CHILLING_WATER,
     ],
   };
   generationThreeSpeciesData[SpeciesId.KECLEON] = {
@@ -10243,8 +10261,8 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       [42, MoveId.SUBSTITUTE],
       [46, MoveId.SUCKER_PUNCH],
       [50, MoveId.FOUL_PLAY],
-      [55, MoveId.SHED_TAIL],
-      [58, MoveId.POWER_WHIP],
+      [55, MoveId.SHED_TAIL], // ZA
+      [58, MoveId.POWER_WHIP], // ZA / Champions
       [64, MoveId.SYNCHRONOISE],
     ],
     tms: [
@@ -10313,6 +10331,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.NASTY_PLOT,
       MoveId.SHADOW_CLAW,
       MoveId.TRICK_ROOM,
+      MoveId.POWER_WHIP,
       MoveId.STEALTH_ROCK,
       MoveId.GRASS_KNOT,
       MoveId.CHARGE_BEAM,
@@ -10325,6 +10344,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.WORK_UP,
       MoveId.CONFIDE,
       MoveId.POWER_UP_PUNCH,
+      MoveId.SCALE_SHOT,
       MoveId.TERA_BLAST,
       MoveId.FIRST_IMPRESSION,
     ],
@@ -11033,6 +11053,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.DISARMING_VOICE,
       MoveId.DRAINING_KISS,
       MoveId.EXPANDING_FORCE,
+      MoveId.SCREECH,
     ],
   };
   generationThreeSpeciesData[SpeciesId.ABSOL] = {
@@ -11268,6 +11289,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.TERA_BLAST,
       MoveId.NIGHT_SLASH,
+      MoveId.TRAILBLAZE,
     ],
   };
   generationThreeSpeciesData[SpeciesId.WYNAUT] = {
@@ -12813,6 +12835,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.ROCK_THROW],
       [1, MoveId.CHARGE_BEAM],
+      [1, MoveId.COUNTER], // Custom, Champions TM + Matching with other Giants
       [6, MoveId.BULLDOZE],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.STOMP],
@@ -12939,6 +12962,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.ICY_WIND],
       [1, MoveId.CHARGE_BEAM],
+      [1, MoveId.MIRROR_COAT], // Champions
       [6, MoveId.BULLDOZE],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.STOMP],
@@ -13063,6 +13087,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.METAL_CLAW],
       [1, MoveId.CHARGE_BEAM],
+      [1, MoveId.METAL_BURST], // Champions
       [6, MoveId.BULLDOZE],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.STOMP],
@@ -13467,6 +13492,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       1: AbilityId.NEUROFORCE,
     },
     levelMoves: [
+      [RELEARN_MOVE, MoveId.HEAL_BLOCK],
       [RELEARN_MOVE, MoveId.SIMPLE_BEAM],
       [RELEARN_MOVE, MoveId.ALLY_SWITCH],
       [1, MoveId.CONFUSION],
@@ -13482,7 +13508,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
       [22, MoveId.SAFEGUARD],
       [25, MoveId.TAILWIND],
       [28, MoveId.RECOVER],
-      [32, MoveId.HEAL_BLOCK],
+      [32, MoveId.WISH], // ZA / Champions
       [36, MoveId.TELEKINESIS],
       [41, MoveId.ZEN_HEADBUTT],
       [46, MoveId.DRAGON_PULSE],
