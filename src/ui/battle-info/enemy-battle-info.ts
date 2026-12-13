@@ -26,7 +26,6 @@ export class EnemyBattleInfo extends BattleInfo {
   protected effectivenessContainer: Phaser.GameObjects.Container;
   protected effectivenessWindow: Phaser.GameObjects.NineSlice;
   protected effectivenessText: Phaser.GameObjects.Text;
-  protected currentEffectiveness?: string | undefined;
 
   // #endregion Type effectiveness hint objects
 
@@ -88,6 +87,7 @@ export class EnemyBattleInfo extends BattleInfo {
       .setVisible(false)
       .setPositionRelative(this.type1Icon, 22, 4);
     this.add(this.effectivenessContainer);
+    this.moveBelow(this.effectivenessContainer, this.flyoutMenu);
 
     this.effectivenessText = addTextObject(5, 4.5, "", TextStyle.BATTLE_INFO);
     this.effectivenessWindow = addWindow(0, 0, 0, 20, undefined, false, undefined, undefined, WindowVariant.XTHIN);
@@ -148,8 +148,6 @@ export class EnemyBattleInfo extends BattleInfo {
    * Passing undefined will hide the window
    */
   updateEffectiveness(effectiveness?: string) {
-    this.currentEffectiveness = effectiveness;
-
     if (settings.display.typeHintsMode === TypeHints.OFF || effectiveness === undefined) {
       this.effectivenessContainer.setVisible(false);
       return;
@@ -161,16 +159,10 @@ export class EnemyBattleInfo extends BattleInfo {
   }
 
   /**
-   * Request the flyoutMenu to toggle if available and hides or shows the effectiveness window where necessary
+   * Request the flyoutMenu to toggle if available
    */
   toggleFlyout(visible: boolean): void {
     this.flyoutMenu.toggleFlyout(visible);
-
-    if (visible) {
-      this.effectivenessContainer.setVisible(false);
-    } else {
-      this.updateEffectiveness(this.currentEffectiveness);
-    }
   }
 
   updateBossSegments(pokemon: EnemyPokemon): void {

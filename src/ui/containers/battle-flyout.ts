@@ -90,7 +90,6 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
     this.flyoutContainer
       .add(this.flyoutText)
       // 2x2 crosshair grid dividers
-      // TODO: Do we still need these, or can we drop them? #212121 is very close to the background color already
       .add(
         new Phaser.GameObjects.Rectangle(
           globalScene,
