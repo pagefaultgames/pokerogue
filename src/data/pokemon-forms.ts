@@ -13,6 +13,7 @@ interface SpeciesFormChangeConstructor {
   evoFormKey: string;
   trigger: SpeciesFormChangeTrigger;
   quiet?: boolean;
+  silent?: boolean;
   conditions?: SpeciesFormChangeCondition[];
 }
 
@@ -22,6 +23,7 @@ export class SpeciesFormChange {
   public formKey: string;
   public trigger: SpeciesFormChangeTrigger;
   public quiet: boolean;
+  public silent: boolean;
   public readonly conditions: readonly SpeciesFormChangeCondition[];
 
   constructor(data: SpeciesFormChangeConstructor) {
@@ -29,7 +31,8 @@ export class SpeciesFormChange {
     this.preFormKey = data.preFormKey;
     this.formKey = data.evoFormKey;
     this.trigger = data.trigger;
-    this.quiet = data.quiet ?? false;
+    this.silent = data.silent ?? false;
+    this.quiet = (data.quiet ?? false) || this.silent;
     this.conditions = data.conditions ?? [];
   }
 

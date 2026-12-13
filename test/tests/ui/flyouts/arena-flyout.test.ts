@@ -143,7 +143,7 @@ describe("UI - Arena Flyout", () => {
       expect(flyout["flyoutTextField"].text).not.toMatch(/\(\d+\/\d+\)/);
 
       // Should not be cleared at turn end either
-      battleEventTarget.dispatchEvent(new TurnEndEvent(1));
+      battleEventTarget.dispatchEvent(new TurnEndEvent());
       expect(flyout["weatherInfo"]).toMatchObject({ weatherType, duration: 0, maxDuration: 0 });
 
       arena.weather = null;

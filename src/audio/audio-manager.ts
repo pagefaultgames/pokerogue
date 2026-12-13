@@ -1,9 +1,14 @@
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
+import { settings } from "#app/global-settings-manager";
 import { BackgroundMusic } from "#audio/background-music";
 import { PRSFX_SOUND_ADJUSTMENT_RATIO } from "#constants/app-constants";
 import { VolumeSetting } from "#enums/volume-setting";
 import { fixedInt } from "#utils/common";
+import Phaser from "phaser";
+
+/** BGM keys allowed to play or replace the biome track when uninterrupted biome BGM is enabled. */
+const UNINTERRUPTED_BGM_ALLOWLIST = new Set(["bw/heal"]);
 
 export type AnySound = Phaser.Sound.WebAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.NoAudioSound;
 
@@ -19,12 +24,30 @@ interface GameVolume {
  * Global manager for audio operations
  */
 export class AudioManager {
+  public readonly isAudioEnabled: boolean;
   private readonly volume: GameVolume;
 
   private currentBgm: BackgroundMusic | null = null;
 
-  constructor(volume: GameVolume) {
+  /** Cached result of {@linkcode canStreamBgm}; `undefined` until first read. */
+  private streamingSupported: boolean | undefined;
+
+  constructor(volume: GameVolume, isAudioEnabled = true) {
     this.volume = volume;
+    this.isAudioEnabled = isAudioEnabled;
+  }
+
+  /**
+   * Whether the client can stream BGM (it uses Web Audio and supports the AudioDecoder API).
+   *
+   * @remarks
+   * Neither can change while the game is running, so this is only computed once. It is computed
+   * on first read rather than on construction, as the sound manager doesn't exist yet at that point.
+   */
+  public get canStreamBgm(): boolean {
+    this.streamingSupported ??=
+      globalScene.sound instanceof Phaser.Sound.WebAudioSoundManager && typeof AudioDecoder !== "undefined";
+    return this.streamingSupported;
   }
 
   /**
@@ -82,6 +105,11 @@ export class AudioManager {
     this.updateSoundVolume();
   }
 
+  /** Whether BGM is locked to the current biome track during an active run. */
+  private get isBiomeBgmLocked(): boolean {
+    return settings.audio.uninterruptedBiomeBgm && globalScene.currentBattle != null;
+  }
+
   /**
    * Plays a new bgm.
    * @param bgmName - (Optional) The bgm to play. \
@@ -96,9 +124,18 @@ export class AudioManager {
    */
   // TODO: use object params
   public playBgm(bgmName?: string, fadeOutPrevious = false, loop = true, fadeDuration = 500): BackgroundMusic | null {
-    const resolvedName = timedEventManager.getEventBgmReplacement(
-      bgmName ?? globalScene.currentBattle?.getBgmOverride() ?? globalScene.arena?.bgm,
-    );
+    if (!this.isAudioEnabled) {
+      return null;
+    }
+
+    const isAllowlisted = bgmName != null && UNINTERRUPTED_BGM_ALLOWLIST.has(bgmName);
+    const useBiomeBgm = this.isBiomeBgmLocked && !isAllowlisted;
+    const requestedBgm = useBiomeBgm
+      ? globalScene.arena?.bgm
+      : (bgmName ?? globalScene.currentBattle?.getBgmOverride() ?? globalScene.arena?.bgm);
+    const shouldLoop = useBiomeBgm ? true : loop;
+
+    const resolvedName = timedEventManager.getEventBgmReplacement(requestedBgm);
 
     if (!resolvedName) {
       return null;
@@ -113,7 +150,7 @@ export class AudioManager {
       resolvedName === globalScene.arena?.bgm ? globalScene.arena.bgmLoopPoint : this.getBgmLoopPoint(resolvedName);
 
     const previous = this.currentBgm;
-    const newBgm = new BackgroundMusic(resolvedName, loop, loopPoint);
+    const newBgm = new BackgroundMusic(resolvedName, shouldLoop, this.canStreamBgm, loopPoint);
     this.currentBgm = newBgm;
 
     globalScene.ui.bgmBar.setBgmToBgmBar(resolvedName);
@@ -135,7 +172,7 @@ export class AudioManager {
   public updateSoundVolume(): void {
     this.currentBgm?.setVolume(this.getVolume(VolumeSetting.BGM));
 
-    if (!globalScene.sound) {
+    if (!this.isAudioEnabled) {
       return;
     }
 
@@ -163,8 +200,13 @@ export class AudioManager {
    * @param duration - (Default `500`) The amount of time the fade out should take place over, in ms
    * @param fixed - (Default `false`) Whether the duration should ignore game speed
    * @param destroy - (Default `true`) Whether to destroy the bgm after fading out, or just pause it
+   * @param force - (Default `false`) Whether to fade out even when uninterrupted biome BGM is active
    */
-  public fadeOutBgm(duration = 500, fixed = false, destroy = true): void {
+  public fadeOutBgm(duration = 500, fixed = false, destroy = true, force = false): void {
+    if (!force && this.isBiomeBgmLocked) {
+      return;
+    }
+
     this.currentBgm?.fadeOut(duration, fixed, destroy);
     if (destroy) {
       this.currentBgm = null;
@@ -176,8 +218,12 @@ export class AudioManager {
    * @param bgmName - The key for the replacement track
    * @returns The newly-created {@linkcode BackgroundMusic} object
    */
-  public replaceBgmUntilEnd(bgmName: string): BackgroundMusic {
-    const tempBgm = new BackgroundMusic(bgmName, false);
+  public replaceBgmUntilEnd(bgmName: string): BackgroundMusic | null {
+    if (!this.isAudioEnabled || (this.isBiomeBgmLocked && !UNINTERRUPTED_BGM_ALLOWLIST.has(bgmName))) {
+      return null;
+    }
+
+    const tempBgm = new BackgroundMusic(bgmName, false, this.canStreamBgm);
     tempBgm.onEnd(() => {
       this.currentBgm?.resume();
       tempBgm.destroy();
@@ -199,6 +245,10 @@ export class AudioManager {
     sound: string | AnySound,
     config: Phaser.Types.Sound.SoundConfig | Phaser.Types.Sound.SoundMarker = {},
   ): AnySound | null {
+    if (!this.isAudioEnabled) {
+      return null;
+    }
+
     const key = typeof sound === "string" ? sound : sound.key;
     try {
       const keyDetails = key.split("/");
@@ -235,6 +285,8 @@ export class AudioManager {
         return 46.5;
       case "winter_title": //Andr06 Winter Title
         return 20.57;
+      case "halloween_title": //Veilure & Andr06 Halloween Title
+        return 24.03;
       case "battle_kanto_champion": //B2W2 Kanto Champion Battle
         return 13.95;
       case "battle_johto_champion": //B2W2 Johto Champion Battle

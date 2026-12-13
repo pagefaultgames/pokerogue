@@ -10,6 +10,7 @@ import type { PokemonMove } from "#moves/pokemon-move";
 import type { BattleInfo } from "#ui/battle-info";
 import { addTextObject } from "#ui/text";
 import { fixedInt } from "#utils/common";
+import Phaser from "phaser";
 import type { TupleOf } from "type-fest";
 
 /**

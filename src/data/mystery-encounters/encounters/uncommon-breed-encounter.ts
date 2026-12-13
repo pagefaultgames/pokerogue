@@ -1,3 +1,4 @@
+import { seAsset } from "#app/asset-requests";
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
@@ -54,6 +55,7 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
   .withHideWildIntroMessage(true)
   .withFleeAllowed(false)
   .withIntroSpriteConfigs([]) // Set in onInit()
+  .withAssets(seAsset("PRSFX- Spotlight2", "battle_anims", "PRSFX- Spotlight2.wav"))
   .withIntroDialogue([
     {
       text: `${namespace}:intro`,
@@ -129,7 +131,6 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
     ];
 
     encounter.setDialogueToken("enemyPokemon", pokemon.getNameToRender());
-    globalScene.loadSe("PRSFX- Spotlight2", "battle_anims", "PRSFX- Spotlight2.wav");
     return true;
   })
   .withOnVisualsStart(() => {
@@ -272,10 +273,9 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
   .build();
 
 function givePokemonExtraEggMove(pokemon: EnemyPokemon, previousEggMove: MoveId) {
-  const eggMoves = pokemon.getEggMoves();
+  const eggMoves = pokemon.getEggMoves()?.filter(e => e !== previousEggMove);
   if (eggMoves) {
     // Choose a random egg move that isn't the previously chosen one
-    eggMoves.splice(previousEggMove, 1);
     const randomEggMove = randSeedItem(eggMoves);
     if (pokemon.moveset.length < 4) {
       pokemon.moveset.push(new PokemonMove(randomEggMove));
