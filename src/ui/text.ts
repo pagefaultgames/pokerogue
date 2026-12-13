@@ -12,23 +12,25 @@ import type Phaser from "phaser";
 import type BBCodeText from "phaser4-rex-plugins/plugins/gameobjects/tagtext/bbcodetext/BBCodeText";
 import type InputText from "phaser4-rex-plugins/plugins/inputtext";
 
-interface TextCopyShadowHook {
-  originalFillText: CanvasRenderingContext2D["fillText"];
-  originalStrokeText: CanvasRenderingContext2D["strokeText"];
-}
+/** The contexts whose text drawing methods have been replaced, to avoid replacing them more than once. */
+const textCopyShadowContexts = new WeakSet<CanvasRenderingContext2D>();
 
-const textCopyShadowHooks = new WeakMap<CanvasRenderingContext2D, TextCopyShadowHook>();
-
+/**
+ * Replace a context's text drawing methods with ones that draw its shadow using copies of the text.
+ * @param context - The context to modify
+ * @param onDestroy - Function that registers a listener to run when the context's text object is destroyed
+ * @remarks
+ * Native text shadows in Phaser don't allow the level of customization needed to imitate mainline,
+ * so something like this is required.
+ */
 function installTextCopyShadows(context: CanvasRenderingContext2D, onDestroy: (listener: () => void) => void): void {
-  if (textCopyShadowHooks.has(context)) {
+  if (textCopyShadowContexts.has(context)) {
     return;
   }
+  textCopyShadowContexts.add(context);
 
-  const hook: TextCopyShadowHook = {
-    originalFillText: context.fillText.bind(context),
-    originalStrokeText: context.strokeText.bind(context),
-  };
-  textCopyShadowHooks.set(context, hook);
+  const originalFillText = context.fillText.bind(context);
+  const originalStrokeText = context.strokeText.bind(context);
 
   const drawTextCopies = (
     drawText: (x: number, y: number) => void,
@@ -71,23 +73,27 @@ function installTextCopyShadows(context: CanvasRenderingContext2D, onDestroy: (l
   };
 
   context.fillText = (value, x, y, maxWidth) => {
-    drawTextCopies((drawX, drawY) => hook.originalFillText(value, drawX, drawY, maxWidth), "fillStyle", x, y);
+    drawTextCopies((drawX, drawY) => originalFillText(value, drawX, drawY, maxWidth), "fillStyle", x, y);
   };
 
   context.strokeText = (value, x, y, maxWidth) => {
-    drawTextCopies((drawX, drawY) => hook.originalStrokeText(value, drawX, drawY, maxWidth), "strokeStyle", x, y);
+    drawTextCopies((drawX, drawY) => originalStrokeText(value, drawX, drawY, maxWidth), "strokeStyle", x, y);
   };
 
   onDestroy(() => {
-    if (textCopyShadowHooks.get(context) === hook) {
-      context.fillText = hook.originalFillText;
-      context.strokeText = hook.originalStrokeText;
-      textCopyShadowHooks.delete(context);
-    }
+    context.fillText = CanvasRenderingContext2D.prototype.fillText;
+    context.strokeText = CanvasRenderingContext2D.prototype.strokeText;
+    textCopyShadowContexts.delete(context);
   });
 }
 
-export function enableTextCopyShadows(text: Phaser.GameObjects.Text | BBCodeText): void {
+/**
+ * Make a text object draw its shadow in the style of the official games (or the lite style)
+ * @param text - The text object to modify
+ * @remarks
+ * Does nothing to objects without a usable context, such as the mock text objects used in tests.
+ */
+function enableTextCopyShadows(text: Phaser.GameObjects.Text | BBCodeText): void {
   const context = text.context;
   if (!context || typeof context.fillText !== "function" || typeof context.strokeText !== "function") {
     return;

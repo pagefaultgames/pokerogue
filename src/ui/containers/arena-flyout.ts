@@ -434,6 +434,8 @@ export class ArenaFlyout extends Phaser.GameObjects.Container {
   /**
    * Helper method to retrieve the flyout text for a given effect's info.
    * @param info - The {@linkcode ArenaTagInfo}, {@linkcode TerrainInfo} or {@linkcode WeatherInfo} being updated
+   * @param useBBCode - (default `false`) Whether to style the text with BBCode
+   *
    * @returns The text to be added to the container
    */
   private getTagText(info: ArenaTagInfo | WeatherInfo | TerrainInfo, useBBCode = false): string {

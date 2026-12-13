@@ -805,12 +805,12 @@ export class RunInfoUiHandler extends UiHandler {
       pokemon.stats.forEach(element => pStats.push(formatFancyLargeNumber(element, 1)));
       for (let i = 0; i < pStats.length; i++) {
         const isMult = getNatureStatMultiplier(pNature, i);
-        const arrow =
-          isMult < 1
-            ? `[color=#40c8f8][shadow=${summaryShadow}]↓[/shadow][/color]`
-            : isMult > 1
-              ? `[color=#f89890][shadow=${summaryShadow}]↑[/shadow][/color]`
-              : "";
+        let arrow = "";
+        if (isMult < 1) {
+          arrow = `[color=#40c8f8][shadow=${summaryShadow}]↓[/shadow][/color]`;
+        } else if (isMult > 1) {
+          arrow = `[color=#f89890][shadow=${summaryShadow}]↑[/shadow][/color]`;
+        }
         pStats[i] = summaryFrag(pStats[i]) + arrow;
       }
       const hp = summaryFrag(i18next.t("pokemonInfo:stat.hpShortened") + ": ") + pStats[0];
