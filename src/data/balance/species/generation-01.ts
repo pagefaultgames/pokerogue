@@ -6828,21 +6828,20 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.VINE_WHIP],
       [1, MoveId.GROWTH],
-      [8, MoveId.WRAP],
-      [10, MoveId.ACID], // LGPE Level Up
+      [7, MoveId.WRAP],
+      [11, MoveId.ACID], // LGPE Level Up
       [13, MoveId.SLEEP_POWDER],
       [15, MoveId.POISON_POWDER],
       [17, MoveId.STUN_SPORE],
       [19, MoveId.RAZOR_LEAF],
       [23, MoveId.KNOCK_OFF],
-      [26, MoveId.SWEET_SCENT],
-      [30, MoveId.POISON_JAB],
-      [33, MoveId.GASTRO_ACID],
-      [40, MoveId.WRING_OUT], // USUM Level Up
-      [48, MoveId.SLUDGE_WAVE],
-      [54, MoveId.SLAM],
-      [58, MoveId.POWER_WHIP],
-      [64, MoveId.LEAF_STORM],
+      [27, MoveId.SWEET_SCENT],
+      [29, MoveId.POISON_JAB],
+      [35, MoveId.GASTRO_ACID],
+      [39, MoveId.SLUDGE_WAVE], // ZA Level Up
+      [41, MoveId.SLAM],
+      [44, MoveId.WRING_OUT], // USUM Level Up
+      [47, MoveId.POWER_WHIP],
     ],
     tms: [
       MoveId.SWORDS_DANCE,
@@ -6937,23 +6936,23 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     ],
     passives: AbilityId.FLOWER_GIFT,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.TOXIC_SPIKES],
       [1, MoveId.VINE_WHIP],
       [1, MoveId.GROWTH],
-      [8, MoveId.WRAP],
-      [10, MoveId.ACID], // LGPE Level Up
+      [7, MoveId.WRAP],
+      [11, MoveId.ACID], // LGPE Level Up
       [13, MoveId.SLEEP_POWDER],
       [15, MoveId.POISON_POWDER],
       [17, MoveId.STUN_SPORE],
       [19, MoveId.RAZOR_LEAF],
-      [23, MoveId.KNOCK_OFF],
-      [26, MoveId.SWEET_SCENT],
-      [30, MoveId.POISON_JAB],
-      [33, MoveId.GASTRO_ACID],
-      [40, MoveId.WRING_OUT], // USUM Level Up
-      [48, MoveId.SLUDGE_WAVE],
-      [54, MoveId.SLAM],
-      [58, MoveId.POWER_WHIP],
-      [64, MoveId.LEAF_STORM],
+      [24, MoveId.KNOCK_OFF],
+      [29, MoveId.SWEET_SCENT],
+      [32, MoveId.POISON_JAB],
+      [39, MoveId.GASTRO_ACID],
+      [41, MoveId.SLUDGE_WAVE], // ZA Level Up
+      [44, MoveId.SLAM],
+      [47, MoveId.WRING_OUT], // USUM Level Up
+      [54, MoveId.POWER_WHIP],
     ],
     tms: [MoveId.BODY_SLAM, MoveId.SWIFT, MoveId.BUG_BITE],
   };
@@ -7052,24 +7051,24 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       [RELEARN_MOVE, MoveId.SPIT_UP],
       [RELEARN_MOVE, MoveId.SWALLOW],
       [EVOLVE_MOVE, MoveId.LEAF_TORNADO],
+      [1, MoveId.SLAM],
       [1, MoveId.VINE_WHIP],
       [1, MoveId.GROWTH],
-      [8, MoveId.WRAP],
-      [10, MoveId.ACID], // LGPE Level Up
+      [7, MoveId.WRAP],
+      [11, MoveId.ACID], // LGPE Level Up
       [13, MoveId.SLEEP_POWDER],
       [15, MoveId.POISON_POWDER],
       [17, MoveId.STUN_SPORE],
       [19, MoveId.RAZOR_LEAF],
-      [23, MoveId.KNOCK_OFF],
-      [26, MoveId.SWEET_SCENT],
-      [30, MoveId.POISON_JAB],
-      [33, MoveId.GASTRO_ACID],
-      [40, MoveId.WRING_OUT], // USUM Level Up
+      [24, MoveId.KNOCK_OFF],
+      [29, MoveId.SWEET_SCENT],
+      [32, MoveId.POISON_JAB],
+      [39, MoveId.GASTRO_ACID],
+      [41, MoveId.SLUDGE_WAVE], // ZA Level Up
       [44, MoveId.LEAF_BLADE],
-      [48, MoveId.SLUDGE_WAVE],
-      [54, MoveId.SLAM],
-      [58, MoveId.POWER_WHIP],
-      [64, MoveId.LEAF_STORM],
+      [47, MoveId.WRING_OUT], // USUM Level Up
+      [54, MoveId.POWER_WHIP],
+      [58, MoveId.LEAF_STORM],
     ],
     tms: [MoveId.HYPER_BEAM, MoveId.SCARY_FACE, MoveId.LEAF_BLADE, MoveId.GIGA_IMPACT],
   };
