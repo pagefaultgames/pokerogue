@@ -11,14 +11,16 @@ import { BattleType } from "#enums/battle-type";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
+import { HeldItemEffect } from "#enums/held-item-effect";
 import { HitResult } from "#enums/hit-result";
 import { StatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
 import type { EnemyPokemon, PlayerPokemon, Pokemon } from "#field/pokemon";
-import { PokemonInstantReviveModifier } from "#modifiers/modifier";
 import { PokemonMove } from "#moves/pokemon-move";
 import { PokemonPhase } from "#phases/pokemon-phase";
+import { applyHeldItems } from "#utils/item-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
+import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 
 export class FaintPhase extends PokemonPhase {
@@ -57,16 +59,10 @@ export class FaintPhase extends PokemonPhase {
     }
 
     if (!this.preventInstantRevive) {
-      const instantReviveModifier = globalScene.applyModifier(
-        PokemonInstantReviveModifier,
-        this.player,
-        faintPokemon,
-      ) as PokemonInstantReviveModifier;
-
-      if (instantReviveModifier) {
+      const reviveApplied = new ValueHolder(false);
+      applyHeldItems(HeldItemEffect.INSTANT_REVIVE, { pokemon: faintPokemon, reviveApplied });
+      if (reviveApplied.value) {
         faintPokemon.resetSummonData();
-        faintPokemon.loseHeldItem(instantReviveModifier);
-        globalScene.updateModifiers(this.player);
         this.end();
         return;
       }

@@ -8,7 +8,7 @@ import { SpeciesFormChangeMoveLearnedTrigger } from "#data/form-change-triggers"
 import { Gender } from "#data/gender";
 import { ChallengeType } from "#enums/challenge-type";
 import { UiMode } from "#enums/ui-mode";
-import { overrideHeldItems, overrideModifiers } from "#modifiers/modifier";
+import { overrideHeldItems, overrideTrainerItems } from "#items/item-overrides";
 import type { Starter } from "#types/save-data";
 import { SaveSlotUiMode } from "#ui/save-slot-select-ui-handler";
 import { applyChallenges } from "#utils/challenge-utils";
@@ -107,7 +107,11 @@ export class SelectStarterPhase extends Phase {
       }
       loadPokemonAssets.push(starterPokemon.loadAssets());
     });
-    overrideModifiers();
+    overrideTrainerItems();
+    // Need to override here, because calling this override in BattleScene.reset() does nothing
+    if (activeOverrides.POKEBALL_OVERRIDE.active) {
+      globalScene.pokeballCounts = activeOverrides.POKEBALL_OVERRIDE.pokeballs;
+    }
     overrideHeldItems(party[0]);
     Promise.all(loadPokemonAssets).then(() => {
       audioManager.playBgm(undefined, true);
