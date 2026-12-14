@@ -83,15 +83,6 @@ async function startGame(): Promise<void> {
   });
   game.sound.pauseOnBlur = isMobile();
   initGlobalAssetManager(game);
-  // Install audio debug tools
-  if (isBeta || isDev) {
-    try {
-      const { installAudioDebug } = await import("#audio/audio-debug");
-      installAudioDebug(game);
-    } catch (err) {
-      console.warn("Failed to load audio debug tools:", err);
-    }
-  }
 }
 
 try {

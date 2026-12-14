@@ -5,7 +5,6 @@ import { BackgroundMusic } from "#audio/background-music";
 import { PRSFX_SOUND_ADJUSTMENT_RATIO } from "#constants/app-constants";
 import { VolumeSetting } from "#enums/volume-setting";
 import { fixedInt } from "#utils/common";
-import Phaser from "phaser";
 
 /** BGM keys allowed to play or replace the biome track when uninterrupted biome BGM is enabled. */
 const UNINTERRUPTED_BGM_ALLOWLIST = new Set(["bw/heal"]);
@@ -29,25 +28,9 @@ export class AudioManager {
 
   private currentBgm: BackgroundMusic | null = null;
 
-  /** Cached result of {@linkcode canStreamBgm}; `undefined` until first read. */
-  private streamingSupported: boolean | undefined;
-
   constructor(volume: GameVolume, isAudioEnabled = true) {
     this.volume = volume;
     this.isAudioEnabled = isAudioEnabled;
-  }
-
-  /**
-   * Whether the client can stream BGM (it uses Web Audio and supports the AudioDecoder API).
-   *
-   * @remarks
-   * Neither can change while the game is running, so this is only computed once. It is computed
-   * on first read rather than on construction, as the sound manager doesn't exist yet at that point.
-   */
-  public get canStreamBgm(): boolean {
-    this.streamingSupported ??=
-      globalScene.sound instanceof Phaser.Sound.WebAudioSoundManager && typeof AudioDecoder !== "undefined";
-    return this.streamingSupported;
   }
 
   /**
@@ -150,7 +133,7 @@ export class AudioManager {
       resolvedName === globalScene.arena?.bgm ? globalScene.arena.bgmLoopPoint : this.getBgmLoopPoint(resolvedName);
 
     const previous = this.currentBgm;
-    const newBgm = new BackgroundMusic(resolvedName, shouldLoop, this.canStreamBgm, loopPoint);
+    const newBgm = new BackgroundMusic(resolvedName, shouldLoop, loopPoint);
     this.currentBgm = newBgm;
 
     globalScene.ui.bgmBar.setBgmToBgmBar(resolvedName);
@@ -223,7 +206,7 @@ export class AudioManager {
       return null;
     }
 
-    const tempBgm = new BackgroundMusic(bgmName, false, this.canStreamBgm);
+    const tempBgm = new BackgroundMusic(bgmName, false);
     tempBgm.onEnd(() => {
       this.currentBgm?.resume();
       tempBgm.destroy();
