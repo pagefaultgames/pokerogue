@@ -38,8 +38,8 @@ export class AudioManager {
   }
 
   /**
-   * Whether new BGM should be streamed: the `bgmStreaming` setting is false,
-   * the client uses Web Audio and supports the AudioDecoder API,
+   * Whether new BGM should be streamed: the `bgmStreaming` setting is on,
+   * and the client uses Web Audio and supports the AudioDecoder API.
    *
    * @remarks
    * Client support can't change while the game is running, so it is only computed once. It is computed
