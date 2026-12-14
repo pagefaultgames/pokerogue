@@ -15,8 +15,8 @@ export const timedEvents: readonly TimedEvent[] = [
     startDate: new Date(Date.UTC(2026, 6, 17)),
     endDate: new Date(Date.UTC(2026, 11, 31)),
     classicWaveRewards: [
-      { wave: 115, type: "MEGA_BRACELET" },
-      { wave: 115, type: "DYNAMAX_BAND" },
+      { wave: 115, type: TrainerItemId.MEGA_BRACELET },
+      { wave: 115, type: TrainerItemId.DYNAMAX_BAND },
     ],
   },
   {
