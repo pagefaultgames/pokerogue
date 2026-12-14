@@ -1,5 +1,4 @@
 import { speciesDataRegistry } from "#app/global-species-data-registry";
-import { activeOverrides } from "#app/overrides";
 import { AbilityId } from "#enums/ability-id";
 import { BiomeId } from "#enums/biome-id";
 import { Command } from "#enums/command";
@@ -184,16 +183,33 @@ describe("Phase - Battle Phase", () => {
   });
 
   it("should completely bypass the reward select phase on a standard run away", async () => {
-    game.override.enemySpecies(SpeciesId.MAGIKARP).enemyMoveset([MoveId.SPLASH]).battleStyle("single");
+    game.override //
+      .enemySpecies(SpeciesId.MAGIKARP)
+      .enemyMoveset(MoveId.SPLASH)
+      .battleStyle("single")
+      .runSuccess(true);
     await game.classicMode.startBattle(SpeciesId.MAGIKARP);
-
-    vi.spyOn(activeOverrides, "RUN_SUCCESS_OVERRIDE", "get").mockReturnValue(true);
 
     const commandPhase = game.scene.phaseManager.getCurrentPhase() as CommandPhase;
     commandPhase.handleCommand(Command.RUN, 0);
 
+    let rewardsShown = false;
+
+    game.promptHandler.addToNextPrompt(
+      "SelectRewardPhase",
+      UiMode.REWARD_SELECT,
+      () => {
+        rewardsShown = true;
+        game.endPhase();
+      },
+      () => game.isCurrentPhase("NewBattlePhase"),
+    );
+
     await game.phaseInterceptor.to("NewBattlePhase");
 
+    if (rewardsShown) {
+      expect.fail("The player should not have an opportunity to select rewards.");
+    }
     expect(game.scene.currentBattle.waveIndex).toBe(2);
   });
 });

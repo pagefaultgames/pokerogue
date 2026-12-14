@@ -45,12 +45,7 @@ const DELIBIRDY_MONEY_PRICE_MULTIPLIER = 2;
 async function backupOption(): Promise<void> {
   globalScene.getPlayerPokemon()?.heldItemManager.add(HeldItemId.SHELL_BELL);
   audioManager.playSound("item_fanfare");
-  await showEncounterText(
-    i18next.t("battle:rewardGain", { modifierName: allHeldItems[HeldItemId.SHELL_BELL].name }),
-    null,
-    undefined,
-    true,
-  );
+  await showEncounterText(i18next.t("battle:rewardGain", { modifierName: allHeldItems[HeldItemId.SHELL_BELL].name }));
   doEventReward();
 }
 

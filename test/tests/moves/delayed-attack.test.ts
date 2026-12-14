@@ -327,7 +327,7 @@ describe("Moves - Delayed Attacks", () => {
     expect(typeMock).toHaveLastReturnedWith(PokemonType.ELECTRIC);
   });
 
-  // TODO: this is not implemented
+  // TODO: port tests from beta branch
   it.todo("should not apply Shell Bell recovery, even if user is on field");
 
   // TODO: Enable once code is added to MEP to do this

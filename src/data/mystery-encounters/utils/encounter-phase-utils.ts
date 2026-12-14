@@ -33,7 +33,6 @@ import { Trainer } from "#field/trainer";
 import type { CustomRewardSettings } from "#items/reward-pool-utils";
 import { PokemonMove } from "#moves/pokemon-move";
 import { showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
-import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import type { MysteryEncounterOption } from "#mystery-encounters/mystery-encounter-option";
 import type { Variant } from "#sprites/variant";
 import type { PokemonData } from "#system/pokemon-data";
@@ -48,6 +47,7 @@ import { applyChallenges } from "#utils/challenge-utils";
 import { BooleanHolder, randSeedInt, randSeedItem } from "#utils/common";
 import { getPartyLuckValue } from "#utils/party";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 /**
  * Animates exclamation sprite over trainer's head at start of encounter
@@ -139,7 +139,7 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
   // Trainer
   const trainerType = partyConfig?.trainerType;
   const partyTrainerConfig = partyConfig?.trainerConfig;
-  let trainerConfig: TrainerConfig;
+  let trainerConfig: TrainerConfig | null = null;
   if (trainerType != null || partyTrainerConfig) {
     globalScene.currentBattle.mysteryEncounter!.encounterMode = MysteryEncounterMode.TRAINER_BATTLE;
     if (globalScene.currentBattle.trainer) {
@@ -194,41 +194,70 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
   const additive = Math.max(Math.round((globalScene.currentBattle.waveIndex / 10) * mult), 0);
   battle.enemyLevels = battle.enemyLevels.map(level => level + additive);
 
-  battle.enemyLevels.forEach((level, e) => {
-    let enemySpecies: PokemonSpecies | undefined;
-    let heldItemConfig: HeldItemConfiguration | HeldItemSpecs[] = [];
-    let dataSource: PokemonData | undefined;
-    let isBoss = false;
-    if (!loaded) {
-      if ((trainerType != null || trainerConfig) && battle.trainer) {
-        // Allows overriding a trainer's pokemon to use specific species/data
-        if (partyConfig?.pokemonConfigs && e < partyConfig.pokemonConfigs.length) {
-          const config = partyConfig.pokemonConfigs[e];
-          level = config.level ? config.level : level;
-          dataSource = config.dataSource;
-          enemySpecies = config.species;
-          isBoss = config.isBoss;
-          heldItemConfig = config.heldItemConfig ?? [];
-          battle.enemyParty[e] = globalScene.addEnemyPokemon(
-            enemySpecies,
-            level,
+  const trainer = battle.trainer;
+
+  if (!loaded) {
+    if ((trainerType != null || trainerConfig) && trainer) {
+      const config = trainer.config;
+      const isDoubleTrainer = !!config.trainerTypeDouble && trainer.isDouble() && !config.doubleOnly;
+      const template = trainer.getPartyTemplate();
+      const leftoverIndices: number[] = [];
+      let i = 0;
+
+      // Generate static members first
+      if (partyConfig?.pokemonConfigs) {
+        for (; i < partyConfig.pokemonConfigs.length; i++) {
+          const config = partyConfig.pokemonConfigs[i];
+          battle.enemyParty[i] = globalScene.addEnemyPokemon(
+            config.species,
+            config.level ? config.level : battle.enemyLevels[i],
             TrainerSlot.TRAINER,
-            isBoss,
+            config.isBoss,
             false,
-            heldItemConfig,
-            dataSource,
+            config.heldItemConfig ?? [],
+            config.dataSource,
           );
-        } else {
-          battle.enemyParty[e] = battle.trainer.genPartyMember(e);
+          trainer.registerRepresentedSpecies(config.species.speciesId);
+        }
+      } else if (isDoubleTrainer) {
+        for (; i < battle.enemyLevels.length; i++) {
+          battle.enemyParty[i] = trainer.genPartyMember(i, battle.enemyLevels[i], isDoubleTrainer, false);
         }
       } else {
-        if (partyConfig?.pokemonConfigs && e < partyConfig.pokemonConfigs.length) {
-          const config = partyConfig.pokemonConfigs[e];
-          level = config.level ? config.level : level;
-          heldItemConfig = config.heldItemConfig ?? [];
-          dataSource = config.dataSource;
-          enemySpecies = config.species;
+        for (; i < battle.enemyLevels.length; i++) {
+          const hasOffsetIndex = Object.hasOwn(config.partyMemberFuncs, i - template.size);
+          const hasNormalIndex = Object.hasOwn(config.partyMemberFuncs, i);
+          if (hasOffsetIndex || hasNormalIndex) {
+            battle.enemyParty[i] = trainer.genPartyMember(
+              hasNormalIndex ? i : i - template.size,
+              battle.enemyLevels[i],
+              isDoubleTrainer,
+              true,
+            );
+          } else {
+            leftoverIndices.push(i);
+          }
+          for (const i of leftoverIndices) {
+            battle.enemyParty[i] = trainer.genPartyMember(i, battle.enemyLevels![i], isDoubleTrainer, false);
+          }
+        }
+      }
+    } else {
+      battle.enemyLevels.forEach((level, i) => {
+        let enemySpecies: PokemonSpecies | undefined;
+        let dataSource: PokemonData | undefined;
+        let isBoss = false;
+        let heldItemConfig: HeldItemConfiguration | HeldItemSpecs[] | undefined = [];
+
+        if (partyConfig?.pokemonConfigs && i < partyConfig.pokemonConfigs.length) {
+          const config = partyConfig.pokemonConfigs[i];
+          if (config.level) {
+            level = config.level;
+          }
           isBoss = config.isBoss;
+          enemySpecies = config.species;
+          dataSource = config.dataSource;
+          heldItemConfig = config.heldItemConfig;
           if (isBoss) {
             globalScene.currentBattle.mysteryEncounter!.encounterMode = MysteryEncounterMode.BOSS_BATTLE;
           }
@@ -236,7 +265,7 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
           enemySpecies = globalScene.randomSpecies(battle.waveIndex, level, true);
         }
 
-        battle.enemyParty[e] = globalScene.addEnemyPokemon(
+        battle.enemyParty[i] = globalScene.addEnemyPokemon(
           enemySpecies,
           level,
           TrainerSlot.NONE,
@@ -245,10 +274,13 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
           heldItemConfig,
           dataSource,
         );
-      }
+      });
     }
+  }
 
-    const enemyPokemon = globalScene.getEnemyParty()[e];
+  const enemyParty = globalScene.getEnemyParty();
+  battle.enemyLevels.forEach((level, e) => {
+    const enemyPokemon = enemyParty[e];
 
     // Make sure basic data is clean
     enemyPokemon.hp = enemyPokemon.getMaxHp();
@@ -301,7 +333,12 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
       if (config.isBoss) {
         let segments =
           config.bossSegments
-          ?? globalScene.getEncounterBossSegments(globalScene.currentBattle.waveIndex, level, enemySpecies, true);
+          ?? globalScene.getEncounterBossSegments(
+            globalScene.currentBattle.waveIndex,
+            level,
+            enemyPokemon.species,
+            true,
+          );
         if (config.bossSegmentModifier != null) {
           segments += config.bossSegmentModifier;
         }
@@ -442,11 +479,14 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
  * Load special move animations/sfx for hard-coded encounter-specific moves that a pokemon uses at the start of an encounter
  * @see {@linkcode MysteryEncounter.startOfBattleEffects}
  * @remarks
- * This promise does not need to be awaited if called in an encounter's `onInit` (will just load lazily)
+ * This promise does not need to be awaited if called in an encounter's `onInit` (will just load lazily).
+ *
+ * The animations are kept loaded until the current encounter is over.
  * @param moves
  */
 export async function loadCustomMovesForEncounter(moves: MoveId | MoveId[]): Promise<void> {
   const movesArray: MoveId[] = coerceArray(moves);
+  globalScene.currentBattle.mysteryEncounter?.customMoves.push(...movesArray);
   return Promise.all(movesArray.map((move: MoveId) => initMoveAnim(move))).then(() => loadMoveAnimAssets(movesArray));
 }
 
@@ -468,11 +508,8 @@ export function updatePlayerMoney(moneyAmount: number, playSound = true, showMes
   if (showMessage) {
     const i18nKey = isIncrease ? "receive" : "paid";
     const amount = isIncrease ? moneyAmount : -moneyAmount;
-    globalScene.phaseManager.queueMessage(
-      i18next.t(`mysteryEncounterMessages:${i18nKey}Money`, { amount }),
-      null,
-      true,
-    );
+    const text = i18next.t(`mysteryEncounterMessages:${i18nKey}Money`, { amount });
+    globalScene.phaseManager.queueMessage(text, { prompt: true });
   }
 }
 
@@ -543,7 +580,7 @@ export function selectPokemonForOption(
                 return true;
               },
               onHover: () => {
-                showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), 0, 0, false);
+                showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), { delay: 0, prompt: false });
               },
             });
 
@@ -590,7 +627,7 @@ export function selectOptionThenPokemon(
   return new Promise<PokemonAndOptionSelected | null>(resolve => {
     const modeToSetOnExit = globalScene.ui.mode;
 
-    const displayOptions = async (config: OptionSelectModeConfig) => {
+    const displayOptions = async (cfg: OptionSelectModeConfig) => {
       await globalScene.ui.setMode(UiMode.MESSAGE);
       if (optionSelectPromptKey) {
         showEncounterText(optionSelectPromptKey);
@@ -599,7 +636,7 @@ export function selectOptionThenPokemon(
       if (fullOptions[0]?.onHover) {
         fullOptions[0].onHover();
       }
-      globalScene.ui.setMode(UiMode.OPTION_SELECT, config);
+      globalScene.ui.setMode(UiMode.OPTION_SELECT, cfg);
     };
 
     const selectPokemonAfterOption = (selectedOptionIndex: number) => {
@@ -652,7 +689,7 @@ export function selectOptionThenPokemon(
           if (onHoverOverCancelOption) {
             onHoverOverCancelOption();
           }
-          showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), 0, 0, false);
+          showEncounterText(i18next.t("mysteryEncounterMessages:cancelOption"), { delay: 0, prompt: false });
         },
       });
 
@@ -920,7 +957,7 @@ export function handleMysteryEncounterBattleStartEffects(): void {
  */
 export function handleMysteryEncounterTurnStartEffects(): boolean {
   const encounter = globalScene.currentBattle.mysteryEncounter;
-  if (globalScene.currentBattle.isBattleMysteryEncounter() && encounter && encounter.onTurnStart) {
+  if (globalScene.currentBattle.isBattleMysteryEncounter() && encounter?.onTurnStart) {
     return encounter.onTurnStart();
   }
 

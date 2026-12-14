@@ -22,6 +22,7 @@ import {
   skipInClassicAfterWave,
   skipInLastClassicWaveOrDefault,
 } from "#items/reward-weight-funcs";
+import Phaser from "phaser";
 
 /**
  * Initialize the Common reward pool
@@ -131,9 +132,9 @@ function initGreatRewardPool(): void {
     {
       id: RewardId.EVOLUTION_ITEM,
       weight: () => {
-        return Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 15), 8);
+        return Phaser.Math.Clamp(Math.ceil(globalScene.currentBattle.waveIndex / 10 - 1) * 2, 0, 10);
       },
-      maxWeight: 8,
+      maxWeight: 10,
     },
     {
       id: TrainerItemId.MAP,
@@ -208,8 +209,10 @@ function initUltraRewardPool() {
     { id: RewardId.MINT, weight: 4 },
     {
       id: RewardId.RARE_EVOLUTION_ITEM,
-      weight: () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 15) * 4, 32),
-      maxWeight: 32,
+      weight: () => {
+        return Phaser.Math.Clamp(Math.ceil(globalScene.currentBattle.waveIndex / 10 - 1) * 4, 0, 40);
+      },
+      maxWeight: 40,
     },
     {
       id: RewardId.FORM_CHANGE_ITEM,
