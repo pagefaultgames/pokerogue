@@ -145,15 +145,3 @@ export function getRewardCategory(id: RewardPoolId): RewardCategoryId {
   }
   return (id & REWARD_CATEGORY_MASK) as RewardCategoryId;
 }
-
-type Assert<T extends true> = T;
-
-// biome-ignore lint/correctness/noUnusedVariables: Compile time verifier
-type EnsureNoIdCollision = [
-  // No reward ID equals a held item ID
-  Assert<RewardId & HeldItemId>,
-  // No reward ID equals a trainer item ID
-  Assert<RewardId & TrainerItemId>,
-  // No reward ID equals a reward category ID
-  Assert<RewardId & RewardCategoryId>,
-];

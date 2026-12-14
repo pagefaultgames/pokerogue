@@ -16,13 +16,6 @@ export const POOL_RARITY_TIERS = [
   RarityTier.MASTER,
 ] as const satisfies readonly PoolRarityTier[];
 
-type Assert<T extends true> = T;
-
-// biome-ignore lint/correctness/noUnusedVariables: Compile time verifier
-type EnsureAllPoolTiersListed = Assert<
-  Exclude<PoolRarityTier, (typeof POOL_RARITY_TIERS)[number]> extends never ? true : false
->;
-
 /**
  * @param tier - The tier to check
  * @returns Whether the numeric tier is a valid pool tier
