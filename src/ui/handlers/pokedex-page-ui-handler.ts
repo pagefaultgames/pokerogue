@@ -865,7 +865,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
               || (this.savedStarterPreferences.female === false && condition.gender === Gender.FEMALE)),
         ),
     );
-    
+
     this.growthRate = species.growthRate;
 
     this.eggMoves = speciesEggMoves[this.starterId] ?? [];
