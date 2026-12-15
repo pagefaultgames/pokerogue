@@ -47,7 +47,12 @@ import type { LevelMovesWithSource } from "#types/level-moves";
 import type { DexAttrProps, DexEntry, StarterPreferences } from "#types/save-data";
 import type { SpeciesDetails } from "#types/starter-select-types";
 import type { StarterSpeciesId } from "#types/starter-species-id";
-import type { OptionSelectIconConfig, OptionSelectItem, OptionSelectModeConfig } from "#types/ui-types";
+import type {
+  OptionSelectIconConfig,
+  OptionSelectItem,
+  OptionSelectModeConfig,
+  PokedexShowTextOptions,
+} from "#types/ui-types";
 import { BaseStatsOverlay } from "#ui/base-stats-overlay";
 import { getLearnableMoveSourceIconFrame } from "#ui/learnable-move-utils";
 import { MessageUiHandler } from "#ui/message-ui-handler";
@@ -817,7 +822,13 @@ export class PokedexPageUiHandler extends MessageUiHandler {
     const allEvolutions = speciesDataRegistry.getEvolutions(this.species.speciesId);
 
     this.levelMoves = getLevelMoves(
-      { pokemonSpeciesForm: species, pokemonFormKey: formKey, level: 100, startingLevel: 1, includeDuplicates: true },
+      {
+        pokemonSpeciesForm: species,
+        pokemonFormKey: formKey,
+        level: 100,
+        startingLevel: 1,
+        includeDuplicateMoves: true,
+      },
       true,
       true,
       true,
@@ -897,14 +908,21 @@ export class PokedexPageUiHandler extends MessageUiHandler {
     if (preSpeciesId) {
       const preSpecies = speciesDataRegistry.getSpecies(preSpeciesId);
       const preEvolutions = speciesDataRegistry.getEvolutions(preSpecies.speciesId);
+      // Keep only the prevolution's evolutions that lead to the form currently being displayed.
+      // Forms that are not reached by evolution (e.g. Megas, Gigantamax, Cosplay Pikachu) match none of these cases.
       this.preEvolutions = preEvolutions.filter(
         e =>
           e.speciesId === species.speciesId
-          && (((e.evoFormKey === "" || e.evoFormKey === null) // This takes care of Cosplay Pikachu (Pichu is not shown)
-            && (preSpecies.forms.some(form => form.formKey === species.forms[formIndex]?.formKey) // This takes care of Gholdengo
-              || (preSpecies.forms.length > 0 && species.forms.length === 0) // This takes care of everything else
+          && (((e.evoFormKey === "" || e.evoFormKey === null) // The evolution does not specify a target form
+            // The prevolution has a form with the same key (e.g. Plant Burmy -> Plant Wormadam, East Shellos -> East Gastrodon)
+            && (preSpecies.forms.some(form => form.formKey === species.forms[formIndex]?.formKey)
+              // Only the prevolution has forms (e.g. Gimmighoul -> Gholdengo, Burmy -> Mothim)
+              || (preSpecies.forms.length > 0 && species.forms.length === 0)
+              // Neither has forms (e.g. Charmander -> Charmeleon), or the prevolution has none and this is the default form,
+              // whose key may be empty (e.g. Charmeleon -> Charizard) or not (e.g. Type: Null -> Normal Silvally)
               || (preSpecies.forms.length === 0
-                && (species.forms.length === 0 || species.forms[formIndex]?.formKey === "")))) // This takes care of Burmy, Shellos etc
+                && (species.forms.length === 0 || formIndex === 0 || species.forms[formIndex]?.formKey === ""))))
+            // The evolution targets this exact form (e.g. Toxel -> Amped Toxtricity)
             || e.evoFormKey === species.forms[formIndex]?.formKey),
       );
     }
@@ -1091,14 +1109,9 @@ export class PokedexPageUiHandler extends MessageUiHandler {
 
   public override showText(
     text: string,
-    delay?: number,
-    callback?: () => void,
-    callbackDelay?: number,
-    prompt?: boolean,
-    promptDelay?: number,
-    moveToTop?: boolean,
-  ) {
-    super.showText(text, delay, callback, callbackDelay, prompt, promptDelay);
+    { delay, callback, callbackDelay, prompt, promptDelay, moveToTop }: PokedexShowTextOptions = {},
+  ): void {
+    super.showText(text, { delay, callback, callbackDelay, prompt, promptDelay });
 
     const singleLine = text?.indexOf("\n") === -1;
 
@@ -1248,15 +1261,15 @@ export class PokedexPageUiHandler extends MessageUiHandler {
                     onHover: () => {
                       this.moveInfoOverlay.show(allMoves[moveId]);
                       if (level === 0) {
-                        this.showText(i18next.t("pokedexUiHandler:onlyEvolutionMove"), 0);
+                        this.showText(i18next.t("pokedexUiHandler:onlyEvolutionMove"), { delay: 0 });
                       } else if (level === -1) {
-                        this.showText(i18next.t("pokedexUiHandler:onlyRecallMove"), 0);
+                        this.showText(i18next.t("pokedexUiHandler:onlyRecallMove"), { delay: 0 });
                       } else if (level <= 5) {
-                        this.showText(i18next.t("pokedexUiHandler:onStarterSelectMove"), 0);
+                        this.showText(i18next.t("pokedexUiHandler:onStarterSelectMove"), { delay: 0 });
                       } else if (learnedViaPrevo) {
-                        this.showText(i18next.t("pokedexUiHandler:prevoRelearnMove", { level }), 0);
+                        this.showText(i18next.t("pokedexUiHandler:prevoRelearnMove", { level }), { delay: 0 });
                       } else {
-                        this.showText(i18next.t("pokedexUiHandler:byLevelUpMove"), 0);
+                        this.showText(i18next.t("pokedexUiHandler:byLevelUpMove"), { delay: 0 });
                       }
                     },
                   };
@@ -1399,7 +1412,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
                           number: getTmNumber(moveId),
                           tier: i18next.t(`modifier:tier.${ModifierTier[tmPoolTiers[moveId]].toLowerCase()}`),
                         }),
-                        0,
+                        { delay: 0 },
                       );
                     },
                   };
@@ -2019,15 +2032,11 @@ export class PokedexPageUiHandler extends MessageUiHandler {
 
                 if (globalScene.gameData.eggs.length >= 99 && !activeOverrides.UNLIMITED_EGG_COUNT_OVERRIDE) {
                   // Egg list full, show error message at the top of the screen and abort
-                  this.showText(
-                    i18next.t("egg:tooManyEggs"),
-                    undefined,
-                    () => this.showText("", 0, () => (this.tutorialActive = false)),
-                    2000,
-                    false,
-                    undefined,
-                    true,
-                  );
+                  this.showText(i18next.t("egg:tooManyEggs"), {
+                    callback: () => this.showText("", { delay: 0, callback: () => (this.tutorialActive = false) }),
+                    callbackDelay: 2000,
+                    moveToTop: true,
+                  });
                   return false;
                 }
                 if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE) {
@@ -2473,7 +2482,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
       if (shouldUpdateSprite) {
         const back = !!this.showBackSprite;
         // TODO: is this bang correct?
-        species.loadAssets(female!, formIndex, shiny, variant as Variant, true, back).then(() => {
+        species.loadAssets(female!, formIndex, shiny, variant as Variant, back).then(() => {
           if (assetLoadCancelled.value) {
             return;
           }
@@ -2566,7 +2575,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
 
       // Setting tint of the sprite
       if (isFormCaught) {
-        this.species.loadAssets(female!, formIndex, shiny, variant as Variant, true).then(() => {
+        this.species.loadAssets(female!, formIndex, shiny, variant as Variant).then(() => {
           const crier =
             this.species.forms && this.species.forms.length > 0
               ? this.species.forms[formIndex ?? this.formIndex]

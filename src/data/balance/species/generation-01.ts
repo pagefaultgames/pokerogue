@@ -1538,6 +1538,10 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.BUG_BUZZ,
+      MoveId.CROSS_POISON,
+      MoveId.POLLEN_PUFF,
+      MoveId.SKITTER_SMACK,
     ],
   };
   generationOneSpeciesData[SpeciesId.PIDGEY] = {
@@ -2602,7 +2606,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       0: AbilityId.TRANSISTOR,
       1: AbilityId.STURDY,
       2: AbilityId.COSTAR,
-      3: AbilityId.IRON_FIST,
+      3: AbilityId.STEELY_SPIRIT,
       4: AbilityId.QUEENLY_MAJESTY,
       5: AbilityId.MISTY_SURGE,
       6: AbilityId.TINTED_LENS,
@@ -5125,7 +5129,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       ],
     }),
     starter: SpeciesId.MEOWTH,
-    starterCost: 3,
+    starterCost: 2,
     evolutions: [
       new SpeciesFormEvolution({
         speciesId: SpeciesId.PERSIAN,
@@ -6601,6 +6605,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.COACHING,
       MoveId.TERA_BLAST,
+      MoveId.BRUTAL_SWING,
     ],
   };
   generationOneSpeciesData[SpeciesId.MACHOKE] = {
@@ -8904,7 +8909,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.SHELLDER,
     evolutions: [],
-    passives: AbilityId.ICE_SCALES,
+    passives: AbilityId.STURDY,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.SPIKE_CANNON],
       [1, MoveId.TACKLE],
@@ -9803,12 +9808,12 @@ export function initGenerationOne(): SpeciesDataMapConfig {
           ability2: AbilityId.TOUGH_CLAWS,
           abilityHidden: AbilityId.TOUGH_CLAWS,
           baseTotal: 575,
-          baseHp: 92,
+          baseHp: 90,
           baseAtk: 145,
           baseDef: 140,
           baseSpatk: 60,
-          baseSpdef: 65,
-          baseSpd: 73,
+          baseSpdef: 70,
+          baseSpd: 70,
           catchRate: 60,
           baseFriendship: 50,
           baseExp: 166,
@@ -12143,6 +12148,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.EXPANDING_FORCE,
       MoveId.METEOR_BEAM,
       MoveId.CHILLING_WATER,
+      MoveId.ICE_SPINNER,
     ],
   };
   generationOneSpeciesData[SpeciesId.MR_MIME] = {
@@ -12758,6 +12764,9 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.THROAT_CHOP,
       MoveId.BRUTAL_SWING,
       MoveId.TERA_BLAST,
+      MoveId.HARD_PRESS,
+      MoveId.LUNGE,
+      MoveId.POUNCE,
     ],
   };
   generationOneSpeciesData[SpeciesId.TAUROS] = {
@@ -13738,6 +13747,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.STORED_POWER,
       MoveId.RETALIATE,
       MoveId.WORK_UP,
+      MoveId.PLAY_ROUGH,
       MoveId.CONFIDE,
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
@@ -14013,6 +14023,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     eggTier: EggTier.RARE,
     passives: AbilityId.TRANSISTOR,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.SELF_DESTRUCT], // ZA / Champions
       [1, MoveId.TACKLE],
       [1, MoveId.CONVERSION],
       [4, MoveId.SHARPEN],
@@ -14049,6 +14060,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.PSYCHIC,
       MoveId.AGILITY,
       MoveId.DOUBLE_TEAM,
+      MoveId.CONFUSE_RAY,
+      MoveId.SELF_DESTRUCT,
       MoveId.SWIFT,
       MoveId.DREAM_EATER,
       MoveId.FLASH,
@@ -14092,6 +14105,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.FOUL_PLAY,
       MoveId.ROUND,
       MoveId.ALLY_SWITCH,
+      MoveId.VOLT_SWITCH,
       MoveId.ELECTROWEB,
       MoveId.CONFIDE,
       MoveId.EERIE_IMPULSE,
@@ -14717,11 +14731,11 @@ export function initGenerationOne(): SpeciesDataMapConfig {
           abilityHidden: AbilityId.HARVEST,
           baseTotal: 640,
           baseHp: 210,
-          baseAtk: 130,
+          baseAtk: 120,
           baseDef: 65,
-          baseSpatk: 85,
+          baseSpatk: 115,
           baseSpdef: 120,
-          baseSpd: 30,
+          baseSpd: 10,
           catchRate: 25,
           baseFriendship: 50,
           baseExp: 189,
@@ -14741,7 +14755,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     ],
     passives: {
       0: AbilityId.CHEEK_POUCH,
-      1: AbilityId.RIPEN,
+      1: AbilityId.GLUTTONY,
     },
     levelMoves: [
       [RELEARN_MOVE, MoveId.STOCKPILE],
