@@ -28,6 +28,7 @@ import {
 import type { initModifierTypes } from "#modifiers/modifier-type";
 import { WeightedModifierType } from "#modifiers/modifier-type";
 import type { WeightedModifierTypeWeightFunc } from "#types/modifier-types";
+import Phaser from "phaser";
 
 /**
  * Initialize the wild modifier pool
@@ -279,16 +280,16 @@ function initGreatModifierPool() {
     new WeightedModifierType(
       modifierTypes.EVOLUTION_ITEM,
       () => {
-        return Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 15), 8);
+        return Phaser.Math.Clamp(Math.ceil(globalScene.currentBattle.waveIndex / 10 - 1) * 2, 0, 10);
       },
-      8,
+      10,
     ),
     new WeightedModifierType(
       modifierTypes.MAP,
       () => (globalScene.gameMode.isClassic && globalScene.currentBattle.waveIndex < 180 ? 2 : 0),
       2,
     ),
-    new WeightedModifierType(modifierTypes.SOOTHE_BELL, 2),
+    new WeightedModifierType(modifierTypes.SOOTHE_BELL, timedEventManager.isSootheBellBoosted() ? 3 : 2),
     new WeightedModifierType(modifierTypes.TM_GREAT, 3),
     new WeightedModifierType(
       modifierTypes.MEMORY_MUSHROOM,
@@ -352,8 +353,10 @@ function initUltraModifierPool() {
     new WeightedModifierType(modifierTypes.MINT, 4),
     new WeightedModifierType(
       modifierTypes.RARE_EVOLUTION_ITEM,
-      () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 15) * 4, 32),
-      32,
+      () => {
+        return Phaser.Math.Clamp(Math.ceil(globalScene.currentBattle.waveIndex / 10 - 1) * 4, 0, 40);
+      },
+      40,
     ),
     new WeightedModifierType(
       modifierTypes.FORM_CHANGE_ITEM,

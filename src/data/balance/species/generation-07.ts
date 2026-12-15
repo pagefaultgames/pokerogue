@@ -6491,7 +6491,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
         preFormKey: "busted",
         evoFormKey: "disguised",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
     ],
@@ -6901,6 +6901,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.SCALE_SHOT,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
+      MoveId.DRAGON_CHEER,
     ],
   };
   generationSevenSpeciesData[SpeciesId.DHELMISE] = {
@@ -11244,7 +11245,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       genderDiffs: false,
     }),
     starter: SpeciesId.ALOLA_MEOWTH,
-    starterCost: 3,
+    starterCost: 2,
     evolutions: [
       new SpeciesEvolution({
         speciesId: SpeciesId.ALOLA_PERSIAN,
@@ -12122,7 +12123,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
         preFormKey: "ash",
         evoFormKey: "battle-bond",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
     ],
@@ -12237,6 +12238,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.LOW_SWEEP,
       MoveId.BRUTAL_SWING,
       MoveId.UPPER_HAND,
+      MoveId.SKITTER_SMACK,
     ],
   };
   //#endregion Regional Variants
