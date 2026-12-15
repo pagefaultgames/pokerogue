@@ -13,7 +13,7 @@
 <h1>Type Alias BatchHandlerConfig</h1></div>
 <div class="tsd-signature"><span class="tsd-signature-keyword">type</span> <span class="tsd-kind-type-alias">BatchHandlerConfig</span> <span class="tsd-signature-symbol">=</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#fragmentsource">fragmentSource</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#indexbufferdynamic">indexBufferDynamic</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#indicesperinstance">indicesPerInstance</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#instancesperbatch">instancesPerBatch</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxtexturesperbatch">maxTexturesPerBatch</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#name">name</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#shaderadditions">shaderAdditions</a><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.ShaderAdditionConfig.html" class="tsd-signature-type tsd-kind-type-alias">ShaderAdditionConfig</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#shaderfeatures">shaderFeatures</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#shadername">shaderName</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#topology">topology</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#vertexbufferlayout">vertexBufferLayout</a><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.WebGLAttributeBufferLayout.html" class="tsd-signature-type tsd-kind-type-alias">WebGLAttributeBufferLayout</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#vertexbufferlayoutadd">vertexBufferLayoutAdd</a><span class="tsd-signature-symbol">?:</span> (<a href="src_audio_audio-manager.WebGLAttributeLayout.html" class="tsd-signature-type tsd-kind-type-alias">WebGLAttributeLayout</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span>)<span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#vertexbufferlayoutremove">vertexBufferLayoutRemove</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#vertexsource">vertexSource</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#verticesperinstance">verticesPerInstance</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102801</li></ul></aside>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112115</li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -46,105 +46,105 @@
 <div class="tsd-comment tsd-typography"><p>The fragment shader source code. If not provided, a default quad shader will be used.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102841</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112155</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="indexbufferdynamic"><code class="tsd-tag">Optional</code><span>index<wbr/>Buffer<wbr/>Dynamic</span><a href="#indexbufferdynamic" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">indexBufferDynamic</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
 <div class="tsd-comment tsd-typography"><p>Whether the index buffer should be created as a dynamic buffer. This is useful for handlers that need to change the index data frequently.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102825</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112139</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="indicesperinstance"><code class="tsd-tag">Optional</code><span>indices<wbr/>Per<wbr/>Instance</span><a href="#indicesperinstance" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">indicesPerInstance</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The number of indices per instance. This is used to populate and advance the element buffer. Default quads use 6 indices in the TRIANGLE_STRIP pattern [0, 0, 1, 2, 3, 3] to connect independent quads with degenerate topology. The minimum number is 3.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102817</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112131</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="instancesperbatch"><code class="tsd-tag">Optional</code><span>instances<wbr/>Per<wbr/>Batch</span><a href="#instancesperbatch" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">instancesPerBatch</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The number of instances per batch. Instances are usually quads. This factors into the size of the vertex buffer. The default is based on 16-bit vertex indices, which allows for 65535 vertices. This is divided by <code>verticesPerInstance</code> to get the number of instances. Note that no larger number of vertices is possible with 16-bit indices.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102809</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112123</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="maxtexturesperbatch"><code class="tsd-tag">Optional</code><span>max<wbr/>Textures<wbr/>Per<wbr/>Batch</span><a href="#maxtexturesperbatch" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxTexturesPerBatch</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The maximum number of textures per batch entry. This defaults to the maximum number of textures supported by the renderer. It is used to compile the shader program. At runtime, the manager may suggest a different number, which is interpreted by the node's <code>updateTextureCount</code> method.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102821</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112135</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="name"><span>name</span><a href="#name" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>The name of the RenderNode. This should be unique within the manager.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102805</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112119</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="shaderadditions"><code class="tsd-tag">Optional</code><span>shader<wbr/>Additions</span><a href="#shaderadditions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">shaderAdditions</span><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.ShaderAdditionConfig.html" class="tsd-signature-type tsd-kind-type-alias">ShaderAdditionConfig</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of shader additions to apply to the shader program.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102845</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112159</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="shaderfeatures"><code class="tsd-tag">Optional</code><span>shader<wbr/>Features</span><a href="#shaderfeatures" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">shaderFeatures</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of shader features to enable in the shader program.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102849</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112163</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="shadername"><code class="tsd-tag">Optional</code><span>shader<wbr/>Name</span><a href="#shadername" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">shaderName</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>The base name to use for the shader program.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102833</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112147</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="topology"><code class="tsd-tag">Optional</code><span>topology</span><a href="#topology" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">topology</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The topology to use for the batch handler. This is the GL topology to use for the draw call. Default is TRIANGLE_STRIP.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102829</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112143</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="vertexbufferlayout"><code class="tsd-tag">Optional</code><span>vertex<wbr/>Buffer<wbr/>Layout</span><a href="#vertexbufferlayout" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">vertexBufferLayout</span><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.WebGLAttributeBufferLayout.html" class="tsd-signature-type tsd-kind-type-alias">WebGLAttributeBufferLayout</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span></div>
 <div class="tsd-comment tsd-typography"><p>The vertex buffer layout for the batch handler. If not provided, a default quad layout will be used. The <code>count</code> property will be determined by the <code>instancesPerBatch</code> and <code>verticesPerInstance</code> properties. The <code>location</code> and <code>bytes</code> properties of each attribute will be determined automatically during initialization. You may provide a Partial WebGLAttributeBufferLayout, which will be filled in automatically during initialization.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102853</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112167</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="vertexbufferlayoutadd"><code class="tsd-tag">Optional</code><span>vertex<wbr/>Buffer<wbr/>Layout<wbr/>Add</span><a href="#vertexbufferlayoutadd" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">vertexBufferLayoutAdd</span><span class="tsd-signature-symbol">?:</span> (<a href="src_audio_audio-manager.WebGLAttributeLayout.html" class="tsd-signature-type tsd-kind-type-alias">WebGLAttributeLayout</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span>)<span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of additional attribute layouts to add to the vertex buffer layout. This is useful for adding attributes to the default shader program. You may provide a Partial WebGLAttributeLayout, which will be filled in automatically during initialization.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102861</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112175</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="vertexbufferlayoutremove"><code class="tsd-tag">Optional</code><span>vertex<wbr/>Buffer<wbr/>Layout<wbr/>Remove</span><a href="#vertexbufferlayoutremove" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">vertexBufferLayoutRemove</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of attribute names to remove from the vertex buffer layout. This is useful for removing attributes that are not used by the shader program.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102857</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112171</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="vertexsource"><code class="tsd-tag">Optional</code><span>vertex<wbr/>Source</span><a href="#vertexsource" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">vertexSource</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>The vertex shader source code. If not provided, a default quad shader will be used.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102837</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112151</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="verticesperinstance"><code class="tsd-tag">Optional</code><span>vertices<wbr/>Per<wbr/>Instance</span><a href="#verticesperinstance" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">verticesPerInstance</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The number of unique vertices per instance. This is usually 4 for a quad.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:102813</li></ul></aside></section></section></details></div>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:112127</li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

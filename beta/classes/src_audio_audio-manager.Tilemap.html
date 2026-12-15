@@ -44,12 +44,14 @@ layers will NOT continue to be affected by a parent.</p>
 group name prepended with a '/'.  For example, consider a group called 'ParentGroup' with a
 child called 'Layer 1'. In the Tilemap object, 'Layer 1' will have the name
 'ParentGroup/Layer 1'.</p>
-<p>The Phaser Tiled Parser does <strong>not</strong> support the 'Collection of Images' feature for a Tileset.
-You must ensure all of your tiles are contained in a single tileset image file (per layer)
-and have this 'embedded' in the exported Tiled JSON map data.</p>
+<p>The Phaser Tiled Parser does <strong>not</strong> support external tilesets. Your tilesets must be
+'embedded' in the exported Tiled JSON map data.</p>
+<p>Tilesets made with the 'Collection of Images' feature of Tiled are supported. Each image in
+the collection becomes a Tileset of its own, named after the image's path in the map data,
+so add each one to the map with <code>addTilesetImage</code>.</p>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138301</li></ul></aside>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148693</li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -174,7 +176,7 @@ and have this 'embedded' in the exported Tiled JSON map data.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138307</li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148699</li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-2">Properties<a href="#properties-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -184,28 +186,28 @@ and have this 'embedded' in the exported Tiled JSON map data.</p>
 <div class="tsd-comment tsd-typography"><p>The index of the currently selected LayerData object.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138413</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148806</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="format"><span>format</span><a href="#format" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">format</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The format of the map data.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138355</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148748</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="height"><span>height</span><a href="#height" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">height</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The height of the map (in tiles).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138331</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148723</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="heightinpixels"><span>height<wbr/>In<wbr/>Pixels</span><a href="#heightinpixels" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">heightInPixels</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The height of the map in pixels based on height * tileHeight.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138378</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148771</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="hexsidelength"><span>hex<wbr/>Side<wbr/>Length</span><a href="#hexsidelength" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">hexSideLength</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -213,21 +215,21 @@ and have this 'embedded' in the exported Tiled JSON map data.</p>
 Only used for hexagonal orientation Tilemaps.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138419</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148812</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="imagecollections"><span>image<wbr/>Collections</span><a href="#imagecollections" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">imageCollections</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.ImageCollection.html" class="tsd-signature-type tsd-kind-class">ImageCollection</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>A collection of Images, as parsed from Tiled map data.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138383</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148776</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="images"><span>images</span><a href="#images" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">images</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of Tiled Image Layers.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138388</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148781</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="layer"><span>layer</span><a href="#layer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">layer</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.LayerData.html" class="tsd-signature-type tsd-kind-class">LayerData</a></div>
@@ -235,28 +237,29 @@ Only used for hexagonal orientation Tilemaps.</p>
 any type supported by setLayer.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138979</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149374</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="layers"><span>layers</span><a href="#layers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">layers</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.LayerData.html" class="tsd-signature-type tsd-kind-class">LayerData</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of Tilemap layer data.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138393</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148786</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="objects"><span>objects</span><a href="#objects" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">objects</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.ObjectLayer.html" class="tsd-signature-type tsd-kind-class">ObjectLayer</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of ObjectLayer instances parsed from Tiled object layers.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138408</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148801</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="orientation"><span>orientation</span><a href="#orientation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-signature"><span class="tsd-kind-property">orientation</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
-<div class="tsd-comment tsd-typography"><p>The orientation of the map data (as specified in Tiled), usually 'orthogonal'.</p>
+<div class="tsd-signature"><span class="tsd-kind-property">orientation</span><span class="tsd-signature-symbol">:</span> <a href="../enums/src_audio_audio-manager.Orientation-1.html" class="tsd-signature-type tsd-kind-enum">Orientation</a></div>
+<div class="tsd-comment tsd-typography"><p>The orientation of the map data (as specified in Tiled), as one of the
+<code>Phaser.Tilemaps.Orientation</code> constants, usually <code>ORTHOGONAL</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138336</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148729</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="properties"><span>properties</span><a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">properties</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">object</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">object</span><span class="tsd-signature-symbol">[]</span></div>
@@ -265,7 +268,7 @@ any type supported by setLayer.</p>
 an object or an array of objects. For Tiled 1.2.0+ maps, it will be an array.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138368</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148761</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="renderorder"><span>render<wbr/>Order</span><a href="#renderorder" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">renderOrder</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
@@ -278,12 +281,12 @@ left-up</p>
 <p>This can be changed via the <code>setRenderOrder</code> method.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138350</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148743</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="scene"><span>scene</span><a href="#scene" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">scene</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Scene.html" class="tsd-signature-type tsd-kind-class">Scene</a></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138309</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148701</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="tileheight"><span>tile<wbr/>Height</span><a href="#tileheight" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">tileHeight</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -291,21 +294,21 @@ left-up</p>
 tile height.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138321</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148713</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="tiles"><span>tiles</span><a href="#tiles" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">tiles</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Master list of tiles -&gt; x, y, index in tileset.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138398</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148791</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="tilesets"><span>tilesets</span><a href="#tilesets" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">tilesets</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Tileset.html" class="tsd-signature-type tsd-kind-class">Tileset</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>An array of Tilesets used in the map.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138403</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148796</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="tilewidth"><span>tile<wbr/>Width</span><a href="#tilewidth" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">tileWidth</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -313,28 +316,28 @@ tile height.</p>
 width.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138315</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148707</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="version"><span>version</span><a href="#version" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">version</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The version of the map data (as specified in Tiled, usually 1).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138360</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148753</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="width"><span>width</span><a href="#width" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">width</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The width of the map (in tiles).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138326</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148718</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="widthinpixels"><span>width<wbr/>In<wbr/>Pixels</span><a href="#widthinpixels" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">widthInPixels</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The width of the map in pixels based on width * tileWidth.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138373</li></ul></aside></section></section></details>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148766</li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -388,7 +391,7 @@ If not specified, it will default to {0, 0} Default {x: 0, y: 0}.</p>
 failed.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138471</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148864</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="calculatefacesat"><span>calculate<wbr/>Faces<wbr/>At</span><a href="#calculatefacesat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -415,7 +418,7 @@ internally to optimize recalculating faces when only one tile has been changed.<
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139060</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149455</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="calculatefaceswithin"><span>calculate<wbr/>Faces<wbr/>Within</span><a href="#calculatefaceswithin" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -448,7 +451,7 @@ is mostly used internally.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139075</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149470</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="copy"><span>copy</span><a href="#copy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -490,7 +493,7 @@ information in the destination region.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138489</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148882</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="createblanklayer"><span>create<wbr/>Blank<wbr/>Layer</span><a href="#createblanklayer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -530,7 +533,7 @@ information in the destination region.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns the new layer that was created, or <code>null</code> if it failed.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138505</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148898</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="createfromobjects"><span>create<wbr/>From<wbr/>Objects</span><a href="#createfromobjects" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -632,12 +635,12 @@ a single call:</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>An array containing the Game Objects that were created. Empty if invalid object layer, or no matching id/gid/name was found.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138662</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149055</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="createfromtiles"><span>create<wbr/>From<wbr/>Tiles</span><a href="#createfromtiles" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="createfromtiles-1"><span class="tsd-kind-call-signature">createFromTiles</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">indexes</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">replacements</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">spriteConfig</span><span class="tsd-signature-symbol">?:</span> <a href="../types/src_audio_audio-manager.SpriteConfig.html" class="tsd-signature-type tsd-kind-type-alias">SpriteConfig</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">scene</span><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.Scene.html" class="tsd-signature-type tsd-kind-class">Scene</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">camera</span><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.Camera.html" class="tsd-signature-type tsd-kind-class">Camera</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Sprite</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#createfromtiles-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="createfromtiles-1"><span class="tsd-kind-call-signature">createFromTiles</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">indexes</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">replacements</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">spriteConfig</span><span class="tsd-signature-symbol">?:</span> <a href="../types/src_audio_audio-manager.SpriteConfig.html" class="tsd-signature-type tsd-kind-type-alias">SpriteConfig</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">scene</span><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.Scene.html" class="tsd-signature-type tsd-kind-class">Scene</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">camera</span><span class="tsd-signature-symbol">?:</span> <a href="src_audio_audio-manager.Camera.html" class="tsd-signature-type tsd-kind-class">Camera</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Sprite</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#createfromtiles-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Creates a Sprite for every tile matching the given tile indexes in the layer. You can
 optionally specify if each tile will be replaced with a new tile after the Sprite has been
@@ -660,9 +663,9 @@ set the Sprite key and frame to match the sprite texture and tile index.</p>
 <li><span><span class="tsd-kind-parameter">indexes</span>: <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span></span>
 <div class="tsd-comment tsd-typography"><p>The tile index, or array of indexes, to create Sprites from.</p>
 </div></li>
-<li><span><span class="tsd-kind-parameter">replacements</span>: <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></span>
+<li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">replacements</span>: <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">[]</span></span>
 <div class="tsd-comment tsd-typography"><p>The tile index, or array of indexes, to change a converted
-tile to. Set to <code>null</code> to leave the tiles unchanged. If an array is given, it is assumed to be a
+tile to. Set to <code>null</code>, or leave it out, to leave the tiles unchanged. If an array is given, it is assumed to be a
 one-to-one mapping with the indexes array.</p>
 </div></li>
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">spriteConfig</span>: <a href="../types/src_audio_audio-manager.SpriteConfig.html" class="tsd-signature-type tsd-kind-type-alias">SpriteConfig</a></span>
@@ -680,7 +683,7 @@ one-to-one mapping with the indexes array.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Sprite</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns an array of Sprites, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138695</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149088</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="createlayer"><span>create<wbr/>Layer</span><a href="#createlayer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -715,7 +718,7 @@ look at the layers[].name value. Either way it must match.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapGPULayer.html" class="tsd-signature-type tsd-kind-class">TilemapGPULayer</a></h4><p>Returns the new layer that was created, or null if it failed.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138523</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148916</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="destroy"><span>destroy</span><a href="#destroy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -727,7 +730,7 @@ TilemapLayers that have been created.</p>
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139492</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149887</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="destroylayer"><span>destroy<wbr/>Layer</span><a href="#destroylayer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -746,7 +749,7 @@ TilemapLayers that have been created.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139093</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149488</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="fill"><span>fill</span><a href="#fill" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -785,7 +788,7 @@ Collision information in the region will be recalculated.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138712</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149105</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="filterobjects"><span>filter<wbr/>Objects</span><a href="#filterobjects" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -811,7 +814,7 @@ new array. Similar to Array.prototype.Filter in vanilla JS.</p>
 <h4 class="tsd-returns-title">Returns <a href="../types/src_audio_audio-manager.TiledObject.html" class="tsd-signature-type tsd-kind-type-alias">TiledObject</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>An array of object that match the search, or null if the objectLayer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138723</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149116</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="filtertiles"><span>filter<wbr/>Tiles</span><a href="#filtertiles" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -855,12 +858,12 @@ filter.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns an array of Tiles, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138742</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149135</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="findbyindex"><span>find<wbr/>By<wbr/>Index</span><a href="#findbyindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="findbyindex-1"><span class="tsd-kind-call-signature">findByIndex</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">index</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">skip</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">reverse</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#findbyindex-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="findbyindex-1"><span class="tsd-kind-call-signature">findByIndex</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">findIndex</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">skip</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">reverse</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#findbyindex-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Searches the entire map layer for the first tile matching the given index, then returns that Tile
 object. If no match is found, it returns null. The search starts from the top-left tile and
@@ -872,7 +875,7 @@ If no layer specified, the map's current layer is used.</p>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">index</span>: <span class="tsd-signature-type">number</span></span>
+<li><span><span class="tsd-kind-parameter">findIndex</span>: <span class="tsd-signature-type">number</span></span>
 <div class="tsd-comment tsd-typography"><p>The tile index value to search for.</p>
 </div></li>
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">skip</span>: <span class="tsd-signature-type">number</span></span>
@@ -887,7 +890,7 @@ If no layer specified, the map's current layer is used.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Tile, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138757</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149150</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="findobject"><span>find<wbr/>Object</span><a href="#findobject" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -913,7 +916,7 @@ Array.prototype.find in vanilla JS.</p>
 <h4 class="tsd-returns-title">Returns <a href="../types/src_audio_audio-manager.TiledObject.html" class="tsd-signature-type tsd-kind-type-alias">TiledObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>An object that matches the search, or null if no object found.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138768</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149161</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="findtile"><span>find<wbr/>Tile</span><a href="#findtile" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -955,7 +958,7 @@ If no layer specified, the map's current layer is used.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Tile, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138785</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149178</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="foreachtile"><span>for<wbr/>Each<wbr/>Tile</span><a href="#foreachtile" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -996,7 +999,7 @@ callback. Similar to Array.prototype.forEach in vanilla JS.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138802</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149195</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getimageindex"><span>get<wbr/>Image<wbr/>Index</span><a href="#getimageindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1014,7 +1017,7 @@ callback. Similar to Array.prototype.forEach in vanilla JS.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The index of the image in this tilemap, or null if not found.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138809</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149202</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getimagelayernames"><span>get<wbr/>Image<wbr/>Layer<wbr/>Names</span><a href="#getimagelayernames" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1026,7 +1029,7 @@ callback. Similar to Array.prototype.forEach in vanilla JS.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></h4><p>Array of valid imagelayer names / IDs loaded into this Tilemap.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138815</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149208</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getindex"><span>get<wbr/>Index</span><a href="#getindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1048,7 +1051,7 @@ property matches the given <code>name</code>.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The index of the element in the array, or null if not found.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138824</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149217</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getlayer"><span>get<wbr/>Layer</span><a href="#getlayer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1066,7 +1069,7 @@ property matches the given <code>name</code>.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.LayerData.html" class="tsd-signature-type tsd-kind-class">LayerData</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>The corresponding <code>LayerData</code> within <code>this.layers</code>, or null.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138831</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149224</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getlayerindex"><span>get<wbr/>Layer<wbr/>Index</span><a href="#getlayerindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1085,7 +1088,7 @@ property matches the given <code>name</code>.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The LayerData index within this.layers.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138852</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149245</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getlayerindexbyname"><span>get<wbr/>Layer<wbr/>Index<wbr/>By<wbr/>Name</span><a href="#getlayerindexbyname" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1104,7 +1107,7 @@ invalid <code>name</code> is given.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The LayerData index within this.layers.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138860</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149253</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getobjectlayer"><span>get<wbr/>Object<wbr/>Layer</span><a href="#getobjectlayer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1122,7 +1125,7 @@ invalid <code>name</code> is given.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.ObjectLayer.html" class="tsd-signature-type tsd-kind-class">ObjectLayer</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>The corresponding <code>ObjectLayer</code> within <code>this.objects</code>, or null.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138838</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149231</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getobjectlayernames"><span>get<wbr/>Object<wbr/>Layer<wbr/>Names</span><a href="#getobjectlayernames" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1134,7 +1137,7 @@ invalid <code>name</code> is given.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></h4><p>Array of valid objectgroup names / IDs loaded into this Tilemap.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138844</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149237</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettileat"><span>get<wbr/>Tile<wbr/>At</span><a href="#gettileat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1162,7 +1165,7 @@ invalid <code>name</code> is given.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Tile, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138872</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149265</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettileatworldxy"><span>get<wbr/>Tile<wbr/>At<wbr/>World<wbr/>XY</span><a href="#gettileatworldxy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1193,7 +1196,7 @@ invalid <code>name</code> is given.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Tile, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138885</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149278</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettilecorners"><span>get<wbr/>Tile<wbr/>Corners</span><a href="#gettilecorners" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1227,7 +1230,7 @@ of course, return an array of 6 corner vectors.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Vector2.html" class="tsd-signature-type tsd-kind-class">Vector2</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns an array of Vector2s, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139410</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149805</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettilelayernames"><span>get<wbr/>Tile<wbr/>Layer<wbr/>Names</span><a href="#gettilelayernames" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1239,7 +1242,7 @@ of course, return an array of 6 corner vectors.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></h4><p>Array of valid tilelayer names / IDs loaded into this Tilemap.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138891</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149284</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettileset"><span>get<wbr/>Tileset</span><a href="#gettileset" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1257,7 +1260,7 @@ of course, return an array of 6 corner vectors.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tileset.html" class="tsd-signature-type tsd-kind-class">Tileset</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>The Tileset, or <code>null</code> if no matching named tileset was found.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138940</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149335</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettilesetindex"><span>get<wbr/>Tileset<wbr/>Index</span><a href="#gettilesetindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1276,7 +1279,7 @@ invalid <code>name</code> is given.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The Tileset index within this.tilesets.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138948</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149343</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettileswithin"><span>get<wbr/>Tiles<wbr/>Within</span><a href="#gettileswithin" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1310,7 +1313,7 @@ invalid <code>name</code> is given.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns an array of Tiles, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138905</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149298</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettileswithinshape"><span>get<wbr/>Tiles<wbr/>Within<wbr/>Shape</span><a href="#gettileswithinshape" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1320,6 +1323,7 @@ invalid <code>name</code> is given.</p>
 <div class="tsd-comment tsd-typography"><p>Gets the tiles that overlap with the given shape in the given layer. The shape must be a Circle,
 Line, Rectangle or Triangle. The shape should be in world coordinates.</p>
 <p>If no layer is specified, the maps current layer is used.</p>
+<p><strong>Note:</strong> This method only works with orthogonal and isometric tilemap layers.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -1339,7 +1343,7 @@ Line, Rectangle or Triangle. The shape should be in world coordinates.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns an array of Tiles, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138918</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149313</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="gettileswithinworldxy"><span>get<wbr/>Tiles<wbr/>Within<wbr/>World<wbr/>XY</span><a href="#gettileswithinworldxy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1376,7 +1380,7 @@ Line, Rectangle or Triangle. The shape should be in world coordinates.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns an array of Tiles, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138933</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149328</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="hastileat"><span>has<wbr/>Tile<wbr/>At</span><a href="#hastileat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1402,7 +1406,7 @@ false if there is no tile or if the tile at that location has an index of -1.</p
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a boolean, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138960</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149355</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="hastileatworldxy"><span>has<wbr/>Tile<wbr/>At<wbr/>World<wbr/>XY</span><a href="#hastileatworldxy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1431,7 +1435,7 @@ false if there is no tile or if the tile at that location has an index of -1.</p
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a boolean, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138973</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149368</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="puttileat"><span>put<wbr/>Tile<wbr/>At</span><a href="#puttileat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1465,7 +1469,7 @@ Collision information will be recalculated at the specified location.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Tile, or null if the layer given was invalid or the coordinates were out of bounds.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138995</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149390</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="puttileatworldxy"><span>put<wbr/>Tile<wbr/>At<wbr/>World<wbr/>XY</span><a href="#puttileatworldxy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1502,12 +1506,12 @@ changed. Collision information will be recalculated at the specified location.</
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Tile, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139012</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149407</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="puttilesat"><span>put<wbr/>Tiles<wbr/>At</span><a href="#puttilesat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="puttilesat-1"><span class="tsd-kind-call-signature">putTilesAt</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">tile</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileX</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileY</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">recalculateFaces</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#puttilesat-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="puttilesat-1"><span class="tsd-kind-call-signature">putTilesAt</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">tilesArray</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileX</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileY</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">recalculateFaces</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#puttilesat-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Puts an array of tiles or a 2D array of tiles at the given tile coordinates in the specified
 layer. The array can be composed of either tile indexes or Tile objects. If you pass in a Tile,
@@ -1519,7 +1523,7 @@ within the region tiles were changed.</p>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">tile</span>: <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span></span>
+<li><span><span class="tsd-kind-parameter">tilesArray</span>: <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">[]</span></span>
 <div class="tsd-comment tsd-typography"><p>A row (array) or grid (2D array) of Tiles or tile indexes to place.</p>
 </div></li>
 <li><span><span class="tsd-kind-parameter">tileX</span>: <span class="tsd-signature-type">number</span></span>
@@ -1537,7 +1541,7 @@ within the region tiles were changed.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139029</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149424</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="randomize"><span>randomize</span><a href="#randomize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1575,7 +1579,7 @@ indexes. This method only modifies tile indexes and does not change collision in
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139047</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149442</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removealllayers"><span>remove<wbr/>All<wbr/>Layers</span><a href="#removealllayers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1587,7 +1591,7 @@ indexes. This method only modifies tile indexes and does not change collision in
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This Tilemap object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139099</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149494</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removelayer"><span>remove<wbr/>Layer</span><a href="#removelayer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1606,7 +1610,7 @@ indexes. This method only modifies tile indexes and does not change collision in
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns this, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139084</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149479</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removetile"><span>remove<wbr/>Tile</span><a href="#removetile" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1631,7 +1635,7 @@ and optionally recalculates the collision information.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a><span class="tsd-signature-symbol">[]</span></h4><p>Returns an array of Tiles that were removed.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139109</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149504</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removetileat"><span>remove<wbr/>Tile<wbr/>At</span><a href="#removetileat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1662,7 +1666,7 @@ and optionally recalculates the collision information.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns the Tile that was removed, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139122</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149517</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removetileatworldxy"><span>remove<wbr/>Tile<wbr/>At<wbr/>World<wbr/>XY</span><a href="#removetileatworldxy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1696,7 +1700,7 @@ and optionally recalculates the collision information.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Tile.html" class="tsd-signature-type tsd-kind-class">Tile</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Tile, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139136</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149531</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="renderdebug"><span>render<wbr/>Debug</span><a href="#renderdebug" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1725,7 +1729,7 @@ wherever you want on the screen.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139152</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149547</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="renderdebugfull"><span>render<wbr/>Debug<wbr/>Full</span><a href="#renderdebugfull" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1749,7 +1753,7 @@ place the debug representation wherever you want on the screen.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This Tilemap instance.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139164</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149559</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="replacebyindex"><span>replace<wbr/>By<wbr/>Index</span><a href="#replacebyindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1788,7 +1792,7 @@ not change collision information.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139181</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149576</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setbasetilesize"><span>set<wbr/>Base<wbr/>Tile<wbr/>Size</span><a href="#setbasetilesize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1810,7 +1814,7 @@ tileHeight for all layers. This also updates the base size on all tiles across a
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This Tilemap object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139306</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149701</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setcollision"><span>set<wbr/>Collision</span><a href="#setcollision" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1843,7 +1847,7 @@ collision will be enabled (true) or disabled (false).</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139196</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149591</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setcollisionbetween"><span>set<wbr/>Collision<wbr/>Between</span><a href="#setcollisionbetween" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1877,7 +1881,7 @@ enabled (true) or disabled (false).</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139212</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149607</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setcollisionbyexclusion"><span>set<wbr/>Collision<wbr/>By<wbr/>Exclusion</span><a href="#setcollisionbyexclusion" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1907,7 +1911,7 @@ disabled (false). Tile indexes not currently in the layer are not affected.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139244</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149639</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setcollisionbyproperty"><span>set<wbr/>Collision<wbr/>By<wbr/>Property</span><a href="#setcollisionbyproperty" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1941,7 +1945,7 @@ also use an array of values, e.g. <code>{ types: [&quot;stone&quot;, &quot;lava&
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139230</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149625</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setcollisionfromcollisiongroup"><span>set<wbr/>Collision<wbr/>From<wbr/>Collision<wbr/>Group</span><a href="#setcollisionfromcollisiongroup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1969,7 +1973,7 @@ controls if collision will be enabled (true) or disabled (false).</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139258</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149653</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setlayer"><span>set<wbr/>Layer</span><a href="#setlayer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1987,7 +1991,7 @@ controls if collision will be enabled (true) or disabled (false).</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This Tilemap object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139297</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149692</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setlayertilesize"><span>set<wbr/>Layer<wbr/>Tile<wbr/>Size</span><a href="#setlayertilesize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2013,7 +2017,7 @@ tiles the layer has.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This Tilemap object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139317</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149712</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setrenderorder"><span>set<wbr/>Render<wbr/>Order</span><a href="#setrenderorder" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2044,7 +2048,7 @@ own <code>setRenderOrder</code> methods to change them as needed.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This Tilemap object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:138445</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:148838</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="settileindexcallback"><span>set<wbr/>Tile<wbr/>Index<wbr/>Callback</span><a href="#settileindexcallback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2075,7 +2079,7 @@ at a specific location on the map then see <code>setTileLocationCallback</code>.
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139273</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149668</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="settilelocationcallback"><span>set<wbr/>Tile<wbr/>Location<wbr/>Callback</span><a href="#settilelocationcallback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2114,7 +2118,7 @@ remove it.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139290</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149685</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="shuffle"><span>shuffle</span><a href="#shuffle" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2148,12 +2152,12 @@ information.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139333</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149728</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="swapbyindex"><span>swap<wbr/>By<wbr/>Index</span><a href="#swapbyindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="swapbyindex-1"><span class="tsd-kind-call-signature">swapByIndex</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">tileA</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileB</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileX</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileY</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">width</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">height</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#swapbyindex-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="swapbyindex-1"><span class="tsd-kind-call-signature">swapByIndex</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">indexA</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">indexB</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileX</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">tileY</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">width</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">height</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">layer</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.TilemapLayer.html" class="tsd-signature-type tsd-kind-class">TilemapLayer</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><a href="#swapbyindex-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Scans the given rectangular area (given in tile coordinates) for tiles with an index matching
 <code>indexA</code> and swaps then with <code>indexB</code>. This only modifies the index and does not change collision
@@ -2163,10 +2167,10 @@ information.</p>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">tileA</span>: <span class="tsd-signature-type">number</span></span>
+<li><span><span class="tsd-kind-parameter">indexA</span>: <span class="tsd-signature-type">number</span></span>
 <div class="tsd-comment tsd-typography"><p>First tile index.</p>
 </div></li>
-<li><span><span class="tsd-kind-parameter">tileB</span>: <span class="tsd-signature-type">number</span></span>
+<li><span><span class="tsd-kind-parameter">indexB</span>: <span class="tsd-signature-type">number</span></span>
 <div class="tsd-comment tsd-typography"><p>Second tile index.</p>
 </div></li>
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">tileX</span>: <span class="tsd-signature-type">number</span></span>
@@ -2187,7 +2191,7 @@ information.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139350</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149745</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="tiletoworldx"><span>tile<wbr/>To<wbr/>World<wbr/>X</span><a href="#tiletoworldx" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2213,7 +2217,7 @@ layers position, scale and scroll.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a number, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139362</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149757</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="tiletoworldxy"><span>tile<wbr/>To<wbr/>World<wbr/>XY</span><a href="#tiletoworldxy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2246,7 +2250,7 @@ layers position, scale and scroll. This will return a new Vector2 object or upda
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Vector2.html" class="tsd-signature-type tsd-kind-class">Vector2</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Vector2, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139389</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149784</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="tiletoworldy"><span>tile<wbr/>To<wbr/>World<wbr/>Y</span><a href="#tiletoworldy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2272,7 +2276,7 @@ layers position, scale and scroll.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a number, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139374</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149769</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="weightedrandomize"><span>weighted<wbr/>Randomize</span><a href="#weightedrandomize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2316,7 +2320,7 @@ method only modifies tile indexes and does not change collision information.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Tilemap</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Return this Tilemap object, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139436</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149831</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="worldtotilex"><span>world<wbr/>To<wbr/>Tile<wbr/>X</span><a href="#worldtotilex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2348,7 +2352,7 @@ should use the <code>worldToTileXY</code> method.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a number, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139453</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149848</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="worldtotilexy"><span>world<wbr/>To<wbr/>Tile<wbr/>XY</span><a href="#worldtotilexy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2370,7 +2374,7 @@ layers position, scale and scroll. This will return a new Vector2 object or upda
 <div class="tsd-comment tsd-typography"><p>The y coordinate to be converted, in pixels, not tiles.</p>
 </div></li>
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">snapToFloor</span>: <span class="tsd-signature-type">boolean</span></span>
-<div class="tsd-comment tsd-typography"><p>Whether or not to round the tile coordinate down to the nearest integer.</p>
+<div class="tsd-comment tsd-typography"><p>Whether or not to round the tile coordinate down to the nearest integer. Not used by a hexagonal map, which always returns whole tile coordinates.</p>
 </div></li>
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">vec2</span>: <a href="src_audio_audio-manager.Vector2.html" class="tsd-signature-type tsd-kind-class">Vector2</a></span>
 <div class="tsd-comment tsd-typography"><p>A Vector2 to store the coordinates in. If not given a new Vector2 is created.</p>
@@ -2384,7 +2388,7 @@ layers position, scale and scroll. This will return a new Vector2 object or upda
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.Vector2.html" class="tsd-signature-type tsd-kind-class">Vector2</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a Vector2, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139486</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149881</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="worldtotiley"><span>world<wbr/>To<wbr/>Tile<wbr/>Y</span><a href="#worldtotiley" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2416,7 +2420,7 @@ should use the <code>worldToTileXY</code> method.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>Returns a number, or null if the layer given was invalid.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:139470</li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:149865</li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

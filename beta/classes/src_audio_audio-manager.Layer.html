@@ -38,9 +38,12 @@ will impact all children being rendered by the Layer.</p>
 <p>Layers should always be the topmost elements of any scene hierarchy.
 They can be children of layers, but not of anything else.</p>
 <p>Until Phaser version 4.1.0, Layer was not a true GameObject.
-It is now a true GameObject.</p>
+It is now a true GameObject. Since Phaser version 4.3.0 it also extends
+the GameObject class, so <code>layer instanceof Phaser.GameObjects.GameObject</code>
+is <code>true</code>. The methods for managing its children come from <code>Phaser.Structs.List</code>,
+which is mixed in, so <code>layer instanceof Phaser.Structs.List</code> is <code>false</code>.</p>
 </div></section>
-<section class="tsd-panel tsd-hierarchy" data-refl="268754">
+<section class="tsd-panel tsd-hierarchy" data-refl="268931">
 <h4>Hierarchy (<a href="../hierarchy.html#src/audio/audio-manager.Layer">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a>
@@ -55,7 +58,7 @@ It is now a true GameObject.</p>
 <li><a href="../interfaces/src_audio_audio-manager.Mask.html" class="tsd-signature-type tsd-kind-interface">Mask</a></li>
 <li><a href="../interfaces/src_audio_audio-manager.Visible.html" class="tsd-signature-type tsd-kind-interface">Visible</a></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32794</li></ul></aside>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33527</li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -180,7 +183,7 @@ It is now a true GameObject.</p>
 <a href="#setbelow" class="tsd-index-link tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Below</span></a>
 <a href="#setblendmode" class="tsd-index-link tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Blend<wbr/>Mode</span></a>
 <a href="#setdata" class="tsd-index-link tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Data</span></a>
-<a href="#setdataenabled" class="tsd-index-link tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Data<wbr/>Enabled</span></a>
+<a href="#setdataenabled" class="tsd-index-link tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Data<wbr/>Enabled</span></a>
 <a href="#setdepth" class="tsd-index-link tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Depth</span></a>
 <a href="#setfiltersautofocus" class="tsd-index-link tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Auto<wbr/>Focus</span></a>
 <a href="#setfiltersfocuscontext" class="tsd-index-link tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Focus<wbr/>Context</span></a>
@@ -228,7 +231,7 @@ It is now a true GameObject.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Layer</a></h4><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#constructor">constructor</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32800</li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33533</li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -238,7 +241,7 @@ It is now a true GameObject.</p>
 <div class="tsd-comment tsd-typography"><p>The property key to sort by.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33000</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33748</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="active"><span>active</span><a href="#active" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">active</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -248,14 +251,14 @@ An active object is one which is having its logic and internal systems updated.<
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#active">active</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25720</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25920</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="addcallback"><span>add<wbr/>Callback</span><a href="#addcallback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">addCallback</span><span class="tsd-signature-symbol">:</span> <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Function" class="tsd-signature-type external" target="_blank">Function</a></div>
 <div class="tsd-comment tsd-typography"><p>A callback that is invoked every time a child is added to this list.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32990</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33738</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="alpha"><span>alpha</span><a href="#alpha" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">alpha</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -266,7 +269,7 @@ flag, preventing the Game Object from being drawn until the alpha is raised abov
 </div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.AlphaSingle.html">AlphaSingle</a>.<a href="../interfaces/src_audio_audio-manager.AlphaSingle.html#alpha">alpha</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33531</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34284</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="blendmode"><span>blend<wbr/>Mode</span><a href="#blendmode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">blendMode</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span> <a href="../enums/src_audio_audio-manager.BlendModes.html" class="tsd-signature-type tsd-kind-enum">BlendModes</a></div>
@@ -289,7 +292,7 @@ are used.</p>
 </div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.BlendMode.html">BlendMode</a>.<a href="../interfaces/src_audio_audio-manager.BlendMode.html#blendmode">blendMode</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33555</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34308</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="body"><span>body</span><a href="#body" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">body</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Body.html" class="tsd-signature-type tsd-kind-class">Body</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.StaticBody.html" class="tsd-signature-type tsd-kind-class">StaticBody</a> <span class="tsd-signature-symbol">|</span> <a href="../types/src_audio_audio-manager.BodyType.html" class="tsd-signature-type tsd-kind-type-alias">BodyType</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
@@ -297,7 +300,7 @@ are used.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#body">body</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25782</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25988</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="camerafilter"><span>camera<wbr/>Filter</span><a href="#camerafilter" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">cameraFilter</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -307,7 +310,7 @@ set this property directly using the <a href="http://Camera.id">Camera.id</a> pr
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#camerafilter">cameraFilter</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25747</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25947</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="data"><span>data</span><a href="#data" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">data</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.DataManager.html" class="tsd-signature-type tsd-kind-class">DataManager</a></div>
@@ -317,7 +320,7 @@ It allows you to store, query and get key/value paired information specific to t
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#data">data</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25733</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25933</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="depth"><span>depth</span><a href="#depth" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">depth</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -330,7 +333,7 @@ value will always render in front of one with a lower value.</p>
 </div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Depth.html">Depth</a>.<a href="../interfaces/src_audio_audio-manager.Depth.html#depth">depth</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33594</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34347</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="displaylist"><span>display<wbr/>List</span><a href="#displaylist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">displayList</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.DisplayList.html" class="tsd-signature-type tsd-kind-class">DisplayList</a> <span class="tsd-signature-symbol">|</span> <a href="" class="tsd-signature-type tsd-kind-class">Layer</a></div>
@@ -340,14 +343,19 @@ value will always render in front of one with a lower value.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#displaylist">displayList</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25684</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25884</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="events"><span>events</span><a href="#events" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">events</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.EventEmitter.html" class="tsd-signature-type tsd-kind-class">EventEmitter</a></div>
 <div class="tsd-comment tsd-typography"><p>A reference to the Scene Event Emitter.</p>
+<p>This is the Scene's emitter, <code>scene.sys.events</code>, not the Layer's own.
+When the Layer adds or removes a child, it emits the Scene <code>ADDED_TO_SCENE</code>
+or <code>REMOVED_FROM_SCENE</code> event on it, as the Scene's Display List does.
+So a listener on it hears about every Game Object in the Scene,
+not only the children of this Layer.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32820</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33559</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="filtercamera"><span>filter<wbr/>Camera</span><a href="#filtercamera" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">filterCamera</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Camera.html" class="tsd-signature-type tsd-kind-class">Camera</a></div>
@@ -358,7 +366,7 @@ It is not necessary to use this camera for ordinary rendering.</p>
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#filtercamera">filterCamera</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33294</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34047</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="filters"><code class="tsd-tag">Readonly</code><span>filters</span><a href="#filters" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">filters</span><span class="tsd-signature-symbol">:</span> <a href="../types/src_audio_audio-manager.FiltersInternalExternal.html" class="tsd-signature-type tsd-kind-type-alias">FiltersInternalExternal</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
@@ -369,7 +377,7 @@ Each list is a <a href="src_audio_audio-manager.FilterList.html" class="tsd-kind
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#filters">filters</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33303</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34056</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="filtersautofocus"><span>filters<wbr/>Auto<wbr/>Focus</span><a href="#filtersautofocus" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">filtersAutoFocus</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -379,7 +387,7 @@ Disable this if you want to manually control the camera.</p>
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#filtersautofocus">filtersAutoFocus</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33327</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34080</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="filtersfocuscontext"><span>filters<wbr/>Focus<wbr/>Context</span><a href="#filtersfocuscontext" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">filtersFocusContext</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -397,7 +405,7 @@ rendered multiple times.</p>
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#filtersfocuscontext">filtersFocusContext</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33345</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34098</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="filtersforcecomposite"><span>filters<wbr/>Force<wbr/>Composite</span><a href="#filtersforcecomposite" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">filtersForceComposite</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -406,14 +414,14 @@ even if there are no active filters.</p>
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#filtersforcecomposite">filtersForceComposite</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33351</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34104</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="first"><code class="tsd-tag">Readonly</code><span>first</span><a href="#first" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">first</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
 <div class="tsd-comment tsd-typography"><p>The first item in the List or <code>null</code> for an empty List.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33249</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34000</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="ignoredestroy"><span>ignore<wbr/>Destroy</span><a href="#ignoredestroy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">ignoreDestroy</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -424,7 +432,7 @@ responsible for managing references to and from this Game Object.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#ignoredestroy">ignoreDestroy</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25790</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25996</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="input"><span>input</span><a href="#input" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">input</span><span class="tsd-signature-symbol">:</span> <a href="../types/src_audio_audio-manager.InteractiveObject.html" class="tsd-signature-type tsd-kind-type-alias">InteractiveObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
@@ -433,7 +441,7 @@ Not usually set directly. Instead call <code>GameObject.setInteractive()</code>.
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#input">input</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25777</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25983</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="isdestroyed"><code class="tsd-tag">Readonly</code><span>is<wbr/>Destroyed</span><a href="#isdestroyed" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">isDestroyed</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -447,28 +455,28 @@ It is set before <code>preDestroy</code> is called or the DESTROY event is emitt
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#isdestroyed">isDestroyed</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25802</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26008</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="last"><code class="tsd-tag">Readonly</code><span>last</span><a href="#last" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">last</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
 <div class="tsd-comment tsd-typography"><p>The last item in the List, or <code>null</code> for an empty List.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33254</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34005</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="length"><code class="tsd-tag">Readonly</code><span>length</span><a href="#length" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">length</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>The number of items inside the List.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33244</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33995</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="list"><span>list</span><a href="#list" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">list</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>The objects that belong to this collection.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32978</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33726</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="mask"><span>mask</span><a href="#mask" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">mask</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GeometryMask.html" class="tsd-signature-type tsd-kind-class">GeometryMask</a></div>
@@ -476,7 +484,7 @@ It is set before <code>preDestroy</code> is called or the DESTROY event is emitt
 </div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Mask.html">Mask</a>.<a href="../interfaces/src_audio_audio-manager.Mask.html#mask">mask</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33659</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34412</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="maxfiltersize"><span>max<wbr/>Filter<wbr/>Size</span><a href="#maxfiltersize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxFilterSize</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Vector2.html" class="tsd-signature-type tsd-kind-class">Vector2</a></div>
@@ -487,7 +495,7 @@ You may set this lower to save memory or prevent resizing.</p>
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#maxfiltersize">maxFilterSize</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33320</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34073</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="name"><span>name</span><a href="#name" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
@@ -496,7 +504,7 @@ Empty by default and never populated by Phaser, this is left for developers to u
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#name">name</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25713</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25913</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="next"><code class="tsd-tag">Readonly</code><span>next</span><a href="#next" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">next</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
@@ -504,14 +512,14 @@ Empty by default and never populated by Phaser, this is left for developers to u
 <p>This property can be read successively after reading #first or manually setting the #position to iterate the List.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33261</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34012</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="parent"><span>parent</span><a href="#parent" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">parent</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span></div>
 <div class="tsd-comment tsd-typography"><p>The parent of this list.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32973</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33721</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="parentcontainer"><span>parent<wbr/>Container</span><a href="#parentcontainer" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">parentContainer</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Container</span></div>
@@ -519,7 +527,7 @@ Empty by default and never populated by Phaser, this is left for developers to u
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#parentcontainer">parentContainer</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25707</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25907</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="position"><span>position</span><a href="#position" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">position</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -527,7 +535,7 @@ Empty by default and never populated by Phaser, this is left for developers to u
 <p>This is used internally when iterating through the list with the #first, #last, #next, and #previous properties.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32985</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33733</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="previous"><code class="tsd-tag">Readonly</code><span>previous</span><a href="#previous" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">previous</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></div>
@@ -535,14 +543,14 @@ Empty by default and never populated by Phaser, this is left for developers to u
 <p>This property can be read successively after reading #last or manually setting the #position to iterate the List backwards.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33268</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34019</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removecallback"><span>remove<wbr/>Callback</span><a href="#removecallback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">removeCallback</span><span class="tsd-signature-symbol">:</span> <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Function" class="tsd-signature-type external" target="_blank">Function</a></div>
 <div class="tsd-comment tsd-typography"><p>A callback that is invoked every time a child is removed from this list.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32995</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33743</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="renderfilters"><span>render<wbr/>Filters</span><a href="#renderfilters" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">renderFilters</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -553,7 +561,7 @@ Disable this to skip filter rendering.</p>
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#renderfilters">renderFilters</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33312</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34065</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="renderflags"><span>render<wbr/>Flags</span><a href="#renderflags" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">renderFlags</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -563,7 +571,7 @@ If those components are not used by your custom class then you can use this bitm
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#renderflags">renderFlags</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25740</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25940</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="scene"><span>scene</span><a href="#scene" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">scene</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Scene.html" class="tsd-signature-type tsd-kind-class">Scene</a></div>
@@ -574,14 +582,14 @@ Game Object to another Scene by simply changing it.</p>
 </div><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#scene">scene</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32810</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33543</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="sortchildrenflag"><span>sort<wbr/>Children<wbr/>Flag</span><a href="#sortchildrenflag" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">sortChildrenFlag</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
 <div class="tsd-comment tsd-typography"><p>The flag that determines whether Game Objects should be sorted when <code>depthSort()</code> is called.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32825</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33564</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="state"><span>state</span><a href="#state" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">state</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">number</span></div>
@@ -594,14 +602,14 @@ If you need to store complex data about your Game Object, look at using the Data
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#state">state</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25702</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25902</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="systems"><span>systems</span><a href="#systems" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">systems</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Systems.html" class="tsd-signature-type tsd-kind-class">Systems</a></div>
 <div class="tsd-comment tsd-typography"><p>A reference to the Scene Systems.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32815</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33548</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="tabindex"><span>tab<wbr/>Index</span><a href="#tabindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">tabIndex</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -610,7 +618,7 @@ Reserved for future use by plugins and the Input Manager.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#tabindex">tabIndex</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25726</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25926</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="type"><span>type</span><a href="#type" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">type</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
@@ -619,7 +627,7 @@ Used internally by Phaser but is available for your own custom classes to popula
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#type">type</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25690</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25890</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="vertexroundmode"><span>vertex<wbr/>Round<wbr/>Mode</span><a href="#vertexroundmode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">vertexRoundMode</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
@@ -640,11 +648,16 @@ In such cases, rounding will affect all vertices the same way.</p>
 <p>Using full rounding can cause vertices to wobble, because they might
 not be aligned to the pixel grid.
 Full rounding gives a janky look like PS1 games.</p>
+<p>If you place Game Objects edge to edge, such as a row of images that make up a background,
+give them all the same mode. With the default <code>safeAuto</code>, and a camera with <code>roundPixels</code>
+enabled, an object which is scaled isn't rounded, but one which isn't scaled is. Their edges
+can then be up to half a pixel apart, which can show a thin gap between them as the camera moves.
+Set <code>fullAuto</code> on all of them, or <code>off</code>, so their edges are rounded in the same way.</p>
 <p>You can use other values if you want to create your own custom rounding modes.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#vertexroundmode">vertexRoundMode</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25771</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:25977</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="visible"><span>visible</span><a href="#visible" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">visible</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -653,7 +666,7 @@ Full rounding gives a janky look like PS1 games.</p>
 </div><aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Visible.html">Visible</a>.<a href="../interfaces/src_audio_audio-manager.Visible.html#visible">visible</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33713</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34466</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="render_mask"><code class="tsd-tag">Static</code> <code class="tsd-tag">Readonly</code><span>RENDER_<wbr/>MASK</span><a href="#render_mask" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">RENDER_MASK</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
@@ -661,7 +674,7 @@ Full rounding gives a janky look like PS1 games.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#render_mask">RENDER_MASK</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26167</li></ul></aside></section></section></details>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26378</li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -685,7 +698,7 @@ Full rounding gives a janky look like PS1 games.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">any</span></h4><p>The list's underlying array.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33008</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33756</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="addat"><span>add<wbr/>At</span><a href="#addat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -709,7 +722,7 @@ Full rounding gives a janky look like PS1 games.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>The List's underlying array.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33017</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33765</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="addedtoscene"><span>added<wbr/>To<wbr/>Scene</span><a href="#addedtoscene" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -724,7 +737,7 @@ will use this, such as Sprites, to add themselves into the Update List.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#addedtoscene">addedToScene</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26004</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26216</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="addlistener"><span>add<wbr/>Listener</span><a href="#addlistener" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -749,7 +762,7 @@ will use this, such as Sprites, to add themselves into the Update List.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#addlistener">addListener</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32932</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33680</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="addrenderstep"><span>add<wbr/>Render<wbr/>Step</span><a href="#addrenderstep" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -774,7 +787,7 @@ This allows render steps to control the rendering flow.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#addrenderstep">addRenderStep</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33506</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34259</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="addtodisplaylist"><span>add<wbr/>To<wbr/>Display<wbr/>List</span><a href="#addtodisplaylist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -801,7 +814,7 @@ disable it from rendering, consider using the <code>setVisible</code> method, in
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#addtodisplaylist">addToDisplayList</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26092</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26303</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="addtoupdatelist"><span>add<wbr/>To<wbr/>Update<wbr/>List</span><a href="#addtoupdatelist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -819,7 +832,7 @@ such as Sprite animations.undefined</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#addtoupdatelist">addToUpdateList</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26105</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26316</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="bringtotop"><span>bring<wbr/>To<wbr/>Top</span><a href="#bringtotop" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -837,7 +850,7 @@ such as Sprite animations.undefined</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></h4><p>The item which was moved.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33169</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33919</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="clearalpha"><span>clear<wbr/>Alpha</span><a href="#clearalpha" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -851,7 +864,7 @@ such as Sprite animations.undefined</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.AlphaSingle.html">AlphaSingle</a>.<a href="../interfaces/src_audio_audio-manager.AlphaSingle.html#clearalpha">clearAlpha</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33514</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34267</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="clearmask"><span>clear<wbr/>Mask</span><a href="#clearmask" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -872,7 +885,7 @@ In WebGL, use a Mask filter instead (see <a href="src_audio_audio-manager.Filter
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Mask.html">Mask</a>.<a href="../interfaces/src_audio_audio-manager.Mask.html#clearmask">clearMask</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33688</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34441</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="count"><span>count</span><a href="#count" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -893,7 +906,7 @@ In WebGL, use a Mask filter instead (see <a href="src_audio_audio-manager.Filter
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The total number of matching elements.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33097</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33845</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="creategeometrymask"><span>create<wbr/>Geometry<wbr/>Mask</span><a href="#creategeometrymask" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -924,7 +937,7 @@ In WebGL, use a Mask filter instead (see <a href="src_audio_audio-manager.Filter
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Mask.html">Mask</a>.<a href="../interfaces/src_audio_audio-manager.Mask.html#creategeometrymask">createGeometryMask</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33706</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34459</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="depthsort"><span>depth<wbr/>Sort</span><a href="#depthsort" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -935,7 +948,7 @@ In WebGL, use a Mask filter instead (see <a href="src_audio_audio-manager.Filter
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32870</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33618</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="destroy"><span>destroy</span><a href="#destroy" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -945,7 +958,9 @@ In WebGL, use a Mask filter instead (see <a href="src_audio_audio-manager.Filter
 <div class="tsd-comment tsd-typography"><p>Destroys this Layer removing it from the Display List and Update List and
 severing all ties to parent resources.</p>
 <p>Also destroys all children of this Layer. If you do not wish for the
-children to be destroyed, you should move them from this Layer first.</p>
+children to be destroyed, you should move them from this Layer first.
+A child with <code>ignoreDestroy</code> set isn't destroyed, but is removed from this Layer,
+so it's no longer on any display list.</p>
 <p>Use this to remove this Layer from your game if you don't ever plan to use it again.
 As long as no reference to it exists within your own code it should become free for
 garbage collection by the browser.</p>
@@ -961,7 +976,7 @@ Game Object Pool instead of destroying it, as destroyed objects cannot be resurr
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#destroy">destroy</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33285</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34038</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="disableinteractive"><span>disable<wbr/>Interactive</span><a href="#disableinteractive" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -976,7 +991,7 @@ the Layer has the same shape as a Game Object.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#disableinteractive">disableInteractive</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32843</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33591</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="each"><span>each</span><a href="#each" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -999,7 +1014,7 @@ the Layer has the same shape as a Game Object.undefined</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33234</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33985</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="emit"><span>emit</span><a href="#emit" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1021,7 +1036,7 @@ the Layer has the same shape as a Game Object.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#emit">emit</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32914</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33662</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="enablefilters"><span>enable<wbr/>Filters</span><a href="#enablefilters" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1038,7 +1053,7 @@ You may disable filter rendering with the <code>renderFilters</code> property.</
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#enablefilters">enableFilters</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33371</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34124</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="eventnames"><span>event<wbr/>Names</span><a href="#eventnames" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1051,7 +1066,7 @@ You may disable filter rendering with the <code>renderFilters</code> property.</
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#eventnames">eventNames</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32892</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33640</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="exists"><span>exists</span><a href="#exists" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1069,7 +1084,7 @@ You may disable filter rendering with the <code>renderFilters</code> property.</
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4><p><code>true</code> if the item is found in the list, otherwise <code>false</code>.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33217</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33967</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="focusfilters"><span>focus<wbr/>Filters</span><a href="#focusfilters" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1089,7 +1104,7 @@ as the context is not known until then.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#focusfilters">focusFilters</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33398</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34151</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="focusfiltersoncamera"><span>focus<wbr/>Filters<wbr/>On<wbr/>Camera</span><a href="#focusfiltersoncamera" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1109,7 +1124,7 @@ This is used internally when <code>filtersFocusContext</code> is enabled.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#focusfiltersoncamera">focusFiltersOnCamera</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33406</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34159</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="focusfiltersoverride"><span>focus<wbr/>Filters<wbr/>Override</span><a href="#focusfiltersoverride" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1144,7 +1159,7 @@ will focus the camera to place the object's center
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#focusfiltersoverride">focusFiltersOverride</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33424</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34177</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getall"><span>get<wbr/>All</span><a href="#getall" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1178,7 +1193,7 @@ the first 50 children in the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>All items of the List which match the given criterion, if any.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33089</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33837</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getat"><span>get<wbr/>At</span><a href="#getat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1196,7 +1211,7 @@ the first 50 children in the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">undefined</span></h4><p>The retrieved item, or <code>undefined</code> if it's outside the List's bounds.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33024</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33772</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getbyname"><span>get<wbr/>By<wbr/>Name</span><a href="#getbyname" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1216,7 +1231,7 @@ the same name only the first is returned.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>The first child with a matching name, or null if none were found.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33049</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33797</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getchildren"><span>get<wbr/>Children</span><a href="#getchildren" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1229,7 +1244,7 @@ the same name only the first is returned.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>An array of Game Objects within this Layer.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32886</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33634</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="getdata"><span>get<wbr/>Data</span><a href="#getdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1261,7 +1276,7 @@ the same name only the first is returned.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#getdata">getData</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25938</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26144</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="getdisplaylist"><span>get<wbr/>Display<wbr/>List</span><a href="#getdisplaylist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1280,7 +1295,7 @@ and difficult to debug issues in your game.undefined</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#getdisplaylist">getDisplayList</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26146</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26357</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getfirst"><span>get<wbr/>First</span><a href="#getfirst" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1307,7 +1322,7 @@ and difficult to debug issues in your game.undefined</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>The first item which matches the given criterion, or <code>null</code> if no such item exists.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33067</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33815</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getindex"><span>get<wbr/>Index</span><a href="#getindex" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1325,7 +1340,7 @@ and difficult to debug issues in your game.undefined</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The index of the item within the List, or -1 if it's not in the List.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33031</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33779</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="getindexlist"><span>get<wbr/>Index<wbr/>List</span><a href="#getindexlist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1335,14 +1350,13 @@ and difficult to debug issues in your game.undefined</p>
 <div class="tsd-comment tsd-typography"><p>Returns an array containing the display list index of either this Game Object, or if it has one,
 its parent Container. It then iterates up through all of the parent containers until it hits the
 root of the display list (which is index 0 in the returned array).</p>
-<p>Used internally by the InputPlugin but also useful if you wish to find out the display depth of
-this Game Object and all of its ancestors.undefined</p>
+<p>Useful if you wish to find out the display depth of this Game Object and all of its ancestors.undefined</p>
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span></h4><p>An array of display list position indexes.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#getindexlist">getIndexList</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26072</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26283</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="getrandom"><span>get<wbr/>Random</span><a href="#getrandom" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1363,7 +1377,7 @@ this Game Object and all of its ancestors.undefined</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span></h4><p>A random child of this List.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33057</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33805</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="incdata"><span>inc<wbr/>Data</span><a href="#incdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1389,7 +1403,7 @@ before setting the value.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#incdata">incData</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25897</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26103</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="listenercount"><span>listener<wbr/>Count</span><a href="#listenercount" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1408,7 +1422,7 @@ before setting the value.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#listenercount">listenerCount</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32906</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33654</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="listeners"><span>listeners</span><a href="#listeners" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1427,12 +1441,12 @@ before setting the value.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#listeners">listeners</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32899</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33647</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="moveabove"><span>move<wbr/>Above</span><a href="#moveabove" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="moveabove-1"><span class="tsd-kind-call-signature">moveAbove</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">child1</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">child2</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#moveabove-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="moveabove-1"><span class="tsd-kind-call-signature">moveAbove</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">child1</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">child2</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span><a href="#moveabove-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Moves an item above another one in the List.
 If the given item is already above the other, it isn't moved.
@@ -1447,14 +1461,15 @@ Above means toward the end of the List.</p>
 <li><span><span class="tsd-kind-parameter">child2</span>: <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></span>
 <div class="tsd-comment tsd-typography"><p>The base element.</p>
 </div></li></ul></div>
-<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>The List's underlying array.</p>
+<aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33121</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33870</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="movebelow"><span>move<wbr/>Below</span><a href="#movebelow" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="movebelow-1"><span class="tsd-kind-call-signature">moveBelow</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">child1</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">child2</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#movebelow-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="movebelow-1"><span class="tsd-kind-call-signature">moveBelow</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">child1</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">child2</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span><a href="#movebelow-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Moves an item below another one in the List.
 If the given item is already below the other, it isn't moved.
@@ -1469,9 +1484,10 @@ Below means toward the start of the List.</p>
 <li><span><span class="tsd-kind-parameter">child2</span>: <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></span>
 <div class="tsd-comment tsd-typography"><p>The base element.</p>
 </div></li></ul></div>
-<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>The List's underlying array.</p>
+<aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33130</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33880</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="movedown"><span>move<wbr/>Down</span><a href="#movedown" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1489,7 +1505,7 @@ Below means toward the start of the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></h4><p>The item which was moved.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33190</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33940</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="moveto"><span>move<wbr/>To</span><a href="#moveto" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1510,7 +1526,7 @@ Below means toward the start of the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></h4><p>The item that was moved.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33112</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33860</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="moveup"><span>move<wbr/>Up</span><a href="#moveup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1528,7 +1544,7 @@ Below means toward the start of the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></h4><p>The item which was moved.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33183</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33933</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="off"><span>off</span><a href="#off" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1556,7 +1572,7 @@ Below means toward the start of the List.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#off">off</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32961</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33709</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="on"><span>on</span><a href="#on" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1581,7 +1597,7 @@ Below means toward the start of the List.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#on">on</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32923</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33671</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="once"><span>once</span><a href="#once" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1606,7 +1622,7 @@ Below means toward the start of the List.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#once">once</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32941</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33689</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="queuedepthsort"><span>queue<wbr/>Depth<wbr/>Sort</span><a href="#queuedepthsort" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1617,7 +1633,7 @@ Below means toward the start of the List.</p>
 </div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32865</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33613</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="remove"><span>remove</span><a href="#remove" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1638,7 +1654,7 @@ Below means toward the start of the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a> <span class="tsd-signature-symbol">|</span> <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>The item, or array of items, which were successfully removed from the List.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33138</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33888</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removeall"><span>remove<wbr/>All</span><a href="#removeall" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1656,7 +1672,7 @@ Below means toward the start of the List.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This List object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33162</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33912</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removealllisteners"><span>remove<wbr/>All<wbr/>Listeners</span><a href="#removealllisteners" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1675,7 +1691,7 @@ Below means toward the start of the List.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#removealllisteners">removeAllListeners</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32968</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33716</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removeat"><span>remove<wbr/>At</span><a href="#removeat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1696,7 +1712,7 @@ Below means toward the start of the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></h4><p>The item that was removed.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33146</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33896</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removebetween"><span>remove<wbr/>Between</span><a href="#removebetween" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1720,7 +1736,7 @@ Below means toward the start of the List.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a><span class="tsd-signature-symbol">[]</span></h4><p>An array of the items which were removed.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33155</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33905</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="removedfromscene"><span>removed<wbr/>From<wbr/>Scene</span><a href="#removedfromscene" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1735,7 +1751,7 @@ will use this, such as Sprites, to remove themselves from the Update List.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#removedfromscene">removedFromScene</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26014</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26226</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="removefromdisplaylist"><span>remove<wbr/>From<wbr/>Display<wbr/>List</span><a href="#removefromdisplaylist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1753,7 +1769,7 @@ disable it from rendering, consider using the <code>setVisible</code> method, in
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#removefromdisplaylist">removeFromDisplayList</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26119</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26330</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="removefromupdatelist"><span>remove<wbr/>From<wbr/>Update<wbr/>List</span><a href="#removefromupdatelist" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1771,7 +1787,7 @@ run animations.undefined</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#removefromupdatelist">removeFromUpdateList</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26132</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26343</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removeinteractive"><span>remove<wbr/>Interactive</span><a href="#removeinteractive" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1786,7 +1802,7 @@ the Layer has the same shape as a Game Object.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#removeinteractive">removeInteractive</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32852</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33600</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="removelistener"><span>remove<wbr/>Listener</span><a href="#removelistener" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1814,7 +1830,7 @@ the Layer has the same shape as a Game Object.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#removelistener">removeListener</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32951</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33699</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="renderwebglfilters"><span>render<wbr/>Web<wbr/>GL<wbr/>Filters</span><a href="#renderwebglfilters" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1846,7 +1862,7 @@ the Layer has the same shape as a Game Object.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#renderwebglfilters">renderWebGLFilters</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33384</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34137</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="renderwebglstep"><span>render<wbr/>Web<wbr/>GL<wbr/>Step</span><a href="#renderwebglstep" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1888,7 +1904,7 @@ and otherwise manage the flow of rendering.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#renderwebglstep">renderWebGLStep</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33494</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34247</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="replace"><span>replace</span><a href="#replace" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1909,7 +1925,7 @@ and otherwise manage the flow of rendering.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></h4><p>Returns the oldChild that was replaced within this List.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33210</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33960</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="reverse"><span>reverse</span><a href="#reverse" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1921,7 +1937,7 @@ and otherwise manage the flow of rendering.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Layer</a></h4><p>This List object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33196</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33946</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="sendtoback"><span>send<wbr/>To<wbr/>Back</span><a href="#sendtoback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1939,7 +1955,7 @@ and otherwise manage the flow of rendering.</p>
 <h4 class="tsd-returns-title">Returns <a href="src_audio_audio-manager.GameObject.html" class="tsd-signature-type tsd-kind-class">GameObject</a></h4><p>The item which was moved.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33176</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33926</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setabove"><span>set<wbr/>Above</span><a href="#setabove" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -1961,7 +1977,7 @@ and otherwise manage the flow of rendering.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Depth.html">Depth</a>.<a href="../interfaces/src_audio_audio-manager.Depth.html#setabove">setAbove</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33641</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34394</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="setactive"><span>set<wbr/>Active</span><a href="#setactive" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -1981,12 +1997,12 @@ A Game Object with its <code>active</code> property set to <code>true</code> wil
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setactive">setActive</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25810</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26016</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setall"><span>set<wbr/>All</span><a href="#setall" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
 <li class="tsd-is-external">
-<div class="tsd-signature tsd-anchor-link" id="setall-1"><span class="tsd-kind-call-signature">setAll</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">property</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">value</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">startIndex</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">endIndex</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#setall-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="setall-1"><span class="tsd-kind-call-signature">setAll</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">property</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">value</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">any</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">startIndex</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">endIndex</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">this</span><a href="#setall-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Sets the property <code>key</code> to the given value on all members of this List.</p>
 </div>
@@ -2005,9 +2021,10 @@ A Game Object with its <code>active</code> property set to <code>true</code> wil
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">endIndex</span>: <span class="tsd-signature-type">number</span></span>
 <div class="tsd-comment tsd-typography"><p>The last child index to search up until.</p>
 </div></li></ul></div>
-<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This List object.</p>
+<aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33226</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33977</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setalpha"><span>set<wbr/>Alpha</span><a href="#setalpha" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2027,7 +2044,7 @@ Alpha values are provided as a float between 0, fully transparent, and 1, fully 
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.AlphaSingle.html">AlphaSingle</a>.<a href="../interfaces/src_audio_audio-manager.AlphaSingle.html#setalpha">setAlpha</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33522</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34275</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setbelow"><span>set<wbr/>Below</span><a href="#setbelow" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2049,7 +2066,7 @@ Alpha values are provided as a float between 0, fully transparent, and 1, fully 
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Depth.html">Depth</a>.<a href="../interfaces/src_audio_audio-manager.Depth.html#setbelow">setBelow</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33654</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34407</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setblendmode"><span>set<wbr/>Blend<wbr/>Mode</span><a href="#setblendmode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2083,7 +2100,7 @@ are used.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.BlendMode.html">BlendMode</a>.<a href="../interfaces/src_audio_audio-manager.BlendMode.html#setblendmode">setBlendMode</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33581</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34334</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="setdata"><span>set<wbr/>Data</span><a href="#setdata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2133,20 +2150,22 @@ This means the keys <code>gold</code> and <code>Gold</code> are treated as two u
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setdata">setData</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25882</li></ul></aside></div></li></ul></section>
-<section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26088</li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setdataenabled"><span>set<wbr/>Data<wbr/>Enabled</span><a href="#setdataenabled" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<ul class="tsd-signatures tsd-is-inherited tsd-is-external">
-<li class="tsd-is-inherited tsd-is-external">
+<ul class="tsd-signatures tsd-is-external">
+<li class="tsd-is-external">
 <div class="tsd-signature tsd-anchor-link" id="setdataenabled-1"><span class="tsd-kind-call-signature">setDataEnabled</span><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">this</span><a href="#setdataenabled-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Adds a Data Manager component to this Game Object.undefined</p>
+<div class="tsd-comment tsd-typography"><p>Adds a Data Manager component to this Layer.</p>
+<p>Its events, such as <code>setdata</code> and <code>changedata</code>, are emitted from this Layer, as they are
+from any Game Object. They aren't emitted from <code>Layer.events</code>, which is the Scene's emitter.undefined</p>
 </div>
-<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This GameObject.</p>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This Layer.</p>
 <aside class="tsd-sources">
-<p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setdataenabled">setDataEnabled</a></p>
+<p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setdataenabled">setDataEnabled</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25838</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33573</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setdepth"><span>set<wbr/>Depth</span><a href="#setdepth" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2169,7 +2188,7 @@ of Game Objects, without actually moving their position in the display list.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Depth.html">Depth</a>.<a href="../interfaces/src_audio_audio-manager.Depth.html#setdepth">setDepth</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33608</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34361</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setfiltersautofocus"><span>set<wbr/>Filters<wbr/>Auto<wbr/>Focus</span><a href="#setfiltersautofocus" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2189,7 +2208,7 @@ Sets the <code>filtersAutoFocus</code> property.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setfiltersautofocus">setFiltersAutoFocus</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33450</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34203</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setfiltersfocuscontext"><span>set<wbr/>Filters<wbr/>Focus<wbr/>Context</span><a href="#setfiltersfocuscontext" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2209,7 +2228,7 @@ Sets the <code>filtersFocusContext</code> property.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setfiltersfocuscontext">setFiltersFocusContext</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33458</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34211</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setfiltersforcecomposite"><span>set<wbr/>Filters<wbr/>Force<wbr/>Composite</span><a href="#setfiltersforcecomposite" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2229,7 +2248,7 @@ Sets the <code>filtersForceComposite</code> property.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setfiltersforcecomposite">setFiltersForceComposite</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33466</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34219</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setfiltersize"><span>set<wbr/>Filter<wbr/>Size</span><a href="#setfiltersize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2259,7 +2278,7 @@ This is the size of the final framebuffer used for &quot;internal&quot; renderin
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setfiltersize">setFilterSize</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33442</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34195</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setinteractive"><span>set<wbr/>Interactive</span><a href="#setinteractive" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2274,7 +2293,7 @@ the Layer has the same shape as a Game Object.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setinteractive">setInteractive</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32834</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33582</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setmask"><span>set<wbr/>Mask</span><a href="#setmask" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2301,7 +2320,7 @@ that allows you to limit what is visible during the render pass.</p>
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Mask.html">Mask</a>.<a href="../interfaces/src_audio_audio-manager.Mask.html#setmask">setMask</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33678</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34431</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="setname"><span>set<wbr/>Name</span><a href="#setname" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2321,7 +2340,7 @@ The <code>name</code> property is not populated by Phaser and is presented for y
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setname">setName</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25818</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26024</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setrenderfilters"><span>set<wbr/>Render<wbr/>Filters</span><a href="#setrenderfilters" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2341,7 +2360,7 @@ Sets the <code>renderFilters</code> property.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setrenderfilters">setRenderFilters</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33474</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34227</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="setstate"><span>set<wbr/>State</span><a href="#setstate" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2365,7 +2384,7 @@ If you need to store complex data about your Game Object, look at using the Data
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setstate">setState</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25832</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26038</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="settoback"><span>set<wbr/>To<wbr/>Back</span><a href="#settoback" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2380,7 +2399,7 @@ If you need to store complex data about your Game Object, look at using the Data
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Depth.html">Depth</a>.<a href="../interfaces/src_audio_audio-manager.Depth.html#settoback">setToBack</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33628</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34381</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="settotop"><span>set<wbr/>To<wbr/>Top</span><a href="#settotop" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2395,7 +2414,7 @@ If you need to store complex data about your Game Object, look at using the Data
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Depth.html">Depth</a>.<a href="../interfaces/src_audio_audio-manager.Depth.html#settotop">setToTop</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33618</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34371</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="setvertexroundmode"><span>set<wbr/>Vertex<wbr/>Round<wbr/>Mode</span><a href="#setvertexroundmode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2415,7 +2434,7 @@ This is used by the WebGL Renderer to determine how to round the vertex position
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#setvertexroundmode">setVertexRoundMode</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26061</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26273</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setvisible"><span>set<wbr/>Visible</span><a href="#setvisible" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2435,7 +2454,7 @@ This is used by the WebGL Renderer to determine how to round the vertex position
 <aside class="tsd-sources">
 <p>Implementation of <a href="../interfaces/src_audio_audio-manager.Visible.html">Visible</a>.<a href="../interfaces/src_audio_audio-manager.Visible.html#setvisible">setVisible</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33722</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34475</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="shuffle"><span>shuffle</span><a href="#shuffle" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2447,7 +2466,7 @@ This is used by the WebGL Renderer to determine how to round the vertex position
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Layer</a></h4><p>This List object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33202</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33952</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="shutdown"><span>shutdown</span><a href="#shutdown" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2459,7 +2478,7 @@ This is used by the WebGL Renderer to determine how to round the vertex position
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#shutdown">shutdown</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33239</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33990</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="sort"><span>sort</span><a href="#sort" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2473,7 +2492,7 @@ For example, <code>sort('alpha')</code> would sort the List contents based on th
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
 <li><span><span class="tsd-kind-parameter">property</span>: <span class="tsd-signature-type">string</span></span>
-<div class="tsd-comment tsd-typography"><p>The property to lexically sort by.</p>
+<div class="tsd-comment tsd-typography"><p>The property to sort by. Its values must be numbers, as the default handler subtracts one from the other. To sort by a string, pass your own <code>handler</code>.</p>
 </div></li>
 <li><span><code class="tsd-tag">Optional</code><span class="tsd-kind-parameter">handler</span>: <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Function" class="tsd-signature-type external" target="_blank">Function</a></span>
 <div class="tsd-comment tsd-typography"><p>Provide your own custom handler function. Will receive 2 children which it should compare and return a number (negative if the first should come before the second, positive if after, zero if equal).</p>
@@ -2481,7 +2500,7 @@ For example, <code>sort('alpha')</code> would sort the List contents based on th
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">Layer</a></h4><p>This List object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33040</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33788</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="sortbydepth"><span>sort<wbr/>By<wbr/>Depth</span><a href="#sortbydepth" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2502,7 +2521,7 @@ For example, <code>sort('alpha')</code> would sort the List contents based on th
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">number</span></h4><p>The difference between the depths of each Game Object.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32878</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33626</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="swap"><span>swap</span><a href="#swap" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2522,7 +2541,7 @@ For example, <code>sort('alpha')</code> would sort the List contents based on th
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33104</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33852</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="toggledata"><span>toggle<wbr/>Data</span><a href="#toggledata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2545,7 +2564,7 @@ before setting the value.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#toggledata">toggleData</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:25911</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26117</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="tojson"><span>to<wbr/>JSON</span><a href="#tojson" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2558,7 +2577,7 @@ before setting the value.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#tojson">toJSON</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26032</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26244</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="update"><span>update</span><a href="#update" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2581,7 +2600,7 @@ Object Pool without requiring any update logic.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#update">update</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26026</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26238</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="willrender"><span>will<wbr/>Render</span><a href="#willrender" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2601,7 +2620,7 @@ Also checks the Game Object against the given Cameras exclusion list.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#willrender">willRender</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:32860</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:33608</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="willrenderfilters"><span>will<wbr/>Render<wbr/>Filters</span><a href="#willrenderfilters" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -2616,7 +2635,7 @@ and if the <code>renderFilters</code> property is also true.undefined</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#willrenderfilters">willRenderFilters</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:33359</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:34112</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited tsd-is-external">
 <h3 class="tsd-anchor-link" id="willroundvertices"><span>will<wbr/>Round<wbr/>Vertices</span><a href="#willroundvertices" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited tsd-is-external">
@@ -2642,7 +2661,7 @@ custom logic for vertex rounding.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="src_audio_audio-manager.GameObject.html">GameObject</a>.<a href="src_audio_audio-manager.GameObject.html#willroundvertices">willRoundVertices</a></p>
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:26053</li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:26265</li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -2664,7 +2683,7 @@ custom logic for vertex rounding.</p>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
 <div><a href="#_sortkey" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>_<wbr/>sort<wbr/>Key</span></a><a href="#active" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>active</span></a><a href="#addcallback" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>add<wbr/>Callback</span></a><a href="#alpha" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>alpha</span></a><a href="#blendmode" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>blend<wbr/>Mode</span></a><a href="#body" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>body</span></a><a href="#camerafilter" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>camera<wbr/>Filter</span></a><a href="#data" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>data</span></a><a href="#depth" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>depth</span></a><a href="#displaylist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>display<wbr/>List</span></a><a href="#events" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>events</span></a><a href="#filtercamera" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>filter<wbr/>Camera</span></a><a href="#filters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>filters</span></a><a href="#filtersautofocus" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>filters<wbr/>Auto<wbr/>Focus</span></a><a href="#filtersfocuscontext" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>filters<wbr/>Focus<wbr/>Context</span></a><a href="#filtersforcecomposite" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>filters<wbr/>Force<wbr/>Composite</span></a><a href="#first" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>first</span></a><a href="#ignoredestroy" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>ignore<wbr/>Destroy</span></a><a href="#input" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>input</span></a><a href="#isdestroyed" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>is<wbr/>Destroyed</span></a><a href="#last" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>last</span></a><a href="#length" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>length</span></a><a href="#list" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>list</span></a><a href="#mask" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>mask</span></a><a href="#maxfiltersize" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>max<wbr/>Filter<wbr/>Size</span></a><a href="#name" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>name</span></a><a href="#next" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>next</span></a><a href="#parent" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parent</span></a><a href="#parentcontainer" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>parent<wbr/>Container</span></a><a href="#position" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>position</span></a><a href="#previous" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>previous</span></a><a href="#removecallback" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>remove<wbr/>Callback</span></a><a href="#renderfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>render<wbr/>Filters</span></a><a href="#renderflags" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>render<wbr/>Flags</span></a><a href="#scene" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>scene</span></a><a href="#sortchildrenflag" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>sort<wbr/>Children<wbr/>Flag</span></a><a href="#state" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>state</span></a><a href="#systems" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>systems</span></a><a href="#tabindex" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>tab<wbr/>Index</span></a><a href="#type" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>type</span></a><a href="#vertexroundmode" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>vertex<wbr/>Round<wbr/>Mode</span></a><a href="#visible" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>visible</span></a><a href="#render_mask" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>RENDER_<wbr/>MASK</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
-<div><a href="#add" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add</span></a><a href="#addat" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>At</span></a><a href="#addedtoscene" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>added<wbr/>To<wbr/>Scene</span></a><a href="#addlistener" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>Listener</span></a><a href="#addrenderstep" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>Render<wbr/>Step</span></a><a href="#addtodisplaylist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>To<wbr/>Display<wbr/>List</span></a><a href="#addtoupdatelist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>To<wbr/>Update<wbr/>List</span></a><a href="#bringtotop" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>bring<wbr/>To<wbr/>Top</span></a><a href="#clearalpha" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>clear<wbr/>Alpha</span></a><a href="#clearmask" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>clear<wbr/>Mask</span></a><a href="#count" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>count</span></a><a href="#creategeometrymask" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Geometry<wbr/>Mask</span></a><a href="#depthsort" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>depth<wbr/>Sort</span></a><a href="#destroy" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>destroy</span></a><a href="#disableinteractive" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>disable<wbr/>Interactive</span></a><a href="#each" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>each</span></a><a href="#emit" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>emit</span></a><a href="#enablefilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>enable<wbr/>Filters</span></a><a href="#eventnames" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>event<wbr/>Names</span></a><a href="#exists" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>exists</span></a><a href="#focusfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>focus<wbr/>Filters</span></a><a href="#focusfiltersoncamera" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>focus<wbr/>Filters<wbr/>On<wbr/>Camera</span></a><a href="#focusfiltersoverride" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>focus<wbr/>Filters<wbr/>Override</span></a><a href="#getall" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>All</span></a><a href="#getat" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>At</span></a><a href="#getbyname" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>By<wbr/>Name</span></a><a href="#getchildren" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Children</span></a><a href="#getdata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Data</span></a><a href="#getdisplaylist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Display<wbr/>List</span></a><a href="#getfirst" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>First</span></a><a href="#getindex" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Index</span></a><a href="#getindexlist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Index<wbr/>List</span></a><a href="#getrandom" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Random</span></a><a href="#incdata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>inc<wbr/>Data</span></a><a href="#listenercount" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>listener<wbr/>Count</span></a><a href="#listeners" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>listeners</span></a><a href="#moveabove" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Above</span></a><a href="#movebelow" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Below</span></a><a href="#movedown" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Down</span></a><a href="#moveto" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>To</span></a><a href="#moveup" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Up</span></a><a href="#off" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>off</span></a><a href="#on" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>on</span></a><a href="#once" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>once</span></a><a href="#queuedepthsort" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>queue<wbr/>Depth<wbr/>Sort</span></a><a href="#remove" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove</span></a><a href="#removeall" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>All</span></a><a href="#removealllisteners" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>All<wbr/>Listeners</span></a><a href="#removeat" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>At</span></a><a href="#removebetween" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Between</span></a><a href="#removedfromscene" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>removed<wbr/>From<wbr/>Scene</span></a><a href="#removefromdisplaylist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>From<wbr/>Display<wbr/>List</span></a><a href="#removefromupdatelist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>From<wbr/>Update<wbr/>List</span></a><a href="#removeinteractive" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Interactive</span></a><a href="#removelistener" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Listener</span></a><a href="#renderwebglfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>render<wbr/>Web<wbr/>GL<wbr/>Filters</span></a><a href="#renderwebglstep" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>render<wbr/>Web<wbr/>GL<wbr/>Step</span></a><a href="#replace" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>replace</span></a><a href="#reverse" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>reverse</span></a><a href="#sendtoback" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>send<wbr/>To<wbr/>Back</span></a><a href="#setabove" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Above</span></a><a href="#setactive" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Active</span></a><a href="#setall" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>All</span></a><a href="#setalpha" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Alpha</span></a><a href="#setbelow" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Below</span></a><a href="#setblendmode" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Blend<wbr/>Mode</span></a><a href="#setdata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Data</span></a><a href="#setdataenabled" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Data<wbr/>Enabled</span></a><a href="#setdepth" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Depth</span></a><a href="#setfiltersautofocus" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Auto<wbr/>Focus</span></a><a href="#setfiltersfocuscontext" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Focus<wbr/>Context</span></a><a href="#setfiltersforcecomposite" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Force<wbr/>Composite</span></a><a href="#setfiltersize" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filter<wbr/>Size</span></a><a href="#setinteractive" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Interactive</span></a><a href="#setmask" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Mask</span></a><a href="#setname" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Name</span></a><a href="#setrenderfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Render<wbr/>Filters</span></a><a href="#setstate" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>State</span></a><a href="#settoback" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>To<wbr/>Back</span></a><a href="#settotop" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>To<wbr/>Top</span></a><a href="#setvertexroundmode" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Vertex<wbr/>Round<wbr/>Mode</span></a><a href="#setvisible" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Visible</span></a><a href="#shuffle" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>shuffle</span></a><a href="#shutdown" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>shutdown</span></a><a href="#sort" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>sort</span></a><a href="#sortbydepth" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>sort<wbr/>By<wbr/>Depth</span></a><a href="#swap" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>swap</span></a><a href="#toggledata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>toggle<wbr/>Data</span></a><a href="#tojson" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>to<wbr/>JSON</span></a><a href="#update" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>update</span></a><a href="#willrender" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>will<wbr/>Render</span></a><a href="#willrenderfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>will<wbr/>Render<wbr/>Filters</span></a><a href="#willroundvertices" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>will<wbr/>Round<wbr/>Vertices</span></a></div></details></div></details></div>
+<div><a href="#add" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add</span></a><a href="#addat" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>At</span></a><a href="#addedtoscene" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>added<wbr/>To<wbr/>Scene</span></a><a href="#addlistener" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>Listener</span></a><a href="#addrenderstep" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>Render<wbr/>Step</span></a><a href="#addtodisplaylist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>To<wbr/>Display<wbr/>List</span></a><a href="#addtoupdatelist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>add<wbr/>To<wbr/>Update<wbr/>List</span></a><a href="#bringtotop" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>bring<wbr/>To<wbr/>Top</span></a><a href="#clearalpha" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>clear<wbr/>Alpha</span></a><a href="#clearmask" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>clear<wbr/>Mask</span></a><a href="#count" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>count</span></a><a href="#creategeometrymask" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Geometry<wbr/>Mask</span></a><a href="#depthsort" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>depth<wbr/>Sort</span></a><a href="#destroy" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>destroy</span></a><a href="#disableinteractive" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>disable<wbr/>Interactive</span></a><a href="#each" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>each</span></a><a href="#emit" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>emit</span></a><a href="#enablefilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>enable<wbr/>Filters</span></a><a href="#eventnames" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>event<wbr/>Names</span></a><a href="#exists" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>exists</span></a><a href="#focusfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>focus<wbr/>Filters</span></a><a href="#focusfiltersoncamera" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>focus<wbr/>Filters<wbr/>On<wbr/>Camera</span></a><a href="#focusfiltersoverride" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>focus<wbr/>Filters<wbr/>Override</span></a><a href="#getall" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>All</span></a><a href="#getat" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>At</span></a><a href="#getbyname" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>By<wbr/>Name</span></a><a href="#getchildren" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Children</span></a><a href="#getdata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Data</span></a><a href="#getdisplaylist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Display<wbr/>List</span></a><a href="#getfirst" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>First</span></a><a href="#getindex" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Index</span></a><a href="#getindexlist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Index<wbr/>List</span></a><a href="#getrandom" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Random</span></a><a href="#incdata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>inc<wbr/>Data</span></a><a href="#listenercount" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>listener<wbr/>Count</span></a><a href="#listeners" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>listeners</span></a><a href="#moveabove" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Above</span></a><a href="#movebelow" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Below</span></a><a href="#movedown" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Down</span></a><a href="#moveto" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>To</span></a><a href="#moveup" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>move<wbr/>Up</span></a><a href="#off" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>off</span></a><a href="#on" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>on</span></a><a href="#once" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>once</span></a><a href="#queuedepthsort" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>queue<wbr/>Depth<wbr/>Sort</span></a><a href="#remove" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove</span></a><a href="#removeall" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>All</span></a><a href="#removealllisteners" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>All<wbr/>Listeners</span></a><a href="#removeat" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>At</span></a><a href="#removebetween" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Between</span></a><a href="#removedfromscene" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>removed<wbr/>From<wbr/>Scene</span></a><a href="#removefromdisplaylist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>From<wbr/>Display<wbr/>List</span></a><a href="#removefromupdatelist" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>From<wbr/>Update<wbr/>List</span></a><a href="#removeinteractive" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Interactive</span></a><a href="#removelistener" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>remove<wbr/>Listener</span></a><a href="#renderwebglfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>render<wbr/>Web<wbr/>GL<wbr/>Filters</span></a><a href="#renderwebglstep" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>render<wbr/>Web<wbr/>GL<wbr/>Step</span></a><a href="#replace" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>replace</span></a><a href="#reverse" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>reverse</span></a><a href="#sendtoback" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>send<wbr/>To<wbr/>Back</span></a><a href="#setabove" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Above</span></a><a href="#setactive" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Active</span></a><a href="#setall" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>All</span></a><a href="#setalpha" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Alpha</span></a><a href="#setbelow" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Below</span></a><a href="#setblendmode" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Blend<wbr/>Mode</span></a><a href="#setdata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Data</span></a><a href="#setdataenabled" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Data<wbr/>Enabled</span></a><a href="#setdepth" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Depth</span></a><a href="#setfiltersautofocus" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Auto<wbr/>Focus</span></a><a href="#setfiltersfocuscontext" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Focus<wbr/>Context</span></a><a href="#setfiltersforcecomposite" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filters<wbr/>Force<wbr/>Composite</span></a><a href="#setfiltersize" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Filter<wbr/>Size</span></a><a href="#setinteractive" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Interactive</span></a><a href="#setmask" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Mask</span></a><a href="#setname" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Name</span></a><a href="#setrenderfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Render<wbr/>Filters</span></a><a href="#setstate" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>State</span></a><a href="#settoback" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>To<wbr/>Back</span></a><a href="#settotop" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>To<wbr/>Top</span></a><a href="#setvertexroundmode" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Vertex<wbr/>Round<wbr/>Mode</span></a><a href="#setvisible" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Visible</span></a><a href="#shuffle" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>shuffle</span></a><a href="#shutdown" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>shutdown</span></a><a href="#sort" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>sort</span></a><a href="#sortbydepth" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>sort<wbr/>By<wbr/>Depth</span></a><a href="#swap" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>swap</span></a><a href="#toggledata" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>toggle<wbr/>Data</span></a><a href="#tojson" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>to<wbr/>JSON</span></a><a href="#update" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>update</span></a><a href="#willrender" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>will<wbr/>Render</span></a><a href="#willrenderfilters" class="tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>will<wbr/>Render<wbr/>Filters</span></a><a href="#willroundvertices" class="tsd-is-inherited tsd-is-external"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>will<wbr/>Round<wbr/>Vertices</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav id="tsd-sidebar-links" class="tsd-navigation"><a href="https://github.com/pagefaultgames/pokerogue" class="tsd-nav-link">GitHub</a><a href="https://pagefaultgames.github.io/pokerogue/main" class="tsd-nav-link">Switch to Main</a></nav>
 <nav class="tsd-navigation"><a href="../modules.html">PokéRogue</a>

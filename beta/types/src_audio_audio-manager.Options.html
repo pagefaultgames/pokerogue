@@ -11,12 +11,32 @@
 <li><a href="../modules/src_audio_audio-manager.html">src/audio/audio-manager</a></li>
 <li><a href="" aria-current="page">Options</a></li></ul>
 <h1>Type Alias Options</h1></div>
-<div class="tsd-signature"><span class="tsd-kind-type-alias">Options</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Styles.html" class="tsd-signature-type tsd-kind-type-alias">Styles</a> <span class="tsd-signature-symbol">&amp;</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">x</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">y</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span></div>
+<div class="tsd-signature"><span class="tsd-kind-type-alias">Options</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Styles.html" class="tsd-signature-type tsd-kind-type-alias">Styles</a> <span class="tsd-signature-symbol">&amp;</span> <span class="tsd-signature-symbol">{</span><br/>    <span class="tsd-kind-property">add</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">cleanAlpha</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">hardEdges</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">lineJoin</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">miterLimit</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">x</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-kind-property">y</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
 <div class="tsd-comment tsd-typography"><p>Options for the Graphics Game Object.</p>
 </div>
 <div class="tsd-type-declaration">
 <h4>Type Declaration</h4>
 <ul class="tsd-parameters">
+<li class="tsd-parameter">
+<h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">add</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">boolean</span></h5>
+<div class="tsd-comment tsd-typography"><p>Add the Graphics to the Scene's Display List after creating it? Only read by <code>this.make.graphics</code>. Unlike most Game Object configs, this defaults to <code>false</code>.</p>
+</div></li>
+<li class="tsd-parameter">
+<h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">cleanAlpha</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">boolean</span></h5>
+<div class="tsd-comment tsd-typography"><p>WebGL only. Should the Graphics be faded as one image when its alpha is below 1, so the shapes it draws don't show through each other? This sets its <code>cleanAlpha</code> property.</p>
+</div></li>
+<li class="tsd-parameter">
+<h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">hardEdges</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">boolean</span></h5>
+<div class="tsd-comment tsd-typography"><p>WebGL only. Should the shapes the Graphics draws as signed distance fields have hard edges, rather than smooth ones?</p>
+</div></li>
+<li class="tsd-parameter">
+<h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">lineJoin</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">string</span></h5>
+<div class="tsd-comment tsd-typography"><p>How the joins of a stroked path are drawn, which sets the <code>defaultLineJoin</code> property of the Graphics: <code>miter</code>, <code>bevel</code> or <code>round</code>.</p>
+</div></li>
+<li class="tsd-parameter">
+<h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">miterLimit</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">number</span></h5>
+<div class="tsd-comment tsd-typography"><p>The miter limit of the Graphics, which sets its <code>defaultMiterLimit</code> property. 10 gives the joins of a stroked path a point. 1 cuts every join off, which is how they were drawn in WebGL before version 4.3.</p>
+</div></li>
 <li class="tsd-parameter">
 <h5><code class="tsd-tag">Optional</code><span class="tsd-kind-property">x</span><span class="tsd-signature-symbol">?: </span><span class="tsd-signature-type">number</span></h5>
 <div class="tsd-comment tsd-typography"><p>The x coordinate of the Graphics.</p>
@@ -26,7 +46,7 @@
 <div class="tsd-comment tsd-typography"><p>The y coordinate of the Graphics.</p>
 </div></li></ul></div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:97335</li></ul></aside></div>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:105789</li></ul></aside></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

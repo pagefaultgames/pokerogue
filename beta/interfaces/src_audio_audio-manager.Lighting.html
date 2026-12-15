@@ -16,7 +16,7 @@
 using normal maps to simulate surface depth under dynamic light sources.</p>
 <p>When lighting is enabled, the Game Object will respond to lights added to the scene
 via the Lights plugin. This component also supports self-shadowing, which creates
-contact shadows on the surface based on the object's normal map.</p>
+contact shadows on the surface based on the brightness of the object's texture.</p>
 <p>This component should only be applied to Game Objects that have RenderNodes, and
 requires the WebGL renderer. It has no effect in Canvas rendering mode.</p>
 </div></section>
@@ -31,7 +31,7 @@ requires the WebGL renderer. It has no effect in Canvas rendering mode.</p>
 <li><a href="../classes/src_audio_audio-manager.TilemapLayerBase.html" class="tsd-signature-type tsd-kind-class">TilemapLayerBase</a></li>
 <li><a href="../classes/src_phases_form-change-phase.Video.html" class="tsd-signature-type tsd-kind-class">Video</a></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:19474</li></ul></aside>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:19649</li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -59,20 +59,23 @@ using normal maps to calculate per-pixel diffuse lighting.</p>
 <p>This flag is used to select the appropriate WebGL shader at render time.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:19482</li></ul></aside></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:19657</li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="selfshadow"><span>self<wbr/>Shadow</span><a href="#selfshadow" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">selfShadow</span><span class="tsd-signature-symbol">:</span> <a href="src_audio_audio-manager.Object.html" class="tsd-signature-type tsd-kind-interface">Object</a></div>
 <div class="tsd-comment tsd-typography"><p>Configuration object controlling self-shadowing for this Game Object.
-Self-shadowing causes surfaces to cast contact shadows on themselves based on
-the normal map, giving the appearance of depth. It is only active when
-<code>lighting</code> is also enabled.</p>
+Self-shadowing causes surfaces to cast contact shadows on themselves, giving
+the appearance of depth. It treats the darker parts of the texture as lower,
+and shadows them unless the light falls on them directly enough, as given by
+the normal map. It is only active when <code>lighting</code> is also enabled.</p>
 <p>If <code>enabled</code> is <code>null</code>, the value from the game config option <code>render.selfShadow</code>
 is used instead.</p>
+<p>Each Game Object has its own configuration object, which is created the first
+time this property is read.</p>
 <p>This object is used to select and configure the appropriate WebGL shader at render time.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:19494</li></ul></aside></section></section></details>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:19673</li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -96,7 +99,7 @@ Disabling lighting restores the standard unlit rendering path.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This GameObject instance.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:19503</li></ul></aside></div></li></ul></section>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:19682</li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-external">
 <h3 class="tsd-anchor-link" id="setselfshadow"><span>set<wbr/>Self<wbr/>Shadow</span><a href="#setselfshadow" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-external">
@@ -104,9 +107,11 @@ Disabling lighting restores the standard unlit rendering path.</p>
 <div class="tsd-signature tsd-anchor-link" id="setselfshadow-1"><span class="tsd-kind-call-signature">setSelfShadow</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">enabled</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">penumbra</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">diffuseFlatThreshold</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">this</span><a href="#setselfshadow-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Configures the self-shadowing properties of this Game Object.
-Self-shadowing uses the normal map to cast contact shadows on the surface itself,
-giving the impression of depth and raised detail. It is only active when
-<code>lighting</code> is also enabled on this Game Object.</p>
+Self-shadowing uses the brightness of the texture to cast contact shadows on the
+surface itself, giving the impression of depth and raised detail. The darker parts
+of the texture are treated as lower, and are shadowed unless the light falls on them
+directly enough, as given by the normal map. It is only active when <code>lighting</code> is
+also enabled on this Game Object.</p>
 <p>Parameters that are <code>undefined</code> are left unchanged, allowing partial updates.</p>
 </div>
 <div class="tsd-parameters">
@@ -124,7 +129,7 @@ giving the impression of depth and raised detail. It is only active when
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">this</span></h4><p>This GameObject instance.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in node_modules/.pnpm/phaser@4.2.1/node_modules/phaser/types/phaser.d.ts:19516</li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/types/phaser.d.ts:19697</li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
