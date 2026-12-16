@@ -2378,7 +2378,7 @@ export class PostSummonUnnamedMessageAbAttr extends PostSummonAbAttr {
  * @sealed
  *
  * @remarks
- * This method assumes that `Truant` is the only ability with this attribute.
+ * This class assumes that `Truant` is the only ability with this attribute.
  */
 export class OnAttackCheckTruantAbAttr extends AbAttr {
   override canApply({ cancelled }: AbAttrParamsWithCancel): boolean {
@@ -2390,7 +2390,6 @@ export class OnAttackCheckTruantAbAttr extends AbAttr {
     const summonData = pokemon.summonData;
     const passive = pokemon.getAbility().id !== AbilityId.TRUANT;
 
-    // Applicator has 2 jobs:
     if (summonData.loafing) {
       console.debug(`Truant: ${getPokemonNameWithAffix(pokemon)} is loafing around and cannot attack.`);
       cancelled.value = true;
