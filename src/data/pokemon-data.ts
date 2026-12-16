@@ -89,6 +89,8 @@ interface SerializedPokemonSummonData {
   illusion?: SerializedIllusionData | undefined;
   berriesEatenLast: BerryType[];
   moveHistory: TurnMove[];
+  /** Truant's loafing flag */
+  loafing?: boolean | undefined;
 }
 
 /**
@@ -128,6 +130,8 @@ export class PokemonSummonData {
   public gender: Gender | undefined;
   public fusionGender: Gender | undefined;
   public stats: number[] = [0, 0, 0, 0, 0, 0];
+  /** Whether the pokemon is loafing around (Truant) */
+  public loafing?: boolean | undefined;
   public moveset: PokemonMove[] | null;
 
   /**

@@ -4392,7 +4392,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * @param lapseType - The lapse type to use for the lapse method; defaults to {@linkcode BattlerTagLapseType.CUSTOM}
    * @param args - Any optional arguments required to lapse the given tag
    * @returns Whether a tag matching the given type was found
-   * @see {@linkcode BattlerTag.lapse}
+   * @see {@linkcode BattlerTag#lapse}
    */
   public lapseTag(
     tagType: BattlerTagType,
