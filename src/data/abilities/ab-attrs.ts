@@ -2391,7 +2391,6 @@ export class OnAttackCheckTruantAbAttr extends AbAttr {
     const passive = pokemon.getAbility().id !== AbilityId.TRUANT;
 
     if (summonData.loafing) {
-      console.debug(`Truant: ${getPokemonNameWithAffix(pokemon)} is loafing around and cannot attack.`);
       cancelled.value = true;
 
       // Note: The loafing around message does not appear
@@ -2407,8 +2406,6 @@ export class OnAttackCheckTruantAbAttr extends AbAttr {
       globalScene.phaseManager.queueAbilityDisplay(pokemon, passive, false);
     }
 
-    console.debug(`Truant: setting ${getPokemonNameWithAffix(pokemon)} loafing state to ${!summonData.loafing}.`);
-    // Set loafing state to inverse of what it was.
     summonData.loafing = !summonData.loafing;
   }
 }
