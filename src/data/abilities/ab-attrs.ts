@@ -5203,7 +5203,7 @@ export class ForceSwitchOutImmunityAbAttr extends CancelInteractionAbAttr {}
 
 export interface ReduceBerryUseThresholdAbAttrParams extends AbAttrBaseParams {
   /** Holds the hp ratio for the berry to proc, which may be modified by ability application */
-  hpRatioReq: NumberHolder;
+  hpRatioReq: ValueHolder<number>;
 }
 
 /** @sealed */
@@ -5213,12 +5213,12 @@ export class ReduceBerryUseThresholdAbAttr extends AbAttr {
   }
 
   override canApply({ pokemon, hpRatioReq }: ReduceBerryUseThresholdAbAttrParams): boolean {
-    const hpRatio = pokemon.getHpRatio();
-    return hpRatioReq.value < hpRatio;
+    // Only apply if the pokemon's current HP ratio is greater than the current threshold.
+    return hpRatioReq.value === 0.25 && pokemon.getHpRatio() > hpRatioReq.value;
   }
 
   override apply({ hpRatioReq }: ReduceBerryUseThresholdAbAttrParams): void {
-    hpRatioReq.value *= 2;
+    hpRatioReq.value = 0.5;
   }
 }
 
