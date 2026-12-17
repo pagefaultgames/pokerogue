@@ -1,10 +1,14 @@
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
+import { settings } from "#app/global-settings-manager";
 import { BackgroundMusic } from "#audio/background-music";
 import { PRSFX_SOUND_ADJUSTMENT_RATIO } from "#constants/app-constants";
 import { VolumeSetting } from "#enums/volume-setting";
 import { fixedInt } from "#utils/common";
 import Phaser from "phaser";
+
+/** BGM keys allowed to play or replace the biome track when uninterrupted biome BGM is enabled. */
+const UNINTERRUPTED_BGM_ALLOWLIST = new Set(["bw/heal"]);
 
 export type AnySound = Phaser.Sound.WebAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.NoAudioSound;
 
@@ -101,6 +105,11 @@ export class AudioManager {
     this.updateSoundVolume();
   }
 
+  /** Whether BGM is locked to the current biome track during an active run. */
+  private get isBiomeBgmLocked(): boolean {
+    return settings.audio.uninterruptedBiomeBgm && globalScene.currentBattle != null;
+  }
+
   /**
    * Plays a new bgm.
    * @param bgmName - (Optional) The bgm to play. \
@@ -119,9 +128,14 @@ export class AudioManager {
       return null;
     }
 
-    const resolvedName = timedEventManager.getEventBgmReplacement(
-      bgmName ?? globalScene.currentBattle?.getBgmOverride() ?? globalScene.arena?.bgm,
-    );
+    const isAllowlisted = bgmName != null && UNINTERRUPTED_BGM_ALLOWLIST.has(bgmName);
+    const useBiomeBgm = this.isBiomeBgmLocked && !isAllowlisted;
+    const requestedBgm = useBiomeBgm
+      ? globalScene.arena?.bgm
+      : (bgmName ?? globalScene.currentBattle?.getBgmOverride() ?? globalScene.arena?.bgm);
+    const shouldLoop = useBiomeBgm ? true : loop;
+
+    const resolvedName = timedEventManager.getEventBgmReplacement(requestedBgm);
 
     if (!resolvedName) {
       return null;
@@ -136,7 +150,7 @@ export class AudioManager {
       resolvedName === globalScene.arena?.bgm ? globalScene.arena.bgmLoopPoint : this.getBgmLoopPoint(resolvedName);
 
     const previous = this.currentBgm;
-    const newBgm = new BackgroundMusic(resolvedName, loop, this.canStreamBgm, loopPoint);
+    const newBgm = new BackgroundMusic(resolvedName, shouldLoop, this.canStreamBgm, loopPoint);
     this.currentBgm = newBgm;
 
     globalScene.ui.bgmBar.setBgmToBgmBar(resolvedName);
@@ -186,8 +200,13 @@ export class AudioManager {
    * @param duration - (Default `500`) The amount of time the fade out should take place over, in ms
    * @param fixed - (Default `false`) Whether the duration should ignore game speed
    * @param destroy - (Default `true`) Whether to destroy the bgm after fading out, or just pause it
+   * @param force - (Default `false`) Whether to fade out even when uninterrupted biome BGM is active
    */
-  public fadeOutBgm(duration = 500, fixed = false, destroy = true): void {
+  public fadeOutBgm(duration = 500, fixed = false, destroy = true, force = false): void {
+    if (!force && this.isBiomeBgmLocked) {
+      return;
+    }
+
     this.currentBgm?.fadeOut(duration, fixed, destroy);
     if (destroy) {
       this.currentBgm = null;
@@ -200,7 +219,7 @@ export class AudioManager {
    * @returns The newly-created {@linkcode BackgroundMusic} object
    */
   public replaceBgmUntilEnd(bgmName: string): BackgroundMusic | null {
-    if (!this.isAudioEnabled) {
+    if (!this.isAudioEnabled || (this.isBiomeBgmLocked && !UNINTERRUPTED_BGM_ALLOWLIST.has(bgmName))) {
       return null;
     }
 

@@ -86,6 +86,7 @@ export interface AudioSettings {
   musicPreference: MusicPreference;
   soundEffectsVolume: number;
   uiVolume: number;
+  uninterruptedBiomeBgm: boolean;
 }
 
 export interface GamepadSettings {
@@ -135,7 +136,7 @@ export type DisplaySettingsKey = keyof DisplaySettings | "language";
 export type AudioSettingsKey = keyof AudioSettings;
 
 /** All keys for changing the volume settings */
-export type VolumeSettingsKey = Exclude<AudioSettingsKey, "musicPreference" | "enableAudio">;
+export type VolumeSettingsKey = Exclude<AudioSettingsKey, "musicPreference" | "enableAudio" | "uninterruptedBiomeBgm">;
 
 /** All keys for the gamepad settings */
 export type GamepadSettingsKey = keyof GamepadSettings;
