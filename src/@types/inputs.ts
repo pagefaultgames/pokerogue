@@ -101,11 +101,7 @@ export interface KeyboardConfig {
  * Union type of a specific gamepad configuration
  */
 export type GamepadConfig =
-  | typeof PAD_DUALSHOCK
-  | typeof PAD_GENERIC
-  | typeof PAD_PROCON
-  | typeof PAD_XBOX360
-  | typeof PAD_UNLICENSED_SNES;
+  typeof PAD_DUALSHOCK | typeof PAD_GENERIC | typeof PAD_PROCON | typeof PAD_XBOX360 | typeof PAD_UNLICENSED_SNES;
 
 /**
  * Union type of all supported gamepad configurations, with the `custom` property marked as required
