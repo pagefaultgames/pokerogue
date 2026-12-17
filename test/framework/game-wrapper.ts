@@ -96,7 +96,7 @@ export class GameWrapper {
     // TODO: Can't we just turn on `noAudio` in audio config?
     this.scene.sound = {
       play: () => false,
-      // @ts-expect-error: not sure why we're mocking this when it doesn't seem to exist normally? or maybe typescript is confused?
+      // @ts-expect-error: why does typescript think this doesn't exist? is this being mocked at the wrong spot?
       pause: () => false,
       setRate: () => null!,
       add: () => this.scene.sound as any,
@@ -104,7 +104,7 @@ export class GameWrapper {
       getAllPlaying: () => [],
       manager: { game: this.game },
       destroy: () => null,
-      setVolume: () => null,
+      setVolume: () => null!,
       stop: () => null,
       stopByKey: () => 0,
       on: (_evt, callback) => callback(),

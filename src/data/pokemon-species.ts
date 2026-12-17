@@ -610,7 +610,7 @@ export abstract class PokemonSpeciesForm {
         case "10-complete":
         case "10":
         case "10-pc":
-        case "super":
+        case "jumbo":
         case "unbound":
         case "pau":
         case "pompom":
