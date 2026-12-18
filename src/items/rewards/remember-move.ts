@@ -5,7 +5,7 @@ import type { PlayerPokemon } from "#field/pokemon";
 import { type PokemonMoveRecallRewardParams, PokemonReward } from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 
-export class RememberMoveReward extends PokemonReward {
+export class RememberMoveReward extends PokemonReward<RewardId> {
   constructor(localeKey: string, iconImage: string) {
     super(RewardId.MEMORY_MUSHROOM, { localeKey, iconName: iconImage });
   }

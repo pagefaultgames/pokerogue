@@ -51,7 +51,7 @@ function restorePokemonHp(
   return true;
 }
 
-export class PokemonHpRestoreReward extends PokemonReward {
+export class PokemonHpRestoreReward extends PokemonReward<RewardId> {
   protected restorePoints: number;
   protected restorePercent: number;
   protected healStatus: boolean;
@@ -120,7 +120,7 @@ export class PokemonReviveReward extends PokemonHpRestoreReward {
   }
 }
 
-export class AllPokemonFullReviveReward extends Reward {
+export class AllPokemonFullReviveReward extends Reward<RewardId> {
   constructor(localeKey: string, iconImage: string) {
     super(RewardId.SACRED_ASH, { localeKey, iconName: iconImage });
   }

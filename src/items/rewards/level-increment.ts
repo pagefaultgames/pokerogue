@@ -32,7 +32,7 @@ function incrementLevelWithCandy(pokemon: Pokemon): boolean {
   return true;
 }
 
-export class PokemonLevelIncrementReward extends PokemonReward {
+export class PokemonLevelIncrementReward extends PokemonReward<RewardId> {
   constructor(localeKey: string, iconImage: string) {
     super(RewardId.RARE_CANDY, { localeKey, iconName: iconImage });
   }
@@ -55,7 +55,7 @@ export class PokemonLevelIncrementReward extends PokemonReward {
   }
 }
 
-export class AllPokemonLevelIncrementReward extends Reward {
+export class AllPokemonLevelIncrementReward extends Reward<RewardId> {
   constructor(localeKey: string, iconImage: string) {
     super(RewardId.RARER_CANDY, { localeKey, iconName: iconImage });
   }

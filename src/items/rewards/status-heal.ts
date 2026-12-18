@@ -5,7 +5,7 @@ import { PokemonReward, type PokemonRewardParams } from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import i18next from "i18next";
 
-export class PokemonStatusHealReward extends PokemonReward {
+export class PokemonStatusHealReward extends PokemonReward<RewardId> {
   constructor(localeKey: string, iconImage: string) {
     super(RewardId.FULL_HEAL, { localeKey, iconName: iconImage });
   }

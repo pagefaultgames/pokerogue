@@ -4,7 +4,7 @@ import { type PokemonFusionRewardParams, PokemonReward } from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import i18next from "i18next";
 
-export class FusePokemonReward extends PokemonReward {
+export class FusePokemonReward extends PokemonReward<RewardId> {
   constructor(localeKey: string, iconImage: string) {
     super(RewardId.DNA_SPLICERS, { localeKey, iconName: iconImage });
   }

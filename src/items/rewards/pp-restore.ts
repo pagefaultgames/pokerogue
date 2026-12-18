@@ -47,7 +47,7 @@ export class PokemonPpRestoreReward extends PokemonMoveReward {
   }
 }
 
-export class PokemonAllMovePpRestoreReward extends PokemonReward {
+export class PokemonAllMovePpRestoreReward extends PokemonReward<RewardId> {
   protected restorePoints: number;
 
   constructor(id: RewardId, localeKey: string, iconImage: string, restorePoints: number) {

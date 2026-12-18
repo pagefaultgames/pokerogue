@@ -8,7 +8,7 @@ import { Reward } from "#items/reward";
 import { formatMoney, NumberHolder } from "#utils/common";
 import i18next from "i18next";
 
-export class AddMoneyReward extends Reward {
+export class AddMoneyReward extends Reward<RewardId> {
   private moneyMultiplier: number;
   private moneyMultiplierDescriptorKey: string;
 

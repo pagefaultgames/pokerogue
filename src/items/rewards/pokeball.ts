@@ -5,7 +5,7 @@ import { RewardId } from "#enums/reward-id";
 import { Reward } from "#items/reward";
 import i18next from "i18next";
 
-export class AddPokeballReward extends Reward {
+export class AddPokeballReward extends Reward<RewardId> {
   private pokeballType: PokeballType;
   private count: number;
 
