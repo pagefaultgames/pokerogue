@@ -23,7 +23,7 @@ export class GameOverRewardPhase extends RewardPhase {
       prompt: true,
       promptDelay: 1500,
     });
-    
+
     return await promise;
   }
 }

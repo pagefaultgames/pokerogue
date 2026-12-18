@@ -179,7 +179,9 @@ export const TrashToTreasureEncounter: MysteryEncounter = MysteryEncounterBuilde
           audioManager.playSound("battle_anims/PRSFX- Venom Drench", {
             volume: 2,
           });
-          await showEncounterText(i18next.t("battle:rewardGain", { modifierName: allTrainerItems[TrainerItemId.BLACK_SLUDGE].name }));
+          await showEncounterText(
+            i18next.t("battle:rewardGain", { modifierName: allTrainerItems[TrainerItemId.BLACK_SLUDGE].name }),
+          );
         }
 
         leaveEncounterWithoutBattle(true);
@@ -194,12 +196,16 @@ async function tryApplyDigRewardItems() {
   assignItemToFirstFreePokemon(HeldItemId.LEFTOVERS, party);
 
   audioManager.playSound("se/item_fanfare");
-  await showEncounterText(i18next.t("battle:rewardGainCount", { modifierName: allHeldItems[HeldItemId.LEFTOVERS].name, count: 1 }));
+  await showEncounterText(
+    i18next.t("battle:rewardGainCount", { modifierName: allHeldItems[HeldItemId.LEFTOVERS].name, count: 1 }),
+  );
 
   assignItemToFirstFreePokemon(HeldItemId.SHELL_BELL, party);
 
   audioManager.playSound("se/item_fanfare");
-  await showEncounterText(i18next.t("battle:rewardGainCount", { modifierName: allHeldItems[HeldItemId.SHELL_BELL].name, count: 1 }));
+  await showEncounterText(
+    i18next.t("battle:rewardGainCount", { modifierName: allHeldItems[HeldItemId.SHELL_BELL].name, count: 1 }),
+  );
 }
 
 function doGarbageDig() {
