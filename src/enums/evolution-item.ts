@@ -1,3 +1,6 @@
+/** Starting ID for rare evolution items in {@linkcode EvolutionItemId}. */
+export const RARE_EVOLUTION_ITEM_START = 51;
+
 export enum EvolutionItemId {
   NONE,
 

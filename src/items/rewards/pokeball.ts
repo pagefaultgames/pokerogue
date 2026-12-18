@@ -5,12 +5,12 @@ import { RewardId } from "#enums/reward-id";
 import { Reward } from "#items/reward";
 import i18next from "i18next";
 
-export class AddPokeballReward extends Reward {
+export class AddPokeballReward extends Reward<RewardId> {
   private pokeballType: PokeballType;
   private count: number;
 
   constructor(id: RewardId, iconImage: string, count: number) {
-    super(id, "", iconImage, "pb", "se/pb_bounce_1");
+    super(id, { iconName: iconImage, soundName: "se/pb_bounce_1" });
     this.pokeballType = PokeballType.POKEBALL;
     switch (id) {
       case RewardId.GREAT_BALL:
