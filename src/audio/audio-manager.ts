@@ -38,16 +38,18 @@ export class AudioManager {
   }
 
   /**
-   * Whether the client can stream BGM (it uses Web Audio and supports the AudioDecoder API).
+   * Whether new BGM should be streamed: the `bgmStreaming` setting is on,
+   * and the client uses Web Audio and supports the AudioDecoder API.
    *
    * @remarks
-   * Neither can change while the game is running, so this is only computed once. It is computed
+   * Client support can't change while the game is running, so it is only computed once. It is computed
    * on first read rather than on construction, as the sound manager doesn't exist yet at that point.
+   * The setting is read every time, so changing it applies from the next track without a reload.
    */
   public get canStreamBgm(): boolean {
     this.streamingSupported ??=
       globalScene.sound instanceof Phaser.Sound.WebAudioSoundManager && typeof AudioDecoder !== "undefined";
-    return this.streamingSupported;
+    return this.streamingSupported && settings.audio.bgmStreaming;
   }
 
   /**
