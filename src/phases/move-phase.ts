@@ -1,3 +1,4 @@
+import type { AbAttrParamsWithCancel } from "#abilities/ab-attrs";
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
@@ -274,7 +275,7 @@ export class MovePhase extends PokemonPhase {
       || this.checkFreeze()
       || this.checkPP()
       || this.checkValidity()
-      || this.checkTagCancel(BattlerTagType.TRUANT)
+      || this.checkTruant()
       || this.checkPreUseInterrupt()
       || this.checkTagCancel(BattlerTagType.FLINCHED)
       || this.checkTagCancel(BattlerTagType.DISABLED)
@@ -460,6 +461,27 @@ export class MovePhase extends PokemonPhase {
     return true;
   }
 
+  /**
+   * Advance Truant's internal counter while simultaneously checking
+   * if the pokemon's move should be cancelled due to Truant.
+   * @returns Whether the move was cancelled due to truant
+   */
+  private checkTruant(): boolean {
+    const cancelled = new ValueHolder(false);
+
+    const params: AbAttrParamsWithCancel = {
+      pokemon: this.pokemon,
+      cancelled,
+    };
+
+    applyAbAttrs("OnAttackCheckTruantAbAttr", params);
+
+    if (cancelled.value) {
+      this.cancel();
+      return true;
+    }
+    return false;
+  }
   /**
    * Trigger a specific `BattlerTag` to conditionally cancel move execution.
    * Used by the first failure check to trigger certain kinds of interruptions before others.
