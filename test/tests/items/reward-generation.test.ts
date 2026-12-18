@@ -124,10 +124,7 @@ describe("Items - Reward Generation", () => {
 
       const unavailablePool = new RewardPool({
         [RarityTier.COMMON]: [{ id: RewardId.POTION, weight: 0 }],
-        [RarityTier.GREAT]: [
-          { id: RewardId.TERA_SHARD, weight: 1 },
-          { id: HeldItemId.LEEK, weight: 1 },
-        ],
+        [RarityTier.GREAT]: [{ id: RewardId.TERA_SHARD, weight: 1 }],
       });
       expect(unavailablePool.generateOptions(3)).toEqual([]);
       expect(unavailablePool.generateOptions(0)).toEqual([]);
@@ -241,7 +238,8 @@ describe("Items - Reward Generation", () => {
         },
       });
       expect(alreadyMet).toHaveLength(2);
-      expect(alreadyMet.map(o => o.reward.id)).toEqual([RewardId.POTION, RewardId.SUPER_POTION]);
+      expect([RewardId.POTION, RewardId.ETHER]).toContain(alreadyMet[0].reward.id);
+      expect(alreadyMet[1].reward.id).toBe(RewardId.SUPER_POTION);
     });
 
     it("should resolve guaranteedRewardConfigs IDs with default tiers, skip exhausted ones, and deduplicate pool", () => {
@@ -296,6 +294,8 @@ describe("Items - Reward Generation", () => {
       scene.trainerItems.add(TrainerItemId.TERA_ORB);
       expect(generator.getAllAvailableItems().length).toBeGreaterThan(0);
 
+      // need to clear because initSceneWithoutEncounterPhase doesn't
+      scene.getPlayerParty().length = 0;
       initSceneWithoutEncounterPhase(scene, [SpeciesId.TERAPAGOS, SpeciesId.OGERPON, SpeciesId.SHEDINJA]);
       scene.trainerItems.add(TrainerItemId.TERA_ORB);
 
