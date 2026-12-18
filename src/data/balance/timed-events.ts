@@ -13,6 +13,7 @@ export const timedEvents: readonly TimedEvent[] = [
     eventType: EventType.SHINY,
     startDate: new Date(Date.UTC(2026, 11, 18)),
     endDate: new Date(Date.UTC(2027, 0, 5)),
+    logo: "logo_winter",
     bannerKey: "winter2026",
     bannerBases: 4,
     scale: 0.19,
