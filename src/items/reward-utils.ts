@@ -113,7 +113,7 @@ export function createRewardFromSpecs(config: RewardConfiguration, selected: rea
  * @param cost - The monetary cost of selecting the option; default `0`
  * @param tierOverride - An optional {@linkcode RarityTier} to override the option's default rarity
  * @param upgradeCount - The number of tier upgrades having occurred; default `0`
- * @returns The generated {@linkcode RewardOption}, or `null` if `specs` names a generator with no available entries
+ * @returns The generated {@linkcode RewardOption}, or `null` if `config` names a generator with no available entries
  */
 export function generateRewardOptionFromId(
   config: RewardConfiguration,

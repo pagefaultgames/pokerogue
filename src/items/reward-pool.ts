@@ -3,8 +3,8 @@ import { isHeldItemId, isTrainerItemId } from "#enums/reward-id";
 import type { PoolRarityTier } from "#enums/reward-tier";
 import { allRewards } from "#items/all-rewards";
 import { createTieredRecord, isPoolRarityTier, POOL_RARITY_TIERS, rollRarityTier } from "#items/rarity-tier-utils";
-import { Reward, RewardGenerator, RewardOption } from "#items/reward";
-import { getDefaultRewardTier, getRewardConfigId } from "#items/reward-utils";
+import { type Reward, RewardGenerator, RewardOption } from "#items/reward";
+import { createRewardFromSpecs, getDefaultRewardTier, getRewardConfigId } from "#items/reward-utils";
 import type {
   RewardGenerationOptions,
   RewardPoolEntries,
@@ -15,8 +15,7 @@ import type {
 import { randSeedInt } from "#utils/common";
 import { getPartyLuckValue } from "#utils/party";
 import { weightedPick } from "#utils/random";
-import { HeldItemReward, isHeldItemRewardAvailable } from "./rewards/held-item-reward";
-import { TrainerItemReward } from "./rewards/trainer-item-reward";
+import { isHeldItemRewardAvailable } from "./rewards/held-item-reward";
 
 /**
  * Retry order for tiers without valid entries - steps down to common, then up from the initial tier to master.
@@ -110,26 +109,6 @@ function getRarityUpgradeCount(weights: WorkingRewardWeights, baseTier: PoolRari
 }
 
 /**
- * Resolve a pool entry ID into a {@linkcode Reward} instance.
- * @param id - The pool entry ID to resolve
- * @param selectedRewards - Already selected rewards to exclude during generation
- * @returns The resolved reward, or `null` if the entry cannot produce a reward
- */
-function resolveEntryToReward(id: RewardPoolId, selectedRewards: readonly Reward[] = []): Reward | null {
-  if (isHeldItemId(id)) {
-    return new HeldItemReward(id);
-  }
-  if (isTrainerItemId(id)) {
-    return new TrainerItemReward(id);
-  }
-  const generator = getGenerator(id);
-  if (generator) {
-    return generator.generateRandomReward(selectedRewards);
-  }
-  return (allRewards[id] as Reward) ?? null;
-}
-
-/**
  * Pick a random entry from a tier and create a {@linkcode RewardOption}.
  * @param weights - The working pool weights
  * @param selectedRewards - Already selected rewards to exclude during generation
@@ -148,7 +127,7 @@ function pickFromTier(
     return null;
   }
   const pickedEntry = weightedPick(candidates);
-  const reward = resolveEntryToReward(pickedEntry.id, selectedRewards);
+  const reward = createRewardFromSpecs(pickedEntry.id, selectedRewards);
   if (!reward) {
     candidates.delete(pickedEntry);
     return pickFromTier(weights, selectedRewards, tier, upgradeCount);
@@ -209,13 +188,10 @@ function removeRewardFromWeights(
 ): void {
   for (const tier of POOL_RARITY_TIERS) {
     for (const entry of weights[tier].keys()) {
-      if (entry.id === reward.id) {
+      const generator = getGenerator(entry.id);
+      const cantGenerate = generator == null ? entry.id === reward.id : generator.getCapacity(selectedRewards) === 0;
+      if (cantGenerate) {
         weights[tier].delete(entry);
-      } else {
-        const generator = getGenerator(entry.id);
-        if (generator && generator.getCapacity(selectedRewards) === 0) {
-          weights[tier].delete(entry);
-        }
       }
     }
   }
@@ -294,7 +270,7 @@ export class RewardPool {
     }
 
     for (const config of guaranteedRewardConfigs) {
-      const reward = config instanceof Reward ? config : resolveEntryToReward(config, selectedRewards);
+      const reward = createRewardFromSpecs(config, selectedRewards);
       if (reward) {
         const id = getRewardConfigId(config);
         result.push(new RewardOption(reward, 0, getDefaultRewardTier(id)));
