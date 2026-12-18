@@ -30,6 +30,9 @@ export class EnemyBattleInfo extends BattleInfo {
 
   // #endregion Type effectiveness hint objects
 
+  /** Text overlaid on the HP bar showing remaining HP percentage (and boss shields, if any). */
+  protected hpPercentText: Phaser.GameObjects.Text;
+
   override get statOrder(): Stat[] {
     return [Stat.HP, Stat.ATK, Stat.DEF, Stat.SPATK, Stat.SPDEF, Stat.ACC, Stat.EVA, Stat.SPD];
   }
@@ -102,6 +105,15 @@ export class EnemyBattleInfo extends BattleInfo {
     this.effectivenessWindow = addWindow(0, 0, 0, 20, undefined, false, undefined, undefined, WindowVariant.XTHIN);
 
     this.effectivenessContainer.add([this.effectivenessWindow, this.effectivenessText]);
+
+    // Outlined so it stays legible over the bar's fill color
+    this.hpPercentText = addTextObject(0, 0, "", TextStyle.BATTLE_INFO, {
+      stroke: "#000000",
+      strokeThickness: 8,
+    })
+      .setOrigin(0.5, 0.5)
+      .setVisible(false);
+    this.add(this.hpPercentText);
   }
 
   override initInfo(pokemon: EnemyPokemon): void {
@@ -216,6 +228,29 @@ export class EnemyBattleInfo extends BattleInfo {
 
     this.bossSegments = boss ? pokemon.bossSegments : 0;
     this.updateBossSegmentDividers(pokemon);
+    this.updateHpPercentText(pokemon);
+  }
+
+  /**
+   * Refresh the HP percentage text drawn over the HP bar, e.g. `63%` or `70% (2 shields)` for a boss.
+   * Hidden when the `showEnemyHpPercent` display setting is off.
+   * @param pokemon - The enemy Pokemon this info box belongs to
+   */
+  private updateHpPercentText(pokemon: EnemyPokemon): void {
+    if (!settings.display.showEnemyHpPercent) {
+      this.hpPercentText.setVisible(false);
+      return;
+    }
+
+    const percent = Math.round(pokemon.getHpRatio(true) * 100);
+    const shields = pokemon.isBoss() ? pokemon.bossSegmentIndex : 0;
+    const text =
+      shields > 0
+        ? i18next.t("battleInfo:hpPercentWithShields", { percent, count: shields })
+        : i18next.t("battleInfo:hpPercent", { percent });
+
+    this.hpPercentText.setPositionRelative(this.hpBar, this.hpBar.width / 2, this.hpBar.height / 2);
+    this.hpPercentText.setText(text).setVisible(true);
   }
 
   updateBossSegmentDividers(pokemon: EnemyPokemon): void {
@@ -256,5 +291,6 @@ export class EnemyBattleInfo extends BattleInfo {
   ): void {
     super.updatePokemonHp(pokemon, resolve, instant);
     this.lastHp = pokemon.hp;
+    this.updateHpPercentText(pokemon);
   }
 }
