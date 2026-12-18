@@ -2572,7 +2572,7 @@ export class BattleScene extends SceneBase {
    * @remarks
    * Unlike {@linkcode triggerSilentFormChange}, this method queues a {@linkcode Phase} rather than
    * applying the form change immediately via a promise.
-   */  
+   */
   triggerPokemonFormChange(
     pokemon: Pokemon,
     formChangeTriggerType: Constructor<SpeciesFormChangeTrigger>,
