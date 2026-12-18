@@ -62,7 +62,6 @@ export class FaintPhase extends PokemonPhase {
       const reviveApplied = new ValueHolder(false);
       applyHeldItems(HeldItemEffect.INSTANT_REVIVE, { pokemon: faintPokemon, reviveApplied });
       if (reviveApplied.value) {
-        faintPokemon.resetSummonData();
         this.end();
         return;
       }
