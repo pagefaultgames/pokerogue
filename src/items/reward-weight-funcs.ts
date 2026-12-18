@@ -9,6 +9,7 @@ import type { StatusEffect } from "#enums/status-effect";
 import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { Pokemon } from "#field/pokemon";
 import type { RewardWeightFunc } from "#types/rewards";
+import Phaser from "phaser";
 
 // #region Party funcs
 
@@ -64,14 +65,22 @@ export function skipInLastClassicWaveOrDefault(defaultWeight: number): RewardWei
 
 /**
  * Gets a function yielding a weight that grows with the wave index in discrete steps:
- * `min(ceil(wave / waveDivisor), maxSteps) * weightPerStep`.
+ * `clamp(ceil(wave / waveDivisor + stepOffset), 0, maxSteps) * weightPerStep`.
  * @param waveDivisor - The number of waves per step
  * @param maxSteps - The maximum number of steps
  * @param weightPerStep - The weight contributed by each step
+ * @param stepOffset -  (Default `0`) Optional offset added to the step count before clamping
  * @returns A {@linkcode RewardWeightFunc}
  */
-export function waveScaledWeightFunc(waveDivisor: number, maxSteps: number, weightPerStep: number): RewardWeightFunc {
-  return () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / waveDivisor), maxSteps) * weightPerStep;
+export function waveScaledWeightFunc(
+  waveDivisor: number,
+  maxSteps: number,
+  weightPerStep: number,
+  stepOffset = 0,
+): RewardWeightFunc {
+  return () =>
+    Phaser.Math.Clamp(Math.ceil(globalScene.currentBattle.waveIndex / waveDivisor + stepOffset), 0, maxSteps)
+    * weightPerStep;
 }
 
 /**
