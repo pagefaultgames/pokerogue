@@ -15,7 +15,7 @@ export const timedEvents: readonly TimedEvent[] = [
     endDate: new Date(Date.UTC(2027, 0, 5)),
     logo: "logo_winter",
     bannerKey: "winter2026",
-    bannerBases: 4,
+    bannerBases: 6,
     scale: 0.19,
     availableLangs: ["en", "it", "fr"],
     sprites: {
