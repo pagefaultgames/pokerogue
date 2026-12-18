@@ -8,7 +8,7 @@ import { getTypeRgb } from "#data/type";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import type { Pokemon } from "#field/pokemon";
 import { BattlePhase } from "#phases/battle-phase";
-import { playTween } from "#utils/anim-utils";
+import { mirrorAnimationFrames, playTween } from "#utils/anim-utils";
 import Phaser from "phaser";
 
 /**
@@ -121,14 +121,9 @@ export class QuietFormChangePhase extends BattlePhase {
   private async playFormChangeTween(): Promise<void> {
     const [pokemonTintSprite, pokemonFormTintSprite] = [this.getPokemonSprite(), this.getPokemonSprite()];
 
-    // TODO: This is never deregistered
-    this.pokemon.getSprite().on("animationupdate", (_anim, frame) => {
-      if (frame.textureKey === pokemonTintSprite.texture.key) {
-        pokemonTintSprite.setFrame(frame.textureFrame);
-      } else {
-        pokemonFormTintSprite.setFrame(frame.textureFrame);
-      }
-    });
+    const pokemonSprite = this.pokemon.getSprite();
+    mirrorAnimationFrames(pokemonSprite, pokemonTintSprite);
+    mirrorAnimationFrames(pokemonSprite, pokemonFormTintSprite);
 
     pokemonTintSprite // formatting
       .setAlpha(0)
@@ -182,7 +177,7 @@ export class QuietFormChangePhase extends BattlePhase {
       ease: "Cubic.easeOut",
       duration: 1000,
     });
-    pokemonTintSprite.setVisible(false);
+    pokemonFormTintSprite.destroy();
 
     await this.showFormChangeTextAndEnd();
   }
