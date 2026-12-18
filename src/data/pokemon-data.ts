@@ -246,6 +246,8 @@ export class PokemonSummonData {
     const speciesForm = this.speciesForm;
     const fusionSpeciesForm = this.fusionSpeciesForm;
     const illusionSpeciesForm = illusion?.fusionSpecies;
+    // Only serialize loafing if it is true.
+    const loafing = this.loafing ? true : undefined;
     const t = {
       // the "as omit" is required to avoid TS resolving the overwritten properties to "never"
       // We coerce null to undefined in the type, as the for loop below replaces `null` with `undefined`
@@ -268,6 +270,7 @@ export class PokemonSummonData {
       abilitiesApplied: [...this.abilitiesApplied.values()],
       turnCount: undefined,
       waveTurnCount: undefined,
+      loafing,
     };
     // Replace `null` with `undefined`, as `undefined` never gets serialized
     for (const [key, value] of Object.entries<unknown>(t)) {
