@@ -24,10 +24,8 @@ import {
   statusOrbWeightFunc,
   waveScaledWeightFunc,
 } from "#items/reward-weight-funcs";
+import { TERA_LOCKED_SPECIES } from "#items/rewards/tera-type";
 import type { RewardPoolEntry } from "#types/rewards";
-
-/** Species whose Tera type cannot be changed. */
-const TERA_LOCKED_SPECIES: readonly SpeciesId[] = [SpeciesId.TERAPAGOS, SpeciesId.OGERPON, SpeciesId.SHEDINJA];
 
 /** Abilities that set weather or terrain, making Mystical Rock useful. */
 const FIELD_EFFECT_ABILITIES: readonly AbilityId[] = [

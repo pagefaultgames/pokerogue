@@ -11,12 +11,12 @@ import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 
 /** Species whose Tera type cannot be changed by Tera Shards. */
-const TERA_LOCKED_SPECIES: readonly SpeciesId[] = [SpeciesId.TERAPAGOS, SpeciesId.OGERPON, SpeciesId.SHEDINJA];
+export const TERA_LOCKED_SPECIES: readonly SpeciesId[] = [SpeciesId.TERAPAGOS, SpeciesId.OGERPON, SpeciesId.SHEDINJA];
 
 /** Stellar shards are generated with a `1 / STELLAR_SHARD_ODDS` chance. */
 const STELLAR_SHARD_ODDS = 64;
 
-export class ChangeTeraTypeReward extends PokemonReward {
+export class ChangeTeraTypeReward extends PokemonReward<RewardId> {
   public readonly teraType: PokemonType;
 
   constructor(teraType: PokemonType) {
@@ -69,24 +69,20 @@ export class ChangeTeraTypeReward extends PokemonReward {
 }
 
 export class TeraTypeRewardGenerator extends RewardGenerator<PokemonType> {
-  /**
-   * Get the Tera type shared by every eligible party member, if any.
-   * Offering that type would be useless, so it is excluded from generation.
-   */
-  private getSharedPartyTeraType(): PokemonType | undefined {
-    const teraTypes = globalScene
-      .getPlayerParty()
-      .filter(p => !TERA_LOCKED_SPECIES.some(s => p.hasSpecies(s)))
-      .map(p => p.teraType);
-    return teraTypes.length > 0 && teraTypes.every(t => t === teraTypes[0]) ? teraTypes[0] : undefined;
-  }
-
   public override getAllAvailableItems(): PokemonType[] {
     if (!globalScene.trainerItems.hasItem(TrainerItemId.TERA_ORB)) {
       return [];
     }
 
-    const excludedType = this.getSharedPartyTeraType();
+    const teraTypes = globalScene
+      .getPlayerParty()
+      .filter(p => !TERA_LOCKED_SPECIES.some(s => p.hasSpecies(s)))
+      .map(p => p.teraType);
+    if (teraTypes.length === 0) {
+      return [];
+    }
+
+    const excludedType = teraTypes.every(t => t === teraTypes[0]) ? teraTypes[0] : undefined;
     return getEnumValues(PokemonType).filter(t => t !== PokemonType.UNKNOWN && t !== excludedType);
   }
 
@@ -102,6 +98,14 @@ export class TeraTypeRewardGenerator extends RewardGenerator<PokemonType> {
   }
 
   override generateReward(teraType: PokemonType): ChangeTeraTypeReward {
-    return new ChangeTeraTypeReward(teraType);
+    return createTeraShardReward(teraType);
   }
+}
+
+/**
+ * Create a Tera shard reward for a specific Pokemon type.
+ * @param teraType - The Tera type to set
+ */
+export function createTeraShardReward(teraType: PokemonType): ChangeTeraTypeReward {
+  return new ChangeTeraTypeReward(teraType);
 }
