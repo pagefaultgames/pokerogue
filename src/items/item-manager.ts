@@ -46,7 +46,10 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
    * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
    */
   public getItems(excludeTempStack = false): Id[] {
-    return Array.from(this.items.keys()).filter(k => this.getStack(k, excludeTempStack) > 0);
+    return this.items
+      .keys()
+      .filter(k => this.getStack(k, excludeTempStack) > 0)
+      .toArray();
   }
 
   public getItemCount(): number {
