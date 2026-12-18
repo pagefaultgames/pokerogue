@@ -18,26 +18,15 @@ export class RewardPhase extends BattlePhase {
     this.reward = generateRewardOptionFromId(rewardId)!.reward;
   }
 
-  start() {
+  public override async start() {
     super.start();
 
-    this.doReward().then(() => this.end());
+    await this.doReward().then(() => this.end());
   }
 
-  doReward(): Promise<void> {
-    return new Promise<void>(resolve => {
-      // TODO: Type unsafe
-      applyReward(this.reward, {});
-      audioManager.playSound("item_fanfare");
-      globalScene.ui.showText(
-        i18next.t("battle:rewardGain", {
-          modifierName: this.reward.name,
-        }),
-        null,
-        () => resolve(),
-        null,
-        true,
-      );
-    });
+  public async doReward(): Promise<void> {
+    applyReward(this.reward, {});
+    audioManager.playSound("item_fanfare");
+    await globalScene.ui.showTextPromise(i18next.t("battle:rewardGain", { modifierName: this.reward.name }));
   }
 }

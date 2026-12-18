@@ -15,6 +15,7 @@ import type { Pokemon } from "#field/pokemon";
 import { tryTransferHeldItem } from "#items/item-utility";
 import { SummonPhase } from "#phases/summon-phase";
 import type { MoveAttrString } from "#types/move-types";
+import { playTween } from "#utils/anim-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import i18next from "i18next";
 
@@ -48,11 +49,7 @@ export class SwitchSummonPhase extends SummonPhase {
     this.doReturn = doReturn;
   }
 
-  start(): void {
-    super.start();
-  }
-
-  preSummon(): void {
+  protected async preSummon(): Promise<void> {
     if (!this.player) {
       if (this.slotIndex === -1) {
         //@ts-expect-error
@@ -72,10 +69,11 @@ export class SwitchSummonPhase extends SummonPhase {
         && !(this.player ? globalScene.getPlayerParty() : globalScene.getEnemyParty())[this.slotIndex])
     ) {
       if (this.player) {
-        this.switchAndSummon();
+        await this.switchAndSummon();
         return;
       }
-      globalScene.time.delayedCall(750, () => this.switchAndSummon());
+      await new Promise<void>(resolve => globalScene.time.delayedCall(750, resolve));
+      await this.switchAndSummon();
       return;
     }
 
@@ -112,19 +110,18 @@ export class SwitchSummonPhase extends SummonPhase {
     audioManager.playSound("se/pb_rel");
     pokemon.hideInfo();
     pokemon.tint(getPokeballTintColor(pokemon.getPokeball(true)), 1, 250, "Sine.easeIn");
-    globalScene.tweens.add({
+    await playTween({
       targets: pokemon,
       duration: 250,
       ease: "Sine.easeIn",
       scale: 0.5,
-      onComplete: () => {
-        globalScene.time.delayedCall(750, () => this.switchAndSummon());
-        pokemon.leaveField(this.switchType === SwitchType.SWITCH, false);
-      },
     });
+    pokemon.leaveField(this.switchType === SwitchType.SWITCH, false);
+    await new Promise<void>(resolve => globalScene.time.delayedCall(750, resolve));
+    await this.switchAndSummon();
   }
 
-  switchAndSummon() {
+  protected async switchAndSummon(): Promise<void> {
     const party = this.player ? this.getParty() : globalScene.getEnemyParty();
     const switchedInPokemon: Pokemon | undefined = party[this.slotIndex];
     this.lastPokemon = this.getPokemon();
@@ -147,7 +144,9 @@ export class SwitchSummonPhase extends SummonPhase {
       this.lastPokemon.leaveField(this.switchType === SwitchType.SWITCH);
     }
 
-    applyAbAttrs("PreSummonAbAttr", { pokemon: switchedInPokemon });
+    if (switchedInPokemon) {
+      await this.applyPreSummonEffects(switchedInPokemon);
+    }
     applyAbAttrs("PreSwitchOutAbAttr", { pokemon: this.lastPokemon });
     if (!switchedInPokemon) {
       this.end();

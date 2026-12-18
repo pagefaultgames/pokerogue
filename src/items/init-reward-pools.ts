@@ -112,7 +112,7 @@ function getGreatRewardPoolEntries(): readonly RewardPoolEntry[] {
     { id: TrainerItemId.SUPER_LURE, weight: lureWeightFunc(TrainerItemId.SUPER_LURE, 4) },
     { id: RewardId.NUGGET, weight: skipInLastClassicWaveOrDefault(5) },
     { id: RewardId.SPECIES_STAT_BOOSTER, weight: 2 },
-    { id: RewardId.EVOLUTION_ITEM, weight: waveScaledWeightFunc(15, 8, 1) },
+    { id: RewardId.EVOLUTION_ITEM, weight: waveScaledWeightFunc(10, 5, 2, -1) },
     {
       id: TrainerItemId.MAP,
       weight: () => (globalScene.gameMode.isClassic && globalScene.currentBattle.waveIndex < 180 ? 2 : 0),
@@ -165,7 +165,7 @@ function getUltraRewardPoolEntries(): readonly RewardPoolEntry[] {
     { id: RewardId.BIG_NUGGET, weight: skipInLastClassicWaveOrDefault(12) },
     { id: RewardId.PP_MAX, weight: 3 },
     { id: RewardId.MINT, weight: 4 },
-    { id: RewardId.RARE_EVOLUTION_ITEM, weight: waveScaledWeightFunc(15, 8, 4) },
+    { id: RewardId.RARE_EVOLUTION_ITEM, weight: waveScaledWeightFunc(10, 10, 4, -1) },
     { id: RewardId.FORM_CHANGE_ITEM, weight: waveScaledWeightFunc(50, 4, 6) },
     { id: TrainerItemId.AMULET_COIN, weight: skipInLastClassicWaveOrDefault(3) },
     {
