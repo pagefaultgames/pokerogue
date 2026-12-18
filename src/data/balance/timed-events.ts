@@ -15,7 +15,7 @@ export const timedEvents: readonly TimedEvent[] = [
     endDate: new Date(Date.UTC(2027, 0, 5)),
     logo: "logo_winter",
     bannerKey: "winter2026",
-    bannerBases: 4,
+    bannerBases: 6,
     scale: 0.19,
     availableLangs: ["en", "it", "fr"],
     sprites: {
@@ -39,6 +39,9 @@ export const timedEvents: readonly TimedEvent[] = [
     shinyCatchMultiplier: 3,
     upgradeUnlockedVouchers: true,
     music: [["title", "winter_title"]],
+    biomes: {
+      [BiomeId.METROPOLIS]: [BiomeId.SNOWY_FOREST],
+    },
     eventEncounters: [
       { species: SpeciesId.GEODUDE },
       { species: SpeciesId.DELIBIRD },
@@ -69,7 +72,6 @@ export const timedEvents: readonly TimedEvent[] = [
       { wave: 8, type: "ABILITY_CHARM" },
       { wave: 8, type: "CATCHING_CHARM" },
       { wave: 25, type: "SHINY_CHARM" },
-      { wave: 25, type: "CANDY_JAR" },
       { wave: 115, type: "MEGA_BRACELET" },
       { wave: 115, type: "DYNAMAX_BAND" },
     ],
