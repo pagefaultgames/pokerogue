@@ -1,3 +1,6 @@
+/** Starting ID for rare evolution items in {@linkcode EvolutionItemId}. */
+export const RARE_EVOLUTION_ITEM_START = 51;
+
 export enum EvolutionItemId {
   NONE,
 
@@ -40,7 +43,7 @@ export enum EvolutionItemId {
   SUN_FLUTE,
   MOON_FLUTE,
 
-  BLACK_AUGURITE = 51,
+  BLACK_AUGURITE = RARE_EVOLUTION_ITEM_START,
   PEAT_BLOCK,
   METAL_ALLOY,
   SCROLL_OF_DARKNESS,

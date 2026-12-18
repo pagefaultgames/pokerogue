@@ -1,7 +1,7 @@
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { FusionSpeciesFormEvolution } from "#balance/pokemon-evolutions";
-import { EvolutionItemId } from "#enums/evolution-item";
+import { EvolutionItemId, RARE_EVOLUTION_ITEM_START } from "#enums/evolution-item";
 import { RewardId } from "#enums/reward-id";
 import { SpeciesId } from "#enums/species-id";
 import type { PlayerPokemon } from "#field/pokemon";
@@ -10,7 +10,7 @@ import { PartyUiHandler } from "#ui/party-ui-handler";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 
-export class EvolutionItemReward extends PokemonReward {
+export class EvolutionItemReward extends PokemonReward<RewardId> {
   public readonly evolutionItemId: EvolutionItemId;
 
   constructor(id: RewardId, evolutionItemId: EvolutionItemId) {
@@ -113,13 +113,21 @@ export class EvolutionItemRewardGenerator extends RewardGenerator<EvolutionItemI
     ]
       .flat()
       .flatMap(e => e.item)
-      .filter((i): i is EvolutionItemId => !!i && i > 50 === this.rare);
+      .filter((i): i is EvolutionItemId => !!i && i >= RARE_EVOLUTION_ITEM_START === this.rare);
 
     return [...new Set(evolutionItemPool)];
   }
 
   override generateReward(evolutionItemId: EvolutionItemId): EvolutionItemReward {
-    const id = this.rare ? RewardId.RARE_EVOLUTION_ITEM : RewardId.EVOLUTION_ITEM;
-    return new EvolutionItemReward(id, evolutionItemId);
+    return createEvolutionItemReward(evolutionItemId);
   }
+}
+
+/**
+ * Create an evolution item reward for a specific evolution item.
+ * @param evolutionItemId - The evolution item to grant
+ */
+export function createEvolutionItemReward(evolutionItemId: EvolutionItemId): EvolutionItemReward {
+  const id = evolutionItemId >= RARE_EVOLUTION_ITEM_START ? RewardId.RARE_EVOLUTION_ITEM : RewardId.EVOLUTION_ITEM;
+  return new EvolutionItemReward(id, evolutionItemId);
 }

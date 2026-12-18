@@ -12,7 +12,7 @@ import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator }
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import i18next from "i18next";
 
-export class TmReward extends PokemonReward {
+export class TmReward extends PokemonReward<RewardId> {
   public readonly moveId: MoveId;
 
   constructor(id: RewardId, moveId: MoveId) {
@@ -69,18 +69,6 @@ export class TmRewardGenerator extends RewardGenerator<MoveId> {
     this.tier = tier;
   }
 
-  /** The {@linkcode RewardId} corresponding to this generator's tier. */
-  private get rewardId(): RewardId {
-    switch (this.tier) {
-      case RarityTier.GREAT:
-        return RewardId.TM_GREAT;
-      case RarityTier.ULTRA:
-        return RewardId.TM_ULTRA;
-      default:
-        return RewardId.TM_COMMON;
-    }
-  }
-
   public override getAllAvailableItems(): MoveId[] {
     const party = globalScene.getPlayerParty();
     const partyMemberCompatibleTms = party.map(p => p.getCompatibleTms(true, true, true));
@@ -92,6 +80,21 @@ export class TmRewardGenerator extends RewardGenerator<MoveId> {
   }
 
   override generateReward(moveId: MoveId): TmReward {
-    return new TmReward(this.rewardId, moveId);
+    return createTmReward(moveId);
   }
+}
+
+/**
+ * Create a TM reward for a specific move, resolving the appropriate rarity tier.
+ * @param moveId - The move to grant
+ */
+export function createTmReward(moveId: MoveId): TmReward {
+  const tier = tmPoolTiers[moveId] ?? RarityTier.COMMON;
+  let rewardId: RewardId = RewardId.TM_COMMON;
+  if (tier === RarityTier.GREAT) {
+    rewardId = RewardId.TM_GREAT;
+  } else if (tier === RarityTier.ULTRA) {
+    rewardId = RewardId.TM_ULTRA;
+  }
+  return new TmReward(rewardId, moveId);
 }

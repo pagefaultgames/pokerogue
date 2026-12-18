@@ -17,7 +17,7 @@ import { isItemInCategory } from "#utils/item-utils";
 /**
  * Class that represents form changing items
  */
-export class FormChangeItemReward extends PokemonReward {
+export class FormChangeItemReward extends PokemonReward<RewardId> {
   public readonly formChangeItemId: FormChangeItemId;
 
   constructor(id: RewardId, formChangeItemId: FormChangeItemId) {
@@ -134,11 +134,18 @@ export class FormChangeItemRewardGenerator extends RewardGenerator<FormChangeIte
     return formChangeItemPool;
   }
 
-  private get rareRewardId(): RewardId {
-    return this.isRareFormChangeItem ? RewardId.RARE_FORM_CHANGE_ITEM : RewardId.FORM_CHANGE_ITEM;
-  }
-
   override generateReward(formChangeItemId: FormChangeItemId): FormChangeItemReward {
-    return new FormChangeItemReward(this.rareRewardId, formChangeItemId);
+    return createFormChangeItemReward(formChangeItemId);
   }
+}
+
+/**
+ * Create a form change item reward for a specific form change item.
+ * @param formChangeItemId - The form change item to grant
+ */
+export function createFormChangeItemReward(formChangeItemId: FormChangeItemId): FormChangeItemReward {
+  const id = isItemInCategory(formChangeItemId, HeldItemCategoryId.RARE_FORM_CHANGE)
+    ? RewardId.RARE_FORM_CHANGE_ITEM
+    : RewardId.FORM_CHANGE_ITEM;
+  return new FormChangeItemReward(id, formChangeItemId);
 }

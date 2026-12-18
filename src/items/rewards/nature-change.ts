@@ -9,7 +9,7 @@ import { PartyUiHandler } from "#ui/party-ui-handler";
 import { getEnumKeys, getEnumValues } from "#utils/enums";
 import i18next from "i18next";
 
-export class PokemonNatureChangeReward extends PokemonReward {
+export class PokemonNatureChangeReward extends PokemonReward<RewardId> {
   public readonly nature: Nature;
 
   constructor(nature: Nature) {
@@ -61,6 +61,14 @@ export class MintRewardGenerator extends RewardGenerator<Nature> {
   }
 
   override generateReward(nature: Nature): PokemonNatureChangeReward {
-    return new PokemonNatureChangeReward(nature);
+    return createMintReward(nature);
   }
+}
+
+/**
+ * Create a nature mint reward for a specific nature.
+ * @param nature - The nature to change to
+ */
+export function createMintReward(nature: Nature): PokemonNatureChangeReward {
+  return new PokemonNatureChangeReward(nature);
 }
