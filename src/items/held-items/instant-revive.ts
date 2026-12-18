@@ -34,8 +34,9 @@ export class InstantReviveHeldItemAttr extends ConsumableHeldItemAttr<typeof Hel
       },
     );
 
-    // Remove the Pokemon's FAINT status
+    // Remove the Pokemon's FAINT status and reset summon data before reapplying field/item-loss effects
     pokemon.resetStatus(true, false, true, false);
+    pokemon.resetSummonData();
 
     // Reapply Commander on the Pokemon's side of the field, if applicable
     const field = pokemon.isPlayer() ? globalScene.getPlayerField() : globalScene.getEnemyField();
