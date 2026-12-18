@@ -4,7 +4,7 @@ import type { PoolRarityTier } from "#enums/reward-tier";
 import { allRewards } from "#items/all-rewards";
 import { createTieredRecord, isPoolRarityTier, POOL_RARITY_TIERS, rollRarityTier } from "#items/rarity-tier-utils";
 import { type Reward, RewardGenerator, RewardOption } from "#items/reward";
-import { createRewardFromSpecs, getDefaultRewardTier, getRewardConfigId } from "#items/reward-utils";
+import { createRewardFromConfig, getDefaultRewardTier, getRewardConfigId } from "#items/reward-utils";
 import type {
   RewardGenerationOptions,
   RewardPoolEntries,
@@ -127,7 +127,7 @@ function pickFromTier(
     return null;
   }
   const pickedEntry = weightedPick(candidates);
-  const reward = createRewardFromSpecs(pickedEntry.id, selectedRewards);
+  const reward = createRewardFromConfig(pickedEntry.id, selectedRewards);
   if (!reward) {
     candidates.delete(pickedEntry);
     return pickFromTier(weights, selectedRewards, tier, upgradeCount);
@@ -270,7 +270,7 @@ export class RewardPool {
     }
 
     for (const config of guaranteedRewardConfigs) {
-      const reward = createRewardFromSpecs(config, selectedRewards);
+      const reward = createRewardFromConfig(config, selectedRewards);
       if (reward) {
         const id = getRewardConfigId(config);
         result.push(new RewardOption(reward, 0, getDefaultRewardTier(id)));

@@ -4,7 +4,7 @@ import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { AllRewardsType } from "#items/all-rewards";
 import type { HeldItemReward } from "#items/held-item-reward";
 import type { Reward, RewardGenerator } from "#items/reward";
-import { createRewardFromSpecs } from "#items/reward-utils";
+import { createRewardFromConfig } from "#items/reward-utils";
 import type { TrainerItemReward } from "#items/trainer-item-reward";
 import type { RewardConfiguration } from "#types/rewards";
 
@@ -52,7 +52,7 @@ export function generateRewardForTest<T extends TrainerItemId>(id: T): TrainerIt
  */
 export function generateRewardForTest(specs: RewardConfiguration): Reward;
 export function generateRewardForTest(specs: RewardConfiguration): Reward {
-  const reward = createRewardFromSpecs(specs);
+  const reward = createRewardFromConfig(specs);
   if (!reward) {
     throw new Error(`Failed to generate reward for ${String(specs)}`);
   }

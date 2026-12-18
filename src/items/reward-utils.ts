@@ -87,7 +87,7 @@ export function getDefaultRewardTier(id: RewardPoolId): RarityTier {
  * @param selected - Already selected rewards to exclude during random generation
  * @returns The reward, or `null` if a generator has no available entries
  */
-export function createRewardFromSpecs(config: RewardConfiguration, selected: readonly Reward[] = []): Reward | null {
+export function createRewardFromConfig(config: RewardConfiguration, selected: readonly Reward[] = []): Reward | null {
   if (isConfigReward(config)) {
     return config;
   }
@@ -121,7 +121,7 @@ export function generateRewardOptionFromId(
   tierOverride?: RarityTier,
   upgradeCount = 0,
 ): RewardOption | null {
-  const reward = createRewardFromSpecs(config);
+  const reward = createRewardFromConfig(config);
   if (!reward) {
     return null;
   }
