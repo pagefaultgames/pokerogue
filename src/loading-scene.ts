@@ -162,6 +162,10 @@ export class LoadingScene extends SceneBase {
       // Load character sprites
       .loadAtlas("c_rival_m", "character", "rival_m")
       .loadAtlas("c_rival_f", "character", "rival_f")
+      .loadAtlas("c_halloween_rival_m", "events/replacements", "halloween_rival_m")
+      .loadAtlas("c_halloween_rival_f", "events/replacements", "halloween_rival_f")
+      .loadAtlas("c_winter_rival_m", "events/replacements", "winter_rival_m")
+      .loadAtlas("c_winter_rival_f", "events/replacements", "winter_rival_f")
 
       // Load pokemon-related images
       .loadImage("pkmn__back__sub", "pokemon/back", "sub.png")

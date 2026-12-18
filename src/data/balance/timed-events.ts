@@ -38,6 +38,7 @@ export const timedEvents: readonly TimedEvent[] = [
     shinyEncounterMultiplier: 2,
     shinyCatchMultiplier: 3,
     upgradeUnlockedVouchers: true,
+    music: [["title", "winter_title"]],
     eventEncounters: [
       { species: SpeciesId.GEODUDE },
       { species: SpeciesId.DELIBIRD },
