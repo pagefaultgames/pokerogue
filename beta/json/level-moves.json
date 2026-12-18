@@ -11669,7 +11669,7 @@
     "form": null,
     "moveId": 74,
     "move": "GROWTH",
-    "level": 7,
+    "level": 1,
     "source": "LEVEL"
   },
   {
@@ -11678,6 +11678,15 @@
     "form": null,
     "moveId": 35,
     "move": "WRAP",
+    "level": 7,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 69,
+    "id": "BELLSPROUT",
+    "form": null,
+    "moveId": 51,
+    "move": "ACID",
     "level": 11,
     "source": "LEVEL"
   },
@@ -11712,9 +11721,9 @@
     "dexNum": 69,
     "id": "BELLSPROUT",
     "form": null,
-    "moveId": 51,
-    "move": "ACID",
-    "level": 23,
+    "moveId": 75,
+    "move": "RAZOR_LEAF",
+    "level": 19,
     "source": "LEVEL"
   },
   {
@@ -11723,7 +11732,7 @@
     "form": null,
     "moveId": 282,
     "move": "KNOCK_OFF",
-    "level": 27,
+    "level": 23,
     "source": "LEVEL"
   },
   {
@@ -11732,6 +11741,15 @@
     "form": null,
     "moveId": 230,
     "move": "SWEET_SCENT",
+    "level": 27,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 69,
+    "id": "BELLSPROUT",
+    "form": null,
+    "moveId": 398,
+    "move": "POISON_JAB",
     "level": 29,
     "source": "LEVEL"
   },
@@ -11748,18 +11766,9 @@
     "dexNum": 69,
     "id": "BELLSPROUT",
     "form": null,
-    "moveId": 75,
-    "move": "RAZOR_LEAF",
+    "moveId": 482,
+    "move": "SLUDGE_WAVE",
     "level": 39,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 69,
-    "id": "BELLSPROUT",
-    "form": null,
-    "moveId": 398,
-    "move": "POISON_JAB",
-    "level": 41,
     "source": "LEVEL"
   },
   {
@@ -11768,7 +11777,7 @@
     "form": null,
     "moveId": 21,
     "move": "SLAM",
-    "level": 47,
+    "level": 41,
     "source": "LEVEL"
   },
   {
@@ -11777,16 +11786,7 @@
     "form": null,
     "moveId": 378,
     "move": "WRING_OUT",
-    "level": 50,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 69,
-    "id": "BELLSPROUT",
-    "form": null,
-    "moveId": 482,
-    "move": "SLUDGE_WAVE",
-    "level": 54,
+    "level": 44,
     "source": "LEVEL"
   },
   {
@@ -11795,8 +11795,17 @@
     "form": null,
     "moveId": 438,
     "move": "POWER_WHIP",
-    "level": 58,
+    "level": 47,
     "source": "LEVEL"
+  },
+  {
+    "dexNum": 70,
+    "id": "WEEPINBELL",
+    "form": null,
+    "moveId": 390,
+    "move": "TOXIC_SPIKES",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
   },
   {
     "dexNum": 70,
@@ -11813,7 +11822,7 @@
     "form": null,
     "moveId": 74,
     "move": "GROWTH",
-    "level": 7,
+    "level": 1,
     "source": "LEVEL"
   },
   {
@@ -11822,6 +11831,15 @@
     "form": null,
     "moveId": 35,
     "move": "WRAP",
+    "level": 7,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 70,
+    "id": "WEEPINBELL",
+    "form": null,
+    "moveId": 51,
+    "move": "ACID",
     "level": 11,
     "source": "LEVEL"
   },
@@ -11856,9 +11874,9 @@
     "dexNum": 70,
     "id": "WEEPINBELL",
     "form": null,
-    "moveId": 51,
-    "move": "ACID",
-    "level": 24,
+    "moveId": 75,
+    "move": "RAZOR_LEAF",
+    "level": 19,
     "source": "LEVEL"
   },
   {
@@ -11867,7 +11885,7 @@
     "form": null,
     "moveId": 282,
     "move": "KNOCK_OFF",
-    "level": 29,
+    "level": 24,
     "source": "LEVEL"
   },
   {
@@ -11876,6 +11894,15 @@
     "form": null,
     "moveId": 230,
     "move": "SWEET_SCENT",
+    "level": 29,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 70,
+    "id": "WEEPINBELL",
+    "form": null,
+    "moveId": 398,
+    "move": "POISON_JAB",
     "level": 32,
     "source": "LEVEL"
   },
@@ -11892,27 +11919,9 @@
     "dexNum": 70,
     "id": "WEEPINBELL",
     "form": null,
-    "moveId": 75,
-    "move": "RAZOR_LEAF",
-    "level": 44,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 70,
-    "id": "WEEPINBELL",
-    "form": null,
-    "moveId": 398,
-    "move": "POISON_JAB",
-    "level": 47,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 70,
-    "id": "WEEPINBELL",
-    "form": null,
-    "moveId": 378,
-    "move": "WRING_OUT",
-    "level": 50,
+    "moveId": 482,
+    "move": "SLUDGE_WAVE",
+    "level": 41,
     "source": "LEVEL"
   },
   {
@@ -11921,16 +11930,16 @@
     "form": null,
     "moveId": 21,
     "move": "SLAM",
-    "level": 54,
+    "level": 44,
     "source": "LEVEL"
   },
   {
     "dexNum": 70,
     "id": "WEEPINBELL",
     "form": null,
-    "moveId": 482,
-    "move": "SLUDGE_WAVE",
-    "level": 58,
+    "moveId": 378,
+    "move": "WRING_OUT",
+    "level": 47,
     "source": "LEVEL"
   },
   {
@@ -11939,7 +11948,7 @@
     "form": null,
     "moveId": 438,
     "move": "POWER_WHIP",
-    "level": 64,
+    "level": 54,
     "source": "LEVEL"
   },
   {
@@ -11964,10 +11973,46 @@
     "dexNum": 71,
     "id": "VICTREEBEL",
     "form": null,
+    "moveId": 254,
+    "move": "STOCKPILE",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
+    "moveId": 255,
+    "move": "SPIT_UP",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
+    "moveId": 256,
+    "move": "SWALLOW",
+    "level": "RELEARN_MOVE",
+    "source": "RELEARN"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
     "moveId": 536,
     "move": "LEAF_TORNADO",
     "level": "EVOLVE_MOVE",
     "source": "EVOLUTION"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
+    "moveId": 21,
+    "move": "SLAM",
+    "level": 1,
+    "source": "LEVEL"
   },
   {
     "dexNum": 71,
@@ -11982,27 +12027,9 @@
     "dexNum": 71,
     "id": "VICTREEBEL",
     "form": null,
-    "moveId": 75,
-    "move": "RAZOR_LEAF",
-    "level": 1,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
-    "moveId": 230,
-    "move": "SWEET_SCENT",
-    "level": 1,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
     "moveId": 74,
     "move": "GROWTH",
-    "level": 7,
+    "level": 1,
     "source": "LEVEL"
   },
   {
@@ -12011,6 +12038,15 @@
     "form": null,
     "moveId": 35,
     "move": "WRAP",
+    "level": 7,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
+    "moveId": 51,
+    "move": "ACID",
     "level": 11,
     "source": "LEVEL"
   },
@@ -12045,9 +12081,9 @@
     "dexNum": 71,
     "id": "VICTREEBEL",
     "form": null,
-    "moveId": 51,
-    "move": "ACID",
-    "level": 24,
+    "moveId": 75,
+    "move": "RAZOR_LEAF",
+    "level": 19,
     "source": "LEVEL"
   },
   {
@@ -12056,6 +12092,15 @@
     "form": null,
     "moveId": 282,
     "move": "KNOCK_OFF",
+    "level": 24,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
+    "moveId": 230,
+    "move": "SWEET_SCENT",
     "level": 29,
     "source": "LEVEL"
   },
@@ -12063,36 +12108,9 @@
     "dexNum": 71,
     "id": "VICTREEBEL",
     "form": null,
-    "moveId": 437,
-    "move": "LEAF_STORM",
+    "moveId": 398,
+    "move": "POISON_JAB",
     "level": 32,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
-    "moveId": 254,
-    "move": "STOCKPILE",
-    "level": 36,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
-    "moveId": 255,
-    "move": "SPIT_UP",
-    "level": 36,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
-    "moveId": 256,
-    "move": "SWALLOW",
-    "level": 36,
     "source": "LEVEL"
   },
   {
@@ -12108,6 +12126,15 @@
     "dexNum": 71,
     "id": "VICTREEBEL",
     "form": null,
+    "moveId": 482,
+    "move": "SLUDGE_WAVE",
+    "level": 41,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
     "moveId": 348,
     "move": "LEAF_BLADE",
     "level": 44,
@@ -12117,36 +12144,9 @@
     "dexNum": 71,
     "id": "VICTREEBEL",
     "form": null,
-    "moveId": 398,
-    "move": "POISON_JAB",
-    "level": 47,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
     "moveId": 378,
     "move": "WRING_OUT",
-    "level": 50,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
-    "moveId": 21,
-    "move": "SLAM",
-    "level": 54,
-    "source": "LEVEL"
-  },
-  {
-    "dexNum": 71,
-    "id": "VICTREEBEL",
-    "form": null,
-    "moveId": 482,
-    "move": "SLUDGE_WAVE",
-    "level": 58,
+    "level": 47,
     "source": "LEVEL"
   },
   {
@@ -12155,7 +12155,16 @@
     "form": null,
     "moveId": 438,
     "move": "POWER_WHIP",
-    "level": 64,
+    "level": 54,
+    "source": "LEVEL"
+  },
+  {
+    "dexNum": 71,
+    "id": "VICTREEBEL",
+    "form": null,
+    "moveId": 437,
+    "move": "LEAF_STORM",
+    "level": 58,
     "source": "LEVEL"
   },
   {
