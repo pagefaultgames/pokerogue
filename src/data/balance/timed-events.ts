@@ -15,9 +15,9 @@ export const timedEvents: readonly TimedEvent[] = [
     endDate: new Date(Date.UTC(2027, 0, 5)),
     logo: "logo_winter",
     bannerKey: "winter2026",
-    bannerBases: 6,
+    bannerBases: 4,
     scale: 0.19,
-    availableLangs: ["en", "it", "fr"],
+    availableLangs: ["en", "de", "it", "fr", "ja", "ko", "es-ES", "es-419", "pt-BR", "zh-Hans", "zh-Hant", "da", "ru"],
     sprites: {
       trainerReplacements: [
         [TrainerType.RIVAL, "winter_rival"],
