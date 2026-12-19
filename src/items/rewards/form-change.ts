@@ -68,7 +68,7 @@ export class FormChangeItemRewardGenerator extends RewardGenerator<FormChangeIte
   public override getAllAvailableItems(): FormChangeItemId[] {
     const party = globalScene.getPlayerParty();
 
-    // TODO: REFACTOR THIS FUCKERY PLEASE
+    // TODO: refactor/simplify form change code here
     const formChangeItemPool = [
       ...new Set(
         party
