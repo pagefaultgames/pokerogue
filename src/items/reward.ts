@@ -32,10 +32,10 @@
  * some specific categories of held items are assigned their own RewardId, but they all fall under a single
  * RewardCategoryId.
 
- * rewardInitObj plays a similar role to allHeldItems, except instead of containing all possible reward
+ * allRewards plays a similar role to allHeldItems, except instead of containing all possible reward
  * instances, it instead contains functions that generate those rewards. Here, the keys used are strings
  * rather than RewardId, the difference exists because here we want to distinguish unique held items
- * for example. The entries of rewardInitObj are used in the RewardPool.
+ * for example. The entries of allRewards are used in the RewardPool.
 
  * There are some more derived classes, in particular:
  * RewardGenerator, which creates Reward instances from a certain group (e.g. TMs, nature mints, or berries);
@@ -43,7 +43,6 @@
  *
  * @packageDocumentation
  */
-// TODO update package doc
 
 import { getRewardCategory, type RewardCategoryId, type RewardId } from "#enums/reward-id";
 import type { RarityTier } from "#enums/reward-tier";
