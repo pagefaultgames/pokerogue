@@ -497,10 +497,13 @@ export abstract class PokemonSpeciesForm {
       case SpeciesId.OCTILLERY:
       case SpeciesId.TORCHIC:
       case SpeciesId.COMBUSKEN:
+      case SpeciesId.NUMEL:
+      case SpeciesId.COMBEE:
       case SpeciesId.GIBLE:
       case SpeciesId.GABITE:
       case SpeciesId.HIPPOPOTAS:
       case SpeciesId.HIPPOWDON:
+      case SpeciesId.SNOVER:
       case SpeciesId.UNFEZANT:
       case SpeciesId.FRILLISH:
       case SpeciesId.JELLICENT:
@@ -509,7 +512,9 @@ export abstract class PokemonSpeciesForm {
       case SpeciesId.MEGANIUM:
       case SpeciesId.STEELIX:
       case SpeciesId.BLAZIKEN:
+      case SpeciesId.CAMERUPT:
       case SpeciesId.GARCHOMP:
+      case SpeciesId.ABOMASNOW:
       case SpeciesId.PYROAR: {
         const formKey = this.getFormKey();
         if (formKey !== SpeciesFormKey.MEGA && formKey !== SpeciesFormKey.MEGA_Z) {
