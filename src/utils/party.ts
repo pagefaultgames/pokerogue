@@ -1,7 +1,7 @@
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
 import { getDailyEventSeedLuck } from "#data/daily-run";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { getRarityTierTextTint } from "#ui/text";
 import Phaser from "phaser";
 import { randSeedInt } from "./common";

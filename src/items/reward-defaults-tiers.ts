@@ -1,5 +1,5 @@
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 
 const rewardRarities: Readonly<Partial<Record<RewardId, RarityTier>>> = {
   [RewardId.POKEBALL]: RarityTier.COMMON,
