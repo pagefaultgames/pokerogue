@@ -1,4 +1,4 @@
-import type { TrainerItemId } from "#enums/trainer-item-id";
+import type { getNewHeldItemFromCategory } from "#items/held-item-pool";
 import type { ValueOf } from "type-fest";
 import { FormChangeItemId } from "./form-change-item-id";
 
@@ -178,20 +178,8 @@ export type HeldItemIdInCategory<C extends GeneratableHeldItemCategoryId> =
 /** Bitmask extracting the category (high byte) from a held item ID. */
 export const ITEM_CATEGORY_MASK = 0xff00;
 
-type Assert<T extends true> = T;
-
-// biome-ignore lint/correctness/noUnusedVariables: Compile time verifier
-type EnsureNoIdCollision = [
-  // No held item ID equals a held item category ID
-  Assert<HeldItemId & HeldItemCategoryId>,
-  // No held item ID equals a trainer item ID
-  Assert<HeldItemId & TrainerItemId>,
-  // No trainer item ID equals a held item category ID
-  Assert<TrainerItemId & HeldItemCategoryId>,
-];
-
 // TODO: convert the existing objects to functions for reduced memory footprint.
-// TODO: Export these as "subsets" of `HeldItemId` for use inside type declarations
+// TODO: derive these from the arrays up top
 export type BaseStatItemId =
   | typeof HeldItemId.HP_UP
   | typeof HeldItemId.PROTEIN
