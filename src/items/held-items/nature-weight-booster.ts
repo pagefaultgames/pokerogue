@@ -2,7 +2,6 @@ import { HeldItemEffect } from "#enums/held-item-effect";
 import { HeldItemAttr } from "#items/held-item-attr";
 import type { NatureWeightBoostParams } from "#types/held-item-parameter";
 
-// TODO: Consider renaming this ("nature stat mult" or similar would perhaps be clearer)
 export class NatureWeightBoosterHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.NATURE_WEIGHT_BOOSTER> {
   public override readonly effect = HeldItemEffect.NATURE_WEIGHT_BOOSTER;
 
