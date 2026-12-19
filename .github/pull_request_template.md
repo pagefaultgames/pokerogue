@@ -78,7 +78,9 @@ Does this require any additions or changes to in-game assets? If so:
 
 <!--
 If you used any AI assistance in the making of this PR, you *must* uncomment the section below and describe the extent of your usage.
-You must still write this PR description yourself (do not use AI to generate it).
+(We don't care which models you used, just how you used AI in the making of your PR.)
+
+You must still write this PR description yourself (do **not** use AI to generate it).
 See https://github.com/pagefaultgames/pokerogue/blob/beta/AI_POLICY.md for our full AI policy.
 -->
 <!--
