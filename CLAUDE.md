@@ -1,7 +1,7 @@
 <!--
-SPDX-FileCopyrightText: 2026 Pagefault Games
+SPDX-FileCopyrightText: NONE
 
-SPDX-License-Identifier: CC-BY-NC-SA-4.0
+SPDX-License-Identifier: CC0-1.0
 -->
 
 @AGENTS.md
