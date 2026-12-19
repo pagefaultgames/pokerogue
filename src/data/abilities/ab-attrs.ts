@@ -4189,9 +4189,7 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
         pokemon
           .getHeldItems()
           .filter(
-            bm =>
-              isItemInCategory(bm, HeldItemCategoryId.BERRY)
-              && !(pokemon.heldItemManager.getStackCount(bm) < allHeldItems[bm].maxStackCount),
+            bm => isItemInCategory(bm, HeldItemCategoryId.BERRY) && pokemon.heldItemManager.isMaxStack(bm),
           ) as BerryItemId[]
       ).map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
     );
@@ -4855,7 +4853,7 @@ export class PostBattleLootAbAttr extends PostBattleAbAttr {
     const postBattleLoot = globalScene.currentBattle.postBattleLoot;
     if (!simulated && postBattleLoot.length > 0 && victory) {
       this.randItem = randSeedItem(postBattleLoot);
-      return pokemon.heldItemManager.getStackCount(this.randItem) < allHeldItems[this.randItem].maxStackCount;
+      return !pokemon.heldItemManager.isMaxStack(this.randItem);
     }
     return false;
   }

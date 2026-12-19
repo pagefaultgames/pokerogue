@@ -72,7 +72,6 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
     return this.getStackCount(itemType, excludeTempStack) > 0;
   }
 
-  // TODO: update callsites
   public isMaxStack(itemType: Id, excludeTempStack = false): boolean {
     const stack = this.getStackCount(itemType, excludeTempStack);
     return stack >= this.getMaxStackCount(itemType);

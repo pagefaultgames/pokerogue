@@ -1720,7 +1720,7 @@ export class PartyUiHandler extends MessageUiHandler {
         let amountText = ` (${this.transferQuantities[option]})`;
 
         /** If the amount held is the maximum, display the count in red */
-        if (this.transferQuantitiesMax[option] === allHeldItems[item].maxStackCount) {
+        if (pokemon.heldItemManager.isMaxStack(item)) {
           amountText = `[color=${getTextColor(TextStyle.SUMMARY_RED)}]${amountText}[/color]`;
         }
 
