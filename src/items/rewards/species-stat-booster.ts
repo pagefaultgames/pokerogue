@@ -5,7 +5,6 @@ import type { SpeciesStatBoosterItemId } from "#enums/held-item-id";
 import { HeldItemId } from "#enums/held-item-id";
 import { SpeciesId } from "#enums/species-id";
 import { RewardGenerator } from "#items/reward";
-import type { SpeciesStatBoostHeldItemAttr } from "#items/stat-multiply";
 import { HeldItemReward } from "./held-item-reward";
 
 const COMMON_SPECIES_STAT_BOOSTERS: readonly SpeciesStatBoosterItemId[] = [
@@ -48,9 +47,7 @@ export class SpeciesStatBoosterRewardGenerator extends RewardGenerator<SpeciesSt
 
       for (const item of tierItems) {
         // TODO: Handle this more gracefully with some semblance of encapsulation
-        const checkedSpecies = (
-          allHeldItems[item].getAttrs(HeldItemEffect.STAT_MULTIPLY)[0] as SpeciesStatBoostHeldItemAttr
-        ).species;
+        const checkedSpecies = allHeldItems[item].getAttrs(HeldItemEffect.STAT_MULTIPLY)[0].species;
 
         // If party member already has the item being weighted currently, skip to the next item
         if (p.heldItemManager.hasItem(item)) {

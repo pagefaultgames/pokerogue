@@ -102,7 +102,6 @@ const vitaminItems = PERMANENT_STATS.reduce(
 //#endregion Vitamins
 
 //#region Form change items
-// TODO: Do we want these in a separate object?
 const formChangeItems = Object.values(FormChangeItemId).reduce(
   (ret, id) => {
     ret[id] = new FormChangeHeldItem(id);
