@@ -1239,7 +1239,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
   // TODO: Review uses of this function - callers should try to use the held item manager's utils where possible
   getHeldItems(excludeTempStack = false): HeldItemId[] {
-    return this.heldItemManager.getItems(excludeTempStack);
+    return this.heldItemManager.getItems(excludeTempStack).toArray();
   }
 
   public toggleFormChangeItem(id: FormChangeItemId): void {

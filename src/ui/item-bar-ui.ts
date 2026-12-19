@@ -30,11 +30,24 @@ export class ItemBar extends Phaser.GameObjects.Container {
   public updateItems(trainerItems: TrainerItemManager, pokemonA?: Pokemon, pokemonB?: Pokemon) {
     this.removeAll(true);
 
-    const sortedTrainerItems = trainerItems.getItems().sort((a, b) => a - b);
+    const sortedTrainerItems = trainerItems
+      .getItems()
+      .toArray()
+      .sort((a, b) => a - b);
 
     // Display all items, including those that are temporarily disabled
-    const heldItemsA = pokemonA ? pokemonA.heldItemManager.getItems(true).sort((a, b) => a - b) : [];
-    const heldItemsB = pokemonB ? pokemonB.heldItemManager.getItems(true).sort((a, b) => a - b) : [];
+    const heldItemsA = pokemonA
+      ? pokemonA.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b)
+      : [];
+    const heldItemsB = pokemonB
+      ? pokemonB.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b)
+      : [];
 
     this.totalVisibleLength = sortedTrainerItems.length + heldItemsA.length + heldItemsB.length;
 

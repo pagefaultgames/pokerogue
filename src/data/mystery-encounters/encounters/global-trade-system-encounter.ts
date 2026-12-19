@@ -21,6 +21,7 @@ import { TrainerType } from "#enums/trainer-type";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
 import { EnemyPokemon } from "#field/pokemon";
 import { getHeldItemTier } from "#items/held-item-default-tiers";
+import { isTransferableHeldItem } from "#items/held-item-manager";
 import type { RewardOption } from "#items/reward";
 import { generatePlayerRewardOptions } from "#items/reward-pool-utils";
 import { isTmReward } from "#items/reward-utils";
@@ -365,7 +366,7 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
         const encounter = globalScene.currentBattle.mysteryEncounter!;
         const onPokemonSelected = (pokemon: PlayerPokemon) => {
           // Get Pokemon held items and filter for valid ones
-          const validItems = pokemon.heldItemManager.getTransferableHeldItems();
+          const validItems = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
 
           return validItems.map((id: HeldItemId) => {
             const option: OptionSelectItem = {
@@ -384,7 +385,7 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
 
         const selectableFilter = (pokemon: Pokemon) => {
           // If pokemon has items to trade
-          const meetsReqs = pokemon.heldItemManager.getTransferableHeldItems().length > 0;
+          const meetsReqs = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true);
           if (!meetsReqs) {
             return getEncounterText(`${namespace}:option.3.invalidSelection`) ?? null;
           }

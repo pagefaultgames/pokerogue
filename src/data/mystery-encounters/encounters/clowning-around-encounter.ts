@@ -23,6 +23,7 @@ import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon } from "#field/pokemon";
 import { getHeldItemTier } from "#items/held-item-default-tiers";
+import { isTransferableHeldItem } from "#items/held-item-manager";
 import { assignItemsFromConfiguration } from "#items/held-item-pool";
 import { PokemonMove } from "#moves/pokemon-move";
 import { showEncounterDialogue, showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
@@ -283,13 +284,13 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         const party = globalScene.getPlayerParty();
         let mostHeldItemsPokemon = party[0];
         let count = mostHeldItemsPokemon.heldItemManager
-          .getTransferableHeldItems()
+          .getFilteredItems(isTransferableHeldItem)
           .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
           .reduce((v, m) => v + mostHeldItemsPokemon.heldItemManager.getStack(m), 0);
 
         for (const pokemon of party) {
           const nextCount = pokemon.heldItemManager
-            .getTransferableHeldItems()
+            .getFilteredItems(isTransferableHeldItem)
             .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
             .reduce((v, m) => v + pokemon.heldItemManager.getStack(m), 0);
           if (nextCount > count) {
@@ -301,8 +302,9 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         encounter.setDialogueToken("switchPokemon", mostHeldItemsPokemon.getNameToRender());
 
         const items = mostHeldItemsPokemon.heldItemManager
-          .getTransferableHeldItems()
-          .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY));
+          .getFilteredItems(isTransferableHeldItem)
+          .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
+          .toArray();
 
         // Shuffles Berries (if they have any)
         const oldBerries = mostHeldItemsPokemon.heldItemManager

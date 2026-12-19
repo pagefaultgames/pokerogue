@@ -5,6 +5,7 @@ import { HeldItemEffect } from "#enums/held-item-effect";
 import type { HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
 import { HeldItemAttr } from "#items/held-item-attr";
+import { isTransferableHeldItem } from "#items/held-item-manager";
 import { tryStealHeldItem } from "#items/item-utility";
 import type { ItemStealParams } from "#types/held-item-parameter";
 import { coerceArray } from "#utils/common";
@@ -36,7 +37,7 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
 
     // TODO: Change this logic to use held items
     const transferredItems: HeldItemId[] = [];
-    const heldItems = targetPokemon.heldItemManager.getTransferableHeldItems();
+    const heldItems = targetPokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
 
     for (let i = 0; i < transferredItemCount; i++) {
       if (heldItems.length === 0) {

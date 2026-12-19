@@ -885,6 +885,7 @@ export class RunInfoUiHandler extends UiHandler {
       let row = 0;
       for (const [index, item] of pokemon.heldItemManager
         .getItems()
+        .toArray()
         .sort((a, b) => a - b)
         .entries()) {
         if (index > 36) {

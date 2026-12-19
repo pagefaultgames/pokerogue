@@ -38,18 +38,13 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
       .toArray();
   }
 
-  // TODO: Return an iterator for efficiency; we already provide an arity function
-  // and polyfill all ES2025 iterator methods
   /**
-   * Returns all items currently in the manager.
+   * Returns an iterator over all items currently in the manager.
    * By default, items for which the stack size is temporarily 0 are not included.
    * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
    */
-  public getItems(excludeTempStack = false): Id[] {
-    return this.items
-      .keys()
-      .filter(k => this.getStack(k, excludeTempStack) > 0)
-      .toArray();
+  public getItems(excludeTempStack = false): IteratorObject<Id, BuiltinIteratorReturn> {
+    return this.items.keys().filter(k => this.getStack(k, excludeTempStack) > 0);
   }
 
   public getItemCount(): number {
