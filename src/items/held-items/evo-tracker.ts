@@ -14,7 +14,7 @@ abstract class EvoTrackerHeldItem extends CosmeticHeldItem {
   protected required: number;
 
   constructor(type: HeldItemId, maxStackCount: number, species: SpeciesId, required: number) {
-    super(type, maxStackCount);
+    super({ type, maxStackCount });
     this.species = species;
     this.required = required;
   }

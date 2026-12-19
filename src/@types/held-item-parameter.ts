@@ -29,8 +29,6 @@ export interface BaseStatParams extends DefaultHeldItemParams {
   readonly baseStats: number[];
 }
 
-export interface BatonParams extends DefaultHeldItemParams {}
-
 export interface BerryParams extends DefaultHeldItemParams {}
 
 export interface BypassSpeedChanceParams extends DefaultHeldItemParams {}
@@ -140,7 +138,6 @@ export type HeldItemEffectParamMap = {
   [HeldItemEffect.MULTI_HIT_COUNT]: MultiHitCountParams;
   [HeldItemEffect.MULTI_HIT_DAMAGE]: MultiHitDamageParams;
   [HeldItemEffect.DAMAGE_MONEY_REWARD]: DamageMoneyRewardParams;
-  [HeldItemEffect.BATON]: BatonParams;
   [HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE]: ItemStealParams;
   [HeldItemEffect.TURN_END_ITEM_STEAL]: ItemStealParams;
   [HeldItemEffect.BASE_STAT_ADD]: BaseStatParams;
