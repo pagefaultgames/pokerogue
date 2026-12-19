@@ -37,7 +37,6 @@ export class AttackTypeBoostHeldItemAttr extends HeldItemAttr<typeof HeldItemEff
   }
 
   public override shouldApply({ moveType, movePower }: AttackTypeBoostParams): boolean {
-    // TODO: Investigate why there's a check against movePower being less than 1
     return moveType === this.moveType && movePower.value >= 1;
   }
 
