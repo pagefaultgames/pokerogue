@@ -32,7 +32,6 @@ export class BypassSpeedChanceHeldItemAttr extends HeldItemAttr<typeof HeldItemE
 
     const isCommandFight = globalScene.currentBattle.turnCommands[pokemon.getBattlerIndex()]?.command === Command.FIGHT;
     if (isCommandFight) {
-      // TODO: Remove the `itemName` parameter
       globalScene.phaseManager.queueMessage(
         i18next.t("itemApply:bypassSpeedChanceApply", {
           pokemonName: getPokemonNameWithAffix(pokemon),
