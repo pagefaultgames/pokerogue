@@ -1,6 +1,6 @@
 import type { HeldItemId } from "#enums/held-item-id";
+import type { PoolRarityTier } from "#enums/rarity-tier";
 import type { RewardId } from "#enums/reward-id";
-import type { PoolRarityTier } from "#enums/reward-tier";
 import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { Reward, RewardOption } from "#items/reward";
 

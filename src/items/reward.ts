@@ -45,8 +45,8 @@
  */
 // TODO update package doc
 
+import type { RarityTier } from "#enums/rarity-tier";
 import { getRewardCategory, type RewardCategoryId, type RewardId } from "#enums/reward-id";
-import type { RarityTier } from "#enums/reward-tier";
 import type { PlayerPokemon } from "#field/pokemon";
 import type { PokemonMove } from "#moves/pokemon-move";
 // biome-ignore lint/correctness/noUnusedImports: used in TSDoc

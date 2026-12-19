@@ -1,7 +1,7 @@
 import { audioManager } from "#app/global-audio-manager";
 import { ChallengeType } from "#enums/challenge-type";
+import type { RarityTier } from "#enums/rarity-tier";
 import { isHeldItemId, isTrainerItemId, RewardCategoryId, RewardId } from "#enums/reward-id";
-import type { RarityTier } from "#enums/reward-tier";
 import { allRewards } from "#items/all-rewards";
 import type { EvolutionItemReward } from "#items/evolution-item";
 import type { FormChangeItemReward } from "#items/form-change";

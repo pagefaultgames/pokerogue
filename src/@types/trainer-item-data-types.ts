@@ -1,4 +1,4 @@
-import type { RarityTier } from "#enums/reward-tier";
+import type { RarityTier } from "#enums/rarity-tier";
 import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { AllTrainerItems } from "#items/all-trainer-items";
 import type { MarkerTrainerItem, TrainerItem } from "#items/trainer-item";
