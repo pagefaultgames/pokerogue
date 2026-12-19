@@ -74,7 +74,6 @@ export class EvolutionItemRewardGenerator extends RewardGenerator<EvolutionItemI
   public override getAllAvailableItems(): EvolutionItemId[] {
     const party = globalScene.getPlayerParty();
 
-    // TODO: refactor once species code isn't a horrible burning mess
     const evolutionItemPool = [
       party
         .filter(
