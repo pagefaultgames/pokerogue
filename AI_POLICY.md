@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 # AI Policy
 
-PokéRogue welcomes well-made AI-assisted code contributions, as long as basic courtesy and transparency are maintained.
+PokéRogue welcomes well-made AI-assisted code contributions, as long as basic courtesy and transparency are maintained. \
 If you're a responsible person who owns your work and is upfront about where it came from, you're likely already doing what we're asking.
 
 > [!WARNING]
@@ -25,13 +25,15 @@ In a nutshell, all we ask is that you **take responsibility for what you submit*
 - **Keep comms human.** Don't let AI write your messages for you, and don't let it post or reply on your behalf. PRs, issues, review replies and all other textual communications are yours to write and submit[^1]. We like talking to people, not robots.
 - **Be transparent.** Disclose any AI assistance beyond ordinary autocomplete, and say what it was used for.
 
-[^1]: Minor edits or proofreading is OK; editing an AI draft or having it re-tone a message isn't. Use common sense.
+[^1]: Minor edits or proofreading are OK; editing an AI draft or having it re-tone a message isn't. Use common sense.
 
 These expectations are the same for everyone, maintainers included.
 
 > [!NOTE]
-> Unsure about any of this? Ask in [#pokerogue-dev](https://discord.com/channels/1125469663833370665/1176874654015684739)! (You will need the self-assigned "Development" role to see this channel)
+> Unsure about any of this? Ask in [#pokerogue-dev](https://discord.com/channels/1125469663833370665/1176874654015684739)![^2] \
 > We'd much rather answer a question than review code nobody can explain.
+
+[^2]: You will need the self-assigned "Development" role to see this channel.
 
 ## Enforcement
 We'd love for everyone to get this right every time, and most issues get a friendly reminder first. Repeated or deliberate violations can lead to closed PRs and, in serious cases, losing the ability to contribute altogether.
