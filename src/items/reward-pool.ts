@@ -63,7 +63,7 @@ function isPoolEntryAvailable(id: RewardPoolId, selectedRewards?: readonly Rewar
   }
   const generator = getGenerator(id);
   if (generator) {
-    return generator.getCapacity(selectedRewards) > 0;
+    return generator.hasCapacity(selectedRewards);
   }
   return true;
 }
@@ -136,7 +136,7 @@ function pickFromTier(
   selectedRewards.push(reward);
 
   const generator = getGenerator(pickedEntry.id);
-  if (generator == null || generator.getCapacity(selectedRewards) === 0) {
+  if (generator == null || !generator.hasCapacity(selectedRewards)) {
     // This also removes selected non-generators, as `getGenerator` is `null` in that case
     candidates.delete(pickedEntry);
   }
@@ -189,7 +189,7 @@ function removeRewardFromWeights(
   for (const tier of POOL_RARITY_TIERS) {
     for (const entry of weights[tier].keys()) {
       const generator = getGenerator(entry.id);
-      const cantGenerate = generator == null ? entry.id === reward.id : generator.getCapacity(selectedRewards) === 0;
+      const cantGenerate = generator == null ? entry.id === reward.id : !generator.hasCapacity(selectedRewards);
       if (cantGenerate) {
         weights[tier].delete(entry);
       }

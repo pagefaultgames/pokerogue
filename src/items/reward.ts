@@ -211,13 +211,13 @@ export abstract class RewardGenerator<TEntry = unknown> {
   /**
    * Return all entries this generator can currently produce for the player's run/party.
    */
-  public abstract getAllAvailableItems(): TEntry[];
+  protected abstract getAllAvailableItems(): TEntry[];
 
   /**
    * Return all entries available to produce, excluding those matching any already selected reward.
    * @param selected - Already selected rewards to exclude
    */
-  public getAvailableItems(selected: readonly Reward[] = []): TEntry[] {
+  private getAvailableItems(selected: readonly Reward[] = []): TEntry[] {
     const items = this.getAllAvailableItems();
     if (selected.length === 0) {
       return items;
@@ -232,8 +232,8 @@ export abstract class RewardGenerator<TEntry = unknown> {
    * Return the count of distinct entries this generator can currently produce.
    * @param selected - Already selected rewards to exclude
    */
-  public getCapacity(selected: readonly Reward[] = []): number {
-    return this.getAvailableItems(selected).length;
+  public hasCapacity(selected: readonly Reward[] = []): boolean {
+    return this.getAvailableItems(selected).length > 0;
   }
 
   /**

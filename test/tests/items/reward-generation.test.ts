@@ -180,7 +180,7 @@ describe("Items - Reward Generation", () => {
       const generator = new SingleEntryGenerator();
       const first = generator.generateReward(MoveId.TACKLE);
 
-      expect(generator.getCapacity([first])).toBe(0);
+      expect(generator.hasCapacity([first])).toBe(false);
 
       const options = pool.generateOptions(2, {
         customSettings: {
@@ -351,16 +351,18 @@ describe("Items - Reward Generation", () => {
 
       const mintGenerator = new MintRewardGenerator();
       const adamant = createMintReward(Nature.ADAMANT);
-      const fullCount = mintGenerator.getCapacity();
+      const allMints = mintGenerator.getAllAvailableItems().map(n => createMintReward(n));
+      const allButAdamant = allMints.filter(m => !m.equals(adamant));
 
-      expect(mintGenerator.getCapacity([adamant])).toBe(fullCount - 1);
-      expect(mintGenerator.getAvailableItems([adamant])).not.toContain(Nature.ADAMANT);
+      expect(mintGenerator.hasCapacity()).toBe(true);
+      expect(mintGenerator.hasCapacity([adamant])).toBe(true);
+      expect(mintGenerator.hasCapacity(allButAdamant)).toBe(true);
+      expect(mintGenerator.generateRandomReward(allButAdamant)!).toEqual(adamant);
 
       const teraShard = createTeraShardReward(PokemonType.DRAGON);
       expect(teraShard.id).toBe(RewardId.TERA_SHARD);
 
-      const allMints = mintGenerator.getAllAvailableItems().map(n => createMintReward(n));
-      expect(mintGenerator.getCapacity(allMints)).toBe(0);
+      expect(mintGenerator.hasCapacity(allMints)).toBe(false);
       expect(mintGenerator.generateRandomReward(allMints)).toBeNull();
     });
   });
