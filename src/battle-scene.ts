@@ -131,6 +131,7 @@ import { addTextObject, getTextColor, RAINBOW_TINT } from "#ui/text";
 import { UI } from "#ui/ui";
 import { addUiThemeOverrides, updateWindowType } from "#ui/ui-theme";
 import { playTween } from "#utils/anim-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
 import {
   fixedInt,
   formatMoney,
@@ -146,7 +147,7 @@ import {
 import { deepMergeSpriteData } from "#utils/data";
 import { getEnumValues } from "#utils/enums";
 import { cachedFetch } from "#utils/fetch-utils";
-import { applyHeldItems, isTrainerItemPool, isTrainerItemSpecs } from "#utils/item-utils";
+import { isTrainerItemPool, isTrainerItemSpecs } from "#utils/item-utils";
 import { getLuckString, getLuckTextTint, getPartyLuckValue } from "#utils/party";
 import { decodeNickname } from "#utils/pokemon-utils";
 import { capitalizeFirstLetterOnly } from "#utils/strings";

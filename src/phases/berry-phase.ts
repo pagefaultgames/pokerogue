@@ -8,7 +8,8 @@ import { CommonAnim } from "#enums/move-anims-common";
 import type { Pokemon } from "#field/pokemon";
 import type { BerryHeldItemAttr } from "#items/berry";
 import { FieldPhase } from "#phases/field-phase";
-import { applyHeldItems, isItemInCategory } from "#utils/item-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
+import { isItemInCategory } from "#utils/item-utils";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 
