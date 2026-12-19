@@ -30,7 +30,7 @@ In a nutshell, all we ask is that you **take responsibility for what you submit*
 These expectations are the same for everyone, maintainers included.
 
 > [!NOTE]
-> Unsure about any of this? Ask in [#pokerogue-dev](https://discord.com/channels/1125469663833370665/1176874654015684739)!
+> Unsure about any of this? Ask in [#pokerogue-dev](https://discord.com/channels/1125469663833370665/1176874654015684739)! (You will need the self-assigned "Development" role to see this channel)
 > We'd much rather answer a question than review code nobody can explain.
 
 ## Enforcement
