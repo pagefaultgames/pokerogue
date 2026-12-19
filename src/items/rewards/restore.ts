@@ -92,8 +92,8 @@ export class PokemonHpRestoreReward extends PokemonReward<RewardId> {
     return null;
   }
 
-  apply({ pokemon }: PokemonRewardParams): boolean {
-    return restorePokemonHp(pokemon, this.restorePercent, {
+  apply({ pokemon }: PokemonRewardParams): void {
+    restorePokemonHp(pokemon, this.restorePercent, {
       pointsToRestore: this.restorePoints,
       healStatus: this.healStatus,
     });
@@ -115,8 +115,8 @@ export class PokemonReviveReward extends PokemonHpRestoreReward {
     return pokemon.hp ? PartyUiHandler.NoEffectMessage : null;
   }
 
-  override apply({ pokemon }: PokemonRewardParams): boolean {
-    return restorePokemonHp(pokemon, this.restorePercent, { fainted: true });
+  override apply({ pokemon }: PokemonRewardParams): void {
+    restorePokemonHp(pokemon, this.restorePercent, { fainted: true });
   }
 }
 
@@ -125,11 +125,9 @@ export class AllPokemonFullReviveReward extends Reward<RewardId> {
     super(RewardId.SACRED_ASH, { localeKey, iconName: iconImage });
   }
 
-  apply(): boolean {
+  apply(): void {
     for (const pokemon of globalScene.getPlayerParty()) {
       restorePokemonHp(pokemon, 100, { fainted: true });
     }
-
-    return true;
   }
 }

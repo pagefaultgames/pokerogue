@@ -48,10 +48,9 @@ export class PokemonLevelIncrementReward extends PokemonReward<RewardId> {
    * Applies {@linkcode PokemonLevelIncrementConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should get levels incremented
    * @param levelCount The amount of levels to increment
-   * @returns always `true`
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
-    return incrementLevelWithCandy(pokemon);
+  apply({ pokemon }: PokemonRewardParams): void {
+    incrementLevelWithCandy(pokemon);
   }
 }
 
@@ -67,11 +66,9 @@ export class AllPokemonLevelIncrementReward extends Reward<RewardId> {
     return i18next.t("reward:allPokemonLevelIncrement.description", { levels });
   }
 
-  apply(): boolean {
+  apply(): void {
     for (const pokemon of globalScene.getPlayerParty()) {
       incrementLevelWithCandy(pokemon);
     }
-
-    return true;
   }
 }

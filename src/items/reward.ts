@@ -120,7 +120,6 @@ export abstract class Reward<Id extends RewardPoolId = RewardPoolId> {
    * Apply this Reward's effects.
    * @param params - The parameters used by this reward
    */
-  // TODO: Remove `boolean` return from all subclasses' type signatures
   abstract apply(params?: unknown): void;
 }
 

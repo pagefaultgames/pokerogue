@@ -27,15 +27,12 @@ export class PokemonPpUpReward extends PokemonMoveReward {
   /**
    * Applies {@linkcode PokemonPpUpConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that gets a pp up on move-slot {@linkcode moveIndex}
-   * @returns
    */
-  apply({ pokemon, moveIndex }: PokemonMoveRewardParams): boolean {
+  apply({ pokemon, moveIndex }: PokemonMoveRewardParams): void {
     const move = pokemon.getMoveset()[moveIndex];
 
     if (move && !move.maxPpOverride) {
       move.ppUp = Math.min(move.ppUp + this.upPoints, 3);
     }
-
-    return true;
   }
 }

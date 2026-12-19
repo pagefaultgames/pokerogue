@@ -21,10 +21,8 @@ export class FusePokemonReward extends PokemonReward<RewardId> {
    * Applies {@linkcode FusePokemonConsumable}
    * @param playerPokemon {@linkcode PlayerPokemon} that should be fused
    * @param playerPokemon2 {@linkcode PlayerPokemon} that should be fused with {@linkcode playerPokemon}
-   * @returns always Promise<true>
    */
-  apply({ pokemon, pokemon2 }: PokemonFusionRewardParams): boolean {
+  apply({ pokemon, pokemon2 }: PokemonFusionRewardParams): void {
     pokemon.fuse(pokemon2);
-    return true;
   }
 }

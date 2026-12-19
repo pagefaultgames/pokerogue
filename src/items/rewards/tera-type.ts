@@ -60,11 +60,9 @@ export class ChangeTeraTypeReward extends PokemonReward<RewardId> {
   /**
    * Applies {@linkcode TerrastalizeConsumable}
    * @param pokemon The {@linkcode PlayerPokemon} that consumes the item
-   * @returns `true` if hp was restored
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     pokemon.teraType = this.teraType;
-    return true;
   }
 }
 

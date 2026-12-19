@@ -48,17 +48,14 @@ export class TmReward extends PokemonReward<RewardId> {
   /**
    * Apply this reward, queueing a `LearnMovePhase` for the target.
    * @param pokemon - The {@linkcode PlayerPokemon} that should learn the TM
-   * @returns always `true`
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     globalScene.phaseManager.unshiftNew(
       "LearnMovePhase",
       globalScene.getPlayerParty().indexOf(pokemon),
       this.moveId,
       LearnMoveType.TM,
     );
-
-    return true;
   }
 }
 

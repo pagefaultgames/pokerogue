@@ -38,9 +38,8 @@ export class AddMoneyReward extends Reward<RewardId> {
 
   /**
    * Applies {@linkcode AddMoneyReward}
-   * @returns always `true`
    */
-  apply(): boolean {
+  apply(): void {
     const moneyAmount = new NumberHolder(globalScene.getWaveMoneyAmount(this.moneyMultiplier));
 
     globalScene.applyPlayerItems(TrainerItemEffect.MONEY_MULTIPLIER, { numberHolder: moneyAmount });
@@ -53,7 +52,5 @@ export class AddMoneyReward extends Reward<RewardId> {
         p.heldItemManager.add(HeldItemId.GIMMIGHOUL_EVO_TRACKER, factor);
       }
     }
-
-    return true;
   }
 }

@@ -32,12 +32,9 @@ export class AddVoucherReward extends Reward<RewardId> {
   /**
    * Applies {@linkcode AddVoucherReward}
    * @param battleScene {@linkcode BattleScene}
-   * @returns always `true`
    */
-  apply(): boolean {
+  apply(): void {
     const voucherCounts = globalScene.gameData.voucherCounts;
     voucherCounts[this.voucherType] += this.count;
-
-    return true;
   }
 }

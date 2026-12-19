@@ -45,13 +45,10 @@ export class PokemonNatureChangeReward extends PokemonReward<RewardId> {
   /**
    * Applies {@linkcode PokemonNatureChangeConsumable}
    * @param playerPokemon {@linkcode PlayerPokemon} to apply the {@linkcode Nature} change to
-   * @returns
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     pokemon.setCustomNature(this.nature);
     globalScene.gameData.unlockSpeciesNature(pokemon.species, this.nature);
-
-    return true;
   }
 }
 

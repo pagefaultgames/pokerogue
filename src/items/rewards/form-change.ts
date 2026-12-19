@@ -45,17 +45,15 @@ export class FormChangeItemReward extends PokemonReward<RewardId> {
     return pokemon.isFormChangeItemCompatible(this.formChangeItemId) ? null : PartyUiHandler.NoEffectMessage;
   }
 
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     if (pokemon.heldItemManager.hasItem(this.formChangeItemId)) {
-      return false;
+      return;
     }
 
     pokemon.heldItemManager.add(this.formChangeItemId);
     pokemon.toggleFormChangeItem(this.formChangeItemId);
 
     globalScene.updateItemBar(true);
-
-    return true;
   }
 }
 
