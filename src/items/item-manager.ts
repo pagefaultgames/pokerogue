@@ -162,8 +162,11 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
   }
 
   public clearTempStacks(): void {
-    for (const item of this.items.values()) {
+    for (const [id, item] of this.items.entries()) {
       item.tempStack = 0;
+      if (item.stack <= 0) {
+        this.items.delete(id);
+      }
     }
   }
 
@@ -183,10 +186,9 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
       return;
     }
 
-    item.stack -= removeStack;
+    item.stack = Math.max(0, item.stack - removeStack);
     this.clampTempStack(itemType);
-    if (item.stack <= 0) {
-      // TODO: what if tempStack > 0?
+    if (item.stack <= 0 && (item.tempStack ?? 0) <= 0) {
       this.items.delete(itemType);
     }
   }
