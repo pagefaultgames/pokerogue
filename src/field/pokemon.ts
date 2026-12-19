@@ -6426,7 +6426,7 @@ export class PlayerPokemon extends Pokemon {
       if (preEvolution.speciesId === SpeciesId.GIMMIGHOUL) {
         const evotracker = this.heldItemManager.hasItem(HeldItemId.GIMMIGHOUL_EVO_TRACKER);
         if (evotracker) {
-          this.heldItemManager.remove(HeldItemId.GIMMIGHOUL_EVO_TRACKER, 0, true);
+          this.heldItemManager.remove(HeldItemId.GIMMIGHOUL_EVO_TRACKER, "all");
         }
       }
       if (!globalScene.gameMode.isDaily || this.metBiome > -1) {

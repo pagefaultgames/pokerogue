@@ -167,16 +167,25 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
     }
   }
 
-  // TODO: Merge `removeStack` and `all` into 1 parameter to avoid passing useless values for the former
-  public remove(itemType: Id, removeStack = 1, all = false): void {
+  /**
+   * Remove stacks of an item from the manager, deleting the entry if the stack reaches 0.
+   * @param itemType - The item ID to remove
+   * @param removeStack - (Default `1`) Number of stacks to remove, or `"all"` to remove the entire entry
+   */
+  public remove(itemType: Id, removeStack: number | "all" = 1): void {
     const item = this.items.get(itemType);
     if (!item) {
       return;
     }
 
+    if (removeStack === "all") {
+      this.items.delete(itemType);
+      return;
+    }
+
     item.stack -= removeStack;
     this.clampTempStack(itemType);
-    if (all || item.stack <= 0) {
+    if (item.stack <= 0) {
       // TODO: what if tempStack > 0?
       this.items.delete(itemType);
     }
