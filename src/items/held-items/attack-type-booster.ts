@@ -43,6 +43,6 @@ export class AttackTypeBoostHeldItemAttr extends HeldItemAttr<typeof HeldItemEff
   public override apply({ pokemon, movePower }: AttackTypeBoostParams): void {
     // TODO: Don't round this
     const stackCount = pokemon.heldItemManager.getStackCount(this.type);
-    movePower.value = Math.floor(movePower.value * (1 + stackCount * this.powerBoost));
+    movePower.value *= 1 + stackCount * this.powerBoost;
   }
 }
