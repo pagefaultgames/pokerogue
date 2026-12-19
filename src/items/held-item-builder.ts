@@ -176,7 +176,6 @@ export class HeldItemBuilder<Attrs extends HeldItemAttr = never, ConsumableEffec
    * @remarks
    * This will resolve to `never` if no attributes have been registered.
    */
-  // TODO: Do we want to allow 0-effect builds (and make them cosmetic?)
   public build(): [Attrs] extends [never] ? ErrorType<"Cannot create a HeldItem with no attributes!"> : HeldItem<Attrs>;
   // NB: The implementation signature needs to return a union containing ErrorType to satisfy TypeScript, but we never actually return one ourselves
   public build(): ErrorType<"Cannot create a HeldItem with no attributes!"> | HeldItem<Attrs> {
