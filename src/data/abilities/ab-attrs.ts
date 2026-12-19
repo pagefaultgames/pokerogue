@@ -4191,7 +4191,7 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
           .filter(
             bm =>
               isItemInCategory(bm, HeldItemCategoryId.BERRY)
-              && !(pokemon.heldItemManager.getStack(bm) < allHeldItems[bm].maxStackCount),
+              && !(pokemon.heldItemManager.getStackCount(bm) < allHeldItems[bm].maxStackCount),
           ) as BerryItemId[]
       ).map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
     );
@@ -4855,7 +4855,7 @@ export class PostBattleLootAbAttr extends PostBattleAbAttr {
     const postBattleLoot = globalScene.currentBattle.postBattleLoot;
     if (!simulated && postBattleLoot.length > 0 && victory) {
       this.randItem = randSeedItem(postBattleLoot);
-      return pokemon.heldItemManager.getStack(this.randItem) < allHeldItems[this.randItem].maxStackCount;
+      return pokemon.heldItemManager.getStackCount(this.randItem) < allHeldItems[this.randItem].maxStackCount;
     }
     return false;
   }
@@ -6022,7 +6022,7 @@ export class SummonTerrainAiMovegenMoveStatsAbAttr extends AiMovegenMoveStatsAbA
 // TODO: Remove this in wimp out PR - Wimp Out procs before shell bell (and in fact cancels the latter)
 // when it should proc afterwards
 function calculateShellBellRecovery(pokemon: Pokemon): number {
-  const shellBellStack = pokemon.heldItemManager.getStack(HeldItemId.SHELL_BELL);
+  const shellBellStack = pokemon.heldItemManager.getStackCount(HeldItemId.SHELL_BELL);
   return toDmgValue(pokemon.turnData.totalDamageDealt / 8) * shellBellStack;
 }
 

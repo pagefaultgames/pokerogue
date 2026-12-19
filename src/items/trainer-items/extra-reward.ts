@@ -7,7 +7,7 @@ export class ExtraRewardTrainerItemAttr extends TrainerItemAttr<typeof TrainerIt
   public override readonly effect = TrainerItemEffect.EXTRA_REWARD;
 
   public override apply({ numberHolder: count }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     count.value += stack;
   }
 }

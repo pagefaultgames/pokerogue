@@ -2931,9 +2931,9 @@ export class BattleScene extends SceneBase {
   ): void {
     // TODO: make this code actually not insane
     const party = this.getPlayerParty();
-    const expShareStack = this.trainerItems.getStack(TrainerItemId.EXP_SHARE);
-    const expBalanceStack = this.trainerItems.getStack(TrainerItemId.EXP_BALANCE);
-    const ovalCharmStack = this.trainerItems.getStack(TrainerItemId.OVAL_CHARM);
+    const expShareStack = this.trainerItems.getStackCount(TrainerItemId.EXP_SHARE);
+    const expBalanceStack = this.trainerItems.getStackCount(TrainerItemId.EXP_BALANCE);
+    const ovalCharmStack = this.trainerItems.getStackCount(TrainerItemId.OVAL_CHARM);
     const nonFaintedPartyMembers = party.filter(p => p.hp);
     const expPartyMembers = nonFaintedPartyMembers.filter(p => p.level < this.getMaxExpLevel());
     const partyMemberExp: number[] = [];

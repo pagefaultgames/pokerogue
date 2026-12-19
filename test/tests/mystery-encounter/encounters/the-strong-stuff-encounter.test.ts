@@ -191,11 +191,11 @@ describe("The Strong Stuff - Mystery Encounter", () => {
       expect(enemyField[0].summonData.statStages).toEqual([0, 1, 0, 1, 0, 0, 0]);
       const shuckleItems = enemyField[0].getHeldItems();
       expect(shuckleItems.length).toBe(5);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.ENIGMA_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.GANLON_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.APICOT_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.LUM_BERRY)).toBe(2);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.ENIGMA_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.GANLON_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.APICOT_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.LUM_BERRY)).toBe(2);
       expect(enemyField[0].moveset).toEqual([
         new PokemonMove(MoveId.INFESTATION),
         new PokemonMove(MoveId.SALT_CURE),

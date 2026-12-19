@@ -11,7 +11,7 @@ export class NatureWeightBoosterHeldItemAttr extends HeldItemAttr<typeof HeldIte
   }
 
   public override apply({ pokemon, multiplier }: NatureWeightBoostParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     multiplier.value += 0.1 * stackCount * Math.sign(multiplier.value - 1);
   }
 }

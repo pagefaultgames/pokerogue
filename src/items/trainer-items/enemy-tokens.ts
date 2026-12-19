@@ -29,7 +29,7 @@ export class EnemyDamageBoosterTrainerItemAttr extends TrainerItemAttr<typeof Tr
     this.damageBoost = damageBoost;
   }
   public override apply({ numberHolder: damageDealt }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     const multiplier = Math.pow(1 + this.damageBoost, stack);
     damageDealt.value = toDmgValue(damageDealt.value * multiplier);
   }
@@ -51,7 +51,7 @@ export class EnemyDamageReducerTrainerItemAttr extends TrainerItemAttr<typeof Tr
   }
 
   public override apply({ numberHolder: damageTaken }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stackCount = manager.getStack(this.type);
+    const stackCount = manager.getStackCount(this.type);
 
     const multiplier = Math.pow(1 - this.damageReduction, stackCount);
     damageTaken.value = toDmgValue(damageTaken.value * multiplier);
@@ -83,7 +83,7 @@ export class EnemyTurnHealTrainerItemAttr extends TrainerItemAttr<typeof Trainer
       return;
     }
 
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
 
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",
@@ -115,7 +115,7 @@ export class EnemyAttackStatusEffectChanceTrainerItemAttr extends TrainerItemAtt
   }
 
   public override apply({ pokemon: enemyPokemon }: PokemonParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     if (randSeedFloat() <= this.chance * stack) {
       enemyPokemon.trySetStatus(this.statusEffect);
     }
@@ -135,7 +135,7 @@ export class EnemyStatusEffectHealChanceTrainerItemAttr extends TrainerItemAttr<
   }
 
   public override apply({ pokemon: enemyPokemon }: PokemonParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
 
     if (!enemyPokemon.status || randSeedFloat() > this.chance * stack) {
       return;
@@ -159,7 +159,7 @@ export class EnemyEndureChanceTrainerItemAttr extends TrainerItemAttr<typeof Tra
   }
 
   public override apply({ pokemon: target }: PokemonParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
 
     if (target.waveData.endured || target.randBattleSeedInt(100) >= this.chance * stack) {
       return;
@@ -180,7 +180,7 @@ export class EnemyFusionChanceTrainerItemAttr extends TrainerItemAttr<typeof Tra
   }
 
   public override apply({ booleanHolder: isFusion }: BooleanHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     if (randSeedFloat() <= this.chance * stack) {
       isFusion.value = true;
     }

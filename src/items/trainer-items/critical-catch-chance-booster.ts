@@ -9,7 +9,7 @@ export class CriticalCatchChanceBoosterTrainerItemAttr extends TrainerItemAttr<
   public override readonly effect = TrainerItemEffect.CRITICAL_CATCH_CHANCE_BOOSTER;
 
   public override apply({ numberHolder: boost }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     boost.value *= 1.5 + stack / 2;
   }
 }

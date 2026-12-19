@@ -893,7 +893,7 @@ export class HeldItemRequirement extends EncounterSceneRequirement {
         );
         const requiredItem = this.invertQuery ? !itemInList : itemInList;
         if (requiredItem && (!this.requireTransferable || allHeldItems[item].isTransferable)) {
-          count += pokemon.heldItemManager.getStack(item);
+          count += pokemon.heldItemManager.getStackCount(item);
         }
       }
     }

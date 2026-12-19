@@ -1011,8 +1011,8 @@ export class PartyUiHandler extends MessageUiHandler {
         /** Initialize item quantities for the selected Pokemon */
         const pokemon = globalScene.getPlayerParty()[this.cursor];
         const items = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
-        this.transferQuantities = items.map(item => pokemon.heldItemManager.getStack(item));
-        this.transferQuantitiesMax = items.map(item => pokemon.heldItemManager.getStack(item));
+        this.transferQuantities = items.map(item => pokemon.heldItemManager.getStackCount(item));
+        this.transferQuantitiesMax = items.map(item => pokemon.heldItemManager.getStackCount(item));
       }
       this.showOptions();
       ui.playSelect();

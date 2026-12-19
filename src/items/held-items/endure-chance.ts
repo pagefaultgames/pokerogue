@@ -14,7 +14,7 @@ export class EndureChanceHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect
   public override readonly effect = HeldItemEffect.ENDURE_CHANCE;
 
   public override shouldApply({ pokemon, endure }: EndureChanceParams): boolean {
-    return !endure.value && pokemon.randBattleSeedInt(10) < pokemon.heldItemManager.getStack(this.type);
+    return !endure.value && pokemon.randBattleSeedInt(10) < pokemon.heldItemManager.getStackCount(this.type);
   }
 
   public override apply({ pokemon, endure }: EndureChanceParams): void {

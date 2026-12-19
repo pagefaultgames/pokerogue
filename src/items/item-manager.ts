@@ -44,21 +44,20 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
    * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
    */
   public getItems(excludeTempStack = false): IteratorObject<Id, BuiltinIteratorReturn> {
-    return this.items.keys().filter(k => this.getStack(k, excludeTempStack) > 0);
+    return this.items.keys().filter(k => this.getStackCount(k, excludeTempStack) > 0);
   }
 
   public getItemCount(): number {
     return this.items.size;
   }
 
-  // TODO: Consider renaming to `getStackCount`
   /**
    * Returns the stack size of the requested item.
    * This also includes the temporary stack, unless explicitly requested.
    * @param itemType - The item to get the stack for
    * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
    */
-  public getStack(itemType: Id, excludeTempStack = false): number {
+  public getStackCount(itemType: Id, excludeTempStack = false): number {
     const item = this.items.get(itemType);
     if (!item) {
       return 0;
@@ -70,12 +69,12 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
   }
 
   public hasItem(itemType: Id, excludeTempStack = false): boolean {
-    return this.getStack(itemType, excludeTempStack) > 0;
+    return this.getStackCount(itemType, excludeTempStack) > 0;
   }
 
   // TODO: update callsites
   public isMaxStack(itemType: Id, excludeTempStack = false): boolean {
-    const stack = this.getStack(itemType, excludeTempStack);
+    const stack = this.getStackCount(itemType, excludeTempStack);
     return stack >= this.getMaxStackCount(itemType);
   }
 
@@ -157,7 +156,7 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
     if (!item) {
       return;
     }
-    const permanentStack = this.getStack(itemType, true);
+    const permanentStack = this.getStackCount(itemType, true);
     const maxStack = this.getMaxStackCount(itemType);
     const tempStack = item.tempStack ?? 0;
     item.tempStack = Phaser.Math.Clamp(tempStack, -permanentStack, maxStack - permanentStack);

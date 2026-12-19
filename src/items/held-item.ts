@@ -111,7 +111,7 @@ export abstract class HeldItemBase {
   }
 
   getStackCount(pokemon: Pokemon): number {
-    const stackCount = pokemon.heldItemManager.getStack(this.id);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.id);
     return stackCount;
   }
 

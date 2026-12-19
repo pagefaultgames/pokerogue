@@ -6482,7 +6482,7 @@ export class PlayerPokemon extends Pokemon {
         //TODO: This currently does not consider any values associated with the items e.g. disabled
         const heldItems = this.getHeldItems();
         heldItems.forEach(item => {
-          newPokemon.heldItemManager.add(item, this.heldItemManager.getStack(item));
+          newPokemon.heldItemManager.add(item, this.heldItemManager.getStackCount(item));
         });
         globalScene.updateItemBar(true);
       }
@@ -6599,7 +6599,7 @@ export class PlayerPokemon extends Pokemon {
       // TODO: is this the best way of doing this?
       // TODO: this used to pass `ignoreUpdate = true` to skip updating the item bar
       // but that param was removed from the function; investigate if that matters
-      tryTransferHeldItem(item, pokemon, this, pokemon.heldItemManager.getStack(item));
+      tryTransferHeldItem(item, pokemon, this, pokemon.heldItemManager.getStackCount(item));
     }
     globalScene.updateItemBar(true);
     globalScene.getPlayerParty().splice(fusedPartyMemberIndex, 1)[0];

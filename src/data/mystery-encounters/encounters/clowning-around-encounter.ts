@@ -286,13 +286,13 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         let count = mostHeldItemsPokemon.heldItemManager
           .getFilteredItems(isTransferableHeldItem)
           .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
-          .reduce((v, m) => v + mostHeldItemsPokemon.heldItemManager.getStack(m), 0);
+          .reduce((v, m) => v + mostHeldItemsPokemon.heldItemManager.getStackCount(m), 0);
 
         for (const pokemon of party) {
           const nextCount = pokemon.heldItemManager
             .getFilteredItems(isTransferableHeldItem)
             .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
-            .reduce((v, m) => v + pokemon.heldItemManager.getStack(m), 0);
+            .reduce((v, m) => v + pokemon.heldItemManager.getStackCount(m), 0);
           if (nextCount > count) {
             mostHeldItemsPokemon = pokemon;
             count = nextCount;
@@ -313,7 +313,7 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
 
         let numBerries = 0;
         for (const berry of oldBerries) {
-          const stack = mostHeldItemsPokemon.heldItemManager.getStack(berry);
+          const stack = mostHeldItemsPokemon.heldItemManager.getStackCount(berry);
           numBerries += stack;
           mostHeldItemsPokemon.heldItemManager.remove(berry, stack);
         }
@@ -336,7 +336,7 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
 
         for (const m of items) {
           const tier = getHeldItemTier(m);
-          const stack = mostHeldItemsPokemon.heldItemManager.getStack(m);
+          const stack = mostHeldItemsPokemon.heldItemManager.getStackCount(m);
           if (tier === RarityTier.ROGUE) {
             numRogue += stack;
             // TODO: Doing this to preserve previous behavior (treating soothe bell as ultra tier), but check with balance if intended

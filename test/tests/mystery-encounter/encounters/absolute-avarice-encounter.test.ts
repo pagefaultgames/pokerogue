@@ -139,7 +139,7 @@ describe("Absolute Avarice - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
 
       for (const partyPokemon of scene.getPlayerParty()) {
-        expect(partyPokemon.heldItemManager.getStack(HeldItemId.REVIVER_SEED)).toBe(1);
+        expect(partyPokemon.heldItemManager.getStackCount(HeldItemId.REVIVER_SEED)).toBe(1);
       }
     });
   });

@@ -18,7 +18,7 @@ export class PreserveBerryTrainerItemAttr extends TrainerItemAttr<typeof Trainer
   }
 
   public override apply({ pokemon, doPreserve }: PreserveBerryParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     doPreserve.value ||= pokemon.randBattleSeedInt(this.chance) < stack * 3;
   }
 }

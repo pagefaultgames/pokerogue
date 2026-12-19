@@ -10,7 +10,7 @@ export class FriendshipBoosterHeldItemAttr extends HeldItemAttr<typeof HeldItemE
   public override readonly effect = HeldItemEffect.FRIENDSHIP_BOOSTER;
 
   public override apply({ pokemon, friendship }: FriendshipBoostParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     friendship.value = Math.floor(friendship.value * (1 + 0.5 * stackCount));
   }
 }

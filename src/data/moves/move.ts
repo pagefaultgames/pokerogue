@@ -2028,7 +2028,7 @@ export class TargetHalfHpDamageAttr extends FixedDamageAttr {
     const [dmg] = args;
 
     // first, determine if the hit is coming from multi lens or not
-    const lensCount = user.heldItemManager.getStack(HeldItemId.MULTI_LENS);
+    const lensCount = user.heldItemManager.getStackCount(HeldItemId.MULTI_LENS);
     if (lensCount <= 0) {
       // no multi lenses; we can just halve the target's hp and call it a day
       dmg.value = toDmgValue(target.hp / 2);
@@ -11092,7 +11092,7 @@ export function initMoves() {
         const { heldItemManager } = user;
         const stackCounts = heldItemManager
           .getFilteredItems(isTransferableHeldItem)
-          .reduce((acc, id) => acc + heldItemManager.getStack(id), 0);
+          .reduce((acc, id) => acc + heldItemManager.getStackCount(id), 0);
         return Math.max(1, 2 - 0.2 * stackCounts);
       }),
     new StatusMove(MoveId.REFLECT_TYPE, PokemonType.NORMAL, -1, 15, -1, 0, 5) //

@@ -39,7 +39,7 @@ export class PokemonLevelIncrementReward extends PokemonReward<RewardId> {
 
   override get description(): string {
     let levels = 1;
-    const candyJarStack = globalScene.trainerItems.getStack(TrainerItemId.CANDY_JAR);
+    const candyJarStack = globalScene.trainerItems.getStackCount(TrainerItemId.CANDY_JAR);
     levels += candyJarStack;
     return i18next.t("reward:pokemonLevelIncrement.description", { levels });
   }
@@ -61,7 +61,7 @@ export class AllPokemonLevelIncrementReward extends Reward<RewardId> {
 
   override get description(): string {
     let levels = 1;
-    const candyJarStack = globalScene.trainerItems.getStack(TrainerItemId.CANDY_JAR);
+    const candyJarStack = globalScene.trainerItems.getStackCount(TrainerItemId.CANDY_JAR);
     levels += candyJarStack;
     return i18next.t("reward:allPokemonLevelIncrement.description", { levels });
   }

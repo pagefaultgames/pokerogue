@@ -27,10 +27,10 @@ export class GimmighoulEvoTrackerHeldItem extends EvoTrackerHeldItem {
 
   getStackCount(pokemon: Pokemon): number {
     const stackCount =
-      pokemon.heldItemManager.getStack(this.id)
-      + pokemon.heldItemManager.getStack(HeldItemId.GOLDEN_PUNCH)
-      + globalScene.trainerItems.getStack(TrainerItemId.AMULET_COIN)
-      + globalScene.trainerItems.getStack(TrainerItemId.GOLDEN_POKEBALL);
+      pokemon.heldItemManager.getStackCount(this.id)
+      + pokemon.heldItemManager.getStackCount(HeldItemId.GOLDEN_PUNCH)
+      + globalScene.trainerItems.getStackCount(TrainerItemId.AMULET_COIN)
+      + globalScene.trainerItems.getStackCount(TrainerItemId.GOLDEN_POKEBALL);
     return stackCount;
   }
 }

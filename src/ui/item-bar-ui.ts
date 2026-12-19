@@ -53,7 +53,7 @@ export class ItemBar extends Phaser.GameObjects.Container {
 
     let iconCount = 0;
     sortedTrainerItems.forEach(item => {
-      const icon = allTrainerItems[item].createIcon(trainerItems.getStack(item));
+      const icon = allTrainerItems[item].createIcon(trainerItems.getStackCount(item));
       iconCount += 1;
       this.addIcon(icon, iconCount, allTrainerItems[item].name, allTrainerItems[item].description);
     });
@@ -62,7 +62,7 @@ export class ItemBar extends Phaser.GameObjects.Container {
       heldItemsA.forEach(item => {
         const icon = allHeldItems[item].createPokemonIcon(pokemonA);
         // If stack is currently 0, apply transparency
-        if (pokemonA.heldItemManager.getStack(item) === 0) {
+        if (pokemonA.heldItemManager.getStackCount(item) === 0) {
           icon.alpha = 0.3;
         }
         iconCount += 1;
@@ -73,7 +73,7 @@ export class ItemBar extends Phaser.GameObjects.Container {
     if (pokemonB) {
       heldItemsB.forEach(item => {
         const icon = allHeldItems[item].createPokemonIcon(pokemonB);
-        if (pokemonB.heldItemManager.getStack(item) === 0) {
+        if (pokemonB.heldItemManager.getStackCount(item) === 0) {
           icon.alpha = 0.3;
         }
         iconCount += 1;

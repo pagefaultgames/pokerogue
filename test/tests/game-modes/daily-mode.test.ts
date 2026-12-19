@@ -37,7 +37,7 @@ describe("Daily Mode", () => {
       expect(pkm.level).toBe(20);
       expect(pkm.moveset.length).toBeGreaterThan(0);
     });
-    expect(game.scene.trainerItems.getStack(TrainerItemId.MAP)).toBe(1);
+    expect(game.scene.trainerItems.getStackCount(TrainerItemId.MAP)).toBe(1);
   });
 
   describe("Custom Seeds", () => {

@@ -14,7 +14,7 @@ export class ExpBoosterTrainerItemAttr extends TrainerItemAttr<typeof TrainerIte
   }
 
   public override apply({ numberHolder: boost }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     boost.value = Math.floor(boost.value * (1 + stack * this.boostPercent * 0.01));
   }
 }

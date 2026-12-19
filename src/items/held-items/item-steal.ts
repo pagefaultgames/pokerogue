@@ -126,7 +126,7 @@ export class ContactItemStealChanceHeldItemAttr extends ItemTransferHeldItemAttr
   }
 
   protected override getTransferredItemCount({ pokemon }: ItemStealParams): number {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     return pokemon.randBattleSeedInt(100) < stackCount * this.chancePercent ? 1 : 0;
   }
 
