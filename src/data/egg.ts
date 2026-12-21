@@ -221,7 +221,7 @@ export class Egg {
 
   public getKey(): string {
     if (
-      (this.species === SpeciesId.MANAPHY || this.species === SpeciesId.PHIONE)
+      this.species === SpeciesId.MANAPHY
       && (this.sourceType === EggSourceType.EVENT || this.sourceType === EggSourceType.SAME_SPECIES_EGG)
     ) {
       return "manaphy";
