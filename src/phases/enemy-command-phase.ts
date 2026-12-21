@@ -87,12 +87,13 @@ export class EnemyCommandPhase extends FieldPhase {
       }
     }
 
-    /** Select a move to use (and a target to use it against, if applicable) */
-    const nextMove = enemyPokemon.getNextMove();
-
+    // Must be decided before selecting a move, as some moves' targets depend on whether the user will Terastallize
     if (this.shouldTera(enemyPokemon)) {
       globalScene.currentBattle.preTurnCommands[this.fieldIndex + BattlerIndex.ENEMY] = { command: Command.TERA };
     }
+
+    /** Select a move to use (and a target to use it against, if applicable) */
+    const nextMove = enemyPokemon.getNextMove();
 
     globalScene.currentBattle.turnCommands[this.fieldIndex + BattlerIndex.ENEMY] = {
       command: Command.FIGHT,
