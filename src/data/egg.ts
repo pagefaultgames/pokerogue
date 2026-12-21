@@ -220,6 +220,12 @@ export class Egg {
   // #region Public methods
 
   public getKey(): string {
+    if (
+      (this.species === SpeciesId.MANAPHY || this.species === SpeciesId.PHIONE)
+      && (this.sourceType === EggSourceType.EVENT || this.sourceType === EggSourceType.SAME_SPECIES_EGG)
+    ) {
+      return "manaphy";
+    }
     return this._tier.toString();
   }
 
