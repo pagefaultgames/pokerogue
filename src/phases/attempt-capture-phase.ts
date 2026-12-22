@@ -31,7 +31,7 @@ import { applyChallenges } from "#utils/challenge-utils";
 import { waitTime } from "#utils/time";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
-import type Phaser from "phaser";
+import Phaser from "phaser";
 
 type FullPartyCatchAction = "summary" | "pokedex" | "release" | "cancel";
 
@@ -151,7 +151,8 @@ export class AttemptCapturePhase extends Phase {
     const pbTint = globalScene.add
       .sprite(this.pokeballSprite.x, this.pokeballSprite.y, "pb", "pb")
       .setOrigin(this.pokeballSprite.originX, this.pokeballSprite.originY)
-      .setTintFill(0)
+      .setTint(0)
+      .setTintMode(Phaser.TintModes.FILL)
       .setAlpha(0);
     globalScene.field.add(pbTint);
 

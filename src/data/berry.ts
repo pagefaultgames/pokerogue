@@ -7,7 +7,8 @@ import { BerryType } from "#enums/berry-type";
 import { HitResult } from "#enums/hit-result";
 import { type BattleStat, Stat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
-import { NumberHolder, randSeedInt, toDmgValue } from "#utils/common";
+import { randSeedInt, toDmgValue } from "#utils/common";
+import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 
 export function getBerryName(berryType: BerryType): string {
@@ -37,28 +38,26 @@ export function getBerryPredicate(berryType: BerryType): BerryPredicate {
     case BerryType.APICOT:
     case BerryType.SALAC:
       return (pokemon: Pokemon) => {
-        const hpRatioReq = new NumberHolder(0.25);
+        const hpRatioReq = new ValueHolder(0.25);
         // Offset BerryType such that LIECHI -> Stat.ATK = 1, GANLON -> Stat.DEF = 2, so on and so forth
         const stat: BattleStat = berryType - BerryType.ENIGMA;
         applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() < hpRatioReq.value && pokemon.getStatStage(stat) < 6;
+        return pokemon.getHpRatio() <= hpRatioReq.value && pokemon.getStatStage(stat) < 6;
       };
     case BerryType.LANSAT:
       return (pokemon: Pokemon) => {
-        const hpRatioReq = new NumberHolder(0.25);
+        const hpRatioReq = new ValueHolder(0.25);
         applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() < 0.25 && !pokemon.getTag(BattlerTagType.CRIT_BOOST);
+        return pokemon.getHpRatio() <= hpRatioReq.value && !pokemon.getTag(BattlerTagType.CRIT_BOOST);
       };
     case BerryType.STARF:
       return (pokemon: Pokemon) => {
-        const hpRatioReq = new NumberHolder(0.25);
+        const hpRatioReq = new ValueHolder(0.25);
         applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() < 0.25;
+        return pokemon.getHpRatio() <= hpRatioReq.value;
       };
     case BerryType.LEPPA:
       return (pokemon: Pokemon) => {
-        const hpRatioReq = new NumberHolder(0.25);
-        applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
         return !!pokemon.getMoveset().find(m => !m.getPpRatio());
       };
   }
@@ -73,7 +72,7 @@ export function getBerryEffectFunc(berryType: BerryType, berryPhase = false): Be
       case BerryType.SITRUS:
       case BerryType.ENIGMA:
         {
-          const hpHealed = new NumberHolder(toDmgValue(consumer.getMaxHp() / 4));
+          const hpHealed = new ValueHolder(toDmgValue(consumer.getMaxHp() / 4));
           applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: hpHealed });
           globalScene.phaseManager.unshiftNew("PokemonHealPhase", consumer.getBattlerIndex(), hpHealed.value, {
             message: i18next.t("battle:hpHealBerry", {
@@ -102,7 +101,7 @@ export function getBerryEffectFunc(berryType: BerryType, berryPhase = false): Be
         {
           // Offset BerryType such that LIECHI --> Stat.ATK = 1, GANLON --> Stat.DEF = 2, etc etc.
           const stat: BattleStat = berryType - BerryType.ENIGMA;
-          const statStages = new NumberHolder(1);
+          const statStages = new ValueHolder(1);
           applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: statStages });
           if (berryPhase) {
             const queuedChange = consumer.queuedBerryStatChanges.find(c => c.stat === stat);
@@ -130,7 +129,7 @@ export function getBerryEffectFunc(berryType: BerryType, berryPhase = false): Be
       case BerryType.STARF:
         {
           const randStat = randSeedInt(Stat.SPD, Stat.ATK);
-          const stages = new NumberHolder(2);
+          const stages = new ValueHolder(2);
           applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: stages });
           if (berryPhase) {
             const queuedChange = consumer.queuedBerryStatChanges.find(c => c.stat === randStat);
