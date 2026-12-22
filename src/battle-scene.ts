@@ -143,6 +143,7 @@ import {
   randSeedBinomial,
   randSeedInt,
   randSeedItem,
+  randSeedShuffle,
   shiftCharCodes,
 } from "#utils/common";
 import { deepMergeSpriteData } from "#utils/data";
@@ -2533,29 +2534,14 @@ export class BattleScene extends SceneBase {
     });
   }
 
-  // TODO: This is extraordinarily scuffed
   applyShuffledStatusTokens(pokemon: Pokemon) {
-    let tokens = [
+    const tokens = [
       TrainerItemId.ENEMY_ATTACK_BURN_CHANCE,
       TrainerItemId.ENEMY_ATTACK_PARALYZE_CHANCE,
       TrainerItemId.ENEMY_ATTACK_POISON_CHANCE,
     ].filter(t => this.enemyTrainerItems.hasItem(t));
 
-    this.executeWithSeedOffset(
-      // TODO: Fix this
-      () => {
-        const shuffleTokens = toks => {
-          if (toks.length === 0) {
-            return toks;
-          }
-          const rand = randSeedInt(toks.length);
-          return [toks[rand], ...shuffleTokens(toks.filter((_, i) => i !== rand))];
-        };
-        tokens = shuffleTokens(tokens);
-      },
-      this.currentBattle.turn << 4,
-      this.waveSeed,
-    );
+    this.executeWithSeedOffset(() => randSeedShuffle(tokens), this.currentBattle.turn << 4, this.waveSeed);
 
     for (const t of tokens) {
       const item = allTrainerItems[t] satisfies TrainerItem<EnemyAttackStatusEffectChanceTrainerItemAttr>;
