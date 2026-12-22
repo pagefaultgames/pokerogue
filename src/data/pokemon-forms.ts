@@ -1,5 +1,6 @@
 import { globalScene } from "#app/global-scene";
 import { SpeciesFormChangeCompoundTrigger, type SpeciesFormChangeTrigger } from "#data/form-change-triggers";
+import { GameModes } from "#enums/game-modes";
 import type { SpeciesId } from "#enums/species-id";
 import type { Pokemon } from "#field/pokemon";
 import type { Constructor, nil } from "#types/common";
@@ -95,5 +96,12 @@ export class SpeciesFormChangeCondition {
  * @returns A {@linkcode SpeciesFormChangeCondition} checking if that species is registered as caught
  */
 export function getSpeciesDependentFormChangeCondition(species: SpeciesId): SpeciesFormChangeCondition {
-  return new SpeciesFormChangeCondition(_p => !!globalScene.gameData.dexData[species].caughtAttr);
+  return new SpeciesFormChangeCondition(_p => {
+    // Daily Mode does not use account progression conditions in order to keep RNG equal
+    if (globalScene.gameMode.modeId === GameModes.DAILY) {
+      return true;
+    }
+
+    return !!globalScene.gameData.dexData[species].caughtAttr;
+  });
 }

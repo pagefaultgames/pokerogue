@@ -4273,7 +4273,7 @@ export const trainerConfigs: TrainerConfigs = {
       4,
       getRandomPartyMemberFunc([SpeciesId.BARBARACLE], TrainerSlot.TRAINER, true, p => {
         p.setBoss(true, 2);
-        p.abilityIndex = 1; // Tough Claws
+        p.abilityIndex = 0; // Tough Claws
         p.generateAndPopulateMoveset();
       }),
     ),
