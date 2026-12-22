@@ -18,7 +18,6 @@ import i18next from "i18next";
  */
 abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldItemAttr<T> {
   /** @sealed */
-  // TODO: This works but can perhaps be done more elegantly
   public override apply(params: ItemStealParams): void {
     const opponents = this.getTargets(params);
 
@@ -27,7 +26,6 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
     }
 
     const { pokemon } = params;
-    //TODO: Simplify this logic here
     const targetPokemon = opponents[pokemon.randBattleSeedInt(opponents.length)];
 
     const transferredItemCount = this.getTransferredItemCount(params);
@@ -44,7 +42,6 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
       }
       const randItemIndex = pokemon.randBattleSeedInt(heldItems.length);
       const randItem = heldItems[randItemIndex];
-      // TODO: Fix this after updating the various methods in battle-scene.ts
       if (tryStealHeldItem(randItem, targetPokemon, pokemon)) {
         transferredItems.push(randItem);
         heldItems.splice(randItemIndex, 1);
