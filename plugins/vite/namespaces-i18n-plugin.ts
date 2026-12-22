@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import MagicString from "magic-string";
 import { normalizePath, type Plugin as VitePlugin } from "vite";
+import type { VitestPluginContext } from "vitest/node";
 import { namespaceMap } from "../../src/i18n-namespace-map.ts";
 import { toCamelCase } from "../../src/utils/strings.ts";
 import { isFileInsideDir, objectSwap } from "./vite-plugin-utils.ts";
@@ -53,7 +54,7 @@ function processJsonFile(file: string, namespace: string[]) {
   namespace.push(ns);
 }
 
-export function LocaleNamespace(): VitePlugin {
+export function LocaleNamespace(): VitePlugin & { configureVitest?: (context: VitestPluginContext) => void } {
   const nsRelativePath = "./locales";
   const nsEn = nsRelativePath + "/en"; // Default namespace
   let namespaces = getNameSpaces(nsEn);
@@ -61,6 +62,14 @@ export function LocaleNamespace(): VitePlugin {
 
   return {
     name: "namespaces-i18next",
+    configureVitest({ experimental_defineCacheKeyGenerator }) {
+      // i18n.ts is transformed using the filesystem state of locales/en, which fsModuleCache doesn't track
+      experimental_defineCacheKeyGenerator(({ id }) => {
+        if (id.endsWith("i18n.ts")) {
+          return false;
+        }
+      });
+    },
     buildStart() {
       if (process.env.NODE_ENV === "production") {
         console.log("Collect namespaces");
