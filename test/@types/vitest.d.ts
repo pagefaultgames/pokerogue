@@ -321,7 +321,6 @@ interface PokemonMatchers {
    * @param effect - One of `item`'s applicable {@linkcode HeldItemEffect} whose application will be checked
    * @param options - A partially-filled parameters object used to query the arguments `item` was called with
    */
-  // TODO: Should `options` truly be optional?
   toHaveAppliedItem<T extends ApplicableHeldItemIdEffect, E extends ExtractItemEffect<T>>(
     id: T,
     effect: E,
