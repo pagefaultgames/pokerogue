@@ -1,3 +1,4 @@
+import { IS_TEST } from "#constants/app-constants";
 import { allMoves } from "#data/data-lists";
 import { HeldItemEffect } from "#enums/held-item-effect";
 import { HeldItemAttr } from "#items/held-item-attr";
@@ -56,7 +57,9 @@ export class MultiHitDamageModifyHeldItemAttr extends HeldItemAttr<typeof HeldIt
       damageMultiplier.value *= 1 - this.bonusHitDamage * stackCount;
     } else if (pokemon.turnData.hitCount - pokemon.turnData.hitsLeft === stackCount + 1) {
       // should be impossible due to `shouldApply` block
-      // TODO: Throw an error during testing
+      if (IS_TEST) {
+        throw new Error("MultiHitDamageModifyHeldItemAttr should not apply to the final hit added by Parental Bond!");
+      }
     } else {
       // Deal 25% damage for each remaining Multi Lens hit
       damageMultiplier.value *= this.bonusHitDamage;
