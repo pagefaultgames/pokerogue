@@ -22,7 +22,6 @@ import { shiftCharCodes } from "#utils/common";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-// TODO: Clean up these tests, some of these are geuninely abhorrent
 describe("SelectRewardPhase", () => {
   let phaserGame: Phaser.Game;
   let game: GameManager;
