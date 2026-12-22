@@ -34,7 +34,6 @@ abstract class StatMultiplyHeldItemAttr extends HeldItemAttr<typeof HeldItemEffe
   }
 }
 
-// TODO: Since the core logic for both classes is somewhat similar, could we try to combine them?
 /**
  * Attribute used for held items that only boost stats of pre-evolved pokemon.
  */
