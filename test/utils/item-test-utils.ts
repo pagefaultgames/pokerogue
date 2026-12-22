@@ -4,8 +4,8 @@ import type { HeldItemEffect } from "#enums/held-item-effect";
 import { HeldItemNames } from "#enums/held-item-id";
 import type { HeldItem } from "#items/held-item";
 import type { HeldItemAttr } from "#items/held-item-attr";
-import type { ApplicableHeldItemId, ExtractHeldItemEffect } from "#types/held-item-data-types";
 import type { HeldItemEffectParamMap } from "#types/held-item-parameter";
+import type { ApplicableHeldItemId, ExtractHeldItemEffect } from "#types/held-item-types";
 import { expect } from "vitest";
 
 /**

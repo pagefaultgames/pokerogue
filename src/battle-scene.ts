@@ -107,7 +107,7 @@ import { trainerConfigs } from "#trainers/trainer-config";
 import type { AssetRef } from "#types/asset-set";
 import type { Constructor } from "#types/common";
 import type { SettingsUpdateEventArgs } from "#types/event-bus-types";
-import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-types";
 import type { Localizable } from "#types/locales";
 import type {
   NewBattleConstructedProps,

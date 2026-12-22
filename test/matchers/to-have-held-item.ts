@@ -4,7 +4,7 @@ import type { Pokemon } from "#field/pokemon";
 import type { OneOther } from "#test/@types/test-helpers";
 import { getEnumStr, getOnelineDiffStr, stringifyEnumArray } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
-import type { HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemSpecs } from "#types/held-item-types";
 import { isCategoryId, isItemInCategory } from "#utils/item-utils";
 import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
 

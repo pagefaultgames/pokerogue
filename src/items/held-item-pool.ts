@@ -23,7 +23,7 @@ import type {
   HeldItemPoolEntry,
   HeldItemResolvedWeights,
   HeldItemWeight,
-} from "#types/held-item-data-types";
+} from "#types/held-item-types";
 import { randSeedInt } from "#utils/common";
 import { isCategoryId, isHeldItemPool, isItemInCategory, isItemInRequested } from "#utils/item-utils";
 import { weightedPick } from "#utils/random";

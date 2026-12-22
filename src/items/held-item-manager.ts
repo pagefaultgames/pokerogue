@@ -3,7 +3,7 @@ import type { FormChangeItemId } from "#enums/form-change-item-id";
 import { HeldItemCategoryId, type HeldItemId } from "#enums/held-item-id";
 import type { CosmeticHeldItem, HeldItem } from "#items/held-item";
 import { ItemManager } from "#items/item-manager";
-import type { HeldItemData, HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemData, HeldItemSpecs } from "#types/held-item-types";
 import { isCategoryId, isHeldItemSpecs, isItemInCategory, isItemInRequested } from "#utils/item-utils";
 
 /** Predicate matching held items that can be transferred between Pokemon. */

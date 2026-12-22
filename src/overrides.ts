@@ -27,7 +27,7 @@ import { VariantTier } from "#enums/variant-tier";
 import { WeatherType } from "#enums/weather-type";
 import type { Variant } from "#sprites/variant";
 import type { CustomDailyRunConfig } from "#types/daily-run";
-import type { HeldItemConfiguration } from "#types/held-item-data-types";
+import type { HeldItemConfiguration } from "#types/held-item-types";
 import type { RewardConfiguration } from "#types/rewards";
 import type { TrainerItemConfiguration } from "#types/trainer-item-data-types";
 import type { IntClosedRange, TupleOf } from "type-fest";

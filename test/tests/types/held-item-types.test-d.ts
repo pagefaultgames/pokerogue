@@ -4,7 +4,7 @@ import type { HeldItem } from "#items/held-item";
 import { ConsumableHeldItemAttr, HeldItemAttr } from "#items/held-item-attr";
 import { HeldItemBuilder } from "#items/held-item-builder";
 import type { ErrorType } from "#types/error-type";
-import type { ExtractHeldItemEffect } from "#types/held-item-data-types";
+import type { ExtractHeldItemEffect } from "#types/held-item-types";
 import type { IsUnion } from "type-fest";
 import { describe, expectTypeOf, it } from "vitest";
 

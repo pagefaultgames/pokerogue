@@ -42,7 +42,7 @@ import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
-import type { HeldItemPool } from "#types/held-item-data-types";
+import type { HeldItemPool } from "#types/held-item-types";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import { randSeedInt, randSeedShuffle } from "#utils/common";
 import { isItemInCategory } from "#utils/item-utils";

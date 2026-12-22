@@ -6,9 +6,6 @@ import type { HeldItemAttr } from "#items/held-item-attr";
 import type { InferKeys } from "#types/type-helpers";
 import type { NonEmptyTuple } from "type-fest";
 
-// TODO: This file is less of a _data_ types file and more of an _everything_ types file;
-// we should rename it to clarify that intent
-
 /**
  * Runtime data for a particular held item.
  */

@@ -33,7 +33,7 @@ import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { HeldItemRequirement } from "#mystery-encounters/mystery-encounter-requirements";
-import type { HeldItemConfiguration, PokemonItemMap } from "#types/held-item-data-types";
+import type { HeldItemConfiguration, PokemonItemMap } from "#types/held-item-types";
 import { randInt } from "#utils/common";
 import { weightedPick } from "#utils/random";
 import { groupStatChange } from "#utils/stat-change";

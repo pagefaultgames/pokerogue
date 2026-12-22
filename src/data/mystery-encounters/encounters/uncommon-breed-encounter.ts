@@ -36,7 +36,7 @@ import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encou
 import { HeldItemRequirement, MoveRequirement } from "#mystery-encounters/mystery-encounter-requirements";
 import { CHARMING_MOVES } from "#mystery-encounters/requirement-groups";
 import { PokemonData } from "#system/pokemon-data";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import { randSeedInt, randSeedItem } from "#utils/common";
 import { weightedPick } from "#utils/random";
 import { groupStatChange } from "#utils/stat-change";
