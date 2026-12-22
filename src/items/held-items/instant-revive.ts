@@ -27,8 +27,6 @@ export class InstantReviveHeldItemAttr extends ConsumableHeldItemAttr<typeof Hel
     if (reviveApplied) {
       reviveApplied.value = true;
     }
-    // TODO: Since this should be the only place `revive=true` is passed to `PokemonHealPhase`, we can remove it
-    // later on
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",
       pokemon.getBattlerIndex(),

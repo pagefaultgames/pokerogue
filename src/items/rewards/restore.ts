@@ -1,6 +1,3 @@
-// TODO: Consider removing `revive` from the signature of PokemonHealPhase in the wake of this
-// (was only used for revives)
-
 import { globalScene } from "#app/global-scene";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { RewardId } from "#enums/reward-id";
