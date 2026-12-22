@@ -245,8 +245,7 @@ describe("Trash to Treasure - Mystery Encounter", () => {
       const player = game.field.getPlayerPokemon();
       expect(player).toHaveHeldItem(HeldItemId.LEFTOVERS);
       expect(player).toHaveHeldItem(HeldItemId.SHELL_BELL);
-      // TODO: Make a matcher for this and pass it `1` as the count
-      expect(scene.trainerItems.hasItem(TrainerItemId.BLACK_SLUDGE)).toBe(true);
+      expect(game).toHaveTrainerItem(TrainerItemId.BLACK_SLUDGE, 1);
     });
 
     it("should leave encounter without battle", async () => {

@@ -18,6 +18,7 @@ import type { PokemonType } from "#enums/pokemon-type";
 import type { PositionalTagType } from "#enums/positional-tag-type";
 import type { BattleStat, EffectiveStat, StatStage } from "#enums/stat";
 import type { StatusEffect } from "#enums/status-effect";
+import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { WeatherType } from "#enums/weather-type";
 import type { Arena } from "#field/arena";
 import type { Pokemon } from "#field/pokemon";
@@ -246,6 +247,13 @@ interface GameManagerMatchers {
    * @param expectedPhase - The {@linkcode PhaseString | name} of the `Phase` that should be running
    */
   toBeAtPhase(expectedPhase: PhaseString): void;
+
+  /**
+   * Check whether the player currently has a given trainer item.
+   * @param expectedItem - The {@linkcode TrainerItemId} to check
+   * @param count - (Default `1`) The expected stack size of the item
+   */
+  toHaveTrainerItem(expectedItem: TrainerItemId, count?: number): void;
 }
 
 // #endregion GameManager Matchers
