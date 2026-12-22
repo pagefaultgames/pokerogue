@@ -1260,11 +1260,7 @@ export class BattleScene extends SceneBase {
     this.updateGameInfo();
 
     if (reloadI18n) {
-      const localizable: Localizable[] = [
-        ...speciesDataRegistry.getAllSpecies(),
-        ...allMoves,
-        //TODO: do we need to add items and rewards here?
-      ];
+      const localizable: Localizable[] = [...speciesDataRegistry.getAllSpecies(), ...allMoves];
       for (const item of localizable) {
         item.localize();
       }
