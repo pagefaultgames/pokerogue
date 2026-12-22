@@ -177,34 +177,9 @@ export type HeldItemIdInCategory<C extends GeneratableHeldItemCategoryId> =
 /** Bitmask extracting the category (high byte) from a held item ID. */
 export const ITEM_CATEGORY_MASK = 0xff00;
 
-// TODO: derive these from the arrays up top
-export type BaseStatItemId =
-  | typeof HeldItemId.HP_UP
-  | typeof HeldItemId.PROTEIN
-  | typeof HeldItemId.IRON
-  | typeof HeldItemId.CALCIUM
-  | typeof HeldItemId.ZINC
-  | typeof HeldItemId.CARBOS;
+export type BaseStatItemId = ValueOf<typeof VITAMIN_IDS>;
 
-export type TypeBoostItemId =
-  | typeof HeldItemId.SILK_SCARF
-  | typeof HeldItemId.BLACK_BELT
-  | typeof HeldItemId.SHARP_BEAK
-  | typeof HeldItemId.POISON_BARB
-  | typeof HeldItemId.SOFT_SAND
-  | typeof HeldItemId.HARD_STONE
-  | typeof HeldItemId.SILVER_POWDER
-  | typeof HeldItemId.SPELL_TAG
-  | typeof HeldItemId.METAL_COAT
-  | typeof HeldItemId.CHARCOAL
-  | typeof HeldItemId.MYSTIC_WATER
-  | typeof HeldItemId.MIRACLE_SEED
-  | typeof HeldItemId.MAGNET
-  | typeof HeldItemId.TWISTED_SPOON
-  | typeof HeldItemId.NEVER_MELT_ICE
-  | typeof HeldItemId.DRAGON_FANG
-  | typeof HeldItemId.BLACK_GLASSES
-  | typeof HeldItemId.FAIRY_FEATHER;
+export type TypeBoostItemId = ValueOf<typeof TYPE_ATTACK_BOOSTER_IDS>;
 
 export type SpeciesStatBoosterItemId =
   | typeof HeldItemId.LIGHT_BALL
