@@ -6597,9 +6597,6 @@ export class PlayerPokemon extends Pokemon {
     // combine the two mons' held items
     const fusedPartyMemberHeldItems = pokemon.getHeldItems();
     for (const item of fusedPartyMemberHeldItems) {
-      // TODO: is this the best way of doing this?
-      // TODO: this used to pass `ignoreUpdate = true` to skip updating the item bar
-      // but that param was removed from the function; investigate if that matters
       tryTransferHeldItem(item, pokemon, this, pokemon.heldItemManager.getStackCount(item));
     }
     globalScene.updateItemBar(true);
