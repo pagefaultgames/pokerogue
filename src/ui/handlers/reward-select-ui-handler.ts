@@ -855,8 +855,6 @@ class RewardSelectOption extends Phaser.GameObjects.Container {
     }
   }
 
-  // TODO @SirzBenjie: Review to make sure I didn't bork the method
-
   /**
    * Start the tweens responsible for animating the option's appearance
    *
