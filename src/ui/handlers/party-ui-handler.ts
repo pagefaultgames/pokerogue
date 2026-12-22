@@ -87,7 +87,6 @@ export type PartyRewardSpliceSelectCallback = (fromCursor: number, toCursor?: nu
  * A filter that returns the error message to display for an invalid selection,
  * or `null` if the selection is valid.
  */
-// TODO: This is highly convoluted and generally painful
 export type PokemonSelectFilter = (pokemon: PlayerPokemon) => string | null;
 export type PokemonItemTransferSelectFilter = (pokemon: PlayerPokemon, item: HeldItemId) => string | null;
 export type PokemonMoveSelectFilter = (pokemonMove: PokemonMove) => string | null;
@@ -523,7 +522,6 @@ export class PartyUiHandler extends MessageUiHandler {
           matchingItems.push(allItems[this.transferOptionCursor]);
         }
         const hasMatchingItem = matchingItems.length > 0; // checks if any items match
-        // TODO: Bang is bad
         const partySlot = this.partySlots.find(m => m.getPokemon() === newPokemon)!; // this gets pokemon [p] for us
         if (p === this.transferCursor) {
           // this relates to the transfer pokemon. We set the text to be blank so there's no "Able"/"Not able" text
@@ -2417,7 +2415,6 @@ class PartyDiscardModeButton extends Phaser.GameObjects.Container {
    * @remarks
    * This will also reveal the button if it is currently hidden.
    */
-  // TODO: Reminder to fix
   public toggleIcon(partyMode: typeof PartyUiMode.ITEM_TRANSFER | typeof PartyUiMode.DISCARD): void {
     this.setActive(true).setVisible(true);
     switch (partyMode) {
