@@ -140,6 +140,7 @@ import {
   isBetween,
   NumberHolder,
   randomString,
+  randSeedBinomial,
   randSeedInt,
   randSeedItem,
   shiftCharCodes,
@@ -2449,14 +2450,7 @@ export class BattleScene extends SceneBase {
       if (isFinalBoss) {
         upgradeChance /= 8;
       }
-      let count = 0;
-      // TODO: Move this to some utility function - this is just a stock binomial distribution
-      const enemyItemChance = this.gameMode.getEnemyItemChance(isBoss);
-      for (let c = 0; c < chances; c++) {
-        if (!randSeedInt(enemyItemChance)) {
-          count++;
-        }
-      }
+      let count = randSeedBinomial(chances, 1 / this.gameMode.getEnemyItemChance(isBoss));
       if (isBoss) {
         count = Math.max(count, Math.floor(chances / 2));
       }
