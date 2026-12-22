@@ -43,6 +43,7 @@ import { WeatherType } from "#enums/weather-type";
 import { BerryUsedEvent, MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import type { BerryHeldItemAttr } from "#items/berry";
+import { isTransferableHeldItem } from "#items/held-item-manager";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import { getMoveTargets } from "#moves/move-utils";
 import { PokemonMove } from "#moves/pokemon-move";
@@ -1831,7 +1832,7 @@ export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
       && hitResult < HitResult.NO_EFFECT
       && (!this.stealCondition || this.stealCondition(pokemon, opponent, move))
     ) {
-      const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+      const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
       if (heldItems.length > 0) {
         // Ensure that the stolen item in testing is the same as when the effect is applied
         this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
@@ -1845,7 +1846,7 @@ export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
   }
 
   override apply({ opponent, pokemon }: PostMoveInteractionAbAttrParams): void {
-    const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+    const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
     if (!this.stolenItem) {
       this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
     }
@@ -1961,7 +1962,7 @@ export class PostDefendStealHeldItemAbAttr extends PostDefendAbAttr {
 
   override canApply({ simulated, pokemon, opponent, move, hitResult }: PostMoveInteractionAbAttrParams): boolean {
     if (!simulated && hitResult < HitResult.NO_EFFECT && (!this.condition || this.condition(pokemon, opponent, move))) {
-      const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+      const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
       if (heldItems.length > 0) {
         this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
         if (canSteal(this.stolenItem, opponent, pokemon)) {
@@ -1973,7 +1974,7 @@ export class PostDefendStealHeldItemAbAttr extends PostDefendAbAttr {
   }
 
   override apply({ pokemon, opponent }: PostMoveInteractionAbAttrParams): void {
-    const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+    const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
     if (!this.stolenItem) {
       this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
     }
@@ -4188,9 +4189,7 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
         pokemon
           .getHeldItems()
           .filter(
-            bm =>
-              isItemInCategory(bm, HeldItemCategoryId.BERRY)
-              && !(pokemon.heldItemManager.getStack(bm) < allHeldItems[bm].maxStackCount),
+            bm => isItemInCategory(bm, HeldItemCategoryId.BERRY) && pokemon.heldItemManager.isMaxStack(bm),
           ) as BerryItemId[]
       ).map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
     );
@@ -4854,7 +4853,7 @@ export class PostBattleLootAbAttr extends PostBattleAbAttr {
     const postBattleLoot = globalScene.currentBattle.postBattleLoot;
     if (!simulated && postBattleLoot.length > 0 && victory) {
       this.randItem = randSeedItem(postBattleLoot);
-      return pokemon.heldItemManager.getStack(this.randItem) < allHeldItems[this.randItem].maxStackCount;
+      return !pokemon.heldItemManager.isMaxStack(this.randItem);
     }
     return false;
   }
@@ -6021,7 +6020,7 @@ export class SummonTerrainAiMovegenMoveStatsAbAttr extends AiMovegenMoveStatsAbA
 // TODO: Remove this in wimp out PR - Wimp Out procs before shell bell (and in fact cancels the latter)
 // when it should proc afterwards
 function calculateShellBellRecovery(pokemon: Pokemon): number {
-  const shellBellStack = pokemon.heldItemManager.getStack(HeldItemId.SHELL_BELL);
+  const shellBellStack = pokemon.heldItemManager.getStackCount(HeldItemId.SHELL_BELL);
   return toDmgValue(pokemon.turnData.totalDamageDealt / 8) * shellBellStack;
 }
 

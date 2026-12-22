@@ -49,7 +49,7 @@ export function assignEnemyBuffTokenForWave(tier: RarityTier) {
     candidate !== null
     && ++r < retryCount
     && allTrainerItems[candidate].maxStackCount
-      < globalScene.enemyTrainerItems.getStack(candidate) + (r < 10 ? tierStackCount : 1)
+      < globalScene.enemyTrainerItems.getStackCount(candidate) + (r < 10 ? tierStackCount : 1)
   ) {
     candidate = getNewTrainerItemFromPool(enemyBuffTokenPool[tier], globalScene.enemyTrainerItems);
   }

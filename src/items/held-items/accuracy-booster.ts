@@ -16,7 +16,7 @@ export class AccuracyBoosterHeldItemAttr extends HeldItemAttr<typeof HeldItemEff
   }
 
   public override apply({ pokemon, moveAccuracy }: AccuracyBoostParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     moveAccuracy.value += this.accuracyAmount * stackCount;
   }
 }

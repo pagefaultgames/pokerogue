@@ -19,7 +19,7 @@ export class HitHealHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.HIT_
   }
 
   public override apply({ pokemon }: HitHealParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
 
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",

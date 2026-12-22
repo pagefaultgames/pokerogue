@@ -145,7 +145,6 @@ export class TrainerItemBuilder<Attrs extends TrainerItemAttr = never> {
    * @remarks
    * This will resolve to `never` if no attributes have been registered.
    */
-  // TODO: Do we want to allow 0-effect builds (and make them markers?)
   public build(): [Attrs] extends [never]
     ? ErrorType<"Cannot create a TrainerItem with no attributes!">
     : TrainerItem<Attrs>;

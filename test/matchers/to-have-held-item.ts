@@ -40,7 +40,7 @@ export function toHaveHeldItem(
 
   // fast track for lacking item at all
   if (!received.heldItemManager.hasItem(id)) {
-    const actualStr = stringifyEnumArray(HeldItemId, received.heldItemManager.getItems(), { base: 16 });
+    const actualStr = stringifyEnumArray(HeldItemId, received.heldItemManager.getItems().toArray(), { base: 16 });
     const expectedStr = itemIdToString(id);
 
     return {

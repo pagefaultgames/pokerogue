@@ -6,6 +6,15 @@ import { ItemManager } from "#items/item-manager";
 import type { HeldItemData, HeldItemSpecs } from "#types/held-item-data-types";
 import { isCategoryId, isHeldItemSpecs, isItemInCategory, isItemInRequested } from "#utils/item-utils";
 
+/** Predicate matching held items that can be transferred between Pokemon. */
+export const isTransferableHeldItem = (id: HeldItemId): boolean => allHeldItems[id].isTransferable;
+
+/** Predicate matching held items that can be stolen in battle. */
+export const isStealableHeldItem = (id: HeldItemId): boolean => allHeldItems[id].isStealable;
+
+/** Predicate matching held items whose effects can be suppressed. */
+export const isSuppressableHeldItem = (id: HeldItemId): boolean => allHeldItems[id].isSuppressable;
+
 /**
  * The `HeldItemManager` is a manager for a {@linkcode Pokemon}'s held items. \
  * It stores data about the items its associated `Pokemon` is holding,
@@ -23,20 +32,24 @@ export class HeldItemManager extends ItemManager<HeldItemId, HeldItemData> {
 
   // #region HeldItem-specific methods
 
-  // TODO: Condense these all into a single generic function that takes an arbitrary predicate,
-  // and then export several pre-made predicates ready for use
-  // TODO: These functions should return iterators rather than less efficient arrays
-  // once `getItems` is changed to do the same
-  public getTransferableHeldItems(): HeldItemId[] {
-    return this.getItems().filter(k => allHeldItems[k].isTransferable);
-  }
-
-  public getStealableHeldItems(): HeldItemId[] {
-    return this.getItems().filter(k => allHeldItems[k].isStealable);
-  }
-
-  public getSuppressableHeldItems(): HeldItemId[] {
-    return this.getItems().filter(k => allHeldItems[k].isSuppressable);
+  /**
+   * Returns an iterator over all held items currently in the manager matching `predicate`.
+   * @param predicate - Filter predicate applied to each held item ID
+   * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
+   */
+  public getFilteredItems<T extends HeldItemId = HeldItemId>(
+    predicate: (id: HeldItemId) => id is T,
+    excludeTempStack?: boolean,
+  ): IteratorObject<T, BuiltinIteratorReturn, unknown>;
+  public getFilteredItems(
+    predicate: (id: HeldItemId) => boolean,
+    excludeTempStack?: boolean,
+  ): IteratorObject<HeldItemId, BuiltinIteratorReturn, unknown>;
+  public getFilteredItems(
+    predicate: (id: HeldItemId) => boolean,
+    excludeTempStack = false,
+  ): IteratorObject<HeldItemId, BuiltinIteratorReturn, unknown> {
+    return this.getItems(excludeTempStack).filter(predicate);
   }
 
   public override hasItem(itemType: HeldItemId | HeldItemCategoryId, excludeTempStack = false): boolean {
@@ -48,7 +61,7 @@ export class HeldItemManager extends ItemManager<HeldItemId, HeldItemData> {
 
   public hasTransferableItem(itemType: HeldItemId | HeldItemCategoryId): boolean {
     if (isCategoryId(itemType)) {
-      return this.getItems().some(id => isItemInCategory(id, itemType) && allHeldItems[id].isTransferable);
+      return this.getFilteredItems(isTransferableHeldItem).some(id => isItemInCategory(id, itemType));
     }
     return this.items.has(itemType) && allHeldItems[itemType].isTransferable;
   }
@@ -57,10 +70,10 @@ export class HeldItemManager extends ItemManager<HeldItemId, HeldItemData> {
     requestedItems: (HeldItemCategoryId | HeldItemId)[],
     transferableOnly = true,
     exclude = false,
-  ) {
-    const currentItems = transferableOnly ? this.getTransferableHeldItems() : this.getItems();
+  ): HeldItemId[] {
+    const currentItems = transferableOnly ? this.getFilteredItems(isTransferableHeldItem) : this.getItems();
 
-    return currentItems.filter(it => exclude !== isItemInRequested(it, requestedItems));
+    return currentItems.filter(it => exclude !== isItemInRequested(it, requestedItems)).toArray();
   }
 
   public hasActiveFormChangeItem(id: FormChangeItemId): boolean {

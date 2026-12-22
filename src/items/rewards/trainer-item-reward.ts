@@ -52,9 +52,9 @@ export class TrainerItemReward extends Reward<TrainerItemId> {
   }
 
   /** Lapsing items are granted as a full stack (i.e. full duration); all others add a single stack. */
-  apply(): boolean {
+  apply(): void {
     const count = LAPSING_TRAINER_ITEMS.has(this.id) ? allTrainerItems[this.id].maxStackCount : 1;
-    return globalScene.trainerItems.add(this.id, count);
+    globalScene.trainerItems.add(this.id, count);
   }
 }
 

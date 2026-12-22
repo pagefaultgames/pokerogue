@@ -21,8 +21,7 @@ export class PokemonStatusHealReward extends PokemonReward<RewardId> {
     return null;
   }
 
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     pokemon.resetStatus(true, true, false, false);
-    return true;
   }
 }

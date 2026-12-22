@@ -17,9 +17,8 @@ export class RememberMoveReward extends PokemonReward<RewardId> {
   /**
    * Applies {@linkcode RememberMoveConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should remember the move
-   * @returns always `true`
    */
-  apply({ pokemon, moveIndex, cost }: PokemonMoveRecallRewardParams): boolean {
+  apply({ pokemon, moveIndex, cost }: PokemonMoveRecallRewardParams): void {
     globalScene.phaseManager.unshiftNew(
       "LearnMovePhase",
       globalScene.getPlayerParty().indexOf(pokemon as PlayerPokemon),
@@ -27,7 +26,5 @@ export class RememberMoveReward extends PokemonReward<RewardId> {
       LearnMoveType.MEMORY,
       cost,
     );
-
-    return true;
   }
 }

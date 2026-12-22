@@ -37,12 +37,11 @@ export class AttackTypeBoostHeldItemAttr extends HeldItemAttr<typeof HeldItemEff
   }
 
   public override shouldApply({ moveType, movePower }: AttackTypeBoostParams): boolean {
-    // TODO: Investigate why there's a check against movePower being less than 1
     return moveType === this.moveType && movePower.value >= 1;
   }
 
   public override apply({ pokemon, movePower }: AttackTypeBoostParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     movePower.value *= 1 + stackCount * this.powerBoost;
   }
 }

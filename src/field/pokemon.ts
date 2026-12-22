@@ -152,6 +152,7 @@ import { EnemyBattleInfo } from "#ui/enemy-battle-info";
 import type { PartyOption } from "#ui/party-ui-handler";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import { PlayerBattleInfo } from "#ui/player-battle-info";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { coerceArray } from "#utils/array";
 import { applyChallenges } from "#utils/challenge-utils";
 import { argbFromRgba, deltaRgb, rgbaFromArgb, rgbaToInt, rgbHexToRgba, rgbToHsv } from "#utils/color-utils";
@@ -170,7 +171,7 @@ import {
 import { calculateBossSegmentDamage } from "#utils/damage";
 import { getEnumValues } from "#utils/enums";
 import { cachedFetch } from "#utils/fetch-utils";
-import { applyHeldItems, isHeldItemSpecsArray } from "#utils/item-utils";
+import { isHeldItemSpecsArray } from "#utils/item-utils";
 import { decodeNickname, getFusedSpeciesName } from "#utils/pokemon-utils";
 import { weightedPick } from "#utils/random";
 import { inSpeedOrder } from "#utils/speed-order-generator";
@@ -1239,7 +1240,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
 
   // TODO: Review uses of this function - callers should try to use the held item manager's utils where possible
   getHeldItems(excludeTempStack = false): HeldItemId[] {
-    return this.heldItemManager.getItems(excludeTempStack);
+    return this.heldItemManager.getItems(excludeTempStack).toArray();
   }
 
   public toggleFormChangeItem(id: FormChangeItemId): void {
@@ -6426,7 +6427,7 @@ export class PlayerPokemon extends Pokemon {
       if (preEvolution.speciesId === SpeciesId.GIMMIGHOUL) {
         const evotracker = this.heldItemManager.hasItem(HeldItemId.GIMMIGHOUL_EVO_TRACKER);
         if (evotracker) {
-          this.heldItemManager.remove(HeldItemId.GIMMIGHOUL_EVO_TRACKER, 0, true);
+          this.heldItemManager.remove(HeldItemId.GIMMIGHOUL_EVO_TRACKER, "all");
         }
       }
       if (!globalScene.gameMode.isDaily || this.metBiome > -1) {
@@ -6482,7 +6483,7 @@ export class PlayerPokemon extends Pokemon {
         //TODO: This currently does not consider any values associated with the items e.g. disabled
         const heldItems = this.getHeldItems();
         heldItems.forEach(item => {
-          newPokemon.heldItemManager.add(item, this.heldItemManager.getStack(item));
+          newPokemon.heldItemManager.add(item, this.heldItemManager.getStackCount(item));
         });
         globalScene.updateItemBar(true);
       }
@@ -6599,7 +6600,7 @@ export class PlayerPokemon extends Pokemon {
       // TODO: is this the best way of doing this?
       // TODO: this used to pass `ignoreUpdate = true` to skip updating the item bar
       // but that param was removed from the function; investigate if that matters
-      tryTransferHeldItem(item, pokemon, this, pokemon.heldItemManager.getStack(item));
+      tryTransferHeldItem(item, pokemon, this, pokemon.heldItemManager.getStackCount(item));
     }
     globalScene.updateItemBar(true);
     globalScene.getPlayerParty().splice(fusedPartyMemberIndex, 1)[0];

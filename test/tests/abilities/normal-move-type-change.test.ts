@@ -214,6 +214,6 @@ describe.each([
     const spy = vi.spyOn(tackle, "calculateBattlePower");
     game.move.select(MoveId.TACKLE);
     await game.phaseInterceptor.to("BerryPhase", false);
-    expect(spy).toHaveLastReturnedWith(toDmgValue(tackle.power * boost * (1 + TYPE_BOOST_ITEM_BOOST_PERCENT / 100)));
+    expect(spy).toHaveLastReturnedWith(tackle.power * boost * (1 + TYPE_BOOST_ITEM_BOOST_PERCENT / 100));
   });
 });

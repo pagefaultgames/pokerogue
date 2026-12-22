@@ -20,7 +20,7 @@ export class MultiHitCountHeldItemAttr extends HeldItemAttr<typeof HeldItemEffec
    * @param params - The parameters associated with the effect
    */
   public override apply({ pokemon, count }: MultiHitCountParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     count.value += stackCount;
   }
 }
@@ -34,7 +34,7 @@ export class MultiHitDamageModifyHeldItemAttr extends HeldItemAttr<typeof HeldIt
       return false;
     }
 
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     const hitsDone = pokemon.turnData.hitCount - pokemon.turnData.hitsLeft;
 
     // Do not modify the damage of the final hit added by Parental Bond (which occurs after Multi Lens)
@@ -42,7 +42,7 @@ export class MultiHitDamageModifyHeldItemAttr extends HeldItemAttr<typeof HeldIt
   }
 
   public override apply({ pokemon, damageMultiplier }: MultiHitDamageParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     if (pokemon.turnData.hitsLeft === pokemon.turnData.hitCount) {
       // Reduce first hit by 25% for each stack count
       damageMultiplier.value *= 1 - 0.25 * stackCount;

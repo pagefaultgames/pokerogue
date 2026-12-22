@@ -131,6 +131,7 @@ import { addTextObject, getTextColor, RAINBOW_TINT } from "#ui/text";
 import { UI } from "#ui/ui";
 import { addUiThemeOverrides, updateWindowType } from "#ui/ui-theme";
 import { playTween } from "#utils/anim-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
 import {
   fixedInt,
   formatMoney,
@@ -146,7 +147,7 @@ import {
 import { deepMergeSpriteData } from "#utils/data";
 import { getEnumValues } from "#utils/enums";
 import { cachedFetch } from "#utils/fetch-utils";
-import { applyHeldItems, isTrainerItemPool, isTrainerItemSpecs } from "#utils/item-utils";
+import { isTrainerItemPool, isTrainerItemSpecs } from "#utils/item-utils";
 import { getLuckString, getLuckTextTint, getPartyLuckValue } from "#utils/party";
 import { decodeNickname } from "#utils/pokemon-utils";
 import { capitalizeFirstLetterOnly } from "#utils/strings";
@@ -2931,9 +2932,9 @@ export class BattleScene extends SceneBase {
   ): void {
     // TODO: make this code actually not insane
     const party = this.getPlayerParty();
-    const expShareStack = this.trainerItems.getStack(TrainerItemId.EXP_SHARE);
-    const expBalanceStack = this.trainerItems.getStack(TrainerItemId.EXP_BALANCE);
-    const ovalCharmStack = this.trainerItems.getStack(TrainerItemId.OVAL_CHARM);
+    const expShareStack = this.trainerItems.getStackCount(TrainerItemId.EXP_SHARE);
+    const expBalanceStack = this.trainerItems.getStackCount(TrainerItemId.EXP_BALANCE);
+    const ovalCharmStack = this.trainerItems.getStackCount(TrainerItemId.OVAL_CHARM);
     const nonFaintedPartyMembers = party.filter(p => p.hp);
     const expPartyMembers = nonFaintedPartyMembers.filter(p => p.level < this.getMaxExpLevel());
     const partyMemberExp: number[] = [];

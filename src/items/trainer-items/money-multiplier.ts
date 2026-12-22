@@ -7,7 +7,7 @@ export class MoneyMultiplierTrainerItemAttr extends TrainerItemAttr<typeof Train
   public override readonly effect = TrainerItemEffect.MONEY_MULTIPLIER;
 
   public override apply({ numberHolder: moneyMultiplier }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     moneyMultiplier.value += Math.floor(moneyMultiplier.value * 0.2 * stack);
   }
 }

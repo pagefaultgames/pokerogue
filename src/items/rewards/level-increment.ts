@@ -39,7 +39,7 @@ export class PokemonLevelIncrementReward extends PokemonReward<RewardId> {
 
   override get description(): string {
     let levels = 1;
-    const candyJarStack = globalScene.trainerItems.getStack(TrainerItemId.CANDY_JAR);
+    const candyJarStack = globalScene.trainerItems.getStackCount(TrainerItemId.CANDY_JAR);
     levels += candyJarStack;
     return i18next.t("reward:pokemonLevelIncrement.description", { levels });
   }
@@ -48,10 +48,9 @@ export class PokemonLevelIncrementReward extends PokemonReward<RewardId> {
    * Applies {@linkcode PokemonLevelIncrementConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should get levels incremented
    * @param levelCount The amount of levels to increment
-   * @returns always `true`
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
-    return incrementLevelWithCandy(pokemon);
+  apply({ pokemon }: PokemonRewardParams): void {
+    incrementLevelWithCandy(pokemon);
   }
 }
 
@@ -61,15 +60,13 @@ export class AllPokemonLevelIncrementReward extends Reward<RewardId> {
   }
 
   override get description(): string {
-    const levels = 1 + globalScene.trainerItems.getStack(TrainerItemId.CANDY_JAR);
+    const levels = 1 + globalScene.trainerItems.getStackCount(TrainerItemId.CANDY_JAR);
     return i18next.t("reward:allPokemonLevelIncrement.description", { levels });
   }
 
-  apply(): boolean {
+  apply(): void {
     for (const pokemon of globalScene.getPlayerParty()) {
       incrementLevelWithCandy(pokemon);
     }
-
-    return true;
   }
 }

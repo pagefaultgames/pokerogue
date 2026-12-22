@@ -10,7 +10,7 @@ export class LevelIncrementBoosterTrainerItemAttr extends TrainerItemAttr<
   public override readonly effect = TrainerItemEffect.LEVEL_INCREMENT_BOOSTER;
 
   public override apply({ numberHolder: count }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     count.value += stack;
   }
 }

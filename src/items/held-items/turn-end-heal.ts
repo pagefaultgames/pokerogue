@@ -19,7 +19,7 @@ export class TurnEndHealHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.
   }
 
   public override apply({ pokemon }: TurnEndHealParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",
       pokemon.getBattlerIndex(),

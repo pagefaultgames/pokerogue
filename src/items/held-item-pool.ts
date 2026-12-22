@@ -384,12 +384,6 @@ function resolveCategoryWeights(
   return resolved;
 }
 
-// TODO I would put this in a util file, but it's an awkward function.
-// It asserts its result to be compatible with NonEmptyTuple, but can't predicate directly to that type because of readonlyness
-function isNonEmpty<T>(arr: readonly T[]): arr is [T, ...T[]] {
-  return arr.length > 0;
-}
-
 /**
  * Apply an exclusion list to a pool.
  * - Entries for an excluded item or category, or for an item whose category is excluded, are removed.
@@ -433,7 +427,9 @@ export function excludeFromPool(pool: HeldItemPool, exclusions: HeldItemExclusio
     filtered.push({ ...poolEntry, exclude: [...(poolEntry.exclude ?? []), ...forwarded] } as HeldItemPoolEntry);
   }
 
-  return isNonEmpty(filtered) ? filtered : undefined;
+  return filtered.length > 0
+    ? (filtered as unknown as readonly [HeldItemPoolEntry, ...HeldItemPoolEntry[]])
+    : undefined;
 }
 
 /**

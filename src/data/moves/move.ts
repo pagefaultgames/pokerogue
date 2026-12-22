@@ -73,6 +73,7 @@ import { WeatherType } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import type { BerryHeldItemAttr } from "#items/berry";
+import { isTransferableHeldItem } from "#items/held-item-manager";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import type { MultiHitCountHeldItemAttr } from "#items/multi-hit";
 import { applyMoveAttrs } from "#moves/apply-attrs";
@@ -123,6 +124,7 @@ import type { GetEffectiveStatParams } from "#types/pokemon-common";
 import type { StatStageChangePhaseOptions } from "#types/stat-change";
 import type { TurnMove } from "#types/turn-move";
 import type { AbstractConstructor } from "#types/type-helpers";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { coerceArray } from "#utils/array";
 import { applyChallenges } from "#utils/challenge-utils";
 import {
@@ -136,7 +138,7 @@ import {
 } from "#utils/common";
 import { getEnumValues } from "#utils/enums";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
-import { applyHeldItems, getHeldItemCategory, isItemInCategory } from "#utils/item-utils";
+import { getHeldItemCategory, isItemInCategory } from "#utils/item-utils";
 import { areAllies, canSpeciesTera, willTerastallize } from "#utils/pokemon-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { groupStatChange } from "#utils/stat-change";
@@ -2027,7 +2029,7 @@ export class TargetHalfHpDamageAttr extends FixedDamageAttr {
     const [dmg] = args;
 
     // first, determine if the hit is coming from multi lens or not
-    const lensCount = user.heldItemManager.getStack(HeldItemId.MULTI_LENS);
+    const lensCount = user.heldItemManager.getStackCount(HeldItemId.MULTI_LENS);
     if (lensCount <= 0) {
       // no multi lenses; we can just halve the target's hp and call it a day
       dmg.value = toDmgValue(target.hp / 2);
@@ -3193,7 +3195,10 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
       return false;
     }
 
-    const heldItems = target.heldItemManager.getTransferableHeldItems().filter(id => canSteal(id, target, user));
+    const heldItems = target.heldItemManager
+      .getFilteredItems(isTransferableHeldItem)
+      .filter(id => canSteal(id, target, user))
+      .toArray();
     if (heldItems.length === 0) {
       return false;
     }
@@ -3215,13 +3220,11 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.heldItemManager.getTransferableHeldItems();
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.heldItemManager.getTransferableHeldItems();
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true) ? -5 : 0;
   }
 }
 
@@ -3263,11 +3266,13 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
 
     // Considers entire transferrable item pool by default (Knock Off).
     // Otherwise only consider berries (Incinerate).
-    let heldItems = target.heldItemManager.getTransferableHeldItems();
+    let heldItemsIter = target.heldItemManager.getFilteredItems(isTransferableHeldItem);
 
     if (this.berriesOnly) {
-      heldItems = heldItems.filter(m => getHeldItemCategory(m) === HeldItemCategoryId.BERRY);
+      heldItemsIter = heldItemsIter.filter(m => getHeldItemCategory(m) === HeldItemCategoryId.BERRY);
     }
+
+    const heldItems = heldItemsIter.toArray();
 
     if (heldItems.length === 0) {
       return false;
@@ -8974,7 +8979,7 @@ const failIfLastInPartyCondition: MoveConditionFunc = user => {
 const failIfGhostTypeCondition: MoveConditionFunc = (_user, target) => !target.isOfType(PokemonType.GHOST);
 
 const failIfNoTargetHeldItemsCondition: MoveConditionFunc = (_user, target) =>
-  target.heldItemManager.getTransferableHeldItems().length > 0;
+  target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true);
 
 // #endregion Condition functions
 
@@ -8983,11 +8988,11 @@ const attackedByItemMessageFunc: MoveMessageFunc = (_user, target) => {
     // Fix bug when used against targets that have both fainted
     return "";
   }
-  const heldItems = target.heldItemManager.getTransferableHeldItems();
-  if (heldItems.length === 0) {
+  const firstItem = target.heldItemManager.getFilteredItems(isTransferableHeldItem).next().value;
+  if (firstItem === undefined) {
     return "";
   }
-  const itemName = allHeldItems[heldItems[0]].name ?? "item";
+  const itemName = allHeldItems[firstItem].name ?? "item";
   const message = i18next.t("moveTriggers:attackedByItem", { pokemonName: getPokemonNameWithAffix(target), itemName });
   return message;
 };
@@ -10319,7 +10324,7 @@ export function initMoves() {
       .edgeCase(),
     new AttackMove(MoveId.KNOCK_OFF, PokemonType.DARK, MoveCategory.PHYSICAL, 65, 100, 20, -1, 0, 3)
       .attr(MovePowerMultiplierAttr, (_user, target) =>
-        target.heldItemManager.getTransferableHeldItems().length > 0 ? 1.5 : 1,
+        target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true) ? 1.5 : 1,
       )
       .attr(RemoveHeldItemAttr, false)
       // Should not be able to remove held item if user faints due to Rough Skin, Iron Barbs, etc.
@@ -11087,8 +11092,8 @@ export function initMoves() {
         // Scale linearly from 2x-1x power with 0-5+ held items
         const { heldItemManager } = user;
         const stackCounts = heldItemManager
-          .getTransferableHeldItems()
-          .reduce((acc, id) => acc + heldItemManager.getStack(id), 0);
+          .getFilteredItems(isTransferableHeldItem)
+          .reduce((acc, id) => acc + heldItemManager.getStackCount(id), 0);
         return Math.max(1, 2 - 0.2 * stackCounts);
       }),
     new StatusMove(MoveId.REFLECT_TYPE, PokemonType.NORMAL, -1, 15, -1, 0, 5) //

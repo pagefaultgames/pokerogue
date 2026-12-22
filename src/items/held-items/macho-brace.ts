@@ -11,7 +11,7 @@ export class MachoBraceHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.M
 
   public override apply({ pokemon, statHolder, stat }: StatBoostParams): void {
     const { heldItemManager: manager } = pokemon;
-    const stackCount = manager.getStack(this.type);
+    const stackCount = manager.getStackCount(this.type);
 
     // Modifies the passed in stat number holder by +2 per stack for HP, +1 per stack for other stats
     // If the Macho Brace is at max stacks (50), adds additional 10% to total HP and 5% to other stats

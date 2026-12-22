@@ -32,8 +32,8 @@ import { DamageAchv } from "#system/achv";
 import type { nil } from "#types/common";
 import type { DamageResult } from "#types/damage-result";
 import type { TurnMove } from "#types/turn-move";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { BooleanHolder, NumberHolder } from "#utils/common";
-import { applyHeldItems } from "#utils/item-utils";
 import i18next from "i18next";
 
 export type HitCheckEntry = [HitCheckResult, TypeDamageMultiplier];

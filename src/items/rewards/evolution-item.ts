@@ -41,9 +41,8 @@ export class EvolutionItemReward extends PokemonReward<RewardId> {
   /**
    * Applies {@linkcode EvolutionItemConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should evolve via item
-   * @returns `true` if the evolution was successful
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     let matchingEvolution = speciesDataRegistry.hasEvolutions(pokemon.species.speciesId)
       ? speciesDataRegistry
           .getEvolutions(pokemon.species.speciesId)
@@ -61,10 +60,7 @@ export class EvolutionItemReward extends PokemonReward<RewardId> {
 
     if (matchingEvolution) {
       globalScene.phaseManager.unshiftNew("EvolutionPhase", pokemon, matchingEvolution, pokemon.level - 1);
-      return true;
     }
-
-    return false;
   }
 }
 
@@ -78,7 +74,6 @@ export class EvolutionItemRewardGenerator extends RewardGenerator<EvolutionItemI
   public override getAllAvailableItems(): EvolutionItemId[] {
     const party = globalScene.getPlayerParty();
 
-    // TODO: refactor once species code isn't a horrible burning mess
     const evolutionItemPool = [
       party
         .filter(

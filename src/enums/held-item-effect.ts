@@ -24,7 +24,6 @@ export const HeldItemEffect = {
   MULTI_HIT_DAMAGE: 19,
   MULTI_HIT_COUNT: 20,
   DAMAGE_MONEY_REWARD: 21,
-  BATON: 22,
   TURN_END_ITEM_STEAL: 23,
   CONTACT_ITEM_STEAL_CHANCE: 24,
   // TODO: Why do these start at 50?

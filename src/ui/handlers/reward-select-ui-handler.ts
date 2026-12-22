@@ -11,6 +11,7 @@ import { ShopCursorTarget } from "#enums/shop-cursor-target";
 import { TextStyle } from "#enums/text-style";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { TrainerItemId } from "#enums/trainer-item-id";
+import { isTransferableHeldItem } from "#items/held-item-manager";
 import type { RewardOption } from "#items/reward";
 import { getPlayerShopRewardOptionsForWave, isTmReward } from "#items/reward-utils";
 import type { RewardSelectCallback } from "#phases/select-reward-phase";
@@ -172,11 +173,9 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
 
     this.player = args[0];
 
-    const partyHasHeldItem =
-      globalScene
-        .getPlayerParty()
-        .map(p => p.heldItemManager.getTransferableHeldItems().length)
-        .reduce((tot, i) => tot + i, 0) > 0;
+    const partyHasHeldItem = globalScene
+      .getPlayerParty()
+      .some(p => p.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true));
     const canLockRarities = !!globalScene.trainerItems.hasItem(TrainerItemId.LOCK_CAPSULE);
 
     this.transferButtonContainer.setVisible(false);

@@ -19,9 +19,8 @@ import { PERMANENT_STATS, Stat } from "#enums/stat";
 import { StatusEffect } from "#enums/status-effect";
 import { AccuracyBoosterHeldItemAttr } from "#items/accuracy-booster";
 import { AttackTypeBoostHeldItemAttr, attackTypeToHeldItem } from "#items/attack-type-booster";
-import { OldGateauHeldItemAttr, ShuckleJuiceHeldItemAttr } from "#items/base-stat-add";
+import { BaseStatAddHeldItemAttr, createShuckleJuiceModifiers, getOldGateauModifiers } from "#items/base-stat-add";
 import { BaseStatMultiplyHeldItemAttr, permanentStatToHeldItem, statBoostItems } from "#items/base-stat-multiply";
-import { BatonHeldItemAttr } from "#items/baton";
 import { BerryHeldItemAttr } from "#items/berry";
 import { BypassSpeedChanceHeldItemAttr } from "#items/bypass-speed-chance";
 import { CritBoostHeldItemAttr, SpeciesCritBoostHeldItemAttr } from "#items/crit-booster";
@@ -34,7 +33,7 @@ import { FlinchChanceHeldItemAttr } from "#items/flinch-chance";
 import { FormChangeHeldItem } from "#items/form-change-item";
 import { FriendshipBoosterHeldItemAttr } from "#items/friendship-booster";
 import type { CosmeticHeldItem, HeldItem } from "#items/held-item";
-import { HeldItemBuilder } from "#items/held-item-builder";
+import { CosmeticHeldItemBuilder, HeldItemBuilder } from "#items/held-item-builder";
 import { HitHealHeldItemAttr } from "#items/hit-heal";
 import { InstantReviveHeldItemAttr } from "#items/instant-revive";
 import { ContactItemStealChanceHeldItemAttr, TurnEndItemStealHeldItemAttr } from "#items/item-steal";
@@ -198,8 +197,10 @@ const heldItems = {
   [HeldItemId.GOLDEN_PUNCH]: new HeldItemBuilder(HeldItemId.GOLDEN_PUNCH, 5) //
     .attr(DamageMoneyRewardHeldItemAttr, 0.5)
     .build(),
-  [HeldItemId.BATON]: new HeldItemBuilder(HeldItemId.BATON, 1) //
-    .attr(BatonHeldItemAttr)
+  [HeldItemId.BATON]: new CosmeticHeldItemBuilder(HeldItemId.BATON) //
+    .transferable()
+    .stealable()
+    .suppressable()
     .build(),
   [HeldItemId.GRIP_CLAW]: new HeldItemBuilder(HeldItemId.GRIP_CLAW, 5) //
     .attr(ContactItemStealChanceHeldItemAttr, 10)
@@ -218,7 +219,7 @@ const heldItems = {
     .build(),
 
   [HeldItemId.SHUCKLE_JUICE_GOOD]: new HeldItemBuilder(HeldItemId.SHUCKLE_JUICE_GOOD, 1) //
-    .attr(ShuckleJuiceHeldItemAttr, 10)
+    .attr(BaseStatAddHeldItemAttr, createShuckleJuiceModifiers(10))
     .unstealable()
     .untransferable()
     .unsuppressable()
@@ -226,7 +227,7 @@ const heldItems = {
     .iconName("berry_juice_good")
     .build(),
   [HeldItemId.SHUCKLE_JUICE_BAD]: new HeldItemBuilder(HeldItemId.SHUCKLE_JUICE_BAD, 1) //
-    .attr(ShuckleJuiceHeldItemAttr, -15)
+    .attr(BaseStatAddHeldItemAttr, createShuckleJuiceModifiers(-15))
     .unstealable()
     .untransferable()
     .unsuppressable()
@@ -234,7 +235,7 @@ const heldItems = {
     .iconName("berry_juice_bad")
     .build(),
   [HeldItemId.OLD_GATEAU]: new HeldItemBuilder(HeldItemId.OLD_GATEAU, 1) //
-    .attr(OldGateauHeldItemAttr)
+    .attr(BaseStatAddHeldItemAttr, getOldGateauModifiers)
     .unstealable()
     .untransferable()
     .unsuppressable()

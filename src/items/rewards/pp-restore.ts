@@ -34,16 +34,13 @@ export class PokemonPpRestoreReward extends PokemonMoveReward {
   /**
    * Applies {@linkcode PokemonPpRestoreConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should get move pp restored
-   * @returns always `true`
    */
-  apply({ pokemon, moveIndex }: PokemonMoveRewardParams): boolean {
+  apply({ pokemon, moveIndex }: PokemonMoveRewardParams): void {
     const move = pokemon.getMoveset()[moveIndex];
 
     if (move) {
       move.ppUsed = this.restorePoints > -1 ? Math.max(move.ppUsed - this.restorePoints, 0) : 0;
     }
-
-    return true;
   }
 }
 
@@ -71,15 +68,12 @@ export class PokemonAllMovePpRestoreReward extends PokemonReward<RewardId> {
   /**
    * Applies {@linkcode PokemonAllMovePpRestoreConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should get all move pp restored
-   * @returns always `true`
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     for (const move of pokemon.getMoveset()) {
       if (move) {
         move.ppUsed = this.restorePoints > -1 ? Math.max(move.ppUsed - this.restorePoints, 0) : 0;
       }
     }
-
-    return true;
   }
 }

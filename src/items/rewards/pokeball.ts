@@ -50,15 +50,12 @@ export class AddPokeballReward extends Reward<RewardId> {
 
   /**
    * Applies {@linkcode AddPokeballReward}
-   * @returns always `true`
    */
-  apply(): boolean {
+  apply(): void {
     const pokeballCounts = globalScene.pokeballCounts;
     pokeballCounts[this.pokeballType] = Math.min(
       pokeballCounts[this.pokeballType] + this.count,
       MAX_PER_TYPE_POKEBALLS,
     );
-
-    return true;
   }
 }

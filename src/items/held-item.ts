@@ -10,12 +10,32 @@ import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 import type { NonEmptyTuple } from "type-fest";
 
+export interface HeldItemBaseConfig {
+  type: HeldItemId;
+  maxStackCount?: number;
+  nameParams?: Parameters<typeof i18next.t> | undefined;
+  descriptionParams?: Parameters<typeof i18next.t> | undefined;
+  iconName?: string | undefined;
+}
+
 /**
  * Base class for all held items, both functional and cosmetic.
  */
 export abstract class HeldItemBase {
   public readonly id: HeldItemId;
   public readonly maxStackCount: number;
+
+  /**
+   * Optional parameters used to localize this item's name.
+   * If omitted, falls back to the default localization key derived from {@linkcode id}.
+   */
+  private readonly nameParams?: Parameters<typeof i18next.t> | undefined;
+  /**
+   * Optional parameters used to localize this item's description.
+   * If omitted, falls back to the default localization key derived from {@linkcode id}.
+   */
+  private readonly descriptionParams?: Parameters<typeof i18next.t> | undefined;
+  public readonly customIconName?: string | undefined;
 
   /**
    * Whether this item can be transferred to another {@linkcode Pokemon}.
@@ -34,15 +54,19 @@ export abstract class HeldItemBase {
   public isSuppressable = true;
 
   public get name(): string {
-    return i18next.t(`item:${toCamelCase(HeldItemNames[this.id])}.name`);
+    return this.nameParams
+      ? i18next.t(...this.nameParams)
+      : i18next.t(`item:${toCamelCase(HeldItemNames[this.id])}.name`);
   }
 
   public get description(): string {
-    return i18next.t(`item:${toCamelCase(HeldItemNames[this.id])}.description`);
+    return this.descriptionParams
+      ? i18next.t(...this.descriptionParams)
+      : i18next.t(`item:${toCamelCase(HeldItemNames[this.id])}.description`);
   }
 
   public get iconName(): string {
-    return `${HeldItemNames[this.id]?.toLowerCase()}`;
+    return this.customIconName ?? `${HeldItemNames[this.id]?.toLowerCase()}`;
   }
 
   /**
@@ -57,9 +81,12 @@ export abstract class HeldItemBase {
     return "se/restore";
   }
 
-  constructor(type: HeldItemId, maxStackCount = 1) {
-    this.id = type;
-    this.maxStackCount = maxStackCount;
+  constructor(config: HeldItemBaseConfig) {
+    this.id = config.type;
+    this.maxStackCount = config.maxStackCount ?? 1;
+    this.nameParams = config.nameParams;
+    this.descriptionParams = config.descriptionParams;
+    this.customIconName = config.iconName;
   }
 
   createSummaryIcon(pokemon?: Pokemon, overrideStackCount?: number): Phaser.GameObjects.Container {
@@ -111,7 +138,7 @@ export abstract class HeldItemBase {
   }
 
   getStackCount(pokemon: Pokemon): number {
-    const stackCount = pokemon.heldItemManager.getStack(this.id);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.id);
     return stackCount;
   }
 
@@ -136,55 +163,15 @@ export class HeldItem<Attrs extends HeldItemAttr = HeldItemAttr> extends HeldIte
    */
   private readonly effects: HeldItemRecord<Attrs>;
 
-  // #region Localization
-
-  /**
-   * Optional parameters used to localize this item's name.
-   * If omitted, will use the default implementation provided from {@linkcode HeldItemBase}.
-   */
-  private readonly nameParams?: Parameters<typeof i18next.t> | undefined;
-  /**
-   * Optional parameters used to localize this item's description.
-   * If omitted, will use the default implementation provided from {@linkcode HeldItemBase}.
-   */
-  private readonly descriptionParams?: Parameters<typeof i18next.t> | undefined;
-  public readonly customIconName?: string | undefined;
-
-  public override get name(): string {
-    return this.nameParams ? i18next.t(...this.nameParams) : super.name;
-  }
-
-  public override get description(): string {
-    return this.descriptionParams ? i18next.t(...this.descriptionParams) : super.description;
-  }
-
-  public override get iconName(): string {
-    return this.customIconName ?? super.iconName;
-  }
-
-  // #endregion Localization
-
   protected constructor({
-    type,
     effects,
-    maxStackCount = 1,
-    nameParams,
-    descriptionParams,
-    iconName,
-  }: {
-    type: HeldItemId;
+    ...baseConfig
+  }: HeldItemBaseConfig & {
     effects: HeldItemRecord<Attrs>;
-    maxStackCount?: number;
-    nameParams?: Parameters<typeof i18next.t> | undefined;
-    descriptionParams?: Parameters<typeof i18next.t> | undefined;
-    iconName?: string | undefined;
   }) {
-    super(type, maxStackCount);
+    super(baseConfig);
 
     this.effects = effects;
-    this.nameParams = nameParams;
-    this.descriptionParams = descriptionParams;
-    this.customIconName = iconName;
   }
 
   /**
@@ -232,21 +219,21 @@ export class HeldItem<Attrs extends HeldItemAttr = HeldItemAttr> extends HeldIte
 }
 
 /**
- * Abstract class for all items that are purely cosmetic.
- * Currently coincides with the {@linkcode HeldItemBase} class.
- * Might become concrete later on if we want cosmetic items without a subclass.
+ * Class for held items that have no registered {@linkcode HeldItemEffect}s.
+ * May be instantiated directly, via {@linkcode CosmeticHeldItemBuilder}, or subclassed.
  *
  * @remarks
- * All cosmetic held items are innately non-stealable, non-transferable, and un-suppressable.
+ * By default, cosmetic held items are non-stealable, non-transferable, and un-suppressable
+ * unless overridden via builder flags or constructor options.
  */
-export abstract class CosmeticHeldItem extends HeldItemBase {
+export class CosmeticHeldItem extends HeldItemBase {
   /**
    * This field does not exist at runtime and must not be used.
    * Its sole purpose is to ensure that typescript is able to properly differentiate cosmetic items from normal ones.
    */
   declare private _: never;
 
-  public override readonly isStealable = false;
-  public override readonly isSuppressable = false;
-  public override readonly isTransferable = false;
+  public override isStealable = false;
+  public override isSuppressable = false;
+  public override isTransferable = false;
 }

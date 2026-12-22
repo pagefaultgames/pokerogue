@@ -23,6 +23,7 @@ import { StatusEffect } from "#enums/status-effect";
 import { TextStyle } from "#enums/text-style";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
+import { isTransferableHeldItem } from "#items/held-item-manager";
 import type { PokemonMove } from "#moves/pokemon-move";
 import type { CommandPhase } from "#phases/command-phase";
 import { getVariantTint } from "#sprites/variant";
@@ -463,7 +464,8 @@ export class PartyUiHandler extends MessageUiHandler {
       if (this.transferAll) {
         globalScene
           .getPlayerParty()
-          [this.transferCursor].heldItemManager.getTransferableHeldItems()
+          [this.transferCursor].heldItemManager.getFilteredItems(isTransferableHeldItem)
+          .toArray()
           .forEach((_, i, array) => {
             const invertedIndex = array.length - 1 - i;
             (this.selectCallback as PartyItemTransferSelectCallback)(
@@ -491,7 +493,7 @@ export class PartyUiHandler extends MessageUiHandler {
   private processItemTransferModeInput(pokemon: PlayerPokemon) {
     const ui = this.getUi();
     const option = this.options[this.optionsCursor];
-    const allItems = pokemon.heldItemManager.getTransferableHeldItems();
+    const allItems = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
     // get the index of the "All" option.
     const allCursorIndex = allItems.length;
 
@@ -648,7 +650,7 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   private doDiscard(option: PartyOption, pokemon: PlayerPokemon) {
-    const items = pokemon.heldItemManager.getTransferableHeldItems();
+    const items = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
     this.clearOptions();
 
     if (option === PartyOption.ALL) {
@@ -721,9 +723,10 @@ export class PartyUiHandler extends MessageUiHandler {
     } else {
       filterResult = (this.selectFilter as PokemonItemTransferSelectFilter)(
         pokemon,
-        globalScene.getPlayerParty()[this.transferCursor].heldItemManager.getTransferableHeldItems()[
-          this.transferOptionCursor
-        ],
+        globalScene
+          .getPlayerParty()
+          [this.transferCursor].heldItemManager.getFilteredItems(isTransferableHeldItem)
+          .toArray()[this.transferOptionCursor],
       );
     }
     return filterResult;
@@ -1007,9 +1010,9 @@ export class PartyUiHandler extends MessageUiHandler {
       ) {
         /** Initialize item quantities for the selected Pokemon */
         const pokemon = globalScene.getPlayerParty()[this.cursor];
-        const items = pokemon.heldItemManager.getTransferableHeldItems();
-        this.transferQuantities = items.map(item => pokemon.heldItemManager.getStack(item));
-        this.transferQuantitiesMax = items.map(item => pokemon.heldItemManager.getStack(item));
+        const items = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+        this.transferQuantities = items.map(item => pokemon.heldItemManager.getStackCount(item));
+        this.transferQuantitiesMax = items.map(item => pokemon.heldItemManager.getStackCount(item));
       }
       this.showOptions();
       ui.playSelect();
@@ -1668,7 +1671,7 @@ export class PartyUiHandler extends MessageUiHandler {
       } else if (option === PartyOption.ALL) {
         optionName = i18next.t("partyUiHandler:all");
         // add the number of items to the `all` option
-        optionName += ` (${pokemon.heldItemManager.getTransferableHeldItems().length})`;
+        optionName += ` (${pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray().length})`;
       } else {
         const items = pokemon.getHeldItems();
         const item = items[option];
@@ -1717,7 +1720,7 @@ export class PartyUiHandler extends MessageUiHandler {
         let amountText = ` (${this.transferQuantities[option]})`;
 
         /** If the amount held is the maximum, display the count in red */
-        if (this.transferQuantitiesMax[option] === allHeldItems[item].maxStackCount) {
+        if (pokemon.heldItemManager.isMaxStack(item)) {
           amountText = `[color=${getTextColor(TextStyle.SUMMARY_RED)}]${amountText}[/color]`;
         }
 

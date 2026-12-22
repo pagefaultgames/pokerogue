@@ -139,7 +139,7 @@ describe("An Offer You Can't Refuse - Mystery Encounter", () => {
       await game.runToMysteryEncounter(MysteryEncounterType.AN_OFFER_YOU_CANT_REFUSE, defaultParty);
       await runMysteryEncounterToEnd(game, 1);
 
-      expect(scene.trainerItems.getStack(TrainerItemId.SHINY_CHARM)).toBe(1);
+      expect(scene.trainerItems.getStackCount(TrainerItemId.SHINY_CHARM)).toBe(1);
     });
 
     it("Should remove the Pokemon from the party", async () => {

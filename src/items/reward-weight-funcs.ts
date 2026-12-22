@@ -102,7 +102,7 @@ export function pokeballWeightFunc(ballType: PokeballType, weight: number): Rewa
  */
 export function lureWeightFunc(lureId: TrainerItemId, weight: number): RewardWeightFunc {
   return () => {
-    const lureCount = globalScene.trainerItems.getStack(lureId);
+    const lureCount = globalScene.trainerItems.getStackCount(lureId);
     return !(globalScene.gameMode.isClassic && globalScene.currentBattle.waveIndex === 199)
       && lureCount < allTrainerItems[lureId].maxStackCount * 0.6
       ? weight
