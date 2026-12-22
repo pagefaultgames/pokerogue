@@ -4,7 +4,7 @@ import { TextStyle } from "#enums/text-style";
 import type { nil } from "#types/common";
 import type { TimedEvent } from "#types/game-events";
 import { addTextObject } from "#ui/text";
-import { padInt } from "#utils/common";
+import { padInt, randInt } from "#utils/common";
 import i18next from "i18next";
 import Phaser from "phaser";
 
@@ -12,6 +12,7 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
   private readonly event: TimedEvent | nil;
   private eventTimerText: Phaser.GameObjects.Text;
   private banner: Phaser.GameObjects.Image;
+  private bannerBack: Phaser.GameObjects.Image;
   private availableWidth: number;
   private eventTimer: NodeJS.Timeout | null;
 
@@ -35,6 +36,9 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
       if (this.banner) {
         this.banner.x = xPosition;
       }
+      if (this.bannerBack) {
+        this.bannerBack.x = xPosition;
+      }
       if (this.eventTimerText) {
         this.eventTimerText.x = xPosition;
       }
@@ -42,22 +46,38 @@ export class TimedEventDisplay extends Phaser.GameObjects.Container {
   }
 
   public setup(): void {
-    const lang = i18next.resolvedLanguage;
+    let lang = i18next.resolvedLanguage ?? "en";
     if (this.event?.bannerKey) {
-      let key = this.event.bannerKey;
-      if (lang && this.event.availableLangs && this.event.availableLangs.length > 0) {
-        if (this.event.availableLangs.includes(lang)) {
-          key += "-" + lang;
-        } else {
-          key += "-en";
-        }
+      const showTimer = this.event.eventType !== EventType.NO_TIMER_DISPLAY;
+      if (this.event.bannerBases) {
+        const baseKey = `${this.event.bannerKey}-${randInt(this.event.bannerBases, 1)}`;
+        const padding = 5;
+        const yPosition = globalScene.scaledCanvas.height - padding - (showTimer ? 10 : 0) - (this.event.yOffset ?? 0);
+        this.bannerBack = new Phaser.GameObjects.Image(
+          globalScene,
+          this.availableWidth / 2,
+          yPosition - padding,
+          baseKey,
+        );
+        this.bannerBack.setName("img-event-bannerback");
+        this.bannerBack.setOrigin(0.5, 1);
+        this.bannerBack.setScale(this.event.scale ?? 0.18);
+        this.add(this.bannerBack);
+        console.log(baseKey);
       }
-      console.log(key);
+      if (!this.event.availableLangs?.includes(lang)) {
+        lang = "en";
+      }
       console.log(this.event.bannerKey);
       const padding = 5;
-      const showTimer = this.event.eventType !== EventType.NO_TIMER_DISPLAY;
+
       const yPosition = globalScene.scaledCanvas.height - padding - (showTimer ? 10 : 0) - (this.event.yOffset ?? 0);
-      this.banner = new Phaser.GameObjects.Image(globalScene, this.availableWidth / 2, yPosition - padding, key);
+      this.banner = new Phaser.GameObjects.Image(
+        globalScene,
+        this.availableWidth / 2,
+        yPosition - padding,
+        `${this.event.bannerKey}-${lang}`,
+      );
       this.banner.setName("img-event-banner");
       this.banner.setOrigin(0.5, 1);
       this.banner.setScale(this.event.scale ?? 0.18);

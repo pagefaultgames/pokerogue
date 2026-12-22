@@ -11,6 +11,7 @@ import { GachaType } from "#enums/gacha-types";
 import { TextStyle } from "#enums/text-style";
 import { VoucherType } from "#enums/voucher-type";
 import { getVoucherTypeIcon } from "#system/voucher";
+import type { ShowTextOptions } from "#types/ui-types";
 import { MessageUiHandler } from "#ui/message-ui-handler";
 import { addTextObject, getEggTierTextTint, getTextStyleOptions } from "#ui/text";
 import { addWindow } from "#ui/ui-theme";
@@ -205,15 +206,72 @@ export class EggGachaUiHandler extends MessageUiHandler {
       this.setupGachaType(gachaTypeKey as keyof typeof GachaType, gachaType);
     }
 
-    let eggGachaOptionSelectWidth = 0;
-    switch (i18next.resolvedLanguage) {
-      case "ru":
-      case "uk":
-        eggGachaOptionSelectWidth = 100;
-        break;
-      default:
-        eggGachaOptionSelectWidth = 96;
-    }
+    const multiplierOne = "×1";
+    const multiplierTen = "×10";
+    const pullOptions = [
+      {
+        multiplier: multiplierOne,
+        count: "1",
+        icon: getVoucherTypeIcon(VoucherType.REGULAR),
+      },
+      {
+        multiplier: multiplierTen,
+        count: "10",
+        icon: getVoucherTypeIcon(VoucherType.REGULAR),
+      },
+      {
+        multiplier: multiplierOne,
+        count: "5",
+        icon: getVoucherTypeIcon(VoucherType.PLUS),
+      },
+      {
+        multiplier: multiplierOne,
+        count: "10",
+        icon: getVoucherTypeIcon(VoucherType.PREMIUM),
+      },
+      {
+        multiplier: multiplierOne,
+        count: "25",
+        icon: getVoucherTypeIcon(VoucherType.GOLDEN),
+      },
+    ];
+
+    const createColumn = (lines: string[], x: number, rightAligned = false) => {
+      const column = addTextObject(0, 0, lines.join("\n"), TextStyle.WINDOW).setLineSpacing(28).setFontSize("80px");
+      if (rightAligned) {
+        column.setOrigin(1, 0).setAlign("right");
+      }
+      return { column, x };
+    };
+
+    // Each column is its own text object so the pull counts line up regardless of glyph widths
+    const labelColumn = createColumn(
+      pullOptions.map(option => i18next.t(option.count === "1" ? "egg:pull" : "egg:pulls")),
+      63,
+    );
+    const cancelColumn = createColumn([...pullOptions.map(() => ""), i18next.t("menu:cancel")], 16);
+    const columns = [
+      createColumn(
+        pullOptions.map(option => option.multiplier),
+        28,
+      ),
+      createColumn(
+        pullOptions.map(option => option.count),
+        60,
+        true,
+      ),
+      labelColumn,
+      cancelColumn,
+    ];
+
+    // The window is sized to fit its widest content
+    const rightPadding = 8;
+    const eggGachaOptionSelectWidth = Math.ceil(
+      Math.max(
+        labelColumn.x + labelColumn.column.displayWidth + rightPadding,
+        cancelColumn.x + cancelColumn.column.displayWidth + rightPadding,
+      ),
+    );
 
     this.eggGachaOptionSelectBg = addWindow(0, 0, eggGachaOptionSelectWidth, 16 + 576 * this.scale).setOrigin(1);
     this.eggGachaOptionsContainer = globalScene.add
@@ -221,56 +279,10 @@ export class EggGachaUiHandler extends MessageUiHandler {
       .add(this.eggGachaOptionSelectBg);
     this.eggGachaContainer.add(this.eggGachaOptionsContainer);
 
-    const multiplierOne = "x1";
-    const multiplierTen = "x10";
-    const pullOptions = [
-      {
-        multiplier: multiplierOne,
-        description: `1 ${i18next.t("egg:pull")}`,
-        icon: getVoucherTypeIcon(VoucherType.REGULAR),
-      },
-      {
-        multiplier: multiplierTen,
-        description: `10 ${i18next.t("egg:pulls")}`,
-        icon: getVoucherTypeIcon(VoucherType.REGULAR),
-      },
-      {
-        multiplier: multiplierOne,
-        description: `5 ${i18next.t("egg:pulls")}`,
-        icon: getVoucherTypeIcon(VoucherType.PLUS),
-      },
-      {
-        multiplier: multiplierOne,
-        description: `10 ${i18next.t("egg:pulls")}`,
-        icon: getVoucherTypeIcon(VoucherType.PREMIUM),
-      },
-      {
-        multiplier: multiplierOne,
-        description: `25 ${i18next.t("egg:pulls")}`,
-        icon: getVoucherTypeIcon(VoucherType.GOLDEN),
-      },
-    ];
-
-    const resolvedLanguage = i18next.resolvedLanguage ?? "en";
-    const pullOptionsText = pullOptions
-      .map(option => {
-        const desc = option.description.split(" ");
-        if (desc[0].length < 2) {
-          desc[0] += ["zh", "ko"].includes(resolvedLanguage.slice(0, 2)) ? " " : "  ";
-        }
-        if (option.multiplier === multiplierOne) {
-          desc[0] += " ";
-        }
-        return `     ${option.multiplier.padEnd(5)}${desc.join(" ")}`;
-      })
-      .join("\n");
-
-    const optionText = addTextObject(0, 0, `${pullOptionsText}\n${i18next.t("menu:cancel")}`, TextStyle.WINDOW)
-      .setLineSpacing(28)
-      .setFontSize("80px")
-      .setPositionRelative(this.eggGachaOptionSelectBg, 16, 9);
-
-    this.eggGachaOptionsContainer.add(optionText);
+    for (const { column, x } of columns) {
+      column.setPositionRelative(this.eggGachaOptionSelectBg, x, 9);
+      this.eggGachaOptionsContainer.add(column);
+    }
 
     pullOptions.forEach((option, i) => {
       const icon = globalScene.add
@@ -285,8 +297,8 @@ export class EggGachaUiHandler extends MessageUiHandler {
     for (const voucher of getEnumValues(VoucherType)) {
       const container = globalScene.add.container(globalScene.scaledCanvas.width - 56 * voucher, 0);
 
-      const bg = addWindow(0, 0, 56, 22).setOrigin(1, 0);
-      container.add(bg);
+      const voucherBg = addWindow(0, 0, 56, 22).setOrigin(1, 0);
+      container.add(voucherBg);
 
       const countLabel = addTextObject(-48, 3, "0", TextStyle.WINDOW).setOrigin(0);
       container.add(countLabel);
@@ -335,7 +347,9 @@ export class EggGachaUiHandler extends MessageUiHandler {
   show(args: any[]): boolean {
     super.show(args);
 
-    this.getUi().showText(this.defaultText, 0);
+    const { ui } = globalScene;
+
+    ui.showText(this.defaultText, { delay: 0 });
 
     this.setGachaCursor(1);
 
@@ -343,9 +357,11 @@ export class EggGachaUiHandler extends MessageUiHandler {
 
     this.updateVoucherCounts();
 
-    this.getUi().bringToTop(this.eggGachaContainer);
+    ui.bringToTop(this.eggGachaContainer);
 
-    this.eggGachaContainer.setActive(true).setVisible(true);
+    this.eggGachaContainer //
+      .setActive(true)
+      .setVisible(true);
 
     handleTutorial(Tutorial.EGG_GACHA);
 
@@ -487,8 +503,7 @@ export class EggGachaUiHandler extends MessageUiHandler {
         }
       }
 
-      const egg = new Egg(eggOptions);
-      eggs.push(egg);
+      eggs.push(new Egg(eggOptions));
     }
     // Shuffle the eggs in case the guaranteed one got added as last egg
     return randSeedShuffle(eggs);
@@ -663,39 +678,31 @@ export class EggGachaUiHandler extends MessageUiHandler {
     });
   }
 
-  showText(
+  public override showText(
     text: string,
-    delay?: number,
-    callback?: () => void,
-    callbackDelay?: number,
-    prompt?: boolean,
-    promptDelay?: number,
+    { delay, callback, callbackDelay, prompt, promptDelay }: ShowTextOptions = {},
   ): void {
-    if (!text) {
-      text = this.defaultText;
-    }
-
     this.resizeMessageBox(text);
 
-    super.showText(text, delay, callback, callbackDelay, prompt, promptDelay);
+    super.showText(text, { delay, callback, callbackDelay, prompt, promptDelay });
   }
 
   private resizeMessageBox(text: string): void {
-    if (text.indexOf("\n") === -1) {
-      this.eggGachaMessageBox.setSize(320, 32);
-      this.eggGachaMessageBox.setY(0);
-      this.message.setY(8);
-      this.nameBoxContainer?.setY(-7);
-    } else {
+    if (text.includes("\n")) {
       this.eggGachaMessageBox.setSize(320, 46);
       this.eggGachaMessageBox.setY(-14);
       this.message.setY(-6);
       this.nameBoxContainer?.setY(-21);
+    } else {
+      this.eggGachaMessageBox.setSize(320, 32);
+      this.eggGachaMessageBox.setY(0);
+      this.message.setY(8);
+      this.nameBoxContainer?.setY(-7);
     }
   }
 
-  showError(text: string): void {
-    this.showText(text, undefined, () => this.showText(this.defaultText), fixedInt(1500));
+  private showError(text: string): void {
+    this.showText(text, { callback: () => this.showText(this.defaultText), callbackDelay: fixedInt(1500) });
   }
 
   setTransitioning(transitioning: boolean): void {
@@ -768,7 +775,7 @@ export class EggGachaUiHandler extends MessageUiHandler {
     }
 
     // TODO: Remove this dangling proimse if necessary when the UI's input event handling supports async functions
-    void this.pull(pulls);
+    this.pull(pulls);
     return true;
   }
 

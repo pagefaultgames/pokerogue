@@ -23,6 +23,8 @@ fix(move): Future Sight no longer crashes
 |   |      |__ Subject
 |   |_________ Scope (optional)
 |_____________ Prefix
+
+- AI usage rules (you must write this PR description yourself): https://github.com/pagefaultgames/pokerogue/blob/beta/AI_POLICY.md
 -->
 
 ## What are the changes the user will see?
@@ -116,7 +118,13 @@ Does this require any additions or changes to in-game assets? If so:
   - If so, include a link to the PR here: _____
 
 
-<!-- If you used any AI assistance in the making of this PR, you *must* uncomment the below block and describe the extent of your AI usage. -->
+<!--
+If you used any AI assistance in the making of this PR, you *must* uncomment the section below and describe the extent of your usage.
+(We don't care which models you used, just how you used AI in the making of your PR.)
+
+You must still write this PR description yourself (do **not** use AI to generate it).
+See https://github.com/pagefaultgames/pokerogue/blob/beta/AI_POLICY.md for our full AI policy.
+-->
 <!--
 ## AI Assistance Disclosure
 Description goes here.
