@@ -19,9 +19,8 @@ export interface AccuracyBoostParams extends DefaultHeldItemParams {
 export interface AttackTypeBoostParams extends DefaultHeldItemParams {
   /** The resolved type of the move */
   readonly moveType: PokemonType;
-  /** Holder for the damage value */
-  // TODO: https://github.com/pagefaultgames/pokerogue/pull/5656#discussion_r2119660807
-  readonly movePower: ValueHolder<number>;
+  /** The move's power, modified in place on the params object after item application */
+  movePower: number;
 }
 
 export interface BaseStatParams extends DefaultHeldItemParams {

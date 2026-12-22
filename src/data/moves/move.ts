@@ -1177,11 +1177,13 @@ export abstract class Move implements Localizable {
 
     if (!this.hasAttr("TypelessAttr")) {
       globalScene.arena.applyTags(WeakenMoveTypeTag, typeChangeHolder.value, power);
-      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, {
+      const attackTypeBoostParams = {
         pokemon: source,
         moveType: typeChangeHolder.value,
-        movePower: power,
-      });
+        movePower: power.value,
+      };
+      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, attackTypeBoostParams);
+      power.value = attackTypeBoostParams.movePower;
     }
 
     if (source.getTag(HelpingHandTag)) {
