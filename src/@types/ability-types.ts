@@ -36,8 +36,7 @@ export type AbAttrMap = {
  * Such attributes may not be passed to the {@linkcode applyAbAttrs} method
  */
 export type CallableAbAttrString =
-  | Exclude<AbAttrString, "PreDefendAbAttr" | "PreAttackAbAttr">
-  | "PreApplyBattlerTagAbAttr";
+  Exclude<AbAttrString, "PreDefendAbAttr" | "PreAttackAbAttr"> | "PreApplyBattlerTagAbAttr";
 
 export type AbAttrParamMap = {
   [K in keyof AbAttrMap]: Parameters<AbAttrMap[K]["apply"]>[0];

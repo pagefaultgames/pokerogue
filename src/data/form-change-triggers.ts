@@ -123,6 +123,30 @@ export class SpeciesFormChangeActiveTrigger extends SpeciesFormChangeTrigger {
   }
 }
 
+/** Form change trigger fired before a Pokemon is sent out onto the field. */
+export class SpeciesFormChangePreSummonTrigger extends SpeciesFormChangeTrigger {
+  constructor() {
+    super();
+    this.description = i18next.t("pokemonEvolutions:forms.enter");
+  }
+
+  canChange(pokemon: Pokemon): boolean {
+    return pokemon.isAllowedInBattle();
+  }
+}
+
+/** Form change trigger fired when a Pokemon's battle state resets on an arena transition. */
+export class SpeciesFormChangeArenaResetTrigger extends SpeciesFormChangeTrigger {
+  constructor() {
+    super();
+    this.description = i18next.t("pokemonEvolutions:forms.leave");
+  }
+
+  canChange(_pokemon: Pokemon): boolean {
+    return true;
+  }
+}
+
 export class SpeciesFormChangeStatusEffectTrigger extends SpeciesFormChangeTrigger {
   public readonly statusEffects: readonly StatusEffect[];
   public invert: boolean;
@@ -193,6 +217,9 @@ export class SpeciesFormChangePostMoveTrigger extends SpeciesFormChangeMoveTrigg
 }
 
 export class MeloettaFormChangePostMoveTrigger extends SpeciesFormChangePostMoveTrigger {
+  description = i18next.t("pokemonEvolutions:forms.move", {
+    move: i18next.t("move:relicSong.name"),
+  });
   override canChange(pokemon: Pokemon): boolean {
     if (globalScene.gameMode.hasChallenge(Challenges.SINGLE_TYPE)) {
       return false;
