@@ -70,7 +70,7 @@ export class BerryPhase extends FieldPhase {
 
     applyHeldItems(HeldItemEffect.BERRY, { pokemon });
     globalScene.updateItemBar(pokemon.isPlayer());
-    // TODO: This is less than ideal
+    // TODO: Find a simpler way of applying these changes in groups
     if (pokemon.queuedBerryStatChanges.length > 0) {
       globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
         battlerIndex: pokemon.getBattlerIndex(),
