@@ -339,7 +339,6 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
           const stack = mostHeldItemsPokemon.heldItemManager.getStackCount(m);
           if (tier === RarityTier.ROGUE) {
             numRogue += stack;
-            // TODO: Doing this to preserve previous behavior (treating soothe bell as ultra tier), but check with balance if intended
           } else if (tier === RarityTier.ULTRA || m === HeldItemId.SOOTHE_BELL) {
             numUltra += stack;
           }
