@@ -1,6 +1,7 @@
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { activeOverrides } from "#app/overrides";
+import { allHeldItems } from "#data/data-lists";
 import type { EvolutionItemId } from "#enums/evolution-item";
 import type { FormChangeItemId } from "#enums/form-change-item-id";
 import type { MoveId } from "#enums/move-id";
@@ -248,8 +249,10 @@ export class SelectRewardPhase extends BattlePhase {
         ) {
           const items = party[fromSlotIndex].heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
           const item = items[itemIndex];
-          // TODO: Should this play a sound? Should this update the item bar?
-          tryTransferHeldItem(item, party[fromSlotIndex], party[toSlotIndex], itemQuantity);
+          if (tryTransferHeldItem(item, party[fromSlotIndex], party[toSlotIndex], itemQuantity)) {
+            audioManager.playSound(allHeldItems[item].soundName);
+            globalScene.updateItemBar(true);
+          }
         } else {
           this.resetRewardSelect(rewardSelectCallback);
         }
