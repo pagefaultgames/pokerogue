@@ -15,7 +15,6 @@ import { TrainerItemId } from "#enums/trainer-item-id";
 import { TrainerSlot } from "#enums/trainer-slot";
 import { TrainerType } from "#enums/trainer-type";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import type { RewardOption } from "#items/reward";
 import { generateRewardOptionFromId } from "#items/reward-utils";
 import { PokemonMove } from "#moves/pokemon-move";
@@ -387,7 +386,7 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
         const onPokemonSelected = (pokemon: PlayerPokemon) => {
           // Get Pokemon held items and filter for valid ones
           const validItems = pokemon.heldItemManager
-            .getFilteredItems(isTransferableHeldItem)
+            .getTransferableItems()
             .filter(item => REQUIRED_ITEMS.some(i => i === item))
             .toArray();
 

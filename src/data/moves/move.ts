@@ -73,7 +73,6 @@ import { WeatherType } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import type { BerryHeldItemAttr } from "#items/berry";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import type { MultiHitCountHeldItemAttr } from "#items/multi-hit";
 import { applyMoveAttrs } from "#moves/apply-attrs";
@@ -3196,7 +3195,7 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
     }
 
     const heldItems = target.heldItemManager
-      .getFilteredItems(isTransferableHeldItem)
+      .getTransferableItems()
       .filter(id => canSteal(id, target, user))
       .toArray();
     if (heldItems.length === 0) {
@@ -3220,11 +3219,11 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    return target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true) ? 5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    return target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true) ? -5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? -5 : 0;
   }
 }
 
@@ -3306,7 +3305,7 @@ export abstract class RemoveHeldItemAttr extends MoveEffectAttr {
  */
 export class RemoveRandomHeldItemAttr extends RemoveHeldItemAttr {
   protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
-    return target.heldItemManager.getFilteredItems(isTransferableHeldItem);
+    return target.heldItemManager.getTransferableItems();
   }
 
   protected override getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string {
@@ -3325,7 +3324,7 @@ export class RemoveRandomHeldItemAttr extends RemoveHeldItemAttr {
 export class RemoveRandomBerryAttr extends RemoveHeldItemAttr {
   protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
     return target.heldItemManager
-      .getFilteredItems(isTransferableHeldItem)
+      .getTransferableItems()
       .filter(m => getHeldItemCategory(m) === HeldItemCategoryId.BERRY);
   }
 
@@ -9001,7 +9000,7 @@ const failIfLastInPartyCondition: MoveConditionFunc = user => {
 const failIfGhostTypeCondition: MoveConditionFunc = (_user, target) => !target.isOfType(PokemonType.GHOST);
 
 const failIfNoTargetHeldItemsCondition: MoveConditionFunc = (_user, target) =>
-  target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true);
+  target.heldItemManager.getTransferableItems().some(() => true);
 
 // #endregion Condition functions
 
@@ -9010,7 +9009,7 @@ const attackedByItemMessageFunc: MoveMessageFunc = (_user, target) => {
     // Fix bug when used against targets that have both fainted
     return "";
   }
-  const firstItem = target.heldItemManager.getFilteredItems(isTransferableHeldItem).next().value;
+  const firstItem = target.heldItemManager.getTransferableItems().next().value;
   if (firstItem === undefined) {
     return "";
   }
@@ -10347,7 +10346,7 @@ export function initMoves() {
       .edgeCase(),
     new AttackMove(MoveId.KNOCK_OFF, PokemonType.DARK, MoveCategory.PHYSICAL, 65, 100, 20, -1, 0, 3)
       .attr(MovePowerMultiplierAttr, (_user, target) =>
-        target.heldItemManager.getFilteredItems(isTransferableHeldItem).some(() => true) ? 1.5 : 1,
+        target.heldItemManager.getTransferableItems().some(() => true) ? 1.5 : 1,
       )
       .attr(RemoveRandomHeldItemAttr)
       // Should not be able to remove held item if user faints due to Rough Skin, Iron Barbs, etc.
@@ -11115,7 +11114,7 @@ export function initMoves() {
         // Scale linearly from 2x-1x power with 0-5+ held items
         const { heldItemManager } = user;
         const stackCounts = heldItemManager
-          .getFilteredItems(isTransferableHeldItem)
+          .getTransferableItems()
           .reduce((acc, id) => acc + heldItemManager.getStackCount(id), 0);
         return Math.max(1, 2 - 0.2 * stackCounts);
       }),

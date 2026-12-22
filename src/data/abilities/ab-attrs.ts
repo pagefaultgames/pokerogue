@@ -43,7 +43,6 @@ import { WeatherType } from "#enums/weather-type";
 import { BerryUsedEvent, MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import type { BerryHeldItemAttr } from "#items/berry";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import { getMoveTargets } from "#moves/move-utils";
 import { PokemonMove } from "#moves/pokemon-move";
@@ -1832,7 +1831,7 @@ export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
       && hitResult < HitResult.NO_EFFECT
       && (!this.stealCondition || this.stealCondition(pokemon, opponent, move))
     ) {
-      const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+      const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
       if (heldItems.length > 0) {
         // Ensure that the stolen item in testing is the same as when the effect is applied
         this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
@@ -1846,7 +1845,7 @@ export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
   }
 
   override apply({ opponent, pokemon }: PostMoveInteractionAbAttrParams): void {
-    const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+    const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
     if (!this.stolenItem) {
       this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
     }
@@ -1962,7 +1961,7 @@ export class PostDefendStealHeldItemAbAttr extends PostDefendAbAttr {
 
   override canApply({ simulated, pokemon, opponent, move, hitResult }: PostMoveInteractionAbAttrParams): boolean {
     if (!simulated && hitResult < HitResult.NO_EFFECT && (!this.condition || this.condition(pokemon, opponent, move))) {
-      const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+      const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
       if (heldItems.length > 0) {
         this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
         if (canSteal(this.stolenItem, opponent, pokemon)) {
@@ -1974,7 +1973,7 @@ export class PostDefendStealHeldItemAbAttr extends PostDefendAbAttr {
   }
 
   override apply({ pokemon, opponent }: PostMoveInteractionAbAttrParams): void {
-    const heldItems = opponent.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+    const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
     if (!this.stolenItem) {
       this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
     }

@@ -10,7 +10,6 @@ import { type PoolRarityTier, RarityTier } from "#enums/rarity-tier";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { UiMode } from "#enums/ui-mode";
 import { FusePokemonReward } from "#items/fuse";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import { tryTransferHeldItem } from "#items/item-utility";
 import { isPoolRarityTier } from "#items/rarity-tier-utils";
 import { RememberMoveReward } from "#items/remember-move";
@@ -247,7 +246,7 @@ export class SelectRewardPhase extends BattlePhase {
           && fromSlotIndex !== toSlotIndex
           && itemIndex > -1
         ) {
-          const items = party[fromSlotIndex].heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+          const items = party[fromSlotIndex].heldItemManager.getTransferableItems().toArray();
           const item = items[itemIndex];
           if (tryTransferHeldItem(item, party[fromSlotIndex], party[toSlotIndex], itemQuantity)) {
             audioManager.playSound(allHeldItems[item].soundName);

@@ -23,7 +23,6 @@ import { StatusEffect } from "#enums/status-effect";
 import { TextStyle } from "#enums/text-style";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import type { PokemonMove } from "#moves/pokemon-move";
 import type { CommandPhase } from "#phases/command-phase";
 import { getVariantTint } from "#sprites/variant";
@@ -463,7 +462,7 @@ export class PartyUiHandler extends MessageUiHandler {
       if (this.transferAll) {
         globalScene
           .getPlayerParty()
-          [this.transferCursor].heldItemManager.getFilteredItems(isTransferableHeldItem)
+          [this.transferCursor].heldItemManager.getTransferableItems()
           .toArray()
           .forEach((_, i, array) => {
             const invertedIndex = array.length - 1 - i;
@@ -492,7 +491,7 @@ export class PartyUiHandler extends MessageUiHandler {
   private processItemTransferModeInput(pokemon: PlayerPokemon) {
     const ui = this.getUi();
     const option = this.options[this.optionsCursor];
-    const allItems = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+    const allItems = pokemon.heldItemManager.getTransferableItems().toArray();
     // get the index of the "All" option.
     const allCursorIndex = allItems.length;
 
@@ -648,7 +647,7 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   private doDiscard(option: PartyOption, pokemon: PlayerPokemon) {
-    const items = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+    const items = pokemon.heldItemManager.getTransferableItems().toArray();
     this.clearOptions();
 
     if (option === PartyOption.ALL) {
@@ -721,10 +720,9 @@ export class PartyUiHandler extends MessageUiHandler {
     } else {
       filterResult = (this.selectFilter as PokemonItemTransferSelectFilter)(
         pokemon,
-        globalScene
-          .getPlayerParty()
-          [this.transferCursor].heldItemManager.getFilteredItems(isTransferableHeldItem)
-          .toArray()[this.transferOptionCursor],
+        globalScene.getPlayerParty()[this.transferCursor].heldItemManager.getTransferableItems().toArray()[
+          this.transferOptionCursor
+        ],
       );
     }
     return filterResult;
@@ -1008,7 +1006,7 @@ export class PartyUiHandler extends MessageUiHandler {
       ) {
         /** Initialize item quantities for the selected Pokemon */
         const pokemon = globalScene.getPlayerParty()[this.cursor];
-        const items = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+        const items = pokemon.heldItemManager.getTransferableItems().toArray();
         this.transferQuantities = items.map(item => pokemon.heldItemManager.getStackCount(item));
         this.transferQuantitiesMax = items.map(item => pokemon.heldItemManager.getStackCount(item));
       }
@@ -1669,7 +1667,7 @@ export class PartyUiHandler extends MessageUiHandler {
       } else if (option === PartyOption.ALL) {
         optionName = i18next.t("partyUiHandler:all");
         // add the number of items to the `all` option
-        optionName += ` (${pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray().length})`;
+        optionName += ` (${pokemon.heldItemManager.getTransferableItems().toArray().length})`;
       } else {
         const items = pokemon.getHeldItems();
         const item = items[option];
