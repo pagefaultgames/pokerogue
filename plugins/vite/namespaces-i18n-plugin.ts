@@ -2,7 +2,6 @@ import fs from "fs";
 import path from "path";
 import MagicString from "magic-string";
 import { normalizePath, type Plugin as VitePlugin } from "vite";
-import type { VitestPluginContext } from "vitest/node";
 import { namespaceMap } from "../../src/i18n-namespace-map.ts";
 import { toCamelCase } from "../../src/utils/strings.ts";
 import { isFileInsideDir, objectSwap } from "./vite-plugin-utils.ts";
@@ -54,7 +53,7 @@ function processJsonFile(file: string, namespace: string[]) {
   namespace.push(ns);
 }
 
-export function LocaleNamespace(): VitePlugin & { configureVitest?: (context: VitestPluginContext) => void } {
+export function LocaleNamespace(): VitePlugin {
   const nsRelativePath = "./locales";
   const nsEn = nsRelativePath + "/en"; // Default namespace
   let namespaces = getNameSpaces(nsEn);
