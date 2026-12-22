@@ -164,7 +164,6 @@ async function spawnNextTrainerOrEndEncounter() {
     await showEncounterDialogue(`${namespace}:victory`, `${namespace}:speaker`);
 
     // Give 10x Voucher
-    // TODO: Fix
     const reward = generateRewardOptionFromId(RewardId.VOUCHER_PREMIUM)!.reward;
     applyReward(reward, {});
     audioManager.playSound("item_fanfare");
