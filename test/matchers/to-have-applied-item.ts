@@ -96,16 +96,16 @@ export function toHaveAppliedItem<T extends ApplicableHeldItemId, E extends Extr
     [...this.customTesters, this.utils.subsetEquality, this.utils.iterableEquality],
   );
 
-  // TODO: Make a more detailed error message
-
   const pkmName = getPokemonNameWithAffix(received);
+  const actualStr =
+    calls.length === 0 ? "no applications" : `${calls.length} application(s): ${getOnelineDiffStr.call(this, calls)}`;
   if (Object.keys(options).length === 0) {
     return {
       pass,
       message: () =>
         this.isNot
           ? `Expected ${pkmName} to have NOT applied ${itemName}, but it did!`
-          : `Expected ${pkmName} to have applied ${itemName}, but it didn't!`,
+          : `Expected ${pkmName} to have applied ${itemName}, but it didn't! Actual: ${actualStr}`,
       expected: id,
       actual: calls,
     };
@@ -118,7 +118,7 @@ export function toHaveAppliedItem<T extends ApplicableHeldItemId, E extends Extr
     message: () =>
       this.isNot
         ? `Expected ${pkmName} to have NOT applied ${itemName} with ${expectedStr}, but it did!`
-        : `Expected ${pkmName} to have applied ${itemName} with ${expectedStr}, but it didn't!`,
+        : `Expected ${pkmName} to have applied ${itemName} with ${expectedStr}, but it didn't! Actual: ${actualStr}`,
     expected: id,
     actual: calls,
   };
