@@ -335,7 +335,6 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     variant?: Variant,
     ivs?: number[],
     nature?: Nature,
-    // TODO split into separate params once this uses a config object
     /** Passing a configuration generates items, passing specs assigns them directly */
     heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[],
     dataSource?: Pokemon | PokemonData,
@@ -6054,7 +6053,6 @@ export class PlayerPokemon extends Pokemon {
     variant?: Variant,
     ivs?: number[],
     nature?: Nature,
-    // TODO split into separate params once this uses a config object
     heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[],
     dataSource?: Pokemon | PokemonData,
   ) {
