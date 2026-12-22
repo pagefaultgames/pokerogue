@@ -6478,11 +6478,9 @@ export class PlayerPokemon extends Pokemon {
 
         globalScene.getPlayerParty().push(newPokemon);
         newPokemon.evolve(isFusion ? new FusionSpeciesFormEvolution(this.id, newEvolution) : newEvolution, evoSpecies);
-        //TODO: This currently does not consider any values associated with the items e.g. disabled
-        const heldItems = this.getHeldItems();
-        heldItems.forEach(item => {
-          newPokemon.heldItemManager.add(item, this.heldItemManager.getStackCount(item));
-        });
+        for (const itemSpecs of this.heldItemManager.getAllItemSpecs()) {
+          newPokemon.heldItemManager.add(itemSpecs);
+        }
         globalScene.updateItemBar(true);
       }
     }
