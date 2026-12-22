@@ -35,7 +35,6 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
       return;
     }
 
-    // TODO: Change this logic to use held items
     const transferredItems: HeldItemId[] = [];
     const heldItems = targetPokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
 
