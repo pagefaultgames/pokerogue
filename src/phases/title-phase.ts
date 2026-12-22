@@ -2,6 +2,7 @@ import { pokerogueApi } from "#api/api";
 import { loggedInUser } from "#app/account";
 import { GameMode, getGameMode } from "#app/game-mode";
 import { audioManager } from "#app/global-audio-manager";
+import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { activeOverrides } from "#app/overrides";
@@ -16,6 +17,7 @@ import { UiMode } from "#enums/ui-mode";
 import { Unlockables } from "#enums/unlockables";
 import { getBiomeKey } from "#field/arena";
 import { assignDailyRunStarterHeldItems } from "#items/held-item-pool";
+import { applyReward, generateRewardOptionFromId } from "#items/reward-utils";
 import { vouchers } from "#system/voucher";
 import type { OptionSelectItem, OptionSelectModeConfig } from "#types/ui-types";
 import { SaveSlotUiMode } from "#ui/save-slot-select-ui-handler";
@@ -284,8 +286,10 @@ export class TitlePhase extends Phase {
         globalScene.trainerItems.add(TrainerItemId.ABILITY_CHARM);
         globalScene.trainerItems.add(TrainerItemId.SHINY_CHARM);
 
-        // TODO: This needs to account for timed event manager fixed items
         assignDailyRunStarterHeldItems(party);
+        for (const rewardId of timedEventManager.getEventDailyStartingItems()) {
+          applyReward(generateRewardOptionFromId(rewardId)!.reward, {});
+        }
 
         globalScene.updateItemBar(true);
 
