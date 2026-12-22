@@ -7,8 +7,8 @@ import {
   HeldItemId,
 } from "#enums/held-item-id";
 import { PokemonType, type RegularPokemonType } from "#enums/pokemon-type";
+import { type PoolRarityTier, RarityTier } from "#enums/rarity-tier";
 import { HeldItemPoolType } from "#enums/reward-pool-type";
-import { type PoolRarityTier, RarityTier } from "#enums/reward-tier";
 import { PERMANENT_STATS } from "#enums/stat";
 import type { EnemyPokemon, PlayerPokemon, Pokemon } from "#field/pokemon";
 import { attackTypeToHeldItem } from "#items/attack-type-booster";

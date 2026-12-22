@@ -1,5 +1,5 @@
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { VoucherType } from "#enums/voucher-type";
 import type { Reward, RewardGenerator } from "./reward";
 import { EvolutionItemRewardGenerator } from "./rewards/evolution-item";

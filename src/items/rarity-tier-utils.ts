@@ -3,7 +3,7 @@
  * @module
  */
 
-import { type PoolRarityTier, RarityTier } from "#enums/reward-tier";
+import { type PoolRarityTier, RarityTier } from "#enums/rarity-tier";
 import { randSeedInt } from "#utils/common";
 import Phaser from "phaser";
 

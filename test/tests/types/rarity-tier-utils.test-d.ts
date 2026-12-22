@@ -1,4 +1,4 @@
-import type { PoolRarityTier } from "#enums/reward-tier";
+import type { PoolRarityTier } from "#enums/rarity-tier";
 import type { POOL_RARITY_TIERS } from "#items/rarity-tier-utils";
 import { describe, expectTypeOf, it } from "vitest";
 

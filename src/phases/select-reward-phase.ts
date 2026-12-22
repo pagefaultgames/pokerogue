@@ -5,7 +5,7 @@ import type { EvolutionItemId } from "#enums/evolution-item";
 import type { FormChangeItemId } from "#enums/form-change-item-id";
 import type { MoveId } from "#enums/move-id";
 import { PartyUiMode } from "#enums/party-ui-mode";
-import { type PoolRarityTier, RarityTier } from "#enums/reward-tier";
+import { type PoolRarityTier, RarityTier } from "#enums/rarity-tier";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { UiMode } from "#enums/ui-mode";
 import { FusePokemonReward } from "#items/fuse";

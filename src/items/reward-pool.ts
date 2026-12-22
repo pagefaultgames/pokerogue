@@ -1,6 +1,6 @@
 import { globalScene } from "#app/global-scene";
+import type { PoolRarityTier } from "#enums/rarity-tier";
 import { isHeldItemId, isTrainerItemId } from "#enums/reward-id";
-import type { PoolRarityTier } from "#enums/reward-tier";
 import { allRewards } from "#items/all-rewards";
 import { createTieredRecord, isPoolRarityTier, POOL_RARITY_TIERS, rollRarityTier } from "#items/rarity-tier-utils";
 import { type Reward, RewardGenerator, RewardOption } from "#items/reward";

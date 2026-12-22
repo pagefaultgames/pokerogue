@@ -1,5 +1,5 @@
 import { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { getHeldItemCategory } from "#utils/item-utils";
 
 /** Default rarity tiers for held items, by item or (as a fallback) by category. */

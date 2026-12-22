@@ -1,4 +1,4 @@
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { TrainerItemId } from "#enums/trainer-item-id";
 
 /** Default rarity tiers for trainer items. */
