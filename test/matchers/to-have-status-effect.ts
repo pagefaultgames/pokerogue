@@ -4,7 +4,7 @@ import { StatusEffect } from "#enums/status-effect";
 import type { Pokemon } from "#field/pokemon";
 import { getEnumStr, getOnelineDiffStr } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Parameter type for {@linkcode toHaveStatusEffect}, accepting a partially filled {@linkcode Status} object.
@@ -24,7 +24,7 @@ export function toHaveStatusEffect(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedStatus: StatusEffect | PartiallyFilledStatus,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,
