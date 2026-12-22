@@ -154,6 +154,13 @@ export function getRandomStatusEffect(statusEffectA: StatusEffect, statusEffectB
  * @param statusB The second Status
  */
 export function getRandomStatus(statusA: Status | null, statusB: Status | null): Status | null {
+  if (
+    (!statusA || statusA.effect === StatusEffect.FAINT || statusA.effect === StatusEffect.NONE)
+    && (!statusB || statusB.effect === StatusEffect.FAINT || statusB.effect === StatusEffect.NONE)
+  ) {
+    return null;
+  }
+
   if (!statusA || statusA.effect === StatusEffect.NONE || statusA.effect === StatusEffect.FAINT) {
     return statusB;
   }
