@@ -2560,7 +2560,7 @@ export class BattleScene extends SceneBase {
         };
         tokens = shuffleTokens(tokens);
       },
-      this.currentBattle.turn << 4, // TODO: I HATE RANDOM SEED OFFSETS LIKE THIS
+      this.currentBattle.turn << 4,
       this.waveSeed,
     );
 
