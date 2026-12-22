@@ -65,7 +65,6 @@ export type HeldItemWeightFunc = (pokemon: Pokemon) => number;
 /** A list of items and/or categories to exclude from an entry's results. */
 export type HeldItemExclusionList = readonly (HeldItemId | GeneratableHeldItemCategoryId)[];
 
-// TODO I prefer this format over duplicating `count` on every "subtype", but it isn't necessary (and `AnyHeldItemRoll` is needed anyway)
 /** Fields shared by every kind of roll. */
 interface HeldItemRoll {
   /**
