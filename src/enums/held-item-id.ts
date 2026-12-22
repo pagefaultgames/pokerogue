@@ -178,7 +178,6 @@ export type HeldItemIdInCategory<C extends GeneratableHeldItemCategoryId> =
 /** Bitmask extracting the category (high byte) from a held item ID. */
 export const ITEM_CATEGORY_MASK = 0xff00;
 
-// TODO: convert the existing objects to functions for reduced memory footprint.
 // TODO: derive these from the arrays up top
 export type BaseStatItemId =
   | typeof HeldItemId.HP_UP
