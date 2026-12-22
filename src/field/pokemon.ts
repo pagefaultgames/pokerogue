@@ -1639,7 +1639,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       // clamp HP to new max or restore current HP if max HP increased
 
       // optional chain defaults HP to max HP if not set yet
-      // TODO: This defaulting should ostensibly go inside the constructor 
+      // TODO: This defaulting should ostensibly go inside the constructor
       // instead of inside the stat calc function
       this.hp = Math.min(this.hp ?? value, value);
 
@@ -2492,7 +2492,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    * Accounts for all the various effects which can disable or modify abilities.
    * @param ability - The {@linkcode AbilityId | Ability} to check for
    * @param canApply - Whether to check if the ability is currently active; default `true`
-   * @param ignoreOverride - (Default `false`) Whether to respect any ability overrides caused by effects like
+   * @param ignoreOverride - (Default `false`) Whether to ignore any ability overrides caused by effects like
    * {@linkcode MoveId.TRANSFORM | Transform} and {@linkcode MoveId.SKILL_SWAP | Skill Swap}
    * @returns Whether this {@linkcode Pokemon} has the given ability.
    */
