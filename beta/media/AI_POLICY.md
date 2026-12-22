@@ -6,7 +6,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 
 # AI Policy
 
-PokéRogue welcomes well-made AI-assisted code contributions, as long as basic courtesy and transparency are maintained. \
+As long as basic courtesy and transparency are maintained, PokéRogue accepts well-made AI-assisted code contributions. \
 If you're a responsible person who owns your work and is upfront about where it came from, you're likely already doing what we're asking.
 
 > [!WARNING]
