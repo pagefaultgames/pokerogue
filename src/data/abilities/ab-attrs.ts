@@ -6021,7 +6021,8 @@ export class SummonTerrainAiMovegenMoveStatsAbAttr extends AiMovegenMoveStatsAbA
 // when it should proc afterwards
 function calculateShellBellRecovery(pokemon: Pokemon): number {
   const shellBellStack = pokemon.heldItemManager.getStackCount(HeldItemId.SHELL_BELL);
-  return toDmgValue(pokemon.turnData.totalDamageDealt / 8) * shellBellStack;
+  const { healFraction } = allHeldItems[HeldItemId.SHELL_BELL].getAttrs(HeldItemEffect.HIT_HEAL)[0];
+  return toDmgValue(pokemon.turnData.totalDamageDealt * healFraction) * shellBellStack;
 }
 
 export interface PostDamageAbAttrParams extends AbAttrBaseParams {

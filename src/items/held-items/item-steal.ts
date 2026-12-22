@@ -106,12 +106,13 @@ export class ContactItemStealChanceHeldItemAttr extends ItemTransferHeldItemAttr
   typeof HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE
 > {
   public override readonly effect = HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE;
-  public readonly chancePercent: number;
+  /** The chance per stack of stealing an item, expressed as a decimal. */
+  public readonly chance: number;
 
-  constructor(chancePercent: number) {
+  constructor(chance: number) {
     super();
 
-    this.chancePercent = chancePercent;
+    this.chance = chance;
   }
 
   /**
@@ -126,7 +127,7 @@ export class ContactItemStealChanceHeldItemAttr extends ItemTransferHeldItemAttr
 
   protected override getTransferredItemCount({ pokemon }: ItemStealParams): number {
     const stackCount = pokemon.heldItemManager.getStackCount(this.type);
-    return pokemon.randBattleSeedInt(100) < stackCount * this.chancePercent ? 1 : 0;
+    return pokemon.randBattleSeedInt(100) < Math.round(stackCount * this.chance * 100) ? 1 : 0;
   }
 
   protected override getTransferMessage({ pokemon, target }: ItemStealParams, itemId: HeldItemId): string {

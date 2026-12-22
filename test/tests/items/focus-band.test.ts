@@ -29,7 +29,7 @@ describe("Items - Focus Band", () => {
 
   it.each([
     { roll: 0, survives: true },
-    { roll: 9, survives: false },
+    { roll: 10, survives: false },
   ])(
     "should let the holder survive otherwise-fatal damage only when the roll succeeds ($survives)",
     async ({ roll, survives }) => {

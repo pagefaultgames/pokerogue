@@ -8,15 +8,15 @@ import type { AccuracyBoostParams } from "#types/held-item-parameter";
  */
 export class AccuracyBoosterHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.ACCURACY_BOOSTER> {
   public override readonly effect = HeldItemEffect.ACCURACY_BOOSTER;
-  private readonly accuracyAmount: number;
+  private readonly accuracyBoost: number;
 
-  constructor(accuracyAmount: number) {
+  constructor(accuracyBoost: number) {
     super();
-    this.accuracyAmount = accuracyAmount;
+    this.accuracyBoost = accuracyBoost;
   }
 
   public override apply({ pokemon, moveAccuracy }: AccuracyBoostParams): void {
     const stackCount = pokemon.heldItemManager.getStackCount(this.type);
-    moveAccuracy.value += this.accuracyAmount * stackCount;
+    moveAccuracy.value += this.accuracyBoost * 100 * stackCount;
   }
 }

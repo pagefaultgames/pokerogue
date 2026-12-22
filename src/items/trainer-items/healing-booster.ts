@@ -5,17 +5,17 @@ import type { NumberHolderParams } from "#types/trainer-item-parameter";
 
 export class HealingBoosterTrainerItemAttr extends TrainerItemAttr<typeof TrainerItemEffect.HEALING_BOOSTER> {
   public override readonly effect = TrainerItemEffect.HEALING_BOOSTER;
-  // TODO: decide on % or multiplier and stop mixing the two for everything ffs
-  private readonly multiplier: number;
+  /** The decimal boost to healing per stack. */
+  private readonly boost: number;
 
-  constructor(multiplier: number) {
+  constructor(boost: number) {
     super();
 
-    this.multiplier = multiplier;
+    this.boost = boost;
   }
 
   public override apply({ numberHolder: healingMultiplier }: NumberHolderParams, manager: TrainerItemManager): void {
     const stack = manager.getStackCount(this.type);
-    healingMultiplier.value *= 1 + (this.multiplier - 1) * stack;
+    healingMultiplier.value *= 1 + this.boost * stack;
   }
 }
