@@ -147,8 +147,7 @@ export const HeldItemCategoryId = {
   TYPE_ATTACK_BOOSTER: 0x0300,
   SPECIES_STAT_BOOSTER: 0x0400,
   CRIT_BOOSTER: 0x0500,
-  // TODO: improve naming or generalize
-  GAIN_INCREASE: 0x0600,
+  GAIN_BOOSTER: 0x0600,
   UNIQUE: 0x0700,
   VITAMIN: 0x0800,
   BASE_STAT_BOOST: 0x0900,
