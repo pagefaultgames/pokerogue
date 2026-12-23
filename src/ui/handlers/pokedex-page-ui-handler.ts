@@ -2672,12 +2672,10 @@ export class PokedexPageUiHandler extends MessageUiHandler {
         this.pokemonCaughtHatchedContainer.setY(25);
         this.pokemonCandyIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[0])));
         this.pokemonCandyOverlayIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[1])));
-        this.pokemonCandyCountText.setText(
-          `×${species.speciesId === SpeciesId.PIKACHU ? 0 : globalScene.gameData.starterData[this.starterId].candyCount}`,
-        );
+        this.pokemonCandyCountText.setText(`×${globalScene.gameData.starterData[this.starterId].candyCount}`);
         updateCandyCountTextStyle(
           this.pokemonCandyCountText,
-          species.speciesId === SpeciesId.PIKACHU ? 0 : globalScene.gameData.starterData[this.starterId].candyCount,
+          globalScene.gameData.starterData[this.starterId].candyCount,
         );
         this.pokemonCandyContainer.setVisible(true);
 

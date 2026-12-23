@@ -2052,8 +2052,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   /** @returns A list of this Pokemon's possible egg moves */
-  // TODO: remove `| undefined` once regular Pikachu is no longer a starter
-  public getEggMoves(): MoveId[] | undefined {
+  public getEggMoves(): MoveId[] {
     return speciesEggMoves[speciesDataRegistry.getStarter(this.getSpeciesForm().speciesId)];
   }
 

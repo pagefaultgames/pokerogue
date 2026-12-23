@@ -2079,15 +2079,13 @@ export class StarterSelectUiHandler extends MessageUiHandler {
         return true;
       },
     });
-    if (!speciesDataRegistry.hasPrevolution(this.lastStarterId)) {
-      options.push({
-        label: i18next.t("starterSelectUiHandler:useCandies"),
-        handler: () => {
-          ui.setMode(UiMode.STARTER_SELECT).then(() => showUseCandies());
-          return true;
-        },
-      });
-    }
+    options.push({
+      label: i18next.t("starterSelectUiHandler:useCandies"),
+      handler: () => {
+        ui.setMode(UiMode.STARTER_SELECT).then(() => showUseCandies());
+        return true;
+      },
+    });
     options.push({
       label: i18next.t("menu:cancel"),
       handler: () => {

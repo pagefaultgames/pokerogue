@@ -1661,6 +1661,7 @@ export class GameData {
     // always true except for the case of Urshifu.
     const formKey = pokemon.getFormKey();
     if (formIndex > 0) {
+      // TODO: Split out into it's own helper function
       // In case a Pikachu with formIndex > 0 was unlocked, base form Pichu is also unlocked
       if (pokemon.species.speciesId === SpeciesId.PIKACHU && species.speciesId === SpeciesId.PICHU) {
         dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(0);

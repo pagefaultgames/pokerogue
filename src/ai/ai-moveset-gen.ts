@@ -52,7 +52,6 @@ import { MoveFlags } from "#enums/move-flags";
 import { MoveId } from "#enums/move-id";
 import { MoveTarget } from "#enums/move-target";
 import { PokemonType } from "#enums/pokemon-type";
-import type { SpeciesId } from "#enums/species-id";
 import { Stat } from "#enums/stat";
 import { StatusEffect } from "#enums/status-effect";
 import { WeatherType } from "#enums/weather-type";
@@ -273,14 +272,14 @@ export function getEggMoveWeight(
  * - Rare egg moves are assigned `rareEggMoveWeight`, while others receive `eggMoveWeight`.
  */
 function getEggPoolForSpecies(
-  rootSpeciesId: SpeciesId,
+  rootSpeciesId: StarterSpeciesId,
   levelPool: ReadonlyMap<MoveId, number>,
   eggPool: Map<MoveId, number>,
   eggMoveWeight: number,
   excludeRare: boolean,
   rareEggMoveWeight = 0,
 ): void {
-  const eggMoves = speciesEggMoves[rootSpeciesId as Exclude<StarterSpeciesId, SpeciesId.PIKACHU>];
+  const eggMoves = speciesEggMoves[rootSpeciesId];
   if (eggMoves == null) {
     return;
   }
