@@ -1622,7 +1622,7 @@ export class GameData {
   ): Promise<boolean> {
     // If incrementCount === false (not a catch scenario), only update the pokemon's dex data if the Pokemon has already been marked as caught in dex
     // Prevents form changes, nature changes, etc. from unintentionally updating the dex data of a "rental" pokemon
-    const speciesRootForm = pokemon.species.getRootSpeciesId();
+    const speciesRootForm = speciesDataRegistry.getStarter(pokemon.species.speciesId);
     if (!incrementCount && !globalScene.gameData.dexData[speciesRootForm].caughtAttr) {
       return Promise.resolve(false);
     }
@@ -1776,11 +1776,10 @@ export class GameData {
   /**
    * Increase the number of classic ribbons won with this species.
    * @param species - The species to increment the ribbon count for
-   * @param forStarter - If true, will increment the ribbon count for the root species of the given species
    * @returns The number of classic wins after incrementing.
    */
-  incrementRibbonCount(species: PokemonSpecies, forStarter = false): number {
-    const speciesIdToIncrement: SpeciesId = species.getRootSpeciesId(forStarter);
+  incrementRibbonCount(species: PokemonSpecies): number {
+    const speciesIdToIncrement: SpeciesId = speciesDataRegistry.getStarter(species.speciesId);
 
     if (!this.starterData[speciesIdToIncrement].classicWinCount) {
       this.starterData[speciesIdToIncrement].classicWinCount = 0;
@@ -1874,7 +1873,7 @@ export class GameData {
 
   /** Return whether the root species of a given `PokemonSpecies` has been unlocked in the dex */
   isRootSpeciesUnlocked(species: PokemonSpecies): boolean {
-    return !!this.dexData[species.getRootSpeciesId()]?.caughtAttr;
+    return !!this.dexData[speciesDataRegistry.getStarter(species.speciesId)]?.caughtAttr;
   }
 
   /**
@@ -2002,7 +2001,7 @@ export class GameData {
    * @returns Whether that starter has that ability index unlocked
    */
   public checkStarterAbilityIndexUnlocked(species: PokemonSpecies, abilityIndex: number): boolean {
-    const abilityAttr = this.starterData[species.getRootSpeciesId(true)].abilityAttr;
+    const abilityAttr = this.starterData[speciesDataRegistry.getStarter(species.speciesId)].abilityAttr;
     return !!(abilityAttr & (1 << abilityIndex));
   }
 

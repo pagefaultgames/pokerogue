@@ -1,5 +1,6 @@
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { Button } from "#enums/buttons";
 import { getStatKey, PERMANENT_STATS } from "#enums/stat";
 import { TextStyle } from "#enums/text-style";
@@ -197,7 +198,7 @@ export class BattleMessageUiHandler extends MessageUiHandler {
   }
 
   getIvDescriptor(value: number, typeIv: number, pokemonId: number): string {
-    const starterSpecies = globalScene.getPokemonById(pokemonId)!.species.getRootSpeciesId(); // we are using getRootSpeciesId() here because we want to check against the baby form, not the mid form if it exists
+    const starterSpecies = speciesDataRegistry.getStarter(globalScene.getPokemonById(pokemonId)!.species.speciesId);
     const starterIvs: number[] = globalScene.gameData.dexData[starterSpecies].ivs;
 
     // Function to wrap text in color based on comparison

@@ -83,7 +83,7 @@ export const AnOfferYouCantRefuseEncounter: MysteryEncounter = MysteryEncounterB
     const encounter = globalScene.currentBattle.mysteryEncounter!;
     const pokemon = getHighestStatTotalPlayerPokemon(true, true);
 
-    const baseSpecies = pokemon.getSpeciesForm().getRootSpeciesId();
+    const baseSpecies = speciesDataRegistry.getStarter(pokemon.getSpeciesForm().speciesId);
     const starterValue: number = speciesDataRegistry.getStarterCost(baseSpecies) ?? 1;
     const multiplier = Math.max((MONEY_MAXIMUM_MULTIPLIER / 10) * starterValue, MONEY_MINIMUM_MULTIPLIER);
     const price = globalScene.getWaveMoneyAmount(multiplier);

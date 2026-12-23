@@ -149,22 +149,6 @@ export abstract class PokemonSpeciesForm {
     this.isStarterSelectable = data.isStarterSelectable;
   }
 
-  /**
-   * Method to get the root species id of a Pokemon.
-   * Pikachu.getRootSpeciesId(true) => Pichu
-   * Pikachu.getRootSpeciesId(false) => Pikachu
-   * @param forStarter boolean to get the nonbaby form of a starter
-   * @returns The species
-   */
-  // TODO: once we don't have later stage starters anymore (pikachu) we can simplify this or even remove and replace with a direct call to speciesDataRegistry.getStarter
-  getRootSpeciesId(forStarter = false): SpeciesId {
-    let ret = this.speciesId;
-    while (speciesDataRegistry.hasPrevolution(ret) && (!forStarter || !speciesDataRegistry.isStarter(ret))) {
-      ret = speciesDataRegistry.getPrevolution(ret)!;
-    }
-    return ret;
-  }
-
   // TODO: This is pointless. Remove these getters and make the fields public.
   get generation(): number {
     return this._generation;
@@ -653,7 +637,8 @@ export abstract class PokemonSpeciesForm {
   }
 
   validateStarterMoveset(moveset: StarterMoveset, eggMoves: number): boolean {
-    const rootSpeciesId = this.getRootSpeciesId();
+    // Need the cast to `SpeciesId` so `.indexOf(moveId)` won't complain
+    const rootSpeciesId = speciesDataRegistry.getStarter(this.speciesId) as SpeciesId;
     for (const moveId of moveset) {
       if (Object.hasOwn(speciesEggMoves, rootSpeciesId)) {
         // TODO: Review typing of `speciesEggMoves` - asserting `rootSpeciesId` is `keyof typeof speciesEggMoves` results in `never[]`
@@ -1047,7 +1032,7 @@ export class PokemonSpecies extends PokemonSpeciesForm implements Localizable {
       if (i18next.exists(i18key)) {
         ret = i18next.t(i18key);
       } else {
-        const rootSpeciesName = toCamelCase(SpeciesId[this.getRootSpeciesId()]);
+        const rootSpeciesName = toCamelCase(SpeciesId[speciesDataRegistry.getStarter(this.speciesId)]);
         const i18RootKey = `pokemonForm:${rootSpeciesName}${formText}`;
         ret = i18next.exists(i18RootKey) ? i18next.t(i18RootKey) : formText;
       }

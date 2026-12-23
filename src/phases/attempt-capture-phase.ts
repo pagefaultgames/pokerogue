@@ -3,6 +3,7 @@ import { audioManager } from "#app/global-audio-manager";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
 import { Phase } from "#app/phase";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { IS_TEST, isBeta, isDev } from "#constants/app-constants";
 import { SubstituteTag } from "#data/battler-tags";
 import { Gender } from "#data/gender";
@@ -365,7 +366,7 @@ export class AttemptCapturePhase extends Phase {
 
     globalScene.pokemonInfoContainer.show(pokemon, true);
 
-    globalScene.gameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs);
+    globalScene.gameData.updateSpeciesDexIvs(speciesDataRegistry.getStarter(pokemon.species.speciesId), pokemon.ivs);
 
     const addStatus = new ValueHolder(true);
     applyChallenges(ChallengeType.POKEMON_ADD_TO_PARTY, pokemon, addStatus);

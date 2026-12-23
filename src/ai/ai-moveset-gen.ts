@@ -320,7 +320,7 @@ function getAndWeightEggMoves(
     rareEggMoveWeight = getEggMoveWeight(levelPool, level, true, isBoss);
   }
   getEggPoolForSpecies(
-    pokemon.species.getRootSpeciesId(),
+    speciesDataRegistry.getStarter(pokemon.species.speciesId),
     levelPool,
     eggPool,
     eggMoveWeight,
@@ -328,9 +328,15 @@ function getAndWeightEggMoves(
     rareEggMoveWeight,
   );
 
-  const fusionSpecies = pokemon.fusionSpecies?.getRootSpeciesId();
-  if (fusionSpecies != null) {
-    getEggPoolForSpecies(fusionSpecies, levelPool, eggPool, eggMoveWeight, excludeRare, rareEggMoveWeight);
+  if (pokemon.fusionSpecies != null) {
+    getEggPoolForSpecies(
+      speciesDataRegistry.getStarter(pokemon.fusionSpecies.speciesId),
+      levelPool,
+      eggPool,
+      eggMoveWeight,
+      excludeRare,
+      rareEggMoveWeight,
+    );
   }
 }
 

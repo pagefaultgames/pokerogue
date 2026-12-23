@@ -160,9 +160,6 @@ export class GameOverPhase extends BattlePhase {
           gameStats.sessionsWon++;
           for (const pokemon of globalScene.getPlayerParty()) {
             this.awardFirstClassicCompletion(pokemon);
-            if (pokemon.species.getRootSpeciesId() !== pokemon.species.getRootSpeciesId(true)) {
-              this.awardFirstClassicCompletion(pokemon, true);
-            }
           }
           this.awardRibbons();
         } else if (isDaily && newClear) {
@@ -291,12 +288,12 @@ export class GameOverPhase extends BattlePhase {
     }
   }
 
-  awardFirstClassicCompletion(pokemon: Pokemon, forStarter = false): void {
+  awardFirstClassicCompletion(pokemon: Pokemon): void {
     const speciesId = speciesDataRegistry.getSpecies(pokemon.species.speciesId);
-    const speciesRibbonCount = globalScene.gameData.incrementRibbonCount(speciesId, forStarter);
+    const speciesRibbonCount = globalScene.gameData.incrementRibbonCount(speciesId);
     // first time classic win, award voucher
     if (speciesRibbonCount === 1) {
-      this.firstRibbons.push(speciesDataRegistry.getSpecies(pokemon.species.getRootSpeciesId(forStarter)));
+      this.firstRibbons.push(speciesDataRegistry.getStarter(pokemon.species.speciesId, true));
     }
   }
 

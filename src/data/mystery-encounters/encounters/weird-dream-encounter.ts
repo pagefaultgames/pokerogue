@@ -269,7 +269,12 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         const newPokemon = transformation.newPokemon;
         const previousPokemon = transformation.previousPokemon;
 
-        await postProcessTransformedPokemon(previousPokemon, newPokemon, newPokemon.species.getRootSpeciesId(), true);
+        await postProcessTransformedPokemon(
+          previousPokemon,
+          newPokemon,
+          speciesDataRegistry.getStarter(newPokemon.species.speciesId),
+          true,
+        );
 
         const dataSource = new PokemonData(newPokemon);
         dataSource.player = false;
@@ -464,7 +469,7 @@ async function doNewTeamPostProcess(transformations: PokemonTransformation[]) {
     const oldHpRatio = previousPokemon.getHpRatio(true);
     const oldStatus = previousPokemon.status;
     const newPokemon = transformation.newPokemon;
-    const speciesRootForm = newPokemon.species.getRootSpeciesId();
+    const speciesRootForm = speciesDataRegistry.getStarter(newPokemon.species.speciesId);
 
     if (await postProcessTransformedPokemon(previousPokemon, newPokemon, speciesRootForm)) {
       atLeastOneNewStarter = true;
@@ -583,7 +588,10 @@ async function postProcessTransformedPokemon(
       globalScene.validateAchv(achvs.CATCH_MYTHICAL);
     }
 
-    globalScene.gameData.updateSpeciesDexIvs(newPokemon.species.getRootSpeciesId(true), newPokemon.ivs);
+    globalScene.gameData.updateSpeciesDexIvs(
+      speciesDataRegistry.getStarter(newPokemon.species.speciesId),
+      newPokemon.ivs,
+    );
     const newStarterUnlocked = await globalScene.gameData.setPokemonCaught(newPokemon, true, false, false);
     if (newStarterUnlocked) {
       isNewStarter = true;

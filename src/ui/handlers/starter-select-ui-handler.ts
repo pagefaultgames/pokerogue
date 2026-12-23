@@ -809,10 +809,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     const species = starter.species;
 
     // Skip animations if they are disabled
-    if (
-      settings.display.candyUpgradeDisplayMode === CandyUpgradeDisplayMode.ICON
-      || species.speciesId !== species.getRootSpeciesId(false)
-    ) {
+    if (settings.display.candyUpgradeDisplayMode === CandyUpgradeDisplayMode.ICON) {
       this.iconAnimHandler.addOrUpdate(icon, PokemonIconAnimMode.NONE); // TODO: Check that this does not interfere with setting mode to ACTIVE.
       return;
     }
@@ -833,11 +830,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
     const species = starterContainer.species;
     const slotVisible = !!species?.speciesId;
 
-    if (
-      !species
-      || settings.display.candyUpgradeNotificationMode === CandyUpgradeNotificationMode.OFF
-      || species.speciesId !== species.getRootSpeciesId(false)
-    ) {
+    if (!species || settings.display.candyUpgradeNotificationMode === CandyUpgradeNotificationMode.OFF) {
       starterContainer.candyUpgradeIcon.setVisible(false);
       starterContainer.candyUpgradeOverlayIcon.setVisible(false);
       return;
