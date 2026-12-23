@@ -42,7 +42,7 @@ export const TRAINER_SPRITE_ANIM: AnimSpec = { end: 128, frameRate: 24, repeat: 
 export function imageAsset(key: string, folder: string, filename = `${key}.png`): ImageAssetRequest[] {
   const eventReplacment = timedEventManager.getEventImageReplacement(key);
   if (eventReplacment) {
-    folder = "events";
+    folder = "events/replacements";
     filename = `${eventReplacment}.png`;
   }
   const requests: ImageAssetRequest[] = [{ kind: "image", key, url: getCachedUrl(`images/${folder}/${filename}`) }];
@@ -104,7 +104,7 @@ export function atlasAsset(key: string, folder: string, filenameRoot = key, anim
   }
   const eventReplacment = timedEventManager.getEventImageReplacement(key);
   if (eventReplacment) {
-    folder = "events/";
+    folder = "events/replacements/";
     filenameRoot = `${eventReplacment}`;
   }
   const requests: AtlasAssetRequest[] = [

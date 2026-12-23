@@ -80,6 +80,8 @@ export interface DisplaySettings {
 
 export interface AudioSettings {
   enableAudio: boolean;
+  /** Whether to stream music where the client supports it, instead of fully decoding each track up front */
+  bgmStreaming: boolean;
   bgmVolume: number;
   fieldVolume: number;
   masterVolume: number;
@@ -136,7 +138,10 @@ export type DisplaySettingsKey = keyof DisplaySettings | "language";
 export type AudioSettingsKey = keyof AudioSettings;
 
 /** All keys for changing the volume settings */
-export type VolumeSettingsKey = Exclude<AudioSettingsKey, "musicPreference" | "enableAudio" | "uninterruptedBiomeBgm">;
+export type VolumeSettingsKey = Exclude<
+  AudioSettingsKey,
+  "musicPreference" | "enableAudio" | "uninterruptedBiomeBgm" | "bgmStreaming"
+>;
 
 /** All keys for the gamepad settings */
 export type GamepadSettingsKey = keyof GamepadSettings;

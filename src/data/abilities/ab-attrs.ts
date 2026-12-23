@@ -67,7 +67,7 @@ import { isItemInCategory } from "#utils/item-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { groupStatChange } from "#utils/stat-change";
 import { toCamelCase } from "#utils/strings";
-import type { ValueHolder } from "#utils/value-holder";
+import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 import type { NonEmptyTuple, Writable } from "type-fest";
 
@@ -1026,11 +1026,13 @@ export class PostDefendContactDamageAbAttr extends PostDefendAbAttr {
   }
 
   override canApply({ simulated, move, opponent: attacker, pokemon }: PostMoveInteractionAbAttrParams): boolean {
-    return (
-      !simulated
-      && move.doesFlagEffectApply({ flag: MoveFlags.MAKES_CONTACT, user: attacker, target: pokemon })
-      && !attacker.hasAbilityWithAttr("BlockNonDirectDamageAbAttr")
-    );
+    if (simulated || !move.doesFlagEffectApply({ flag: MoveFlags.MAKES_CONTACT, user: attacker, target: pokemon })) {
+      return false;
+    }
+
+    const cancelled = new ValueHolder(false);
+    applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon: attacker, cancelled, simulated });
+    return !cancelled.value;
   }
 
   override apply({ opponent: attacker }: PostMoveInteractionAbAttrParams): void {
@@ -4021,7 +4023,9 @@ export class PostWeatherLapseDamageAbAttr extends PostWeatherLapseAbAttr {
   }
 
   override canApply({ pokemon }: PostWeatherLapseAbAttrParams): boolean {
-    return !pokemon.hasAbilityWithAttr("BlockNonDirectDamageAbAttr");
+    const cancelled = new ValueHolder(false);
+    applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon, simulated: false, cancelled });
+    return !cancelled.value;
   }
 
   override apply({ simulated, pokemon, passive }: PostWeatherLapseAbAttrParams): void {
@@ -4409,14 +4413,15 @@ export class PostTurnFormChangeAbAttr extends PostTurnAbAttr {
  */
 export class PostTurnHurtIfSleepingAbAttr extends PostTurnAbAttr {
   override canApply({ pokemon }: AbAttrBaseParams): boolean {
-    return pokemon
-      .getOpponents()
-      .some(
-        opp =>
-          (opp.status?.effect === StatusEffect.SLEEP || opp.hasAbility(AbilityId.COMATOSE))
-          && !opp.hasAbilityWithAttr("BlockNonDirectDamageAbAttr")
-          && !opp.switchOutStatus,
-      );
+    return pokemon.getOpponents().some(opp => {
+      const sleeping = opp.status?.effect === StatusEffect.SLEEP || opp.hasAbility(AbilityId.COMATOSE);
+      if (!sleeping || opp.switchOutStatus) {
+        return false;
+      }
+      const cancelled = new ValueHolder(false);
+      applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon: opp, cancelled });
+      return !cancelled.value;
+    });
   }
 
   /** Deal damage to all sleeping, on-field opponents equal to 1/8 of their max hp (min 1). */
@@ -4432,13 +4437,14 @@ export class PostTurnHurtIfSleepingAbAttr extends PostTurnAbAttr {
 
       const cancelled = new BooleanHolder(false);
       applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon, simulated, cancelled });
-
-      if (!cancelled.value) {
-        opp.damageAndUpdate(toDmgValue(opp.getMaxHp() / 8), { result: HitResult.INDIRECT });
-        globalScene.phaseManager.queueMessage(
-          i18next.t("abilityTriggers:badDreams", { pokemonName: getPokemonNameWithAffix(opp) }),
-        );
+      if (cancelled.value) {
+        return;
       }
+
+      opp.damageAndUpdate(toDmgValue(opp.getMaxHp() / 8), { result: HitResult.INDIRECT });
+      globalScene.phaseManager.queueMessage(
+        i18next.t("abilityTriggers:badDreams", { pokemonName: getPokemonNameWithAffix(opp) }),
+      );
     }
   }
 }
@@ -5168,7 +5174,7 @@ export class ForceSwitchOutImmunityAbAttr extends CancelInteractionAbAttr {}
 
 export interface ReduceBerryUseThresholdAbAttrParams extends AbAttrBaseParams {
   /** Holds the hp ratio for the berry to proc, which may be modified by ability application */
-  hpRatioReq: NumberHolder;
+  hpRatioReq: ValueHolder<number>;
 }
 
 /** @sealed */
@@ -5178,12 +5184,12 @@ export class ReduceBerryUseThresholdAbAttr extends AbAttr {
   }
 
   override canApply({ pokemon, hpRatioReq }: ReduceBerryUseThresholdAbAttrParams): boolean {
-    const hpRatio = pokemon.getHpRatio();
-    return hpRatioReq.value < hpRatio;
+    // Only apply if the pokemon's current HP ratio is greater than the current threshold.
+    return hpRatioReq.value === 0.25 && pokemon.getHpRatio() > hpRatioReq.value;
   }
 
   override apply({ hpRatioReq }: ReduceBerryUseThresholdAbAttrParams): void {
-    hpRatioReq.value *= 2;
+    hpRatioReq.value = 0.5;
   }
 }
 
