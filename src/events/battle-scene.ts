@@ -45,7 +45,6 @@ export enum BattleSceneEventType {
  */
 abstract class BattleSceneEvent<T extends BattleSceneEventType> extends Event {
   declare public readonly type: T;
-  // biome-ignore lint/complexity/noUselessConstructor: Restricts the type of the type field
   constructor(type: T) {
     super(type);
   }
