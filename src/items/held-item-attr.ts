@@ -102,7 +102,6 @@ export abstract class ConsumableHeldItemAttr<E extends HeldItemEffect = HeldItem
   protected consume(pokemon: Pokemon, remove = true, unburden = true): void {
     if (remove) {
       pokemon.heldItemManager.remove(this.type, 1);
-      // TODO: Turn this into updateItemBar or something
       globalScene.updateItemBar(pokemon.isPlayer());
     }
     if (unburden) {

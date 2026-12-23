@@ -40,7 +40,7 @@ describe("Abilities - Klutz", () => {
     await game.toEndOfTurn();
 
     expect(playerPokemon).toHaveHp(1);
-    expect(playerPokemon.heldItemManager.getStack(HeldItemId.GANLON_BERRY)).toBe(1);
-    expect(playerPokemon.heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
+    expect(playerPokemon.heldItemManager.getStackCount(HeldItemId.GANLON_BERRY)).toBe(1);
+    expect(playerPokemon.heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
   });
 });

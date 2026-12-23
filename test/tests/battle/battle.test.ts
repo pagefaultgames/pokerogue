@@ -182,13 +182,13 @@ describe("Phase - Battle Phase", () => {
     await game.phaseInterceptor.to("SwitchPhase");
   });
 
-  it("should not allow the player to select rewards when running away", async () => {
+  it("should completely bypass the reward select phase on a standard run away", async () => {
     game.override //
       .enemySpecies(SpeciesId.MAGIKARP)
       .enemyMoveset(MoveId.SPLASH)
       .battleStyle("single")
       .runSuccess(true);
-    await game.classicMode.startBattle(SpeciesId.FEEBAS);
+    await game.classicMode.startBattle(SpeciesId.MAGIKARP);
 
     const commandPhase = game.scene.phaseManager.getCurrentPhase() as CommandPhase;
     commandPhase.handleCommand(Command.RUN, 0);

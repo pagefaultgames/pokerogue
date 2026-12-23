@@ -8,8 +8,16 @@ export class CriticalCatchChanceBoosterTrainerItemAttr extends TrainerItemAttr<
 > {
   public override readonly effect = TrainerItemEffect.CRITICAL_CATCH_CHANCE_BOOSTER;
 
+  /** The decimal boost to the critical catch chance per stack (the first stack grants two boosts' worth). */
+  private readonly boost: number;
+
+  constructor(boost: number) {
+    super();
+    this.boost = boost;
+  }
+
   public override apply({ numberHolder: boost }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
-    boost.value *= 1.5 + stack / 2;
+    const stack = manager.getStackCount(this.type);
+    boost.value *= 1 + this.boost * (stack + 1);
   }
 }

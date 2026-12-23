@@ -6,9 +6,9 @@ import { HeldItemEffect } from "#enums/held-item-effect";
 import { type BerryItemId, HeldItemCategoryId } from "#enums/held-item-id";
 import { CommonAnim } from "#enums/move-anims-common";
 import type { Pokemon } from "#field/pokemon";
-import type { BerryHeldItemAttr } from "#items/berry";
 import { FieldPhase } from "#phases/field-phase";
-import { applyHeldItems, isItemInCategory } from "#utils/item-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
+import { isItemInCategory } from "#utils/item-utils";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 
@@ -34,15 +34,13 @@ export class BerryPhase extends FieldPhase {
    * @param pokemon - The {@linkcode Pokemon} to check
    */
   eatBerries(pokemon: Pokemon): void {
-    // TODO: This breaks encapsulation...
-    const hasUsableBerry = pokemon.getHeldItems().some(m => {
-      return (
-        isItemInCategory(m, HeldItemCategoryId.BERRY)
-        && (allHeldItems[m as BerryItemId].getAttrs(HeldItemEffect.BERRY) satisfies readonly BerryHeldItemAttr[]).some(
-          attr => attr.shouldApply({ pokemon }),
-        )
+    const hasUsableBerry = pokemon
+      .getHeldItems()
+      .some(
+        m =>
+          isItemInCategory(m, HeldItemCategoryId.BERRY)
+          && allHeldItems[m as BerryItemId].shouldApply(HeldItemEffect.BERRY, { pokemon }),
       );
-    });
 
     if (!hasUsableBerry) {
       return;
@@ -69,7 +67,7 @@ export class BerryPhase extends FieldPhase {
 
     applyHeldItems(HeldItemEffect.BERRY, { pokemon });
     globalScene.updateItemBar(pokemon.isPlayer());
-    // TODO: This is less than ideal
+    // TODO: Find a simpler way of applying these changes in groups
     if (pokemon.queuedBerryStatChanges.length > 0) {
       globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
         battlerIndex: pokemon.getBattlerIndex(),

@@ -13,8 +13,8 @@ import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { Nature } from "#enums/nature";
 import { PartyMemberStrength } from "#enums/party-member-strength";
 import { MAX_POKEMON_TYPE } from "#enums/pokemon-type";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
@@ -43,7 +43,7 @@ import { achvs } from "#system/achv";
 import { PokemonData } from "#system/pokemon-data";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyTemplate } from "#trainers/trainer-party-template";
-import type { HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemSpecs } from "#types/held-item-types";
 import { NumberHolder, randSeedInt, randSeedShuffle } from "#utils/common";
 import { getRandomRegularPokemonType } from "#utils/pokemon-utils";
 import i18next from "i18next";
@@ -232,7 +232,7 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         await doNewTeamPostProcess(transformations);
         globalScene.phaseManager.unshiftNew("PartyHealPhase", true);
         setEncounterRewards({
-          guaranteedRewardSpecs: [
+          guaranteedRewardConfigs: [
             RewardId.MEMORY_MUSHROOM,
             RewardId.ROGUE_BALL,
             RewardId.MINT,
@@ -273,7 +273,6 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         dataSource.player = false;
 
         // Copy held items to new pokemon
-        // TODO: Make items untransferable
         const newPokemonHeldItemConfig = transformation.heldItems;
 
         // Any pokemon that is below 570 BST gets +20 permanent BST to 3 stats
@@ -299,7 +298,12 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
       const trainerConfig =
         trainerConfigs[female ? TrainerType.PLAYER_F_ALTERNATE : TrainerType.PLAYER_M_ALTERNATE].clone();
       trainerConfig.setPartyTemplates(new TrainerPartyTemplate(transformations.length, PartyMemberStrength.STRONG));
-      const enemyPartyConfig: EnemyPartyConfig = { trainerConfig, pokemonConfigs: enemyPokemonConfigs, female };
+      const enemyPartyConfig: EnemyPartyConfig = {
+        trainerConfig,
+        pokemonConfigs: enemyPokemonConfigs,
+        female,
+        untransferableHeldItems: true,
+      };
 
       const onBeforeRewards = () => {
         // Before battle RewardId, unlock the passive on a pokemon in the player's team for the rest of the run (not permanently)
@@ -313,18 +317,14 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
 
           setPassiveUnlockDialogueTokens(enablePassiveMon);
           globalScene.phaseManager.unshiftNew(
-            "MessagePhase",
-            getEncounterText(`${namespace}:passiveUnlockNpc`) ?? "",
-            null,
-            true,
-            null,
-            getEncounterText(`${namespace}:speaker`) ?? "",
+            "MessagePhase", //
+            getEncounterText(`${namespace}:passiveUnlockNpc`),
+            { prompt: true, speaker: getEncounterText(`${namespace}:speaker`) },
           );
           globalScene.phaseManager.unshiftNew(
-            "MessagePhase",
-            getEncounterText(`${namespace}:passiveUnlockSystem`) ?? "",
-            null,
-            true,
+            "MessagePhase", //
+            getEncounterText(`${namespace}:passiveUnlockSystem`),
+            { prompt: true },
           );
         }
       };
@@ -345,7 +345,7 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         onBeforeRewards,
       );
 
-      await showEncounterText(`${namespace}:option.2.selected2`, null, undefined, true);
+      await showEncounterText(`${namespace}:option.2.selected2`);
       await initBattleWithEnemyConfig(enemyPartyConfig);
     },
   )

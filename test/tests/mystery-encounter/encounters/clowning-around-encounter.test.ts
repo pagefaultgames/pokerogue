@@ -10,7 +10,7 @@ import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { PokemonType } from "#enums/pokemon-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
@@ -102,33 +102,29 @@ describe("Clowning Around - Mystery Encounter", () => {
     expect(config.pokemonConfigs?.[0]).toEqual({
       species: speciesDataRegistry.getSpecies(SpeciesId.MR_MIME),
       isBoss: true,
-      moveSet: [MoveId.TEETER_DANCE, MoveId.ALLY_SWITCH, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
+      moveSet: [MoveId.TEETER_DANCE, MoveId.METRONOME, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
     });
     expect(config.pokemonConfigs?.[1]).toEqual({
       species: speciesDataRegistry.getSpecies(SpeciesId.BLACEPHALON),
       customPokemonData: expect.anything(),
       isBoss: true,
-      shiny: true,
-      variant: 2,
       moveSet: [MoveId.TRICK, MoveId.HYPNOSIS, MoveId.SHADOW_BALL, MoveId.MIND_BLOWN],
     });
     expect(config.pokemonConfigs?.[1].customPokemonData?.types.length).toBe(2);
     expect([
       AbilityId.STURDY,
-      AbilityId.PICKUP,
       AbilityId.INTIMIDATE,
+      AbilityId.SERENE_GRACE,
       AbilityId.GUTS,
-      AbilityId.DROUGHT,
-      AbilityId.DRIZZLE,
-      AbilityId.SNOW_WARNING,
-      AbilityId.SAND_STREAM,
-      AbilityId.ELECTRIC_SURGE,
-      AbilityId.PSYCHIC_SURGE,
-      AbilityId.GRASSY_SURGE,
-      AbilityId.MISTY_SURGE,
-      AbilityId.MAGICIAN,
+      AbilityId.DOWNLOAD,
+      AbilityId.MAGIC_GUARD,
+      AbilityId.MOLD_BREAKER,
+      AbilityId.UNAWARE,
       AbilityId.SHEER_FORCE,
+      AbilityId.FLARE_BOOST,
+      AbilityId.REGENERATOR,
       AbilityId.PRANKSTER,
+      AbilityId.OPPORTUNIST,
     ]).toContain(config.pokemonConfigs?.[1].customPokemonData?.ability);
     expect(ClowningAroundEncounter.misc.ability).toBe(config.pokemonConfigs?.[1].customPokemonData?.ability);
     await vi.waitFor(() => expect(moveInitSpy).toHaveBeenCalled());
@@ -165,7 +161,7 @@ describe("Clowning Around - Mystery Encounter", () => {
       expect(enemyField[0].species.speciesId).toBe(SpeciesId.MR_MIME);
       expect(enemyField[0].moveset).toEqual([
         new PokemonMove(MoveId.TEETER_DANCE),
-        new PokemonMove(MoveId.ALLY_SWITCH),
+        new PokemonMove(MoveId.METRONOME),
         new PokemonMove(MoveId.DAZZLING_GLEAM),
         new PokemonMove(MoveId.PSYCHIC),
       ]);
@@ -267,16 +263,16 @@ describe("Clowning Around - Mystery Encounter", () => {
       const leadItemsAfter = game.field.getPlayerPokemon().getHeldItems();
       const ultraCountAfter = leadItemsAfter
         .filter(m => getHeldItemTier(m) === RarityTier.ULTRA)
-        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStack(b), 0);
+        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStackCount(b), 0);
       const rogueCountAfter = leadItemsAfter
         .filter(m => getHeldItemTier(m) === RarityTier.ROGUE)
-        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStack(b), 0);
+        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStackCount(b), 0);
       expect(ultraCountAfter).toBe(13);
       expect(rogueCountAfter).toBe(7);
 
       const secondItemsAfter = scene.getPlayerParty()[1].getHeldItems();
       expect(secondItemsAfter.length).toBe(1);
-      expect(scene.getPlayerParty()[1].heldItemManager.getStack(HeldItemId.SOUL_DEW)).toBe(5);
+      expect(scene.getPlayerParty()[1].heldItemManager.getStackCount(HeldItemId.SOUL_DEW)).toBe(5);
     });
 
     it("should leave encounter without battle", async () => {

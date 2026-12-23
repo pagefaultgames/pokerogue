@@ -18,16 +18,15 @@ import { SwitchType } from "#enums/switch-type";
 import type { EnemyPokemon, PlayerPokemon, Pokemon } from "#field/pokemon";
 import { PokemonMove } from "#moves/pokemon-move";
 import { PokemonPhase } from "#phases/pokemon-phase";
-import { applyHeldItems } from "#utils/item-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 
 export class FaintPhase extends PokemonPhase {
   public readonly phaseName = "FaintPhase";
-  /**
-   * Whether or not instant revive should be prevented
-   */
+
+  /** Whether or not instant revive should be prevented */
   private readonly preventInstantRevive: boolean;
 
   /**
@@ -58,8 +57,6 @@ export class FaintPhase extends PokemonPhase {
       faintPokemon.getTag(BattlerTagType.DESTINY_BOND)?.lapse(this.source, BattlerTagLapseType.CUSTOM);
       faintPokemon.getTag(BattlerTagType.GRUDGE)?.lapse(faintPokemon, BattlerTagLapseType.CUSTOM, this.source);
     }
-
-    faintPokemon.resetSummonData();
 
     if (!this.preventInstantRevive) {
       const reviveApplied = new ValueHolder(false);
@@ -108,11 +105,8 @@ export class FaintPhase extends PokemonPhase {
     }
 
     globalScene.phaseManager.queueMessage(
-      i18next.t("battle:fainted", {
-        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-      }),
-      null,
-      true,
+      i18next.t("battle:fainted", { pokemonNameWithAffix: getPokemonNameWithAffix(pokemon) }),
+      { prompt: true },
     );
     globalScene.triggerPokemonFormChange(pokemon, SpeciesFormChangeActiveTrigger, true);
 
@@ -136,6 +130,11 @@ export class FaintPhase extends PokemonPhase {
     for (const p of inSpeedOrder(ArenaTagSide.BOTH)) {
       applyAbAttrs("PostKnockOutAbAttr", { pokemon: p, victim: pokemon });
     }
+
+    // Summon data must only be reset after post-faint/knock-out abilities are applied,
+    // as it holds temporary ability changes (Skill Swap, Entrainment, etc.) and ability suppression.
+    pokemon.resetSummonData();
+
     if (pokemon.turnData.attacksReceived?.length > 0) {
       const defeatSource = this.source;
 
@@ -227,14 +226,16 @@ export class FaintPhase extends PokemonPhase {
 
   private handleFinalBossFaint(): void {
     const { phaseManager, ui } = globalScene;
+
     const enemy = this.getPokemon();
 
     if (enemy.formIndex > 0) {
-      ui.showDialogue(classicFinalBossDialogue.secondStageWin, enemy.species.name, null, () => this.doFaint());
+      ui.showDialogue(classicFinalBossDialogue.secondStageWin, enemy.species.name, () => this.doFaint());
       return;
     }
 
     // Final boss' HP threshold has been bypassed; cancel faint and force check for 2nd phase
+    enemy.resetSummonData();
     enemy.hp++;
     phaseManager.unshiftNew("DamageAnimPhase", enemy.getBattlerIndex(), 0, HitResult.INDIRECT);
     this.end();

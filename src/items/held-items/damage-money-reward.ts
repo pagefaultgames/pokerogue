@@ -21,7 +21,7 @@ export class DamageMoneyRewardHeldItemAttr extends HeldItemAttr<typeof HeldItemE
   }
 
   public override apply({ pokemon, damage }: DamageMoneyRewardParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     const moneyAmount = new ValueHolder(Math.floor(damage * (this.fractionOfDamage * stackCount)));
     globalScene.applyPlayerItems(TrainerItemEffect.MONEY_MULTIPLIER, { numberHolder: moneyAmount });
     globalScene.addMoney(moneyAmount.value);

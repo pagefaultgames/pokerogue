@@ -1202,7 +1202,7 @@ export class SummaryUiHandler extends UiHandler {
 
           if (this.pokemon) {
             const icon = heldItem.createSummaryIcon(this.pokemon);
-            if (this.pokemon.heldItemManager.getStack(itemKey) === 0) {
+            if (this.pokemon.heldItemManager.getStackCount(itemKey) === 0) {
               icon.alpha = 0.3;
             }
 

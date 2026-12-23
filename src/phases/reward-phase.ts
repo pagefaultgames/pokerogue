@@ -17,57 +17,56 @@ export class RewardPhase extends BattlePhase {
   constructor(reward: SilentReward | Reward) {
     super();
 
-    this.reward = reward instanceof Reward ? reward : generateRewardOptionFromId(reward)?.type;
+    this.reward = reward instanceof Reward ? reward : generateRewardOptionFromId(reward)!.reward;
   }
 
-  start() {
+  public override async start() {
     super.start();
 
-    this.doReward();
+    await this.doReward();
   }
 
-  doReward(): void {
+  public async doReward(): Promise<void> {
     audioManager.playSound("item_fanfare");
     globalScene.ui.showText(
       i18next.t("battle:rewardGain", {
         modifierName: this.reward.name,
       }),
-      null,
-      () => {
-        if (this.reward instanceof PokemonReward) {
-          this.reward.openParty(
-            () => {
-              globalScene.ui.setMode(UiMode.MESSAGE);
-              console.log("Ending here");
-              this.end();
-            },
-            () => {
-              const confirmMenuConfig: ConfirmModeConfig = {
-                yesHandler: () => {
-                  globalScene.ui.setMode(UiMode.MESSAGE);
-                  this.end();
-                  return true;
-                },
-                noHandler: () => {
-                  globalScene.phaseManager.unshiftPhase(this.copy());
-                  globalScene.ui.setMode(UiMode.MESSAGE);
-                  this.end();
-                  return true;
-                },
-              };
-              globalScene.ui.setMode(UiMode.CONFIRM, confirmMenuConfig);
-              globalScene.ui.showText("Do you want to skip this reward?");
-            },
-            this,
-          );
-        } else {
-          this.reward.apply({});
-          globalScene.updateItemBar(true);
-          this.end();
-        }
-      },
-      null,
-      true,
+      { 
+        callback: () => {
+          if (this.reward instanceof PokemonReward) {
+            this.reward.openParty(
+              () => {
+                globalScene.ui.setMode(UiMode.MESSAGE);
+                console.log("Ending here");
+                this.end();
+              },
+              () => {
+                const confirmMenuConfig: ConfirmModeConfig = {
+                  yesHandler: () => {
+                    globalScene.ui.setMode(UiMode.MESSAGE);
+                    this.end();
+                    return true;
+                  },
+                  noHandler: () => {
+                    globalScene.phaseManager.unshiftPhase(this.copy());
+                    globalScene.ui.setMode(UiMode.MESSAGE);
+                    this.end();
+                    return true;
+                  },
+                };
+                globalScene.ui.setMode(UiMode.CONFIRM, confirmMenuConfig);
+                globalScene.ui.showText("Do you want to skip this reward?");
+              },
+              this,
+            );
+          } else {
+            this.reward.apply({});
+            globalScene.updateItemBar(true);
+            this.end();
+          }
+        },
+      }
     );
   }
 

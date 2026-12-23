@@ -108,6 +108,25 @@ export function randSeedInt(range: number, min = 0): number {
 }
 
 /**
+ * Sample from a binomial distribution (i.e. return the success count) using the global seed.
+ * @param trials - The number of trials
+ * @param probability - The probability of any single trial succeeding, between `0` and `1`
+ * @returns The number of successful trials
+ *
+ * @remarks
+ * For seed purposes, this function calls `randSeedFloat` once per trial
+ */
+export function randSeedBinomial(trials: number, probability: number): number {
+  let successes = 0;
+  for (let i = 0; i < trials; i++) {
+    if (randSeedFloat() < probability) {
+      successes++;
+    }
+  }
+  return successes;
+}
+
+/**
  * Generates a random number using the global seed
  * @param min The minimum integer to generate
  * @param max The maximum integer to generate
@@ -422,4 +441,12 @@ export function getBiomeName(biome: BiomeId | -1) {
   }
 
   return i18next.t(`biome:${toCamelCase(enumValueToKey(BiomeId, biome))}`);
+}
+
+/**
+ * @param ms The duration to sleep for, in milliseconds
+ * @returns A promise that resolves after the specified duration
+ */
+export function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }

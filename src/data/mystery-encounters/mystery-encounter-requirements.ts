@@ -836,7 +836,7 @@ export class HoldingItemRequirement extends EncounterPokemonRequirement {
       pokemon.getHeldItems().some(item => {
         return (
           !this.requiredHeldItems.some(heldItem => item === heldItem || getHeldItemCategory(item) === heldItem)
-          && (!this.requireTransferable || allHeldItems[item].isTransferable)
+          && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))
         );
       }),
     );
@@ -846,7 +846,7 @@ export class HoldingItemRequirement extends EncounterPokemonRequirement {
     const requiredItems = pokemon?.getHeldItems().filter(item => {
       return (
         this.requiredHeldItems.some(heldItem => item === heldItem)
-        && (!this.requireTransferable || allHeldItems[item].isTransferable)
+        && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))
       );
     });
     if (requiredItems && requiredItems.length > 0) {
@@ -892,8 +892,8 @@ export class HeldItemRequirement extends EncounterSceneRequirement {
           heldItem => item === heldItem || getHeldItemCategory(item) === heldItem,
         );
         const requiredItem = this.invertQuery ? !itemInList : itemInList;
-        if (requiredItem && (!this.requireTransferable || allHeldItems[item].isTransferable)) {
-          count += pokemon.heldItemManager.getStack(item);
+        if (requiredItem && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))) {
+          count += pokemon.heldItemManager.getStackCount(item);
         }
       }
     }
@@ -904,7 +904,7 @@ export class HeldItemRequirement extends EncounterSceneRequirement {
     const requiredItems = pokemon?.getHeldItems().filter(item => {
       return (
         this.requiredHeldItems.some(heldItem => item === heldItem)
-        && (!this.requireTransferable || allHeldItems[item].isTransferable)
+        && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))
       );
     });
     if (requiredItems && requiredItems.length > 0) {

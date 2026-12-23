@@ -4,7 +4,7 @@ import { allHeldItems } from "#data/data-lists";
 import { BattleType } from "#enums/battle-type";
 import type { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import { isItemInCategory } from "#utils/item-utils";
 import { ValueHolder } from "#utils/value-holder";
 import type { NonEmptyTuple } from "type-fest";
@@ -55,8 +55,8 @@ export function getPartyItemsInCategory(category: HeldItemCategoryId): NonEmptyT
  * @returns The stack size of the item that can be transfered.
  */
 export function getTransferableAmount(heldItemId: HeldItemId, holder: Pokemon, receiver: Pokemon): number {
-  const holderItemStack = holder.heldItemManager.getStack(heldItemId);
-  const receiverItemStack = receiver.heldItemManager.getStack(heldItemId);
+  const holderItemStack = holder.heldItemManager.getStackCount(heldItemId);
+  const receiverItemStack = receiver.heldItemManager.getStackCount(heldItemId);
 
   const maxStackCount = allHeldItems[heldItemId].maxStackCount;
   if (receiverItemStack >= maxStackCount) {
