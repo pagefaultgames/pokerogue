@@ -83,16 +83,27 @@ describe("Items - Held Berries", () => {
       StatusEffect.POISON,
       StatusEffect.TOXIC,
       StatusEffect.BURN,
-    ])("should cure %s status and be consumed", async status => {
+    ])("should cure %s status on summon in PostSummonPhase and be consumed", async status => {
       game.override.startingHeldItems([{ entry: lum }]).statusEffect(status);
 
       await game.classicMode.startBattle(SpeciesId.MAGIKARP);
       const player = game.field.getPlayerPokemon();
-      expect(player.status?.effect).toBe(status);
-      if (status === StatusEffect.FREEZE) {
-        // Freeze override has no thaw counter and ends up immediately naturally thawing
-        player.status = new Status(StatusEffect.FREEZE, 0, 0, 3);
-      }
+
+      expect(player.status).toBeNull();
+      expect(player).not.toHaveHeldItem(lum);
+    });
+
+    it.each([
+      { status: StatusEffect.PARALYSIS, move: MoveId.THUNDER_WAVE },
+      { status: StatusEffect.SLEEP, move: MoveId.SPORE },
+      { status: StatusEffect.POISON, move: MoveId.POISON_GAS },
+      { status: StatusEffect.TOXIC, move: MoveId.TOXIC },
+      { status: StatusEffect.BURN, move: MoveId.WILL_O_WISP },
+    ])("should cure $status status applied mid-turn and be consumed", async ({ move }) => {
+      game.override.startingHeldItems([{ entry: lum }]).enemyMoveset(move);
+
+      await game.classicMode.startBattle(SpeciesId.MAGIKARP);
+      const player = game.field.getPlayerPokemon();
 
       game.move.use(MoveId.SPLASH);
       await game.toEndOfTurn(false);
@@ -101,13 +112,11 @@ describe("Items - Held Berries", () => {
       expect(player).not.toHaveHeldItem(lum);
     });
 
-    it("should cure confusion and be consumed", async () => {
-      game.override.startingHeldItems([{ entry: lum }]);
+    it("should cure confusion applied mid-turn and be consumed", async () => {
+      game.override.startingHeldItems([{ entry: lum }]).enemyMoveset(MoveId.CONFUSE_RAY);
 
       await game.classicMode.startBattle(SpeciesId.MAGIKARP);
       const player = game.field.getPlayerPokemon();
-      player.addTag(BattlerTagType.CONFUSED, 3);
-      expect(player.getTag(BattlerTagType.CONFUSED)).toBeDefined();
 
       game.move.use(MoveId.SPLASH);
       await game.toEndOfTurn(false);
@@ -213,7 +222,7 @@ describe("Items - Held Berries", () => {
     it("should restore 10 PP to a depleted move and be consumed", async () => {
       const { player, splash } = await prepareLeppaHolder(1);
 
-      applySingleHeldItem(HeldItemId.LEPPA_BERRY, HeldItemEffect.BERRY, { pokemon: player });
+      applySingleHeldItem(HeldItemId.LEPPA_BERRY, HeldItemEffect.BERRY_PP, { pokemon: player });
 
       expect(player).toHaveUsedPP(MoveId.SPLASH, splash.getMovePp() - 10);
       expect(player).not.toHaveHeldItem(HeldItemId.LEPPA_BERRY);
@@ -223,8 +232,61 @@ describe("Items - Held Berries", () => {
       const { player } = await prepareLeppaHolder(0.5);
 
       const leppa = allHeldItems[HeldItemId.LEPPA_BERRY];
-      expect(leppa.getAttrs(HeldItemEffect.BERRY)[0].shouldApply({ pokemon: player })).toBe(false);
+      expect(leppa.shouldApply(HeldItemEffect.BERRY_PP, { pokemon: player })).toBe(false);
       expect(player).not.toHaveUsedPP(MoveId.SPLASH, 0);
+    });
+
+    it("should activate automatically in MoveEndPhase when a move runs out of PP", async () => {
+      const { player, splash } = await prepareLeppaHolder(0);
+      splash.ppUsed = splash.getMovePp() - 1;
+
+      game.move.select(MoveId.SPLASH);
+      await game.toEndOfTurn(false);
+
+      expect(player).toHaveUsedPP(MoveId.SPLASH, splash.getMovePp() - 10);
+      expect(player).not.toHaveHeldItem(HeldItemId.LEPPA_BERRY);
+    });
+  });
+
+  describe("Turn-based berry limits and PostSummonPhase", () => {
+    it("should allow at most one healing berry (Sitrus or Enigma) to activate per turn", async () => {
+      game.override
+        .ability(AbilityId.STURDY)
+        .enemyLevel(100)
+        .startingHeldItems([{ entry: HeldItemId.ENIGMA_BERRY }, { entry: HeldItemId.SITRUS_BERRY }])
+        .enemyMoveset(MoveId.THUNDERBOLT);
+
+      await game.classicMode.startBattle(SpeciesId.FEEBAS);
+      const player = game.field.getPlayerPokemon();
+
+      game.move.use(MoveId.SPLASH);
+      await game.toEndOfTurn(false);
+
+      const hasEnigma = player.heldItemManager.hasItem(HeldItemId.ENIGMA_BERRY);
+      const hasSitrus = player.heldItemManager.hasItem(HeldItemId.SITRUS_BERRY);
+      // Exactly one healing berry should have been consumed
+      expect(hasEnigma !== hasSitrus).toBe(true);
+    });
+
+    it("should eat eligible berries in PostSummonPhase when switched onto the field", async () => {
+      await game.classicMode.startBattle(SpeciesId.MAGIKARP, SpeciesId.MAGIKARP);
+      const party = game.scene.getPlayerParty();
+      const benched = party[1];
+      benched.status = new Status(StatusEffect.BURN);
+      benched.hp = Math.floor(benched.getMaxHp() * 0.2);
+      benched.heldItemManager.add(HeldItemId.SITRUS_BERRY, 1);
+      benched.heldItemManager.add(HeldItemId.LIECHI_BERRY, 1);
+      benched.heldItemManager.add(HeldItemId.LUM_BERRY, 1);
+
+      game.doSwitchPokemon(1);
+      await game.toEndOfTurn(false);
+
+      expect(benched.status).toBeNull();
+      expect(benched.getStatStage(Stat.ATK)).toBe(1);
+      expect(benched.hp).toBe(Math.floor(benched.getMaxHp() * 0.2) + toDmgValue(benched.getMaxHp() / 4));
+      expect(benched).not.toHaveHeldItem(HeldItemId.SITRUS_BERRY);
+      expect(benched).not.toHaveHeldItem(HeldItemId.LIECHI_BERRY);
+      expect(benched).not.toHaveHeldItem(HeldItemId.LUM_BERRY);
     });
   });
 

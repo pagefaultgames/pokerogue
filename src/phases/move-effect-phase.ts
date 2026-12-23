@@ -586,6 +586,8 @@ export class MoveEffectPhase extends PokemonPhase {
         applyAbAttrs("PostDamageAbAttr", { pokemon: target, damage: 0, source: user });
       }
     }
+
+    this.applyPostMoveBerries(target, result[0]);
   }
 
   /**
@@ -603,7 +605,6 @@ export class MoveEffectPhase extends PokemonPhase {
     }
 
     const result = this.applyMoveDamage(user, target, effectiveness);
-    this.applyPostMoveBerries(user, target, result[0]);
 
     if (user.turnData.hitsLeft === 1 || target.isFainted()) {
       this.queueHitResultMessage(result[0]);
@@ -770,12 +771,10 @@ export class MoveEffectPhase extends PokemonPhase {
     }
   }
 
-  private applyPostMoveBerries(user: Pokemon, target: Pokemon, result: HitResult) {
+  private applyPostMoveBerries(target: Pokemon, result: HitResult) {
     const targetParams: BerryParams = {
       pokemon: target,
     };
-
-    applyHeldItems(HeldItemEffect.BERRY_PP, { pokemon: user });
 
     if (result === HitResult.SUPER_EFFECTIVE || result === HitResult.EXTREMELY_EFFECTIVE) {
       applyHeldItems(HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE, targetParams);

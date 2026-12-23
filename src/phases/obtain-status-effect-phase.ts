@@ -5,10 +5,12 @@ import { CommonBattleAnim } from "#data/battle-anims";
 import { SpeciesFormChangeStatusEffectTrigger } from "#data/form-change-triggers";
 import { getStatusEffectObtainText } from "#data/status-effect";
 import type { BattlerIndex } from "#enums/battler-index";
+import { HeldItemEffect } from "#enums/held-item-effect";
 import { CommonAnim } from "#enums/move-anims-common";
 import { StatusEffect } from "#enums/status-effect";
 import type { Pokemon } from "#field/pokemon";
 import { PokemonPhase } from "#phases/pokemon-phase";
+import { applyHeldItems } from "#utils/apply-held-items";
 
 export class ObtainStatusEffectPhase extends PokemonPhase {
   public readonly phaseName = "ObtainStatusEffectPhase";
@@ -73,6 +75,7 @@ export class ObtainStatusEffectPhase extends PokemonPhase {
             effect: this.statusEffect,
           });
         }
+        applyHeldItems(HeldItemEffect.BERRY_STATUS, { pokemon });
       }
       this.end();
     });

@@ -110,6 +110,10 @@ export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEff
   public override readonly effect = HeldItemEffect.BERRY_PINCH;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
+    if (!super.shouldEatBerry(pokemon)) {
+      return false;
+    }
+
     const hpRatioReq = new ValueHolder(0.25);
     applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
     if (pokemon.getHpRatio() >= hpRatioReq.value) {
@@ -178,7 +182,7 @@ export class BerryHalfHpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEf
   public override readonly effect = HeldItemEffect.BERRY_HALF_HP;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
-    return pokemon.getHpRatio() < 0.5;
+    return super.shouldEatBerry(pokemon) && pokemon.getHpRatio() < 0.5;
   }
 
   public override applyBerryEffect(consumer: Pokemon): void {
@@ -191,7 +195,7 @@ export class BerryPpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect
   public override readonly effect = HeldItemEffect.BERRY_PP;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
-    return !!pokemon.getMoveset().find(m => !m.getPpRatio());
+    return super.shouldEatBerry(pokemon) && !!pokemon.getMoveset().find(m => !m.getPpRatio());
   }
 
   public override applyBerryEffect(consumer: Pokemon): void {
@@ -220,8 +224,11 @@ export class BerryHitSupereffectiveHeldItemAttr extends BerryHeldItemAttr<
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
     // this is defensive as this attribute should never be called without a supereffective hit
-    return pokemon.turnData.attacksReceived.some(
-      a => a.result === HitResult.SUPER_EFFECTIVE || a.result === HitResult.EXTREMELY_EFFECTIVE,
+    return (
+      super.shouldEatBerry(pokemon)
+      && pokemon.turnData.attacksReceived.some(
+        a => a.result === HitResult.SUPER_EFFECTIVE || a.result === HitResult.EXTREMELY_EFFECTIVE,
+      )
     );
   }
 
@@ -235,7 +242,7 @@ export class BerryStatusHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEf
   public override readonly effect = HeldItemEffect.BERRY_STATUS;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
-    return !!pokemon.status || !!pokemon.getTag(BattlerTagType.CONFUSED);
+    return super.shouldEatBerry(pokemon) && (!!pokemon.status || !!pokemon.getTag(BattlerTagType.CONFUSED));
   }
 
   public override applyBerryEffect(consumer: Pokemon): void {
