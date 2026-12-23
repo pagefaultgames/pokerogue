@@ -31,7 +31,7 @@ describe("Items - Quick Claw", () => {
 
   it.each([
     { roll: 0, shouldProc: true },
-    { roll: 9, shouldProc: false },
+    { roll: 10, shouldProc: false },
   ])("should add the bypass speed tag only when the roll succeeds ($shouldProc)", async ({ roll, shouldProc }) => {
     await game.classicMode.startBattle(SpeciesId.MAGIKARP);
 

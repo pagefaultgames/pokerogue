@@ -100,7 +100,7 @@ const trainerItems = {
     .attr(LevelIncrementBoosterTrainerItemAttr)
     .build(),
   [TrainerItemId.BERRY_POUCH]: new TrainerItemBuilder(TrainerItemId.BERRY_POUCH, 3) //
-    .attr(PreserveBerryTrainerItemAttr, 10)
+    .attr(PreserveBerryTrainerItemAttr, 0.3)
     .build(),
 
   [TrainerItemId.HEALING_CHARM]: new TrainerItemBuilder(TrainerItemId.HEALING_CHARM, 5) //
@@ -108,17 +108,17 @@ const trainerItems = {
     .build(),
 
   [TrainerItemId.EXP_CHARM]: new TrainerItemBuilder(TrainerItemId.EXP_CHARM, 99) //
-    .attr(ExpBoosterTrainerItemAttr, 25)
+    .attr(ExpBoosterTrainerItemAttr, 0.25)
     .build(),
   [TrainerItemId.SUPER_EXP_CHARM]: new TrainerItemBuilder(TrainerItemId.SUPER_EXP_CHARM, 30) //
-    .attr(ExpBoosterTrainerItemAttr, 60)
+    .attr(ExpBoosterTrainerItemAttr, 0.6)
     .build(),
   [TrainerItemId.GOLDEN_EXP_CHARM]: new TrainerItemBuilder(TrainerItemId.GOLDEN_EXP_CHARM, 10) //
-    .attr(ExpBoosterTrainerItemAttr, 100)
+    .attr(ExpBoosterTrainerItemAttr, 1)
     .build(),
 
   [TrainerItemId.AMULET_COIN]: new TrainerItemBuilder(TrainerItemId.AMULET_COIN, 5) //
-    .attr(MoneyMultiplierTrainerItemAttr)
+    .attr(MoneyMultiplierTrainerItemAttr, 0.2)
     .build(),
   [TrainerItemId.GOLDEN_POKEBALL]: new TrainerItemBuilder(TrainerItemId.GOLDEN_POKEBALL, 3) //
     .attr(ExtraRewardTrainerItemAttr)
@@ -132,7 +132,7 @@ const trainerItems = {
     .attr(ShinyRateBoosterTrainerItemAttr)
     .build(),
   [TrainerItemId.CATCHING_CHARM]: new TrainerItemBuilder(TrainerItemId.CATCHING_CHARM, 3) //
-    .attr(CriticalCatchChanceBoosterTrainerItemAttr)
+    .attr(CriticalCatchChanceBoosterTrainerItemAttr, 0.5)
     .build(),
 
   [TrainerItemId.BLACK_SLUDGE]: new TrainerItemBuilder(TrainerItemId.BLACK_SLUDGE, 1) //
@@ -161,7 +161,7 @@ const trainerItems = {
     .iconName("wl_guard_spec")
     .build(),
   [TrainerItemId.ENEMY_HEAL]: new TrainerItemBuilder(TrainerItemId.ENEMY_HEAL, 10) //
-    .attr(EnemyTurnHealTrainerItemAttr, 2)
+    .attr(EnemyTurnHealTrainerItemAttr, 0.02)
     .iconName("wl_potion")
     .build(),
   [TrainerItemId.ENEMY_ATTACK_POISON_CHANCE]: new TrainerItemBuilder(TrainerItemId.ENEMY_ATTACK_POISON_CHANCE, 10) //
@@ -184,11 +184,11 @@ const trainerItems = {
     .iconName("wl_full_heal")
     .build(),
   [TrainerItemId.ENEMY_ENDURE_CHANCE]: new TrainerItemBuilder(TrainerItemId.ENEMY_ENDURE_CHANCE, 2) //
-    .attr(EnemyEndureChanceTrainerItemAttr)
+    .attr(EnemyEndureChanceTrainerItemAttr, 0.02)
     .iconName("wl_reset_urge")
     .build(),
   [TrainerItemId.ENEMY_FUSED_CHANCE]: new TrainerItemBuilder(TrainerItemId.ENEMY_FUSED_CHANCE, 1) //
-    .attr(EnemyFusionChanceTrainerItemAttr)
+    .attr(EnemyFusionChanceTrainerItemAttr, 0.01)
     .iconName("wl_custom_spliced")
     .build(),
 } as const satisfies Readonly<Record<TrainerItemId, MarkerTrainerItem | TrainerItem>>;

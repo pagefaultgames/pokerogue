@@ -8,7 +8,6 @@ import { ConsumableHeldItemAttr } from "#items/held-item-attr";
 import type { BerryParams } from "#types/held-item-parameter";
 import { BooleanHolder } from "#utils/common";
 
-// TODO: Split up the berry effect into multiple ones if/when berry phase is reworked
 export class BerryHeldItemAttr extends ConsumableHeldItemAttr<typeof HeldItemEffect.BERRY> {
   public override readonly effect = HeldItemEffect.BERRY;
   public readonly berryType: BerryItemId;

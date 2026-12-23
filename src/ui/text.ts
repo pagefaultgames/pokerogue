@@ -2,7 +2,7 @@ import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { MAX_STARTER_CANDY_COUNT } from "#constants/game-constants";
 import { EggTier } from "#enums/egg-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { TextStyle } from "#enums/text-style";
 import type { TextStyleOptions } from "#types/ui-types";
 import { hasSpecialWrapSpace, wrapTextAtSpaces } from "#ui/utils/text-wrap";

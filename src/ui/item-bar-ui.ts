@@ -30,17 +30,30 @@ export class ItemBar extends Phaser.GameObjects.Container {
   public updateItems(trainerItems: TrainerItemManager, pokemonA?: Pokemon, pokemonB?: Pokemon) {
     this.removeAll(true);
 
-    const sortedTrainerItems = trainerItems.getItems().sort((a, b) => a - b);
+    const sortedTrainerItems = trainerItems
+      .getItems()
+      .toArray()
+      .sort((a, b) => a - b);
 
     // Display all items, including those that are temporarily disabled
-    const heldItemsA = pokemonA ? pokemonA.heldItemManager.getItems(true).sort((a, b) => a - b) : [];
-    const heldItemsB = pokemonB ? pokemonB.heldItemManager.getItems(true).sort((a, b) => a - b) : [];
+    const heldItemsA = pokemonA
+      ? pokemonA.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b)
+      : [];
+    const heldItemsB = pokemonB
+      ? pokemonB.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b)
+      : [];
 
     this.totalVisibleLength = sortedTrainerItems.length + heldItemsA.length + heldItemsB.length;
 
     let iconCount = 0;
     sortedTrainerItems.forEach(item => {
-      const icon = allTrainerItems[item].createIcon(trainerItems.getStack(item));
+      const icon = allTrainerItems[item].createIcon(trainerItems.getStackCount(item));
       iconCount += 1;
       this.addIcon(icon, iconCount, allTrainerItems[item].name, allTrainerItems[item].description);
     });
@@ -49,7 +62,7 @@ export class ItemBar extends Phaser.GameObjects.Container {
       heldItemsA.forEach(item => {
         const icon = allHeldItems[item].createPokemonIcon(pokemonA);
         // If stack is currently 0, apply transparency
-        if (pokemonA.heldItemManager.getStack(item) === 0) {
+        if (pokemonA.heldItemManager.getStackCount(item) === 0) {
           icon.alpha = 0.3;
         }
         iconCount += 1;
@@ -60,7 +73,7 @@ export class ItemBar extends Phaser.GameObjects.Container {
     if (pokemonB) {
       heldItemsB.forEach(item => {
         const icon = allHeldItems[item].createPokemonIcon(pokemonB);
-        if (pokemonB.heldItemManager.getStack(item) === 0) {
+        if (pokemonB.heldItemManager.getStackCount(item) === 0) {
           icon.alpha = 0.3;
         }
         iconCount += 1;

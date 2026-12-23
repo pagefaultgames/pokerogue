@@ -1,4 +1,5 @@
 import { GameManagerHelper } from "#test/helpers/game-manager-helper";
+import { shiftCharCodes } from "#utils/common";
 import Phaser from "phaser";
 import { vi } from "vitest";
 
@@ -44,5 +45,19 @@ export class RngHelper extends GameManagerHelper {
 
     vi.spyOn(Phaser.Math.RND, "realInRange").mockRestore();
     vi.spyOn(this.game.scene, "randBattleSeedInt").mockRestore();
+  }
+
+  /**
+   * Replace the scene's `resetSeed` method with one that always derives the wave seed
+   * by shifting the base seed by a fixed amount, regardless of the current wave.
+   * Useful for tests that need RNG-dependent outcomes to be independent of wave index.
+   * @param shift - (Default `5`) The amount to shift the base seed's characters by
+   */
+  public fixWaveSeedShift(shift = 5): void {
+    const { scene } = this.game;
+    vi.spyOn(scene, "resetSeed").mockImplementation(() => {
+      scene.waveSeed = shiftCharCodes(scene.seed, shift);
+      Phaser.Math.RND.sow([scene.waveSeed]);
+    });
   }
 }

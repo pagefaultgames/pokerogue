@@ -9,7 +9,7 @@ import { TrainerItemId } from "#enums/trainer-item-id";
 import { WeatherType } from "#enums/weather-type";
 import { getPartyItemsInCategory } from "#items/item-utility";
 import { GameManager } from "#test/framework/game-manager";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -35,17 +35,17 @@ describe("Items - Mini Black Hole", () => {
     game.field.getEnemyPokemon().hp = 1;
 
     const player = game.field.getPlayerPokemon();
-    expect(player.heldItemManager.getStack(HeldItemId.WIDE_LENS)).toBe(3);
+    expect(player.heldItemManager.getStackCount(HeldItemId.WIDE_LENS)).toBe(3);
 
     game.move.use(MoveId.SPLASH);
     await game.toNextTurn();
 
-    expect(player.heldItemManager.getStack(HeldItemId.WIDE_LENS)).toBe(2);
-    expect(game.field.getEnemyPokemon().heldItemManager.getStack(HeldItemId.WIDE_LENS)).toBe(1);
+    expect(player.heldItemManager.getStackCount(HeldItemId.WIDE_LENS)).toBe(2);
+    expect(game.field.getEnemyPokemon().heldItemManager.getStackCount(HeldItemId.WIDE_LENS)).toBe(1);
 
     game.move.use(MoveId.LEECH_SEED);
     await game.toNextWave();
 
-    expect(game.field.getPlayerPokemon().heldItemManager.getStack(HeldItemId.WIDE_LENS)).toBe(2);
+    expect(game.field.getPlayerPokemon().heldItemManager.getStackCount(HeldItemId.WIDE_LENS)).toBe(2);
   });
 });

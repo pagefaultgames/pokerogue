@@ -1077,6 +1077,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.WORK_UP,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.FEATHER_DANCE,
     ],
   };
   generationEightSpeciesData[SpeciesId.CORVISQUIRE] = {
@@ -2823,8 +2824,8 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       }),
     ],
     passives: {
-      0: AbilityId.WELL_BAKED_BODY,
-      1: AbilityId.WELL_BAKED_BODY,
+      0: AbilityId.HARVEST,
+      1: AbilityId.HARVEST,
     },
     levelMoves: [
       [EVOLVE_MOVE, MoveId.HEADBUTT],
@@ -3945,10 +3946,10 @@ export function initGenerationEight(): SpeciesDataMapConfig {
           baseTotal: 625,
           baseHp: 130,
           baseAtk: 125,
-          baseDef: 75,
-          baseSpatk: 94,
+          baseDef: 70,
+          baseSpatk: 95,
           baseSpdef: 100,
-          baseSpd: 101,
+          baseSpd: 105,
           catchRate: 75,
           baseFriendship: 50,
           baseExp: 184,
@@ -4257,7 +4258,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     ],
     eggTier: EggTier.COMMON,
     passives: {
-      0: AbilityId.WATER_ABSORB,
+      0: AbilityId.STURDY,
       1: AbilityId.STURDY,
     },
     levelMoves: [
@@ -4400,7 +4401,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     starter: SpeciesId.SINISTEA,
     evolutions: [],
     passives: {
-      0: AbilityId.WATER_ABSORB,
+      0: AbilityId.STURDY,
       1: AbilityId.STURDY,
     },
     levelMoves: [
@@ -4634,11 +4635,11 @@ export function initGenerationEight(): SpeciesDataMapConfig {
           abilityHidden: AbilityId.MAGIC_BOUNCE,
           baseTotal: 610,
           baseHp: 87,
-          baseAtk: 100,
+          baseAtk: 110,
           baseDef: 110,
           baseSpatk: 146,
           baseSpdef: 118,
-          baseSpd: 49,
+          baseSpd: 39,
           catchRate: 45,
           baseFriendship: 50,
           baseExp: 255,
@@ -4904,11 +4905,11 @@ export function initGenerationEight(): SpeciesDataMapConfig {
           abilityHidden: AbilityId.PRANKSTER,
           baseTotal: 610,
           baseHp: 130,
-          baseAtk: 138,
+          baseAtk: 140,
           baseDef: 75,
-          baseSpatk: 110,
-          baseSpdef: 92,
-          baseSpd: 65,
+          baseSpatk: 105,
+          baseSpdef: 90,
+          baseSpd: 70,
           catchRate: 45,
           baseFriendship: 50,
           baseExp: 255,
@@ -5614,6 +5615,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.TRIPLE_AXEL,
       MoveId.TERA_BLAST,
       MoveId.SNOWSCAPE,
+      MoveId.ICE_SPINNER,
     ],
   };
   generationEightSpeciesData[SpeciesId.RUNERIGUS] = {
@@ -6157,10 +6159,10 @@ export function initGenerationEight(): SpeciesDataMapConfig {
           ability2: AbilityId.NONE,
           abilityHidden: AbilityId.MISTY_SURGE,
           baseTotal: 595,
-          baseHp: 105,
-          baseAtk: 70,
+          baseHp: 110,
+          baseAtk: 60,
           baseDef: 85,
-          baseSpatk: 130,
+          baseSpatk: 135,
           baseSpdef: 141,
           baseSpd: 64,
           catchRate: 100,
@@ -8830,8 +8832,9 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       [40, MoveId.DRAGON_PULSE],
       [48, MoveId.FLAMETHROWER],
       [56, MoveId.DYNAMAX_CANNON],
-      [64, MoveId.COSMIC_POWER],
+      [64, MoveId.SLUDGE_WAVE],
       [72, MoveId.RECOVER],
+      [72, MoveId.COSMIC_POWER],
       [80, MoveId.HYPER_BEAM],
       [88, MoveId.ETERNABEAM],
       [96, MoveId.OUTRAGE],
@@ -9457,6 +9460,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.THUNDER_SHOCK],
       [1, MoveId.RAPID_SPIN],
+      [1, MoveId.SAFEGUARD], // Champions
       [6, MoveId.ELECTROWEB],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.SHOCK_WAVE],
@@ -9494,6 +9498,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.ENDURE,
       MoveId.SLEEP_TALK,
       MoveId.RETURN,
+      MoveId.SAFEGUARD,
       MoveId.HIDDEN_POWER,
       MoveId.RAIN_DANCE,
       MoveId.ANCIENT_POWER,
@@ -9553,6 +9558,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     levelMoves: [
       [1, MoveId.VISE_GRIP],
       [1, MoveId.TWISTER],
+      [1, MoveId.SAFEGUARD], // Champions
       [6, MoveId.BITE],
       [12, MoveId.ANCIENT_POWER],
       [18, MoveId.DRAGON_BREATH],
@@ -9588,6 +9594,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.ENDURE,
       MoveId.SLEEP_TALK,
       MoveId.RETURN,
+      MoveId.SAFEGUARD,
       MoveId.HIDDEN_POWER,
       MoveId.CRUNCH,
       MoveId.ANCIENT_POWER,
@@ -9930,7 +9937,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
     ],
     eggTier: EggTier.LEGENDARY,
     passives: {
-      0: AbilityId.HARVEST,
+      0: AbilityId.BATTLE_BOND,
       1: AbilityId.FILTER,
       2: AbilityId.DAZZLING,
     },
@@ -10962,6 +10969,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.TRAILBLAZE,
       MoveId.NIGHT_SLASH,
       MoveId.OUTRAGE,
+      MoveId.BULK_UP,
     ],
   };
   generationEightSpeciesData[SpeciesId.GALAR_PONYTA] = {
@@ -11165,7 +11173,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       }),
     ],
     eggTier: EggTier.RARE,
-    passives: AbilityId.OBLIVIOUS,
+    passives: AbilityId.LINGERING_AROMA,
     levelMoves: [
       [1, MoveId.TACKLE],
       [1, MoveId.CURSE],
@@ -13207,6 +13215,8 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.BULLDOZE,
       MoveId.STOMPING_TANTRUM,
       MoveId.POLTERGEIST,
+      MoveId.MEGA_KICK,
+      MoveId.MYSTICAL_FIRE,
     ],
   };
   generationEightSpeciesData[SpeciesId.HISUI_QWILFISH] = {
@@ -13523,6 +13533,7 @@ export function initGenerationEight(): SpeciesDataMapConfig {
       MoveId.SMART_STRIKE,
       MoveId.LASH_OUT,
       MoveId.UPPER_HAND,
+      MoveId.SUPERPOWER,
     ],
   };
   generationEightSpeciesData[SpeciesId.HISUI_LILLIGANT] = {

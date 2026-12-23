@@ -1,5 +1,5 @@
 import { MoveId } from "#enums/move-id";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { padInt } from "#utils/common";
 
 interface TmPoolTiers {

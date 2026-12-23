@@ -52,6 +52,6 @@ describe("Move - Embargo", () => {
     await game.toEndOfTurn();
 
     expect(feebas).toHaveHp(1);
-    expect(feebas.heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
+    expect(feebas.heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
   });
 });

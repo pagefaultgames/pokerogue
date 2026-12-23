@@ -3,8 +3,15 @@ import type { FormChangeItemId } from "#enums/form-change-item-id";
 import { HeldItemCategoryId, type HeldItemId } from "#enums/held-item-id";
 import type { CosmeticHeldItem, HeldItem } from "#items/held-item";
 import { ItemManager } from "#items/item-manager";
-import type { HeldItemData, HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemData, HeldItemSpecs } from "#types/held-item-types";
 import { isCategoryId, isHeldItemSpecs, isItemInCategory, isItemInRequested } from "#utils/item-utils";
+import type { Writable } from "type-fest";
+
+/** Predicate matching held items that can be stolen in battle. */
+export const isStealableHeldItem = (id: HeldItemId): boolean => allHeldItems[id].isStealable;
+
+/** Predicate matching held items whose effects can be suppressed. */
+export const isSuppressableHeldItem = (id: HeldItemId): boolean => allHeldItems[id].isSuppressable;
 
 /**
  * The `HeldItemManager` is a manager for a {@linkcode Pokemon}'s held items. \
@@ -12,6 +19,13 @@ import { isCategoryId, isHeldItemSpecs, isItemInCategory, isItemInRequested } fr
  * with methods to query, retrieve and alter them as needed.
  */
 export class HeldItemManager extends ItemManager<HeldItemId, HeldItemData> {
+  /**
+   * Whether all items held by this manager's owner are marked as untransferable,
+   * including any items added after the fact.
+   * @see {@linkcode setItemsUntransferable}
+   */
+  public readonly itemsUntransferable: boolean = false;
+
   // #region Abstract method implementations
   protected override getMaxStackCount(id: HeldItemId): number {
     return (allHeldItems[id] satisfies HeldItem | CosmeticHeldItem).maxStackCount;
@@ -23,20 +37,24 @@ export class HeldItemManager extends ItemManager<HeldItemId, HeldItemData> {
 
   // #region HeldItem-specific methods
 
-  // TODO: Condense these all into a single generic function that takes an arbitrary predicate,
-  // and then export several pre-made predicates ready for use
-  // TODO: These functions should return iterators rather than less efficient arrays
-  // once `getItems` is changed to do the same
-  public getTransferableHeldItems(): HeldItemId[] {
-    return this.getItems().filter(k => allHeldItems[k].isTransferable);
-  }
-
-  public getStealableHeldItems(): HeldItemId[] {
-    return this.getItems().filter(k => allHeldItems[k].isStealable);
-  }
-
-  public getSuppressableHeldItems(): HeldItemId[] {
-    return this.getItems().filter(k => allHeldItems[k].isSuppressable);
+  /**
+   * Returns an iterator over all held items currently in the manager matching `predicate`.
+   * @param predicate - Filter predicate applied to each held item ID
+   * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
+   */
+  public getFilteredItems<T extends HeldItemId = HeldItemId>(
+    predicate: (id: HeldItemId) => id is T,
+    excludeTempStack?: boolean,
+  ): IteratorObject<T, BuiltinIteratorReturn, unknown>;
+  public getFilteredItems(
+    predicate: (id: HeldItemId) => boolean,
+    excludeTempStack?: boolean,
+  ): IteratorObject<HeldItemId, BuiltinIteratorReturn, unknown>;
+  public getFilteredItems(
+    predicate: (id: HeldItemId) => boolean,
+    excludeTempStack = false,
+  ): IteratorObject<HeldItemId, BuiltinIteratorReturn, unknown> {
+    return this.getItems(excludeTempStack).filter(predicate);
   }
 
   public override hasItem(itemType: HeldItemId | HeldItemCategoryId, excludeTempStack = false): boolean {
@@ -46,21 +64,65 @@ export class HeldItemManager extends ItemManager<HeldItemId, HeldItemData> {
     return super.hasItem(itemType, excludeTempStack);
   }
 
+  /**
+   * Check whether the given held item can be transferred away from (or stolen from) this manager's holder.
+   * @param id - The {@linkcode HeldItemId} to check
+   * @returns Whether `id` is transferable by default and has not been individually marked as untransferable
+   */
+  public isTransferable(id: HeldItemId): boolean {
+    return allHeldItems[id].isTransferable && !this.items.get(id)?.untransferable;
+  }
+
+  /**
+   * Returns an iterator over all held items that can currently be transferred or stolen.
+   * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
+   * @see {@linkcode isTransferable}
+   */
+  public getTransferableItems(excludeTempStack = false): IteratorObject<HeldItemId, BuiltinIteratorReturn, unknown> {
+    return this.getFilteredItems(id => this.isTransferable(id), excludeTempStack);
+  }
+
+  /**
+   * Set whether every item held by this manager's owner is untransferable, preventing it from being
+   * transferred or stolen.
+   * If `true`, applies to all items currently held as well as any items added afterwards.
+   * @param untransferable - (Default `true`) Whether items should be untransferable
+   */
+  public setItemsUntransferable(untransferable = true): void {
+    (this as Writable<HeldItemManager>).itemsUntransferable = untransferable;
+    for (const item of this.items.values()) {
+      item.untransferable = untransferable;
+    }
+  }
+
+  public override add(itemType: HeldItemSpecs): boolean;
+  public override add(itemType: HeldItemId | HeldItemSpecs, qty?: number): boolean;
+  public override add(itemType: HeldItemId | HeldItemSpecs, qty = 1): boolean {
+    const added = super.add(itemType, qty);
+    if (added && this.itemsUntransferable) {
+      const item = this.items.get(typeof itemType === "number" ? itemType : itemType.id);
+      if (item) {
+        item.untransferable = true;
+      }
+    }
+    return added;
+  }
+
   public hasTransferableItem(itemType: HeldItemId | HeldItemCategoryId): boolean {
     if (isCategoryId(itemType)) {
-      return this.getItems().some(id => isItemInCategory(id, itemType) && allHeldItems[id].isTransferable);
+      return this.getTransferableItems().some(id => isItemInCategory(id, itemType));
     }
-    return this.items.has(itemType) && allHeldItems[itemType].isTransferable;
+    return this.items.has(itemType) && this.isTransferable(itemType);
   }
 
   public filterRequestedItems(
     requestedItems: (HeldItemCategoryId | HeldItemId)[],
     transferableOnly = true,
     exclude = false,
-  ) {
-    const currentItems = transferableOnly ? this.getTransferableHeldItems() : this.getItems();
+  ): HeldItemId[] {
+    const currentItems = transferableOnly ? this.getTransferableItems() : this.getItems();
 
-    return currentItems.filter(it => exclude !== isItemInRequested(it, requestedItems));
+    return currentItems.filter(it => exclude !== isItemInRequested(it, requestedItems)).toArray();
   }
 
   public hasActiveFormChangeItem(id: FormChangeItemId): boolean {

@@ -46,14 +46,14 @@ describe("Moves - Corrosive Gas", () => {
     await game.move.forceEnemyMove(MoveId.SPLASH);
     await game.toNextTurn();
 
-    expect(leadPokemon[0].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
-    expect(leadPokemon[1].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
-    expect(enemyPokemon[0].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(0);
-    expect(enemyPokemon[1].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(0);
+    expect(leadPokemon[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
+    expect(leadPokemon[1].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
+    expect(enemyPokemon[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(0);
+    expect(enemyPokemon[1].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(0);
     // Check temp stats as well
-    expect(leadPokemon[1].heldItemManager.getStack(HeldItemId.SITRUS_BERRY, true)).toBe(2);
-    expect(enemyPokemon[0].heldItemManager.getStack(HeldItemId.SITRUS_BERRY, true)).toBe(1);
-    expect(enemyPokemon[1].heldItemManager.getStack(HeldItemId.SITRUS_BERRY, true)).toBe(1);
+    expect(leadPokemon[1].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY, true)).toBe(2);
+    expect(enemyPokemon[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY, true)).toBe(1);
+    expect(enemyPokemon[1].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY, true)).toBe(1);
   });
 
   test("Does not remove items that cannot be transfered", async () => {
@@ -73,9 +73,9 @@ describe("Moves - Corrosive Gas", () => {
     await game.move.forceEnemyMove(MoveId.SPLASH);
     await game.toNextTurn();
 
-    expect(leadPokemon[0].heldItemManager.getStack(HeldItemId.IRON)).toBe(1);
-    expect(leadPokemon[1].heldItemManager.getStack(HeldItemId.IRON)).toBe(2);
-    expect(enemyPokemon[0].heldItemManager.getStack(HeldItemId.IRON)).toBe(1);
-    expect(enemyPokemon[1].heldItemManager.getStack(HeldItemId.IRON)).toBe(1);
+    expect(leadPokemon[0].heldItemManager.getStackCount(HeldItemId.IRON)).toBe(1);
+    expect(leadPokemon[1].heldItemManager.getStackCount(HeldItemId.IRON)).toBe(2);
+    expect(enemyPokemon[0].heldItemManager.getStackCount(HeldItemId.IRON)).toBe(1);
+    expect(enemyPokemon[1].heldItemManager.getStackCount(HeldItemId.IRON)).toBe(1);
   });
 });

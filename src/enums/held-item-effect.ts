@@ -7,7 +7,6 @@ export const HeldItemEffect = {
   HIT_HEAL: 3,
   RESET_NEGATIVE_STAT_STAGE: 4,
   EXP_BOOSTER: 5,
-  // TODO: Should we actually distinguish different berry effects?
   BERRY: 6,
   BASE_STAT_MULTIPLY: 7,
   INSTANT_REVIVE: 8,
@@ -24,7 +23,6 @@ export const HeldItemEffect = {
   MULTI_HIT_DAMAGE: 19,
   MULTI_HIT_COUNT: 20,
   DAMAGE_MONEY_REWARD: 21,
-  BATON: 22,
   TURN_END_ITEM_STEAL: 23,
   CONTACT_ITEM_STEAL_CHANCE: 24,
   // TODO: Why do these start at 50?

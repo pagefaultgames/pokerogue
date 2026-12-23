@@ -102,7 +102,7 @@ describe("Delibird-y - Mystery Encounter", () => {
       await game.runToMysteryEncounter(MysteryEncounterType.DELIBIRDY, defaultParty);
       await runMysteryEncounterToEnd(game, 1);
 
-      expect(scene.trainerItems.getStack(TrainerItemId.AMULET_COIN)).toBe(1);
+      expect(game).toHaveTrainerItem(TrainerItemId.AMULET_COIN, 1);
     });
 
     it("Should give the player a Shell Bell if they have max stacks of Amulet Coins", async () => {
@@ -116,8 +116,8 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 1);
 
-      expect(scene.trainerItems.getStack(TrainerItemId.AMULET_COIN)).toBe(5);
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SHELL_BELL)).toBe(1);
+      expect(game).toHaveTrainerItem(TrainerItemId.AMULET_COIN, 5);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SHELL_BELL)).toBe(1);
     });
 
     it("should be disabled if player does not have enough money", async () => {
@@ -178,8 +178,8 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 2, { pokemonNo: 1, optionNo: 1 });
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
-      expect(scene.trainerItems.getStack(TrainerItemId.CANDY_JAR)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
+      expect(game).toHaveTrainerItem(TrainerItemId.CANDY_JAR, 1);
     });
 
     it("Should remove Reviver Seed and give the player a Berry Pouch", async () => {
@@ -192,8 +192,8 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 2, { pokemonNo: 1, optionNo: 1 });
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.REVIVER_SEED)).toBe(0);
-      expect(scene.trainerItems.getStack(TrainerItemId.BERRY_POUCH)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.REVIVER_SEED)).toBe(0);
+      expect(game).toHaveTrainerItem(TrainerItemId.BERRY_POUCH, 1);
     });
 
     it("Should give the player a Shell Bell if they have max stacks of Candy Jars", async () => {
@@ -209,9 +209,9 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 2, { pokemonNo: 1, optionNo: 1 });
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
-      expect(scene.trainerItems.getStack(TrainerItemId.CANDY_JAR)).toBe(99);
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SHELL_BELL)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
+      expect(game).toHaveTrainerItem(TrainerItemId.CANDY_JAR, 99);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SHELL_BELL)).toBe(1);
     });
 
     it("Should give the player a Shell Bell if they have max stacks of Berry Pouches", async () => {
@@ -227,9 +227,9 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 2, { pokemonNo: 1, optionNo: 1 });
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.REVIVER_SEED)).toBe(0);
-      expect(scene.trainerItems.getStack(TrainerItemId.BERRY_POUCH)).toBe(3);
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SHELL_BELL)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.REVIVER_SEED)).toBe(0);
+      expect(game).toHaveTrainerItem(TrainerItemId.BERRY_POUCH, 3);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SHELL_BELL)).toBe(1);
     });
 
     it("should be disabled if player does not have any proper items", async () => {
@@ -299,8 +299,8 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 3, { pokemonNo: 1, optionNo: 1 });
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SOUL_DEW)).toBe(1);
-      expect(scene.trainerItems.getStack(TrainerItemId.HEALING_CHARM)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SOUL_DEW)).toBe(1);
+      expect(game).toHaveTrainerItem(TrainerItemId.HEALING_CHARM, 1);
     });
 
     it("Should remove held item and give the player a Healing Charm", async () => {
@@ -313,8 +313,8 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 3, { pokemonNo: 1, optionNo: 1 });
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SOUL_DEW)).toBe(0);
-      expect(scene.trainerItems.getStack(TrainerItemId.HEALING_CHARM)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SOUL_DEW)).toBe(0);
+      expect(game).toHaveTrainerItem(TrainerItemId.HEALING_CHARM, 1);
     });
 
     it("Should give the player a Shell Bell if they have max stacks of Healing Charms", async () => {
@@ -330,9 +330,9 @@ describe("Delibird-y - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 3, { pokemonNo: 1, optionNo: 1 });
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SOUL_DEW)).toBe(0);
-      expect(scene.trainerItems.getStack(TrainerItemId.HEALING_CHARM)).toBe(5);
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SHELL_BELL)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SOUL_DEW)).toBe(0);
+      expect(game).toHaveTrainerItem(TrainerItemId.HEALING_CHARM, 5);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SHELL_BELL)).toBe(1);
     });
 
     it("should be disabled if player does not have any proper items", async () => {

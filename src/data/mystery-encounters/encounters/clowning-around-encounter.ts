@@ -17,7 +17,7 @@ import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { PartyMemberStrength } from "#enums/party-member-strength";
 import type { RegularPokemonType } from "#enums/pokemon-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
@@ -41,7 +41,7 @@ import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
-import type { HeldItemPool } from "#types/held-item-data-types";
+import type { HeldItemPool } from "#types/held-item-types";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import { randSeedInt, randSeedShuffle } from "#utils/common";
 import { isItemInCategory } from "#utils/item-utils";
@@ -52,20 +52,20 @@ const namespace = "mysteryEncounters/clowningAround";
 
 const RANDOM_ABILITY_POOL = [
   AbilityId.STURDY,
-  AbilityId.PICKUP,
   AbilityId.INTIMIDATE,
+  AbilityId.SERENE_GRACE,
   AbilityId.GUTS,
-  AbilityId.DROUGHT,
-  AbilityId.DRIZZLE,
-  AbilityId.SNOW_WARNING,
-  AbilityId.SAND_STREAM,
-  AbilityId.ELECTRIC_SURGE,
-  AbilityId.PSYCHIC_SURGE,
-  AbilityId.GRASSY_SURGE,
-  AbilityId.MISTY_SURGE,
-  AbilityId.MAGICIAN,
+  AbilityId.DOWNLOAD,
+  AbilityId.MAGIC_GUARD,
+  AbilityId.MOLD_BREAKER,
+  AbilityId.UNAWARE,
   AbilityId.SHEER_FORCE,
+  AbilityId.FLARE_BOOST,
+  AbilityId.REGENERATOR,
   AbilityId.PRANKSTER,
+  // AbilityId.PROTEAN, TODO: Enable Protean when it is changed to once per time on field
+  // AbilityId.MAGICIAN, TODO: Enable Magician after it is nerfed in 1.13
+  AbilityId.OPPORTUNIST,
 ];
 
 /**
@@ -95,8 +95,6 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
     },
     {
       species: SpeciesId.BLACEPHALON,
-      isShiny: true,
-      variant: 2,
       spriteKey: "",
       fileRoot: "",
       hasShadow: true,
@@ -158,13 +156,11 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         {
           species: speciesDataRegistry.getSpecies(SpeciesId.MR_MIME),
           isBoss: true,
-          moveSet: [MoveId.TEETER_DANCE, MoveId.ALLY_SWITCH, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
+          moveSet: [MoveId.TEETER_DANCE, MoveId.METRONOME, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
         },
         {
           // Blacephalon has the random ability from pool, and 2 entirely random types to fit with the theme of the encounter
           species: speciesDataRegistry.getSpecies(SpeciesId.BLACEPHALON),
-          shiny: true,
-          variant: 2,
           customPokemonData: new CustomPokemonData({
             ability,
             types: [firstType, secondType],
@@ -206,7 +202,7 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
 
         setEncounterRewards({ fillRemaining: true });
 
-        // TODO: when Magic Room and Wonder Room are implemented, add those to start of battle
+        // TODO: when Magic Room is implemented, add it to start of battle
         encounter.startOfBattleEffects.push(
           {
             // Mr. Mime copies the Blacephalon's random ability
@@ -287,15 +283,15 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         const party = globalScene.getPlayerParty();
         let mostHeldItemsPokemon = party[0];
         let count = mostHeldItemsPokemon.heldItemManager
-          .getTransferableHeldItems()
+          .getTransferableItems()
           .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
-          .reduce((v, m) => v + mostHeldItemsPokemon.heldItemManager.getStack(m), 0);
+          .reduce((v, m) => v + mostHeldItemsPokemon.heldItemManager.getStackCount(m), 0);
 
         for (const pokemon of party) {
           const nextCount = pokemon.heldItemManager
-            .getTransferableHeldItems()
+            .getTransferableItems()
             .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
-            .reduce((v, m) => v + pokemon.heldItemManager.getStack(m), 0);
+            .reduce((v, m) => v + pokemon.heldItemManager.getStackCount(m), 0);
           if (nextCount > count) {
             mostHeldItemsPokemon = pokemon;
             count = nextCount;
@@ -305,8 +301,9 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         encounter.setDialogueToken("switchPokemon", mostHeldItemsPokemon.getNameToRender());
 
         const items = mostHeldItemsPokemon.heldItemManager
-          .getTransferableHeldItems()
-          .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY));
+          .getTransferableItems()
+          .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
+          .toArray();
 
         // Shuffles Berries (if they have any)
         const oldBerries = mostHeldItemsPokemon.heldItemManager
@@ -315,7 +312,7 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
 
         let numBerries = 0;
         for (const berry of oldBerries) {
-          const stack = mostHeldItemsPokemon.heldItemManager.getStack(berry);
+          const stack = mostHeldItemsPokemon.heldItemManager.getStackCount(berry);
           numBerries += stack;
           mostHeldItemsPokemon.heldItemManager.remove(berry, stack);
         }
@@ -338,10 +335,9 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
 
         for (const m of items) {
           const tier = getHeldItemTier(m);
-          const stack = mostHeldItemsPokemon.heldItemManager.getStack(m);
+          const stack = mostHeldItemsPokemon.heldItemManager.getStackCount(m);
           if (tier === RarityTier.ROGUE) {
             numRogue += stack;
-            // TODO: Doing this to preserve previous behavior (treating soothe bell as ultra tier), but check with balance if intended
           } else if (tier === RarityTier.ULTRA || m === HeldItemId.SOOTHE_BELL) {
             numUltra += stack;
           }
@@ -480,7 +476,7 @@ async function handleSwapAbility(): Promise<boolean> {
 }
 
 function displayYesNoOptions(resolve: { (value: boolean | PromiseLike<boolean>): void; (arg0: boolean): void }): void {
-  showEncounterText(`${namespace}:option.1.abilityPrompt`, null, 500, false);
+  showEncounterText(`${namespace}:option.1.abilityPrompt`, { callbackDelay: 500, prompt: false });
 
   const confirmMenuConfig: ConfirmModeConfig = {
     yesHandler: () => {

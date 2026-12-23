@@ -5,7 +5,7 @@ import i18next from "i18next";
 
 export class FormChangeHeldItem extends CosmeticHeldItem {
   constructor(type: FormChangeItemId) {
-    super(type, 1);
+    super({ type });
   }
 
   public override get description(): string {

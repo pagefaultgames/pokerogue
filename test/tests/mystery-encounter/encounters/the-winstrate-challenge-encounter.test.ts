@@ -11,7 +11,6 @@ import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
-import type { HeldItemReward } from "#items/held-item-reward";
 import { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import * as MysteryEncounters from "#mystery-encounters/mystery-encounter-biomes";
 import { HUMAN_TRANSITABLE_BIOMES } from "#mystery-encounters/mystery-encounter-biomes";
@@ -122,6 +121,21 @@ describe("The Winstrate Challenge - Mystery Encounter", () => {
       });
     });
 
+    it("should make the held items of every trainer's Pokemon untransferable", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.THE_WINSTRATE_CHALLENGE, defaultParty);
+      await runMysteryEncounterToEnd(game, 1, undefined, true);
+
+      for (let battle = 0; battle < 2; battle++) {
+        const enemyParty = scene.getEnemyParty();
+        expect(enemyParty.length).toBeGreaterThan(0);
+        for (const enemy of enemyParty) {
+          expect(enemy.getHeldItems().length).toBeGreaterThan(0);
+          expect(enemy.heldItemManager.getTransferableItems().toArray()).toEqual([]);
+        }
+        await skipBattleToNextBattle(game);
+      }
+    });
+
     it("should battle all 5 trainers for a Macho Brace reward", async () => {
       await game.runToMysteryEncounter(MysteryEncounterType.THE_WINSTRATE_CHALLENGE, defaultParty);
       await runMysteryEncounterToEnd(game, 1, undefined, true);
@@ -167,8 +181,7 @@ describe("The Winstrate Challenge - Mystery Encounter", () => {
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toBe(RewardId.GENERIC_HELD_ITEM);
-      expect((rewardSelectHandler.options[0].rewardOption.type as HeldItemReward).itemId).toBe(HeldItemId.MACHO_BRACE);
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(HeldItemId.MACHO_BRACE);
     });
   });
 
@@ -210,7 +223,7 @@ describe("The Winstrate Challenge - Mystery Encounter", () => {
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toBe(RewardId.RARER_CANDY);
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(RewardId.RARER_CANDY);
     });
   });
 });

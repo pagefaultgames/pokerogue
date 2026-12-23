@@ -1,4 +1,4 @@
-import type { TrainerItemId } from "#enums/trainer-item-id";
+import type { getNewHeldItemFromCategory } from "#items/held-item-pool";
 import type { ValueOf } from "type-fest";
 import { FormChangeItemId } from "./form-change-item-id";
 
@@ -147,8 +147,7 @@ export const HeldItemCategoryId = {
   TYPE_ATTACK_BOOSTER: 0x0300,
   SPECIES_STAT_BOOSTER: 0x0400,
   CRIT_BOOSTER: 0x0500,
-  // TODO: improve naming or generalize
-  GAIN_INCREASE: 0x0600,
+  GAIN_BOOSTER: 0x0600,
   UNIQUE: 0x0700,
   VITAMIN: 0x0800,
   BASE_STAT_BOOST: 0x0900,
@@ -178,47 +177,9 @@ export type HeldItemIdInCategory<C extends GeneratableHeldItemCategoryId> =
 /** Bitmask extracting the category (high byte) from a held item ID. */
 export const ITEM_CATEGORY_MASK = 0xff00;
 
-type Assert<T extends true> = T;
+export type BaseStatItemId = ValueOf<typeof VITAMIN_IDS>;
 
-// biome-ignore lint/correctness/noUnusedVariables: Compile time verifier
-type EnsureNoIdCollision = [
-  // No held item ID equals a held item category ID
-  Assert<HeldItemId & HeldItemCategoryId>,
-  // No held item ID equals a trainer item ID
-  Assert<HeldItemId & TrainerItemId>,
-  // No trainer item ID equals a held item category ID
-  Assert<TrainerItemId & HeldItemCategoryId>,
-];
-
-// TODO: convert the existing objects to functions for reduced memory footprint.
-// TODO: Export these as "subsets" of `HeldItemId` for use inside type declarations
-export type BaseStatItemId =
-  | typeof HeldItemId.HP_UP
-  | typeof HeldItemId.PROTEIN
-  | typeof HeldItemId.IRON
-  | typeof HeldItemId.CALCIUM
-  | typeof HeldItemId.ZINC
-  | typeof HeldItemId.CARBOS;
-
-export type TypeBoostItemId =
-  | typeof HeldItemId.SILK_SCARF
-  | typeof HeldItemId.BLACK_BELT
-  | typeof HeldItemId.SHARP_BEAK
-  | typeof HeldItemId.POISON_BARB
-  | typeof HeldItemId.SOFT_SAND
-  | typeof HeldItemId.HARD_STONE
-  | typeof HeldItemId.SILVER_POWDER
-  | typeof HeldItemId.SPELL_TAG
-  | typeof HeldItemId.METAL_COAT
-  | typeof HeldItemId.CHARCOAL
-  | typeof HeldItemId.MYSTIC_WATER
-  | typeof HeldItemId.MIRACLE_SEED
-  | typeof HeldItemId.MAGNET
-  | typeof HeldItemId.TWISTED_SPOON
-  | typeof HeldItemId.NEVER_MELT_ICE
-  | typeof HeldItemId.DRAGON_FANG
-  | typeof HeldItemId.BLACK_GLASSES
-  | typeof HeldItemId.FAIRY_FEATHER;
+export type TypeBoostItemId = ValueOf<typeof TYPE_ATTACK_BOOSTER_IDS>;
 
 export type SpeciesStatBoosterItemId =
   | typeof HeldItemId.LIGHT_BALL

@@ -1,3 +1,4 @@
+import { seAsset } from "#app/asset-requests";
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
@@ -35,7 +36,7 @@ import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encou
 import { HeldItemRequirement, MoveRequirement } from "#mystery-encounters/mystery-encounter-requirements";
 import { CHARMING_MOVES } from "#mystery-encounters/requirement-groups";
 import { PokemonData } from "#system/pokemon-data";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import { randSeedInt, randSeedItem } from "#utils/common";
 import { weightedPick } from "#utils/random";
 import { groupStatChange } from "#utils/stat-change";
@@ -58,6 +59,7 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
   .withHideWildIntroMessage(true)
   .withFleeAllowed(false)
   .withIntroSpriteConfigs([]) // Set in onInit()
+  .withAssets(seAsset("PRSFX- Spotlight2", "battle_anims", "PRSFX- Spotlight2.wav"))
   .withIntroDialogue([
     {
       text: `${namespace}:intro`,
@@ -133,7 +135,6 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
     ];
 
     encounter.setDialogueToken("enemyPokemon", pokemon.getNameToRender());
-    globalScene.loadSe("PRSFX- Spotlight2", "battle_anims", "PRSFX- Spotlight2.wav");
     return true;
   })
   .withOnVisualsStart(() => {
