@@ -7,30 +7,47 @@ export const HeldItemEffect = {
   HIT_HEAL: 3,
   RESET_NEGATIVE_STAT_STAGE: 4,
   EXP_BOOSTER: 5,
-  BERRY: 6,
-  BASE_STAT_MULTIPLY: 7,
-  INSTANT_REVIVE: 8,
-  STAT_MULTIPLY: 9,
-  CRIT_BOOST: 10,
-  TURN_END_STATUS: 11,
-  ENDURE_CHANCE: 12,
-  BYPASS_SPEED_CHANCE: 13,
-  FLINCH_CHANCE: 14,
-  FIELD_EFFECT_EXTEND: 15,
-  FRIENDSHIP_BOOSTER: 16,
-  NATURE_WEIGHT_BOOSTER: 17,
-  ACCURACY_BOOSTER: 18,
-  MULTI_HIT_DAMAGE: 19,
-  MULTI_HIT_COUNT: 20,
-  DAMAGE_MONEY_REWARD: 21,
-  TURN_END_ITEM_STEAL: 23,
-  CONTACT_ITEM_STEAL_CHANCE: 24,
+  /** Berries which activate at <= 25% HP */
+  BERRY_PINCH: 6,
+  /** Berries which activate at <= 50% HP */
+  BERRY_HALF_HP: 7,
+  /** Berries which activate when a move runs out of PP */
+  BERRY_PP: 8,
+  /** Berries which activate when hit by a supereffective move */
+  BERRY_HIT_SUPEREFFECTIVE: 9,
+  /** Berries which activate when statused (non-volatile and confusion)*/
+  BERRY_STATUS: 10,
+  BASE_STAT_MULTIPLY: 11,
+  INSTANT_REVIVE: 12,
+  STAT_MULTIPLY: 13,
+  CRIT_BOOST: 14,
+  TURN_END_STATUS: 15,
+  ENDURE_CHANCE: 16,
+  BYPASS_SPEED_CHANCE: 17,
+  FLINCH_CHANCE: 18,
+  FIELD_EFFECT_EXTEND: 19,
+  FRIENDSHIP_BOOSTER: 20,
+  NATURE_WEIGHT_BOOSTER: 21,
+  ACCURACY_BOOSTER: 22,
+  MULTI_HIT_DAMAGE: 23,
+  MULTI_HIT_COUNT: 24,
+  DAMAGE_MONEY_REWARD: 25,
+  TURN_END_ITEM_STEAL: 26,
+  CONTACT_ITEM_STEAL_CHANCE: 27,
   // TODO: Why do these start at 50?
   BASE_STAT_ADD: 50,
   MACHO_BRACE: 51,
 } as const;
 
 export type HeldItemEffect = ValueOf<typeof HeldItemEffect>;
+
+/** Union of all {@linkcode HeldItemEffect}s for berries. */
+export type BerryItemEffect =
+  | typeof HeldItemEffect.BERRY_PINCH
+  | typeof HeldItemEffect.BERRY_HALF_HP
+  | typeof HeldItemEffect.BERRY_PP
+  | typeof HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE
+  | typeof HeldItemEffect.BERRY_STATUS;
 
 /** Type matching held item effects to their names. */
 export type HeldItemEffectNames = {

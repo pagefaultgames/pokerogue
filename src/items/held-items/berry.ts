@@ -1,7 +1,7 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
 import { getBerryEffectFunc, getBerryPredicate } from "#data/berry";
-import { HeldItemEffect } from "#enums/held-item-effect";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import type { BerryItemId } from "#enums/held-item-id";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { BerryUsedEvent } from "#events/battle-scene";
@@ -10,8 +10,8 @@ import { ConsumableHeldItemAttr } from "#items/held-item-attr";
 import type { BerryParams, ForcedBerryParams } from "#types/held-item-parameter";
 import { BooleanHolder } from "#utils/common";
 
-export class BerryHeldItemAttr extends ConsumableHeldItemAttr<typeof HeldItemEffect.BERRY> {
-  public override readonly effect = HeldItemEffect.BERRY;
+export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends ConsumableHeldItemAttr<T> {
+  public abstract override readonly effect: T;
   public readonly berryType: BerryItemId;
 
   constructor(berryType: BerryItemId) {
@@ -55,4 +55,31 @@ export class BerryHeldItemAttr extends ConsumableHeldItemAttr<typeof HeldItemEff
     applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
     consumer.recordEatenBerry(this.berryType, updateHarvest);
   }
+}
+
+/** Attribute for berries which activate at <= 25% HP. */
+export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_PINCH> {
+  public override readonly effect = HeldItemEffect.BERRY_PINCH;
+}
+
+/** Attribute for berries which activate at <= 50% HP. */
+export class BerryHalfHpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_HALF_HP> {
+  public override readonly effect = HeldItemEffect.BERRY_HALF_HP;
+}
+
+/** Attribute for berries which activate when a move runs out of PP. */
+export class BerryPpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_PP> {
+  public override readonly effect = HeldItemEffect.BERRY_PP;
+}
+
+/** Attribute for berries which activate when hit by a supereffective move. */
+export class BerryHitSupereffectiveHeldItemAttr extends BerryHeldItemAttr<
+  typeof HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE
+> {
+  public override readonly effect = HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE;
+}
+
+/** Attribute for berries which activate when statused (non-volatile and confusion). */
+export class BerryStatusHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_STATUS> {
+  public override readonly effect = HeldItemEffect.BERRY_STATUS;
 }
