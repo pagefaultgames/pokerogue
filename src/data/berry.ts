@@ -4,7 +4,6 @@ import { getPokemonNameWithAffix } from "#app/messages";
 import { getStatusEffectHealText } from "#data/status-effect";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { type BerryItemId, HeldItemId, HeldItemNames } from "#enums/held-item-id";
-import { HitResult } from "#enums/hit-result";
 import { type BattleStat, Stat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
 import { randSeedInt, toDmgValue } from "#utils/common";
@@ -21,50 +20,6 @@ export function getBerryName(berryType: BerryItemId): string {
 
 export function getBerryEffectDescription(berryType: BerryItemId): string {
   return i18next.t(`item:${getBerryKey(berryType)}.description`);
-}
-
-export type BerryPredicate = (pokemon: Pokemon) => boolean;
-
-export function getBerryPredicate(berryType: BerryItemId): BerryPredicate {
-  switch (berryType) {
-    case HeldItemId.SITRUS_BERRY:
-      return (pokemon: Pokemon) => pokemon.getHpRatio() < 0.5;
-    case HeldItemId.LUM_BERRY:
-      return (pokemon: Pokemon) => !!pokemon.status || !!pokemon.getTag(BattlerTagType.CONFUSED);
-    case HeldItemId.ENIGMA_BERRY:
-      return (pokemon: Pokemon) =>
-        pokemon.turnData.attacksReceived.some(
-          a => a.result === HitResult.SUPER_EFFECTIVE || a.result === HitResult.EXTREMELY_EFFECTIVE,
-        );
-    case HeldItemId.LIECHI_BERRY:
-    case HeldItemId.GANLON_BERRY:
-    case HeldItemId.PETAYA_BERRY:
-    case HeldItemId.APICOT_BERRY:
-    case HeldItemId.SALAC_BERRY:
-      return (pokemon: Pokemon) => {
-        const hpRatioReq = new ValueHolder(0.25);
-        // Offset HeldItemId such that LIECHI -> Stat.ATK = 1, GANLON -> Stat.DEF = 2, so on and so forth
-        const stat: BattleStat = berryType - HeldItemId.ENIGMA_BERRY;
-        applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() <= hpRatioReq.value && pokemon.getStatStage(stat) < 6;
-      };
-    case HeldItemId.LANSAT_BERRY:
-      return (pokemon: Pokemon) => {
-        const hpRatioReq = new ValueHolder(0.25);
-        applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() <= hpRatioReq.value && !pokemon.getTag(BattlerTagType.CRIT_BOOST);
-      };
-    case HeldItemId.STARF_BERRY:
-      return (pokemon: Pokemon) => {
-        const hpRatioReq = new ValueHolder(0.25);
-        applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() <= hpRatioReq.value;
-      };
-    case HeldItemId.LEPPA_BERRY:
-      return (pokemon: Pokemon) => {
-        return !!pokemon.getMoveset().find(m => !m.getPpRatio());
-      };
-  }
 }
 
 export type BerryEffectFunc = (consumer: Pokemon) => void;

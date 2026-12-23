@@ -1,14 +1,21 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
-import { getBerryEffectFunc, getBerryPredicate } from "#data/berry";
+import { getPokemonNameWithAffix } from "#app/messages";
+import { getBerryName } from "#data/berry";
+import { getStatusEffectHealText } from "#data/status-effect";
+import { BattlerTagType } from "#enums/battler-tag-type";
 import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
-import type { BerryItemId } from "#enums/held-item-id";
+import { type BerryItemId, HeldItemId } from "#enums/held-item-id";
+import { HitResult } from "#enums/hit-result";
+import { type BattleStat, Stat } from "#enums/stat";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { BerryUsedEvent } from "#events/battle-scene";
 import type { Pokemon } from "#field/pokemon";
 import { ConsumableHeldItemAttr } from "#items/held-item-attr";
 import type { BerryParams, ForcedBerryParams } from "#types/held-item-parameter";
-import { BooleanHolder } from "#utils/common";
+import { randSeedInt, toDmgValue } from "#utils/common";
+import { ValueHolder } from "#utils/value-holder";
+import i18next from "i18next";
 
 export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends ConsumableHeldItemAttr<T> {
   public abstract override readonly effect: T;
@@ -20,7 +27,7 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
   }
 
   public override shouldApply({ pokemon, forced }: BerryParams): boolean {
-    return !!forced || getBerryPredicate(this.berryType)(pokemon);
+    return !!forced || this.shouldEatBerry(pokemon);
   }
 
   public override apply({ pokemon, forced }: BerryParams): void {
@@ -29,11 +36,11 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
       return;
     }
 
-    const preserve = new BooleanHolder(false);
+    const preserve = new ValueHolder(false);
     globalScene.applyPlayerItems(TrainerItemEffect.PRESERVE_BERRY, { pokemon, doPreserve: preserve });
     const consumed = !preserve.value;
 
-    getBerryEffectFunc(this.berryType)(pokemon);
+    this.applyBerryEffect(pokemon);
     this.consume(pokemon, consumed);
 
     // Update berry eaten trackers for Belch, Harvest, Cud Chew, etc.
@@ -50,26 +57,145 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
    * @param forced - The {@linkcode ForcedBerryParams | options} for how the berry is eaten
    */
   private applyForced(consumer: Pokemon, { owner = consumer, updateHarvest = consumer === owner }: ForcedBerryParams) {
-    getBerryEffectFunc(this.berryType)(consumer);
+    this.applyBerryEffect(consumer);
     applyAbAttrs("PostItemLostAbAttr", { pokemon: owner });
     applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
     consumer.recordEatenBerry(this.berryType, updateHarvest);
+  }
+
+  /**
+   * Check whether the berry's normal trigger condition is met for the given Pokemon.
+   * @param pokemon - The {@linkcode Pokemon} holding the berry
+   */
+  protected abstract shouldEatBerry(pokemon: Pokemon): boolean;
+
+  /**
+   * Apply the berry's effect to the consuming Pokemon.
+   * @param consumer - The {@linkcode Pokemon} eating the berry
+   */
+  protected abstract applyBerryEffect(consumer: Pokemon): void;
+
+  /**
+   * Heal the consumer by 1/4 of its max HP (doubled by Ripen).
+   * @sealed
+   */
+  protected healQuarterMaxHp(consumer: Pokemon): void {
+    const hpHealed = new ValueHolder(toDmgValue(consumer.getMaxHp() / 4));
+    applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: hpHealed });
+    globalScene.phaseManager.unshiftNew("PokemonHealPhase", consumer.getBattlerIndex(), hpHealed.value, {
+      message: i18next.t("battle:hpHealBerry", {
+        pokemonNameWithAffix: getPokemonNameWithAffix(consumer),
+        berryName: getBerryName(this.berryType),
+      }),
+    });
   }
 }
 
 /** Attribute for berries which activate at <= 25% HP. */
 export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_PINCH> {
   public override readonly effect = HeldItemEffect.BERRY_PINCH;
+
+  protected override shouldEatBerry(pokemon: Pokemon): boolean {
+    const hpRatioReq = new ValueHolder(0.25);
+    applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
+    if (pokemon.getHpRatio() >= hpRatioReq.value) {
+      return false;
+    }
+
+    switch (this.berryType) {
+      case HeldItemId.LIECHI_BERRY:
+      case HeldItemId.GANLON_BERRY:
+      case HeldItemId.PETAYA_BERRY:
+      case HeldItemId.APICOT_BERRY:
+      case HeldItemId.SALAC_BERRY: {
+        // Offset HeldItemId such that LIECHI -> Stat.ATK = 1, GANLON -> Stat.DEF = 2, so on and so forth
+        const stat: BattleStat = this.berryType - HeldItemId.ENIGMA_BERRY;
+        return pokemon.getStatStage(stat) < 6;
+      }
+      case HeldItemId.LANSAT_BERRY:
+        return !pokemon.getTag(BattlerTagType.CRIT_BOOST);
+      case HeldItemId.STARF_BERRY:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  protected override applyBerryEffect(consumer: Pokemon): void {
+    switch (this.berryType) {
+      case HeldItemId.LIECHI_BERRY:
+      case HeldItemId.GANLON_BERRY:
+      case HeldItemId.PETAYA_BERRY:
+      case HeldItemId.APICOT_BERRY:
+      case HeldItemId.SALAC_BERRY: {
+        // Offset HeldItemId such that LIECHI --> Stat.ATK = 1, GANLON --> Stat.DEF = 2, etc etc.
+        const stat: BattleStat = this.berryType - HeldItemId.ENIGMA_BERRY;
+        const statStages = new ValueHolder(1);
+        applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: statStages });
+        globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
+          battlerIndex: consumer.getBattlerIndex(),
+          changes: [{ stat, stages: statStages.value }],
+          sourcePokemon: consumer,
+        });
+        break;
+      }
+      case HeldItemId.LANSAT_BERRY:
+        consumer.addTag(BattlerTagType.CRIT_BOOST);
+        break;
+      case HeldItemId.STARF_BERRY: {
+        const randStat = randSeedInt(Stat.SPD, Stat.ATK);
+        const stages = new ValueHolder(2);
+        applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: stages });
+        globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
+          battlerIndex: consumer.getBattlerIndex(),
+          changes: [{ stat: randStat, stages: stages.value }],
+          sourcePokemon: consumer,
+        });
+        break;
+      }
+      default:
+        console.error("Incorrect HeldItemId %d passed to BerryPinchHeldItemAttr", this.berryType);
+    }
+  }
 }
 
 /** Attribute for berries which activate at <= 50% HP. */
 export class BerryHalfHpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_HALF_HP> {
   public override readonly effect = HeldItemEffect.BERRY_HALF_HP;
+
+  protected override shouldEatBerry(pokemon: Pokemon): boolean {
+    return pokemon.getHpRatio() < 0.5;
+  }
+
+  protected override applyBerryEffect(consumer: Pokemon): void {
+    this.healQuarterMaxHp(consumer);
+  }
 }
 
 /** Attribute for berries which activate when a move runs out of PP. */
 export class BerryPpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_PP> {
   public override readonly effect = HeldItemEffect.BERRY_PP;
+
+  protected override shouldEatBerry(pokemon: Pokemon): boolean {
+    return !!pokemon.getMoveset().find(m => !m.getPpRatio());
+  }
+
+  protected override applyBerryEffect(consumer: Pokemon): void {
+    // Pick the first move completely out of PP, or else the first one that has any PP missing
+    const ppRestoreMove =
+      consumer.getMoveset().find(m => m.ppUsed === m.getMovePp())
+      ?? consumer.getMoveset().find(m => m.ppUsed < m.getMovePp());
+    if (ppRestoreMove) {
+      ppRestoreMove.ppUsed = Math.max(ppRestoreMove.ppUsed - 10, 0);
+      globalScene.phaseManager.queueMessage(
+        i18next.t("battle:ppHealBerry", {
+          pokemonNameWithAffix: getPokemonNameWithAffix(consumer),
+          moveName: ppRestoreMove.getName(),
+          berryName: getBerryName(this.berryType),
+        }),
+      );
+    }
+  }
 }
 
 /** Attribute for berries which activate when hit by a supereffective move. */
@@ -77,9 +203,34 @@ export class BerryHitSupereffectiveHeldItemAttr extends BerryHeldItemAttr<
   typeof HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE
 > {
   public override readonly effect = HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE;
+
+  protected override shouldEatBerry(pokemon: Pokemon): boolean {
+    // this is defensive as this attribute should never be called without a supereffective hit
+    return pokemon.turnData.attacksReceived.some(
+      a => a.result === HitResult.SUPER_EFFECTIVE || a.result === HitResult.EXTREMELY_EFFECTIVE,
+    );
+  }
+
+  protected override applyBerryEffect(consumer: Pokemon): void {
+    this.healQuarterMaxHp(consumer);
+  }
 }
 
 /** Attribute for berries which activate when statused (non-volatile and confusion). */
 export class BerryStatusHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_STATUS> {
   public override readonly effect = HeldItemEffect.BERRY_STATUS;
+
+  protected override shouldEatBerry(pokemon: Pokemon): boolean {
+    return !!pokemon.status || !!pokemon.getTag(BattlerTagType.CONFUSED);
+  }
+
+  protected override applyBerryEffect(consumer: Pokemon): void {
+    if (consumer.status) {
+      globalScene.phaseManager.queueMessage(
+        getStatusEffectHealText(consumer.status.effect, getPokemonNameWithAffix(consumer)),
+      );
+    }
+    consumer.resetStatus(true, true);
+    consumer.updateInfo();
+  }
 }
