@@ -100,7 +100,10 @@ describe("Items - Held Berries", () => {
       { status: StatusEffect.TOXIC, move: MoveId.TOXIC },
       { status: StatusEffect.BURN, move: MoveId.WILL_O_WISP },
     ])("should cure $status status applied mid-turn and be consumed", async ({ move }) => {
-      game.override.startingHeldItems([{ entry: lum }]).enemyMoveset(move);
+      game.override
+        .startingHeldItems([{ entry: lum }])
+        .enemyMoveset(move)
+        .enemyAbility(AbilityId.NO_GUARD);
 
       await game.classicMode.startBattle(SpeciesId.MAGIKARP);
       const player = game.field.getPlayerPokemon();
