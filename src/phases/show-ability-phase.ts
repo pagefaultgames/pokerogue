@@ -1,5 +1,4 @@
 import { globalScene } from "#app/global-scene";
-import { getPokemonNameWithAffix } from "#app/messages";
 import type { BattlerIndex } from "#enums/battler-index";
 import { PokemonPhase } from "#phases/pokemon-phase";
 
@@ -18,7 +17,7 @@ export class ShowAbilityPhase extends PokemonPhase {
     const pokemon = this.getPokemon();
     if (pokemon) {
       // Set these now as the pokemon object may change before the queued phase is run
-      this.pokemonName = getPokemonNameWithAffix(pokemon);
+      this.pokemonName = pokemon.getNameToRender();
       this.abilityName = (passive ? this.getPokemon().getPassiveAbility() : this.getPokemon().getAbility()).name;
       this.pokemonOnField = true;
     } else {

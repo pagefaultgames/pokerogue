@@ -62,7 +62,22 @@ export class SceneBase extends Phaser.Scene {
     return this;
   }
 
+  /**
+   * Load a BGM file into the audio cache, fully decoded.
+   * @param key - The name of the audio file as it appears in the `audio/bgm` directory (without the file extension)
+   * @returns A promise that resolves once the BGM is in the audio cache
+   * @throws If this device can't load the file, or it fails to load
+   */
   public async loadBgm(key: string): Promise<void> {
+    if (this.cache.audio.exists(key)) {
+      return;
+    }
+
+    // Phaser silently skips queuing audio it can't play, which would leave the promise below pending forever
+    if (this.sound instanceof Phaser.Sound.NoAudioSoundManager || !this.sys.game.device.audio.mp3) {
+      throw new Error(`BGM can't be loaded on this device: ${key}`);
+    }
+
     const { promise, resolve, reject } = Promise.withResolvers<void>();
 
     const completeEvent = `filecomplete-audio-${key}`;
@@ -82,6 +97,7 @@ export class SceneBase extends Phaser.Scene {
 
     this.load.once(completeEvent, onComplete);
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onError);
+    this.load.audio(key, getCachedUrl(`audio/bgm/${key}.mp3`));
     this.load.start();
 
     return await promise;

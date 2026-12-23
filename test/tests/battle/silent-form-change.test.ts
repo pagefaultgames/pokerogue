@@ -1,6 +1,7 @@
 import { AbilityId } from "#enums/ability-id";
 import { BattleType } from "#enums/battle-type";
 import { MoveId } from "#enums/move-id";
+import { PokeballType } from "#enums/pokeball";
 import { SpeciesId } from "#enums/species-id";
 import { GameManager } from "#test/framework/game-manager";
 import Phaser from "phaser";
@@ -123,6 +124,26 @@ describe("Silent form changes", () => {
       expect(game.scene.currentBattle.battleType).toBe(BattleType.TRAINER);
       expect(game.field.getPlayerPokemon()).toBe(xerneas);
       expect(xerneas.getFormKey()).toBe("active");
+    });
+  });
+
+  describe("Capturing", () => {
+    it("does not crash when catching an enemy Aegislash in Blade Forme", async () => {
+      game.override.enemySpecies(SpeciesId.AEGISLASH).enemyAbility(AbilityId.STANCE_CHANGE).enemyMoveset(MoveId.TACKLE);
+
+      await game.classicMode.startBattle(SpeciesId.SHUCKLE);
+      const enemyAegislash = game.field.getEnemyPokemon();
+      expect(enemyAegislash.getFormKey()).toBe("shield");
+
+      game.move.use(MoveId.SPLASH);
+      await game.toNextTurn();
+      expect(enemyAegislash.getFormKey()).toBe("blade");
+
+      game.scene.pokeballCounts[PokeballType.MASTER_BALL] = 1;
+      game.doThrowPokeball(PokeballType.MASTER_BALL);
+      await game.toNextWave();
+
+      expect(game.scene.getPlayerParty()).toHaveLength(2);
     });
   });
 });
