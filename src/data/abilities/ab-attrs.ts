@@ -41,7 +41,6 @@ import { SwitchType } from "#enums/switch-type";
 import { WeatherType } from "#enums/weather-type";
 import { BerryUsedEvent, MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
-import type { BerryHeldItemAttr } from "#items/berry";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import { getMoveTargets } from "#moves/move-utils";
 import { PokemonMove } from "#moves/pokemon-move";
@@ -4187,12 +4186,10 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
   override canApply({ pokemon }: AbAttrBaseParams): boolean {
     // Ensure we have at least 1 recoverable berry (at least 1 berry in berriesEaten is not capped)
     const cappedBerries = new Set(
-      pokemon.heldItemManager
-        .getFilteredItems(
-          (bm): bm is BerryItemId =>
-            isItemInCategory(bm, HeldItemCategoryId.BERRY) && pokemon.heldItemManager.isMaxStack(bm),
-        )
-        .map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
+      pokemon.heldItemManager.getFilteredItems(
+        (bm): bm is BerryItemId =>
+          isItemInCategory(bm, HeldItemCategoryId.BERRY) && pokemon.heldItemManager.isMaxStack(bm),
+      ),
     );
 
     this.berriesUnderCap = pokemon.battleData.berriesEaten.filter(bt => !cappedBerries.has(bt));
