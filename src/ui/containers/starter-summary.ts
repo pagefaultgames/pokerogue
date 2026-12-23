@@ -321,25 +321,21 @@ export class StarterSummary extends Phaser.GameObjects.Container {
     const pokemonPermanentInfoContainer = globalScene.add.container(0, 0);
 
     this.type1Icon = globalScene.add //
-      .sprite(8, 98 + 5, getLocalizedSpriteKey("types"))
+      .sprite(8, 103, getLocalizedSpriteKey("types"))
       .setScale(0.5)
       .setOrigin(0);
     this.type2Icon = globalScene.add //
-      .sprite(26, 98 + 5, getLocalizedSpriteKey("types"))
+      .sprite(26, 103, getLocalizedSpriteKey("types"))
       .setScale(0.5)
       .setOrigin(0);
 
     this.pokemonLuckLabelText = //
-      addTextObject(8, 89 + 5, i18next.t("common:luckIndicator"), TextStyle.WINDOW_ALT, { fontSize: "56px" }) //
+      addTextObject(8, 94, i18next.t("common:luckIndicator"), TextStyle.WINDOW_ALT, { fontSize: "56px" }) //
         .setOrigin(0);
 
-    this.pokemonLuckText = addTextObject(
-      8 + this.pokemonLuckLabelText.displayWidth + 2,
-      89 + 5,
-      "0",
-      TextStyle.LUCK_VALUE,
-      { fontSize: "56px" },
-    ) //
+    this.pokemonLuckText = addTextObject(this.pokemonLuckLabelText.displayWidth + 10, 94, "0", TextStyle.LUCK_VALUE, {
+      fontSize: "56px",
+    }) //
       .setOrigin(0);
 
     pokemonPermanentInfoContainer.add([
@@ -539,11 +535,11 @@ export class StarterSummary extends Phaser.GameObjects.Container {
       if (speciesDataRegistry.hasPrevolution(species.speciesId)) {
         // TODO: Remove this after getting rid of Pikachu
         this.pokemonCaughtHatchedContainer.setVisible(false);
-        this.pokemonShinyIcon.setY(86 + 5);
+        this.pokemonShinyIcon.setY(91);
         this.pokemonFormText.setY(25);
       } else {
         this.pokemonCaughtHatchedContainer.setVisible(true);
-        this.pokemonShinyIcon.setY(86 + 5);
+        this.pokemonShinyIcon.setY(91);
         this.pokemonCandyIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[0])));
         this.pokemonCandyOverlayIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[1])));
         this.updateCandyCount(globalScene.gameData.starterData[species.speciesId].candyCount);
