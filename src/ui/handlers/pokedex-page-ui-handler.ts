@@ -840,7 +840,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
     // Why are we not doing `this.formIndex ?? 0` right above this?
     const formIndex = this.formIndex ?? 0;
 
-    this.starterId = this.getStarterSpeciesId(this.species.speciesId);
+    this.starterId = speciesDataRegistry.getStarter(this.species.speciesId);
 
     const allEvolutions = speciesDataRegistry.getEvolutions(this.species.speciesId);
 
@@ -1147,16 +1147,6 @@ export class PokedexPageUiHandler extends MessageUiHandler {
     }
 
     this.starterSelectMessageBoxContainer.setVisible(text?.length > 0);
-  }
-
-  /**
-   * If the pokemon is an evolution, find speciesId of its starter.
-   * @param speciesId the id of the species to check
-   * @returns the id of the corresponding starter
-   */
-  // TODO: Remove
-  private getStarterSpeciesId(speciesId: SpeciesId): StarterSpeciesId {
-    return speciesDataRegistry.getSpeciesData(speciesId).starter;
   }
 
   public override processInput(button: Button): boolean {
@@ -1796,7 +1786,8 @@ export class PokedexPageUiHandler extends MessageUiHandler {
 
             this.blockInput = true;
             ui.setMode(UiMode.POKEDEX_PAGE, "refresh").then(() => {
-              const starterDexEntry = globalScene.gameData.dexData[this.getStarterSpeciesId(this.species.speciesId)];
+              const starterDexEntry =
+                globalScene.gameData.dexData[speciesDataRegistry.getStarter(this.species.speciesId)];
               const natures = globalScene.gameData.getNaturesForAttr(starterDexEntry.natureAttr);
               const optionSelectConfig: OptionSelectModeConfig = {
                 options: natures
@@ -2807,7 +2798,7 @@ export class PokedexPageUiHandler extends MessageUiHandler {
 
     this.statsContainer.setVisible(true);
 
-    const ivs = globalScene.gameData.dexData[this.getStarterSpeciesId(this.species.speciesId)].ivs;
+    const ivs = globalScene.gameData.dexData[speciesDataRegistry.getStarter(this.species.speciesId)].ivs;
     this.statsContainer.updateIvs(ivs);
   }
 

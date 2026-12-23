@@ -250,7 +250,7 @@ export const FORCED_SIGNATURE_MOVES: Partial<Record<SpeciesId, MoveId | MoveId[]
   [SpeciesId.ANNIHILAPE]: MoveId.RAGE_FIST,
   [SpeciesId.DRAGAPULT]: MoveId.DRAGON_DARTS,
   // Partner / Cosplay Moves
-  [SpeciesId.PIKACHU]: [
+  [SpeciesId.COSPLAY_PIKACHU]: [
     MoveId.SPLISHY_SPLASH,
     MoveId.FLOATY_FALL,
     MoveId.METEOR_MASH,
