@@ -78,9 +78,11 @@ export function waveScaledWeightFunc(
   weightPerStep: number,
   stepOffset = 0,
 ): RewardWeightFunc {
-  return () =>
-    Phaser.Math.Clamp(Math.ceil(globalScene.currentBattle.waveIndex / waveDivisor + stepOffset), 0, maxSteps)
-    * weightPerStep;
+  return () => {
+    const { waveIndex } = globalScene.currentBattle;
+    const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+    return Phaser.Math.Clamp(Math.ceil(modeAdjustedWave / waveDivisor + stepOffset), 0, maxSteps) * weightPerStep;
+  }
 }
 
 /**

@@ -46,24 +46,22 @@ export function getBerryPredicate(berryType: BerryItemId): BerryPredicate {
         // Offset HeldItemId such that LIECHI -> Stat.ATK = 1, GANLON -> Stat.DEF = 2, so on and so forth
         const stat: BattleStat = berryType - HeldItemId.ENIGMA_BERRY;
         applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() < hpRatioReq.value && pokemon.getStatStage(stat) < 6;
+        return pokemon.getHpRatio() <= hpRatioReq.value && pokemon.getStatStage(stat) < 6;
       };
     case HeldItemId.LANSAT_BERRY:
       return (pokemon: Pokemon) => {
         const hpRatioReq = new ValueHolder(0.25);
         applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() < 0.25 && !pokemon.getTag(BattlerTagType.CRIT_BOOST);
+        return pokemon.getHpRatio() <= hpRatioReq.value && !pokemon.getTag(BattlerTagType.CRIT_BOOST);
       };
     case HeldItemId.STARF_BERRY:
       return (pokemon: Pokemon) => {
         const hpRatioReq = new ValueHolder(0.25);
         applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
-        return pokemon.getHpRatio() < 0.25;
+        return pokemon.getHpRatio() <= hpRatioReq.value;
       };
     case HeldItemId.LEPPA_BERRY:
       return (pokemon: Pokemon) => {
-        const hpRatioReq = new ValueHolder(0.25);
-        applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
         return !!pokemon.getMoveset().find(m => !m.getPpRatio());
       };
   }
