@@ -107,7 +107,7 @@ import { trainerConfigs } from "#trainers/trainer-config";
 import type { AssetRef } from "#types/asset-set";
 import type { Constructor } from "#types/common";
 import type { SettingsUpdateEventArgs } from "#types/event-bus-types";
-import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-types";
 import type { Localizable } from "#types/locales";
 import type {
   NewBattleConstructedProps,
@@ -140,8 +140,10 @@ import {
   isBetween,
   NumberHolder,
   randomString,
+  randSeedBinomial,
   randSeedInt,
   randSeedItem,
+  randSeedShuffle,
   shiftCharCodes,
 } from "#utils/common";
 import { deepMergeSpriteData } from "#utils/data";
@@ -896,7 +898,6 @@ export class BattleScene extends SceneBase {
     variant?: Variant,
     ivs?: number[],
     nature?: Nature,
-    // TODO make separate params once this uses a config object
     heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[],
     dataSource?: Pokemon | PokemonData,
     postProcess?: (playerPokemon: PlayerPokemon) => void,
@@ -1260,11 +1261,7 @@ export class BattleScene extends SceneBase {
     this.updateGameInfo();
 
     if (reloadI18n) {
-      const localizable: Localizable[] = [
-        ...speciesDataRegistry.getAllSpecies(),
-        ...allMoves,
-        //TODO: do we need to add items and rewards here?
-      ];
+      const localizable: Localizable[] = [...speciesDataRegistry.getAllSpecies(), ...allMoves];
       for (const item of localizable) {
         item.localize();
       }
@@ -2404,12 +2401,26 @@ export class BattleScene extends SceneBase {
     }
   }
 
+  /**
+   * Generate and assign held/trainer for the current battle's enemy party.
+   *
+   * Each enemy Pokemon without a pre-specified configuration rolls a number of "chances"
+   * (`ceil(difficultyWaveIndex / 10)`, multiplied by 2.5 on the final boss wave) to receive an item.
+   * Each chance succeeds with probability `1 / enemyItemChance` (which depends on the game mode and whether the
+   * Pokemon is a boss), so the total item count follows a binomial distribution. Bosses are guaranteed at least
+   * `floor(chances / 2)` items.
+   *
+   * Each generated item has a `1 / upgradeChanceDivisor` chance of being upgraded in rarity.
+   * The divisor starts at 32, is halved for bosses, and divided by a further 8 on the final boss wave.
+   * Endless X000 waves additionally grant the first enemy a Mini Black Hole.
+   *
+   * @param heldItemConfigs - Optional per-Pokemon held item configurations that override random generation
+   */
   public generateEnemyItems(heldItemConfigs?: HeldItemConfiguration[]): void {
     if (this.currentBattle.isClassicFinalBoss) {
       return;
     }
 
-    // TODO: Explain this logic and math
     const difficultyWaveIndex = this.gameMode.getWaveForDifficulty(this.currentBattle.waveIndex);
     const isFinalBoss = this.gameMode.isWaveFinal(this.currentBattle.waveIndex);
     let chances = Math.ceil(difficultyWaveIndex / 10);
@@ -2440,14 +2451,7 @@ export class BattleScene extends SceneBase {
       if (isFinalBoss) {
         upgradeChance /= 8;
       }
-      let count = 0;
-      // TODO: Move this to some utility function - this is just a stock binomial distribution
-      const enemyItemChance = this.gameMode.getEnemyItemChance(isBoss);
-      for (let c = 0; c < chances; c++) {
-        if (!randSeedInt(enemyItemChance)) {
-          count++;
-        }
-      }
+      let count = randSeedBinomial(chances, 1 / this.gameMode.getEnemyItemChance(isBoss));
       if (isBoss) {
         count = Math.max(count, Math.floor(chances / 2));
       }
@@ -2530,29 +2534,14 @@ export class BattleScene extends SceneBase {
     });
   }
 
-  // TODO: This is extraordinarily scuffed
   applyShuffledStatusTokens(pokemon: Pokemon) {
-    let tokens = [
+    const tokens = [
       TrainerItemId.ENEMY_ATTACK_BURN_CHANCE,
       TrainerItemId.ENEMY_ATTACK_PARALYZE_CHANCE,
       TrainerItemId.ENEMY_ATTACK_POISON_CHANCE,
     ].filter(t => this.enemyTrainerItems.hasItem(t));
 
-    this.executeWithSeedOffset(
-      // TODO: Fix this
-      () => {
-        const shuffleTokens = toks => {
-          if (toks.length === 0) {
-            return toks;
-          }
-          const rand = randSeedInt(toks.length);
-          return [toks[rand], ...shuffleTokens(toks.filter((_, i) => i !== rand))];
-        };
-        tokens = shuffleTokens(tokens);
-      },
-      this.currentBattle.turn << 4, // TODO: I HATE RANDOM SEED OFFSETS LIKE THIS
-      this.waveSeed,
-    );
+    this.executeWithSeedOffset(() => randSeedShuffle(tokens), this.currentBattle.turn << 4, this.waveSeed);
 
     for (const t of tokens) {
       const item = allTrainerItems[t] satisfies TrainerItem<EnemyAttackStatusEffectChanceTrainerItemAttr>;

@@ -4,7 +4,7 @@ import { allHeldItems } from "#data/data-lists";
 import { BattleType } from "#enums/battle-type";
 import type { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import { isItemInCategory } from "#utils/item-utils";
 import { ValueHolder } from "#utils/value-holder";
 import type { NonEmptyTuple } from "type-fest";

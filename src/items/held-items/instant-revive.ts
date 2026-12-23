@@ -15,16 +15,22 @@ import i18next from "i18next";
 export class InstantReviveHeldItemAttr extends ConsumableHeldItemAttr<typeof HeldItemEffect.INSTANT_REVIVE> {
   public override readonly effect = HeldItemEffect.INSTANT_REVIVE;
 
+  /** The fraction of the holder's maximum HP restored on revival, expressed as a decimal. */
+  private readonly healFraction: number;
+
+  constructor(healFraction: number) {
+    super();
+    this.healFraction = healFraction;
+  }
+
   public override apply({ pokemon, reviveApplied }: InstantReviveParams): void {
     if (reviveApplied) {
       reviveApplied.value = true;
     }
-    // TODO: Since this should be the only place `revive=true` is passed to `PokemonHealPhase`, we can remove it
-    // later on
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",
       pokemon.getBattlerIndex(),
-      toDmgValue(pokemon.getMaxHp() / 2),
+      toDmgValue(pokemon.getMaxHp() * this.healFraction),
       {
         message: i18next.t("modifier:pokemonInstantReviveApply", {
           pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),

@@ -66,7 +66,6 @@ import type {
 } from "#types/save-data";
 import type { VersionString } from "#types/save-migrators";
 import type { StarterSpeciesId } from "#types/starter-species-id";
-import type { TrainerItemConfiguration } from "#types/trainer-item-data-types";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import { RUN_HISTORY_LIMIT } from "#ui/run-history-ui-handler";
 import { applyChallenges } from "#utils/challenge-utils";
@@ -1119,16 +1118,10 @@ export class GameData {
           rawData[k] = v ? new TrainerData(v) : null;
           continue;
 
-        // TODO: Figure out what to do with this
         case "trainerItems":
-        case "enemyTrainerItems": {
-          const ret: TrainerItemConfiguration = [];
-          for (const md of v ?? []) {
-            ret.push(md);
-          }
-          rawData[k] = ret;
+        case "enemyTrainerItems":
+          rawData[k] = v ?? [];
           continue;
-        }
 
         case "arena":
           rawData[k] = new ArenaData(v as SerializedArenaData);

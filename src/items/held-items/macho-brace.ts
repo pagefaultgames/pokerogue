@@ -9,6 +9,17 @@ import type { StatBoostParams } from "#types/held-item-parameter";
 export class MachoBraceHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.MACHO_BRACE> {
   public override readonly effect = HeldItemEffect.MACHO_BRACE;
 
+  /** The decimal boost to HP at maximum stacks. */
+  private readonly maxStackHpBoost: number;
+  /** The decimal boost to non-HP stats at maximum stacks. */
+  private readonly maxStackStatBoost: number;
+
+  constructor(maxStackHpBoost: number, maxStackStatBoost: number) {
+    super();
+    this.maxStackHpBoost = maxStackHpBoost;
+    this.maxStackStatBoost = maxStackStatBoost;
+  }
+
   public override apply({ pokemon, statHolder, stat }: StatBoostParams): void {
     const { heldItemManager: manager } = pokemon;
     const stackCount = manager.getStackCount(this.type);
@@ -19,7 +30,7 @@ export class MachoBraceHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.M
 
     statHolder.value += isHp ? 2 * stackCount : stackCount;
     if (manager.isMaxStack(this.type)) {
-      statHolder.value = Math.floor(statHolder.value * (isHp ? 1.1 : 1.05));
+      statHolder.value = Math.floor(statHolder.value * (1 + (isHp ? this.maxStackHpBoost : this.maxStackStatBoost)));
     }
   }
 }

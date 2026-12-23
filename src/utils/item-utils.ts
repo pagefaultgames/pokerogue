@@ -5,7 +5,7 @@ import { BattlerTagType } from "#enums/battler-tag-type";
 import { HeldItemCategoryId, type HeldItemId, HeldItemNames, ITEM_CATEGORY_MASK } from "#enums/held-item-id";
 import { TrainerItemNames } from "#enums/trainer-item-id";
 import type { Pokemon } from "#field/pokemon";
-import type { HeldItemConfiguration, HeldItemPool, HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemConfiguration, HeldItemPool, HeldItemSpecs } from "#types/held-item-types";
 import type { TrainerItemPool, TrainerItemSpecs } from "#types/trainer-item-data-types";
 import { ValueHolder } from "./value-holder";
 

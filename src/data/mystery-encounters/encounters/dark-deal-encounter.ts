@@ -14,7 +14,7 @@ import { getRandomPlayerPokemon, getRandomSpeciesByStarterCost } from "#mystery-
 import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
-import type { HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemSpecs } from "#types/held-item-types";
 import { randSeedInt } from "#utils/common";
 
 /** i18n namespace for encounter */

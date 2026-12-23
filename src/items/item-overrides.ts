@@ -2,7 +2,7 @@ import { globalScene } from "#app/global-scene";
 import { activeOverrides } from "#app/overrides";
 import type { Pokemon } from "#field/pokemon";
 import { assignItemsFromConfiguration } from "#items/held-item-pool";
-import type { HeldItemConfiguration } from "#types/held-item-data-types";
+import type { HeldItemConfiguration } from "#types/held-item-types";
 import type { TrainerItemConfiguration } from "#types/trainer-item-data-types";
 
 /**

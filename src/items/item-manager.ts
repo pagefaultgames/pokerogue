@@ -100,7 +100,6 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
       return true;
     }
 
-    // TODO: We may want an error message of some kind instead
     if (item.stack < maxStack) {
       item.stack = Math.min(item.stack + qty, maxStack);
       // Update temp stack in case it now exceeds limits

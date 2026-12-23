@@ -18,11 +18,9 @@ import { GameManager } from "#test/framework/game-manager";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import type { CustomRewardSettings, RewardConfiguration } from "#types/rewards";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
-import { shiftCharCodes } from "#utils/common";
 import Phaser from "phaser";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-// TODO: Clean up these tests, some of these are geuninely abhorrent
 describe("SelectRewardPhase", () => {
   let phaserGame: Phaser.Game;
   let game: GameManager;
@@ -112,12 +110,7 @@ describe("SelectRewardPhase", () => {
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     scene.money = 1000000;
     // Just use fully random seed for this test
-    // TODO: make a helper for this ffs
-    vi.spyOn(scene, "resetSeed").mockImplementation(() => {
-      scene.waveSeed = shiftCharCodes(scene.seed, 5);
-      Phaser.Math.RND.sow([scene.waveSeed]);
-      console.log("Wave Seed:", scene.waveSeed, 5);
-    });
+    game.rng.fixWaveSeedShift();
 
     game.move.select(MoveId.FISSURE);
     await game.phaseInterceptor.to("SelectRewardPhase");

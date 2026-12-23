@@ -23,7 +23,6 @@ import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon } from "#field/pokemon";
 import { getHeldItemTier } from "#items/held-item-default-tiers";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import { assignItemsFromConfiguration } from "#items/held-item-pool";
 import { PokemonMove } from "#moves/pokemon-move";
 import { showEncounterDialogue, showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
@@ -42,7 +41,7 @@ import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyCompoundTemplate, TrainerPartyTemplate } from "#trainers/trainer-party-template";
-import type { HeldItemPool } from "#types/held-item-data-types";
+import type { HeldItemPool } from "#types/held-item-types";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import { randSeedInt, randSeedShuffle } from "#utils/common";
 import { isItemInCategory } from "#utils/item-utils";
@@ -284,13 +283,13 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         const party = globalScene.getPlayerParty();
         let mostHeldItemsPokemon = party[0];
         let count = mostHeldItemsPokemon.heldItemManager
-          .getFilteredItems(isTransferableHeldItem)
+          .getTransferableItems()
           .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
           .reduce((v, m) => v + mostHeldItemsPokemon.heldItemManager.getStackCount(m), 0);
 
         for (const pokemon of party) {
           const nextCount = pokemon.heldItemManager
-            .getFilteredItems(isTransferableHeldItem)
+            .getTransferableItems()
             .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
             .reduce((v, m) => v + pokemon.heldItemManager.getStackCount(m), 0);
           if (nextCount > count) {
@@ -302,7 +301,7 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
         encounter.setDialogueToken("switchPokemon", mostHeldItemsPokemon.getNameToRender());
 
         const items = mostHeldItemsPokemon.heldItemManager
-          .getFilteredItems(isTransferableHeldItem)
+          .getTransferableItems()
           .filter(m => !isItemInCategory(m, HeldItemCategoryId.BERRY))
           .toArray();
 
@@ -339,7 +338,6 @@ export const ClowningAroundEncounter: MysteryEncounter = MysteryEncounterBuilder
           const stack = mostHeldItemsPokemon.heldItemManager.getStackCount(m);
           if (tier === RarityTier.ROGUE) {
             numRogue += stack;
-            // TODO: Doing this to preserve previous behavior (treating soothe bell as ultra tier), but check with balance if intended
           } else if (tier === RarityTier.ULTRA || m === HeldItemId.SOOTHE_BELL) {
             numUltra += stack;
           }

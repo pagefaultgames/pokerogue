@@ -73,10 +73,11 @@ export interface InstantReviveParams extends DefaultHeldItemParams {
   readonly reviveApplied?: ValueHolder<boolean>;
 }
 
-export interface ItemStealParams extends DefaultHeldItemParams {
-  /** The pokemon to steal from (optional) */
-  // TODO: This should not be optional
-  readonly target?: Pokemon;
+export interface TurnEndItemStealParams extends DefaultHeldItemParams {}
+
+export interface ContactItemStealParams extends DefaultHeldItemParams {
+  /** The pokemon to steal from */
+  readonly target: Pokemon;
 }
 
 export interface MultiHitCountParams extends DefaultHeldItemParams {
@@ -138,8 +139,8 @@ export type HeldItemEffectParamMap = {
   [HeldItemEffect.MULTI_HIT_COUNT]: MultiHitCountParams;
   [HeldItemEffect.MULTI_HIT_DAMAGE]: MultiHitDamageParams;
   [HeldItemEffect.DAMAGE_MONEY_REWARD]: DamageMoneyRewardParams;
-  [HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE]: ItemStealParams;
-  [HeldItemEffect.TURN_END_ITEM_STEAL]: ItemStealParams;
+  [HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE]: ContactItemStealParams;
+  [HeldItemEffect.TURN_END_ITEM_STEAL]: TurnEndItemStealParams;
   [HeldItemEffect.BASE_STAT_ADD]: BaseStatParams;
   [HeldItemEffect.MACHO_BRACE]: StatBoostParams;
 };

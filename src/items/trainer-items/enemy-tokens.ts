@@ -63,19 +63,19 @@ export class EnemyTurnHealTrainerItemAttr extends TrainerItemAttr<typeof Trainer
   /**
    * The portion of the holder's maximum HP the attached item should heal each turn, expressed as a decimal. \
    * Multiple stacks of the same item will each add to the amount healed,
-   * resulting in an overall heal percentage of `healPercent*stacks`.
+   * resulting in an overall heal fraction of `healFraction*stacks`.
    * Note that this effect can never heal an enemy to full HP.
    */
-  private readonly healPercent: number;
+  private readonly healFraction: number;
 
   /**
-   * @param healPercent - The portion of the holder's maximum HP the attached item should heal each turn, expressed as a decimal.
+   * @param healFraction - The portion of the holder's maximum HP the attached item should heal each turn, expressed as a decimal.
    * Multiple stacks of the same item will each add to the amount healed,
-   * resulting in an overall heal percentage of `healPercent*stacks`.
+   * resulting in an overall heal fraction of `healFraction*stacks`.
    */
-  constructor(healPercent: number) {
+  constructor(healFraction: number) {
     super();
-    this.healPercent = healPercent;
+    this.healFraction = healFraction;
   }
 
   public override apply({ pokemon: enemyPokemon }: PokemonParams, manager: TrainerItemManager): void {
@@ -88,7 +88,7 @@ export class EnemyTurnHealTrainerItemAttr extends TrainerItemAttr<typeof Trainer
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",
       enemyPokemon.getBattlerIndex(),
-      (enemyPokemon.getMaxHp() * stack * this.healPercent) / 100,
+      enemyPokemon.getMaxHp() * stack * this.healFraction,
       {
         message: i18next.t("modifier:enemyTurnHealApply", {
           pokemonNameWithAffix: getPokemonNameWithAffix(enemyPokemon),
@@ -151,8 +151,13 @@ export class EnemyStatusEffectHealChanceTrainerItemAttr extends TrainerItemAttr<
 
 export class EnemyEndureChanceTrainerItemAttr extends TrainerItemAttr<typeof TrainerItemEffect.ENEMY_ENDURE_CHANCE> {
   public override readonly effect = TrainerItemEffect.ENEMY_ENDURE_CHANCE;
-  // TODO: MAKE THIS CONSISTENT PLEASEEEEEE
-  public chance = 2;
+  /** The chance of this token triggering per stack, expressed as a decimal. */
+  public readonly chance: number;
+
+  constructor(chance: number) {
+    super();
+    this.chance = chance;
+  }
 
   get iconName(): string {
     return "wl_reset_urge";
@@ -161,7 +166,7 @@ export class EnemyEndureChanceTrainerItemAttr extends TrainerItemAttr<typeof Tra
   public override apply({ pokemon: target }: PokemonParams, manager: TrainerItemManager): void {
     const stack = manager.getStackCount(this.type);
 
-    if (target.waveData.endured || target.randBattleSeedInt(100) >= this.chance * stack) {
+    if (target.waveData.endured || target.randBattleSeedInt(100) >= Math.round(this.chance * stack * 100)) {
       return;
     }
 
@@ -173,7 +178,13 @@ export class EnemyEndureChanceTrainerItemAttr extends TrainerItemAttr<typeof Tra
 
 export class EnemyFusionChanceTrainerItemAttr extends TrainerItemAttr<typeof TrainerItemEffect.ENEMY_FUSED_CHANCE> {
   public override readonly effect = TrainerItemEffect.ENEMY_FUSED_CHANCE;
-  public chance = 0.01;
+  /** The chance of this token triggering per stack, expressed as a decimal. */
+  public readonly chance: number;
+
+  constructor(chance: number) {
+    super();
+    this.chance = chance;
+  }
 
   get iconName(): string {
     return "wl_custom_spliced";

@@ -140,7 +140,7 @@ import type {
   GetBaseDamageParams,
 } from "#types/damage-params";
 import type { DamageCalculationResult, DamageResult } from "#types/damage-result";
-import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-types";
 import type { LevelMovesWithSource } from "#types/level-moves";
 import type { GetEffectiveStatParams } from "#types/pokemon-common";
 import type { StarterDataEntry, StarterMoveset } from "#types/save-data";
@@ -335,7 +335,6 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     variant?: Variant,
     ivs?: number[],
     nature?: Nature,
-    // TODO split into separate params once this uses a config object
     /** Passing a configuration generates items, passing specs assigns them directly */
     heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[],
     dataSource?: Pokemon | PokemonData,
@@ -6054,7 +6053,6 @@ export class PlayerPokemon extends Pokemon {
     variant?: Variant,
     ivs?: number[],
     nature?: Nature,
-    // TODO split into separate params once this uses a config object
     heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[],
     dataSource?: Pokemon | PokemonData,
   ) {
@@ -6480,11 +6478,9 @@ export class PlayerPokemon extends Pokemon {
 
         globalScene.getPlayerParty().push(newPokemon);
         newPokemon.evolve(isFusion ? new FusionSpeciesFormEvolution(this.id, newEvolution) : newEvolution, evoSpecies);
-        //TODO: This currently does not consider any values associated with the items e.g. disabled
-        const heldItems = this.getHeldItems();
-        heldItems.forEach(item => {
-          newPokemon.heldItemManager.add(item, this.heldItemManager.getStackCount(item));
-        });
+        for (const itemSpecs of this.heldItemManager.getAllItemSpecs()) {
+          newPokemon.heldItemManager.add(itemSpecs);
+        }
         globalScene.updateItemBar(true);
       }
     }
@@ -6597,9 +6593,6 @@ export class PlayerPokemon extends Pokemon {
     // combine the two mons' held items
     const fusedPartyMemberHeldItems = pokemon.getHeldItems();
     for (const item of fusedPartyMemberHeldItems) {
-      // TODO: is this the best way of doing this?
-      // TODO: this used to pass `ignoreUpdate = true` to skip updating the item bar
-      // but that param was removed from the function; investigate if that matters
       tryTransferHeldItem(item, pokemon, this, pokemon.heldItemManager.getStackCount(item));
     }
     globalScene.updateItemBar(true);

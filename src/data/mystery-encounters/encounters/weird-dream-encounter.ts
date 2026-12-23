@@ -43,7 +43,7 @@ import { achvs } from "#system/achv";
 import { PokemonData } from "#system/pokemon-data";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyTemplate } from "#trainers/trainer-party-template";
-import type { HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemSpecs } from "#types/held-item-types";
 import { NumberHolder, randSeedInt, randSeedShuffle } from "#utils/common";
 import { getRandomRegularPokemonType } from "#utils/pokemon-utils";
 import i18next from "i18next";
@@ -273,7 +273,6 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         dataSource.player = false;
 
         // Copy held items to new pokemon
-        // TODO: Make items untransferable
         const newPokemonHeldItemConfig = transformation.heldItems;
 
         // Any pokemon that is below 570 BST gets +20 permanent BST to 3 stats
@@ -299,7 +298,12 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
       const trainerConfig =
         trainerConfigs[female ? TrainerType.PLAYER_F_ALTERNATE : TrainerType.PLAYER_M_ALTERNATE].clone();
       trainerConfig.setPartyTemplates(new TrainerPartyTemplate(transformations.length, PartyMemberStrength.STRONG));
-      const enemyPartyConfig: EnemyPartyConfig = { trainerConfig, pokemonConfigs: enemyPokemonConfigs, female };
+      const enemyPartyConfig: EnemyPartyConfig = {
+        trainerConfig,
+        pokemonConfigs: enemyPokemonConfigs,
+        female,
+        untransferableHeldItems: true,
+      };
 
       const onBeforeRewards = () => {
         // Before battle RewardId, unlock the passive on a pokemon in the player's team for the rest of the run (not permanently)

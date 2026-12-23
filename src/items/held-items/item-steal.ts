@@ -5,9 +5,12 @@ import { HeldItemEffect } from "#enums/held-item-effect";
 import type { HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
 import { HeldItemAttr } from "#items/held-item-attr";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import { tryStealHeldItem } from "#items/item-utility";
-import type { ItemStealParams } from "#types/held-item-parameter";
+import type {
+  ContactItemStealParams,
+  HeldItemEffectParamMap,
+  TurnEndItemStealParams,
+} from "#types/held-item-parameter";
 import { coerceArray } from "#utils/common";
 import i18next from "i18next";
 
@@ -16,10 +19,11 @@ import i18next from "i18next";
  * @see {@linkcode TurnEndItemStealHeldItemAttr}
  * @see {@linkcode ContactItemStealChanceHeldItemAttr}
  */
-abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldItemAttr<T> {
+type ItemStealEffect = typeof HeldItemEffect.TURN_END_ITEM_STEAL | typeof HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE;
+
+abstract class ItemTransferHeldItemAttr<T extends ItemStealEffect> extends HeldItemAttr<T> {
   /** @sealed */
-  // TODO: This works but can perhaps be done more elegantly
-  public override apply(params: ItemStealParams): void {
+  public override apply(params: HeldItemEffectParamMap[T]): void {
     const opponents = this.getTargets(params);
 
     if (opponents.length === 0) {
@@ -27,7 +31,6 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
     }
 
     const { pokemon } = params;
-    //TODO: Simplify this logic here
     const targetPokemon = opponents[pokemon.randBattleSeedInt(opponents.length)];
 
     const transferredItemCount = this.getTransferredItemCount(params);
@@ -35,9 +38,8 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
       return;
     }
 
-    // TODO: Change this logic to use held items
     const transferredItems: HeldItemId[] = [];
-    const heldItems = targetPokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+    const heldItems = targetPokemon.heldItemManager.getTransferableItems().toArray();
 
     for (let i = 0; i < transferredItemCount; i++) {
       if (heldItems.length === 0) {
@@ -45,7 +47,6 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
       }
       const randItemIndex = pokemon.randBattleSeedInt(heldItems.length);
       const randItem = heldItems[randItemIndex];
-      // TODO: Fix this after updating the various methods in battle-scene.ts
       if (tryStealHeldItem(randItem, targetPokemon, pokemon)) {
         transferredItems.push(randItem);
         heldItems.splice(randItemIndex, 1);
@@ -53,15 +54,19 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
     }
 
     for (const mt of transferredItems) {
-      globalScene.phaseManager.queueMessage(this.getTransferMessage(params, mt));
+      globalScene.phaseManager.queueMessage(this.getTransferMessage(params, targetPokemon, mt));
     }
   }
 
-  protected abstract getTargets(params: ItemStealParams): Pokemon[];
+  protected abstract getTargets(params: HeldItemEffectParamMap[T]): Pokemon[];
 
-  protected abstract getTransferredItemCount(params: ItemStealParams): number;
+  protected abstract getTransferredItemCount(params: HeldItemEffectParamMap[T]): number;
 
-  protected abstract getTransferMessage(params: ItemStealParams, itemId: HeldItemId): string;
+  protected abstract getTransferMessage(
+    params: HeldItemEffectParamMap[T],
+    targetPokemon: Pokemon,
+    itemId: HeldItemId,
+  ): string;
 }
 
 /**
@@ -71,7 +76,7 @@ abstract class ItemTransferHeldItemAttr<T extends HeldItemEffect> extends HeldIt
 export class TurnEndItemStealHeldItemAttr extends ItemTransferHeldItemAttr<typeof HeldItemEffect.TURN_END_ITEM_STEAL> {
   public override readonly effect = HeldItemEffect.TURN_END_ITEM_STEAL;
 
-  public override shouldApply({ pokemon }: ItemStealParams): boolean {
+  public override shouldApply({ pokemon }: TurnEndItemStealParams): boolean {
     return !pokemon.isFainted();
   }
 
@@ -80,7 +85,7 @@ export class TurnEndItemStealHeldItemAttr extends ItemTransferHeldItemAttr<typeo
    * @param pokemon the {@linkcode Pokemon} holding this item
    * @returns the opponents of the source {@linkcode Pokemon}
    */
-  protected override getTargets(params: ItemStealParams): Pokemon[] {
+  protected override getTargets(params: TurnEndItemStealParams): Pokemon[] {
     return params.pokemon.getOpponents();
   }
 
@@ -88,9 +93,13 @@ export class TurnEndItemStealHeldItemAttr extends ItemTransferHeldItemAttr<typeo
     return 1;
   }
 
-  protected override getTransferMessage({ target, pokemon }: ItemStealParams, itemId: HeldItemId): string {
+  protected override getTransferMessage(
+    { pokemon }: TurnEndItemStealParams,
+    targetPokemon: Pokemon,
+    itemId: HeldItemId,
+  ): string {
     return i18next.t("itemApply:turnHeldItemTransferApply", {
-      pokemonNameWithAffix: getPokemonNameWithAffix(target),
+      pokemonNameWithAffix: getPokemonNameWithAffix(targetPokemon),
       itemName: allHeldItems[itemId].name,
       pokemonName: pokemon.getNameToRender(),
       typeName: this.item.name,
@@ -107,12 +116,13 @@ export class ContactItemStealChanceHeldItemAttr extends ItemTransferHeldItemAttr
   typeof HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE
 > {
   public override readonly effect = HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE;
-  public readonly chancePercent: number;
+  /** The chance per stack of stealing an item, expressed as a decimal. */
+  public readonly chance: number;
 
-  constructor(chancePercent: number) {
+  constructor(chance: number) {
     super();
 
-    this.chancePercent = chancePercent;
+    this.chance = chance;
   }
 
   /**
@@ -121,18 +131,22 @@ export class ContactItemStealChanceHeldItemAttr extends ItemTransferHeldItemAttr
    * @param targetPokemon - The {@linkcode Pokemon} the holder is targeting with an attack
    * @returns The target {@linkcode Pokemon} as array for further use in `apply` implementations
    */
-  protected override getTargets({ target }: ItemStealParams): Pokemon[] {
-    return target ? coerceArray(target) : [];
+  protected override getTargets({ target }: ContactItemStealParams): Pokemon[] {
+    return coerceArray(target);
   }
 
-  protected override getTransferredItemCount({ pokemon }: ItemStealParams): number {
+  protected override getTransferredItemCount({ pokemon }: ContactItemStealParams): number {
     const stackCount = pokemon.heldItemManager.getStackCount(this.type);
-    return pokemon.randBattleSeedInt(100) < stackCount * this.chancePercent ? 1 : 0;
+    return pokemon.randBattleSeedInt(100) < Math.round(stackCount * this.chance * 100) ? 1 : 0;
   }
 
-  protected override getTransferMessage({ pokemon, target }: ItemStealParams, itemId: HeldItemId): string {
+  protected override getTransferMessage(
+    { pokemon }: ContactItemStealParams,
+    targetPokemon: Pokemon,
+    itemId: HeldItemId,
+  ): string {
     return i18next.t("itemApply:contactHeldItemTransferApply", {
-      pokemonNameWithAffix: getPokemonNameWithAffix(target),
+      pokemonNameWithAffix: getPokemonNameWithAffix(targetPokemon),
       itemName: allHeldItems[itemId].name,
       pokemonName: pokemon.getNameToRender(),
       typeName: this.item.name,

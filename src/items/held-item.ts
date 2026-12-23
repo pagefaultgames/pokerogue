@@ -205,6 +205,18 @@ export class HeldItem<Attrs extends HeldItemAttr = HeldItemAttr> extends HeldIte
   }
 
   /**
+   * Check whether at least one of this item's attributes pertaining to the given effect
+   * would currently apply, according to their individual {@linkcode HeldItemAttr.shouldApply | shouldApply} conditions.
+   * @param effect - The {@linkcode HeldItemEffect | effect} to check
+   * @param params - The parameters to pass to the attributes' `shouldApply` methods
+   * @returns Whether any attribute for `effect` should apply
+   * @sealed
+   */
+  public shouldApply<E extends Attrs["effect"]>(effect: E, params: HeldItemEffectParamMap[E]): boolean {
+    return (this.getAttrs(effect) as readonly HeldItemAttr<E>[]).some(attr => attr.shouldApply(params));
+  }
+
+  /**
    * Retrieve all attributes of this item pertaining to the given effect.
    * @param effect - The {@linkcode HeldItemEffect | effect} to retrieve
    * @returns An array containing all attributes this item has for `effect`.

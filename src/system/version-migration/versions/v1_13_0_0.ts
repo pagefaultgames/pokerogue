@@ -1,5 +1,5 @@
 import { convertModifierSaveData, type PokemonInItemMap } from "#items/modifier-to-item-migrator-utils";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import type { SessionSaveMigrator, SessionSaveMigratorIn } from "#types/save-migrators";
 import { validateIsArrayOfObjects } from "#utils/migrator-utils";
 

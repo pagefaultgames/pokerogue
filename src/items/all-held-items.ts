@@ -117,7 +117,7 @@ const heldItems = {
   ...vitaminItems,
   ...formChangeItems,
   [HeldItemId.REVIVER_SEED]: new HeldItemBuilder(HeldItemId.REVIVER_SEED, 1) //
-    .attr(InstantReviveHeldItemAttr)
+    .attr(InstantReviveHeldItemAttr, 0.5)
     .build(),
   [HeldItemId.WHITE_HERB]: new HeldItemBuilder(HeldItemId.WHITE_HERB, 2) //
     .attr(ResetNegativeStatStageHeldItemAttr)
@@ -161,38 +161,38 @@ const heldItems = {
     .attr(ExpBoosterHeldItemAttr, 1)
     .build(),
   [HeldItemId.SOOTHE_BELL]: new HeldItemBuilder(HeldItemId.SOOTHE_BELL, 3) //
-    .attr(FriendshipBoosterHeldItemAttr)
+    .attr(FriendshipBoosterHeldItemAttr, 0.5)
     .build(),
 
   [HeldItemId.LEFTOVERS]: new HeldItemBuilder(HeldItemId.LEFTOVERS, 4) //
-    .attr(TurnEndHealHeldItemAttr)
+    .attr(TurnEndHealHeldItemAttr, 0.0625)
     .build(),
   [HeldItemId.SHELL_BELL]: new HeldItemBuilder(HeldItemId.SHELL_BELL, 4) //
-    .attr(HitHealHeldItemAttr)
+    .attr(HitHealHeldItemAttr, 0.125)
     .iconName("shell_bell")
     .build(),
 
   [HeldItemId.FOCUS_BAND]: new HeldItemBuilder(HeldItemId.FOCUS_BAND, 5) //
-    .attr(EndureChanceHeldItemAttr)
+    .attr(EndureChanceHeldItemAttr, 0.1)
     .build(),
   [HeldItemId.QUICK_CLAW]: new HeldItemBuilder(HeldItemId.QUICK_CLAW, 3) //
-    .attr(BypassSpeedChanceHeldItemAttr, 10)
+    .attr(BypassSpeedChanceHeldItemAttr, 0.1)
     .build(),
   [HeldItemId.KINGS_ROCK]: new HeldItemBuilder(HeldItemId.KINGS_ROCK, 3) //
-    .attr(FlinchChanceHeldItemAttr, 10)
+    .attr(FlinchChanceHeldItemAttr, 0.1)
     .build(),
   [HeldItemId.MYSTICAL_ROCK]: new HeldItemBuilder(HeldItemId.MYSTICAL_ROCK, 2) //
     .attr(FieldEffectExtendHeldItemAttr, 2)
     .build(),
   [HeldItemId.SOUL_DEW]: new HeldItemBuilder(HeldItemId.SOUL_DEW, 10) //
-    .attr(NatureWeightBoosterHeldItemAttr)
+    .attr(NatureWeightBoosterHeldItemAttr, 0.1)
     .build(),
   [HeldItemId.WIDE_LENS]: new HeldItemBuilder(HeldItemId.WIDE_LENS, 3) //
-    .attr(AccuracyBoosterHeldItemAttr, 5)
+    .attr(AccuracyBoosterHeldItemAttr, 0.05)
     .build(),
   [HeldItemId.MULTI_LENS]: new HeldItemBuilder(HeldItemId.MULTI_LENS, 2) //
     .attr(MultiHitCountHeldItemAttr)
-    .attr(MultiHitDamageModifyHeldItemAttr)
+    .attr(MultiHitDamageModifyHeldItemAttr, 0.25)
     .build(),
   [HeldItemId.GOLDEN_PUNCH]: new HeldItemBuilder(HeldItemId.GOLDEN_PUNCH, 5) //
     .attr(DamageMoneyRewardHeldItemAttr, 0.5)
@@ -203,7 +203,7 @@ const heldItems = {
     .suppressable()
     .build(),
   [HeldItemId.GRIP_CLAW]: new HeldItemBuilder(HeldItemId.GRIP_CLAW, 5) //
-    .attr(ContactItemStealChanceHeldItemAttr, 10)
+    .attr(ContactItemStealChanceHeldItemAttr, 0.1)
     .build(),
   [HeldItemId.MINI_BLACK_HOLE]: new HeldItemBuilder(HeldItemId.MINI_BLACK_HOLE, 1) //
     .attr(TurnEndItemStealHeldItemAttr)
@@ -241,7 +241,7 @@ const heldItems = {
     .unsuppressable()
     .build(),
   [HeldItemId.MACHO_BRACE]: new HeldItemBuilder(HeldItemId.MACHO_BRACE, 50) //
-    .attr(MachoBraceHeldItemAttr)
+    .attr(MachoBraceHeldItemAttr, 0.1, 0.05)
     .unstealable()
     .untransferable()
     .unsuppressable()

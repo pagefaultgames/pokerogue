@@ -38,7 +38,7 @@ import type { Variant } from "#sprites/variant";
 import type { PokemonData } from "#system/pokemon-data";
 import type { TrainerConfig } from "#trainers/trainer-config";
 import { trainerConfigs } from "#trainers/trainer-config";
-import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-types";
 import type { RandomEncounterParams } from "#types/pokemon-common";
 import type { OptionSelectItem, OptionSelectModeConfig } from "#types/ui-types";
 import type { PartyOption, PokemonSelectFilter } from "#ui/party-ui-handler";
@@ -120,6 +120,8 @@ export interface EnemyPartyConfig {
   disableSwitch?: boolean;
   /** `true` or leaving undefined will increment dex seen count for the encounter battle, `false` will not */
   countAsSeen?: boolean;
+  /** `true` will prevent the held items of every enemy Pokemon (including any added later) from being transferred or stolen */
+  untransferableHeldItems?: boolean;
 }
 
 /**
@@ -286,6 +288,10 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
     enemyPokemon.hp = enemyPokemon.getMaxHp();
     enemyPokemon.status = null;
     enemyPokemon.passive = false;
+
+    if (partyConfig.untransferableHeldItems) {
+      enemyPokemon.heldItemManager.setItemsUntransferable();
+    }
 
     if (e < (doubleBattle ? 2 : 1)) {
       enemyPokemon.setX(-66 + enemyPokemon.getFieldPositionOffset()[0]);

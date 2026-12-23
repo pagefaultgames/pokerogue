@@ -7,7 +7,6 @@ export const HeldItemEffect = {
   HIT_HEAL: 3,
   RESET_NEGATIVE_STAT_STAGE: 4,
   EXP_BOOSTER: 5,
-  // TODO: Should we actually distinguish different berry effects?
   BERRY: 6,
   BASE_STAT_MULTIPLY: 7,
   INSTANT_REVIVE: 8,

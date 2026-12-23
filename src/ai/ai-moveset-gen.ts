@@ -1306,7 +1306,6 @@ function debugMoveWeights(pokemon: Pokemon, pool: Map<MoveId, number>, note: str
  * @param forceRivalSignatures - (default `false`) Whether to use {@linkcode FORCED_RIVAL_SIGNATURE_MOVES} when attempting to force a signature move.
  * @returns A reference to the Pokémon's moveset array
  */
-// TODO: Review and/or fix if needed
 export function generateMoveset(pokemon: Pokemon, forceRivalSignatures = false): void {
   globalScene.movesetGenInProgress = true;
   pokemon.moveset = [];

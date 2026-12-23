@@ -7,7 +7,6 @@ import { tempStatToTrainerItem } from "#items/x-items";
 
 /**
  * Trainer items that lapse over battles; rewarding one grants a full stack (i.e. its full duration).
- * TODO: Derive this from the trainer item definitions if they gain a "lapsing" flag
  */
 const LAPSING_TRAINER_ITEMS: ReadonlySet<TrainerItemId> = new Set<TrainerItemId>([
   TrainerItemId.LURE,

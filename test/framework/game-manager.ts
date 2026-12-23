@@ -177,7 +177,7 @@ export class GameManager {
   onNextPrompt(
     phaseTarget: PhaseString,
     mode: UiMode,
-    callback: () => void, // TODO: add `| Promise<void>` and so on?
+    callback: () => void,
     expireFn?: () => boolean,
     awaitingActionInput = false,
   ) {

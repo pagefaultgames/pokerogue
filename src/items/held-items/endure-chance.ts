@@ -13,8 +13,17 @@ import i18next from "i18next";
 export class EndureChanceHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.ENDURE_CHANCE> {
   public override readonly effect = HeldItemEffect.ENDURE_CHANCE;
 
+  /** The chance per stack of surviving otherwise-fatal damage, expressed as a decimal. */
+  private readonly chance: number;
+
+  constructor(chance: number) {
+    super();
+    this.chance = chance;
+  }
+
   public override shouldApply({ pokemon, endure }: EndureChanceParams): boolean {
-    return !endure.value && pokemon.randBattleSeedInt(10) < pokemon.heldItemManager.getStackCount(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
+    return !endure.value && pokemon.randBattleSeedInt(100) < Math.round(stackCount * this.chance * 100);
   }
 
   public override apply({ pokemon, endure }: EndureChanceParams): void {

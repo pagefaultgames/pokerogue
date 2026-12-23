@@ -121,6 +121,21 @@ describe("The Winstrate Challenge - Mystery Encounter", () => {
       });
     });
 
+    it("should make the held items of every trainer's Pokemon untransferable", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.THE_WINSTRATE_CHALLENGE, defaultParty);
+      await runMysteryEncounterToEnd(game, 1, undefined, true);
+
+      for (let battle = 0; battle < 2; battle++) {
+        const enemyParty = scene.getEnemyParty();
+        expect(enemyParty.length).toBeGreaterThan(0);
+        for (const enemy of enemyParty) {
+          expect(enemy.getHeldItems().length).toBeGreaterThan(0);
+          expect(enemy.heldItemManager.getTransferableItems().toArray()).toEqual([]);
+        }
+        await skipBattleToNextBattle(game);
+      }
+    });
+
     it("should battle all 5 trainers for a Macho Brace reward", async () => {
       await game.runToMysteryEncounter(MysteryEncounterType.THE_WINSTRATE_CHALLENGE, defaultParty);
       await runMysteryEncounterToEnd(game, 1, undefined, true);

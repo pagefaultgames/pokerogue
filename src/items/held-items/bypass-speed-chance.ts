@@ -24,7 +24,7 @@ export class BypassSpeedChanceHeldItemAttr extends HeldItemAttr<typeof HeldItemE
 
   public override shouldApply({ pokemon }: BypassSpeedChanceParams): boolean {
     const stackCount = pokemon.heldItemManager.getStackCount(this.type);
-    return pokemon.randBattleSeedInt(this.chance) < stackCount;
+    return pokemon.randBattleSeedInt(100) < Math.round(stackCount * this.chance * 100);
   }
 
   public override apply({ pokemon }: BypassSpeedChanceParams): void {

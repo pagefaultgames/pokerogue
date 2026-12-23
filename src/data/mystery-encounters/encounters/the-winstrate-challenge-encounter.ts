@@ -31,8 +31,6 @@ import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { playTween } from "#utils/anim-utils";
 import i18next from "i18next";
 
-// TODO: make all items unstealable
-
 /** the i18n namespace for the encounter */
 const namespace = "mysteryEncounters/theWinstrateChallenge";
 
@@ -164,7 +162,6 @@ async function spawnNextTrainerOrEndEncounter() {
     await showEncounterDialogue(`${namespace}:victory`, `${namespace}:speaker`);
 
     // Give 10x Voucher
-    // TODO: Fix
     const reward = generateRewardOptionFromId(RewardId.VOUCHER_PREMIUM)!.reward;
     applyReward(reward, {});
     audioManager.playSound("item_fanfare");
@@ -259,6 +256,7 @@ async function endTrainerBattleAndShowDialogue(): Promise<void> {
 function getVictorTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VICTOR,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.SWELLOW),
@@ -289,6 +287,7 @@ function getVictorTrainerConfig(): EnemyPartyConfig {
 function getVictoriaTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VICTORIA,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.ROSERADE),
@@ -319,6 +318,7 @@ function getVictoriaTrainerConfig(): EnemyPartyConfig {
 function getViviTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VIVI,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.SEAKING),
@@ -357,6 +357,7 @@ function getViviTrainerConfig(): EnemyPartyConfig {
 function getVickyTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VICKY,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.MEDICHAM),
@@ -373,6 +374,7 @@ function getVickyTrainerConfig(): EnemyPartyConfig {
 function getVitoTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VITO,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.HISUI_ELECTRODE),

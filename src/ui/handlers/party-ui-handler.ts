@@ -23,7 +23,6 @@ import { StatusEffect } from "#enums/status-effect";
 import { TextStyle } from "#enums/text-style";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
-import { isTransferableHeldItem } from "#items/held-item-manager";
 import type { PokemonMove } from "#moves/pokemon-move";
 import type { CommandPhase } from "#phases/command-phase";
 import { getVariantTint } from "#sprites/variant";
@@ -87,7 +86,6 @@ export type PartyRewardSpliceSelectCallback = (fromCursor: number, toCursor?: nu
  * A filter that returns the error message to display for an invalid selection,
  * or `null` if the selection is valid.
  */
-// TODO: This is highly convoluted and generally painful
 export type PokemonSelectFilter = (pokemon: PlayerPokemon) => string | null;
 export type PokemonItemTransferSelectFilter = (pokemon: PlayerPokemon, item: HeldItemId) => string | null;
 export type PokemonMoveSelectFilter = (pokemonMove: PokemonMove) => string | null;
@@ -464,7 +462,7 @@ export class PartyUiHandler extends MessageUiHandler {
       if (this.transferAll) {
         globalScene
           .getPlayerParty()
-          [this.transferCursor].heldItemManager.getFilteredItems(isTransferableHeldItem)
+          [this.transferCursor].heldItemManager.getTransferableItems()
           .toArray()
           .forEach((_, i, array) => {
             const invertedIndex = array.length - 1 - i;
@@ -493,7 +491,7 @@ export class PartyUiHandler extends MessageUiHandler {
   private processItemTransferModeInput(pokemon: PlayerPokemon) {
     const ui = this.getUi();
     const option = this.options[this.optionsCursor];
-    const allItems = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+    const allItems = pokemon.heldItemManager.getTransferableItems().toArray();
     // get the index of the "All" option.
     const allCursorIndex = allItems.length;
 
@@ -523,7 +521,6 @@ export class PartyUiHandler extends MessageUiHandler {
           matchingItems.push(allItems[this.transferOptionCursor]);
         }
         const hasMatchingItem = matchingItems.length > 0; // checks if any items match
-        // TODO: Bang is bad
         const partySlot = this.partySlots.find(m => m.getPokemon() === newPokemon)!; // this gets pokemon [p] for us
         if (p === this.transferCursor) {
           // this relates to the transfer pokemon. We set the text to be blank so there's no "Able"/"Not able" text
@@ -650,7 +647,7 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   private doDiscard(option: PartyOption, pokemon: PlayerPokemon) {
-    const items = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+    const items = pokemon.heldItemManager.getTransferableItems().toArray();
     this.clearOptions();
 
     if (option === PartyOption.ALL) {
@@ -723,10 +720,9 @@ export class PartyUiHandler extends MessageUiHandler {
     } else {
       filterResult = (this.selectFilter as PokemonItemTransferSelectFilter)(
         pokemon,
-        globalScene
-          .getPlayerParty()
-          [this.transferCursor].heldItemManager.getFilteredItems(isTransferableHeldItem)
-          .toArray()[this.transferOptionCursor],
+        globalScene.getPlayerParty()[this.transferCursor].heldItemManager.getTransferableItems().toArray()[
+          this.transferOptionCursor
+        ],
       );
     }
     return filterResult;
@@ -1010,7 +1006,7 @@ export class PartyUiHandler extends MessageUiHandler {
       ) {
         /** Initialize item quantities for the selected Pokemon */
         const pokemon = globalScene.getPlayerParty()[this.cursor];
-        const items = pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray();
+        const items = pokemon.heldItemManager.getTransferableItems().toArray();
         this.transferQuantities = items.map(item => pokemon.heldItemManager.getStackCount(item));
         this.transferQuantitiesMax = items.map(item => pokemon.heldItemManager.getStackCount(item));
       }
@@ -1671,7 +1667,7 @@ export class PartyUiHandler extends MessageUiHandler {
       } else if (option === PartyOption.ALL) {
         optionName = i18next.t("partyUiHandler:all");
         // add the number of items to the `all` option
-        optionName += ` (${pokemon.heldItemManager.getFilteredItems(isTransferableHeldItem).toArray().length})`;
+        optionName += ` (${pokemon.heldItemManager.getTransferableItems().toArray().length})`;
       } else {
         const items = pokemon.getHeldItems();
         const item = items[option];
@@ -2417,7 +2413,6 @@ class PartyDiscardModeButton extends Phaser.GameObjects.Container {
    * @remarks
    * This will also reveal the button if it is currently hidden.
    */
-  // TODO: Reminder to fix
   public toggleIcon(partyMode: typeof PartyUiMode.ITEM_TRANSFER | typeof PartyUiMode.DISCARD): void {
     this.setActive(true).setVisible(true);
     switch (partyMode) {
