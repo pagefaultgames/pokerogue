@@ -5,7 +5,7 @@ import { getBerryName } from "#data/berry";
 import { getStatusEffectHealText } from "#data/status-effect";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
-import { type BerryItemId, HeldItemId, healBerryItemIds } from "#enums/held-item-id";
+import { type BerryItemId, HeldItemId } from "#enums/held-item-id";
 import { HitResult } from "#enums/hit-result";
 import { type BattleStat, Stat } from "#enums/stat";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
@@ -67,21 +67,7 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
    * Check whether the berry's normal trigger condition is met for the given Pokemon.
    * @param pokemon - The {@linkcode Pokemon} holding the berry
    */
-  protected shouldEatBerry(pokemon: Pokemon): boolean {
-    // this method could be condensed but is intentionally very explicit
-    if (pokemon.turnData.berriesEaten.includes(this.berryType)) {
-      return false;
-    }
-
-    if (
-      (healBerryItemIds as readonly BerryItemId[]).includes(this.berryType)
-      && healBerryItemIds.some(b => pokemon.turnData.berriesEaten.includes(b))
-    ) {
-      return false;
-    }
-
-    return true;
-  }
+  protected abstract shouldEatBerry(pokemon: Pokemon): boolean;
 
   /**
    * Apply the berry's effect to the consuming Pokemon.
@@ -110,10 +96,6 @@ export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEff
   public override readonly effect = HeldItemEffect.BERRY_PINCH;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
-    if (!super.shouldEatBerry(pokemon)) {
-      return false;
-    }
-
     const hpRatioReq = new ValueHolder(0.25);
     applyAbAttrs("ReduceBerryUseThresholdAbAttr", { pokemon, hpRatioReq });
     if (pokemon.getHpRatio() >= hpRatioReq.value) {
@@ -182,7 +164,7 @@ export class BerryHalfHpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEf
   public override readonly effect = HeldItemEffect.BERRY_HALF_HP;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
-    return super.shouldEatBerry(pokemon) && pokemon.getHpRatio() < 0.5;
+    return pokemon.getHpRatio() < 0.5;
   }
 
   public override applyBerryEffect(consumer: Pokemon): void {
@@ -195,7 +177,7 @@ export class BerryPpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect
   public override readonly effect = HeldItemEffect.BERRY_PP;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
-    return super.shouldEatBerry(pokemon) && !!pokemon.getMoveset().find(m => !m.getPpRatio());
+    return !!pokemon.getMoveset().find(m => !m.getPpRatio());
   }
 
   public override applyBerryEffect(consumer: Pokemon): void {
@@ -224,11 +206,8 @@ export class BerryHitSupereffectiveHeldItemAttr extends BerryHeldItemAttr<
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
     // this is defensive as this attribute should never be called without a supereffective hit
-    return (
-      super.shouldEatBerry(pokemon)
-      && pokemon.turnData.attacksReceived.some(
-        a => a.result === HitResult.SUPER_EFFECTIVE || a.result === HitResult.EXTREMELY_EFFECTIVE,
-      )
+    return pokemon.turnData.attacksReceived.some(
+      a => a.result === HitResult.SUPER_EFFECTIVE || a.result === HitResult.EXTREMELY_EFFECTIVE,
     );
   }
 
@@ -242,7 +221,7 @@ export class BerryStatusHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEf
   public override readonly effect = HeldItemEffect.BERRY_STATUS;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
-    return super.shouldEatBerry(pokemon) && (!!pokemon.status || !!pokemon.getTag(BattlerTagType.CONFUSED));
+    return !!pokemon.status || !!pokemon.getTag(BattlerTagType.CONFUSED);
   }
 
   public override applyBerryEffect(consumer: Pokemon): void {

@@ -12,6 +12,7 @@ import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { HeldItemEffect } from "#enums/held-item-effect";
+import { HeldItemId } from "#enums/held-item-id";
 import { HitCheckResult } from "#enums/hit-check-result";
 import { HitResult } from "#enums/hit-result";
 import { MoveCategory } from "#enums/move-category";
@@ -33,7 +34,7 @@ import type { nil } from "#types/common";
 import type { DamageResult } from "#types/damage-result";
 import type { BerryParams } from "#types/held-item-parameter";
 import type { TurnMove } from "#types/turn-move";
-import { applyHeldItems } from "#utils/apply-held-items";
+import { applyHeldItems, applySingleHeldItem } from "#utils/apply-held-items";
 import { BooleanHolder, NumberHolder } from "#utils/common";
 import i18next from "i18next";
 
@@ -780,7 +781,7 @@ export class MoveEffectPhase extends PokemonPhase {
       applyHeldItems(HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE, targetParams);
     }
 
-    applyHeldItems(HeldItemEffect.BERRY_HALF_HP, targetParams);
+    applySingleHeldItem(HeldItemId.SITRUS_BERRY, HeldItemEffect.BERRY_HALF_HP, targetParams);
     applyHeldItems(HeldItemEffect.BERRY_PINCH, targetParams);
   }
 

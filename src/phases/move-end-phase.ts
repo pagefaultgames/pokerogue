@@ -4,9 +4,10 @@ import { ArenaTagSide } from "#enums/arena-tag-side";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { HeldItemEffect } from "#enums/held-item-effect";
+import { HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
 import { PokemonPhase } from "#phases/pokemon-phase";
-import { applyHeldItems } from "#utils/apply-held-items";
+import { applySingleHeldItem } from "#utils/apply-held-items";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 
 export class MoveEndPhase extends PokemonPhase {
@@ -36,12 +37,7 @@ export class MoveEndPhase extends PokemonPhase {
     // leppa proc first on a KO?
     for (const pokemon of inSpeedOrder(ArenaTagSide.BOTH)) {
       const params = { pokemon };
-      applyHeldItems(HeldItemEffect.BERRY_PP, params);
-      // If a Pokemon somehow made it to the end of the turn without activating
-      // a health based berry, activate it here. Will not double activate in
-      // case a healing berry has already been used.
-      applyHeldItems(HeldItemEffect.BERRY_HALF_HP, params);
-      applyHeldItems(HeldItemEffect.BERRY_PINCH, params);
+      applySingleHeldItem(HeldItemId.LEPPA_BERRY, HeldItemEffect.BERRY_PP, params);
     }
 
     const pokemon = this.getPokemon();

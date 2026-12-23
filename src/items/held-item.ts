@@ -190,18 +190,22 @@ export class HeldItem<Attrs extends HeldItemAttr = HeldItemAttr> extends HeldIte
    * {@linkcode HeldItemAttr.shouldApply | shouldApply} conditions.
    * @param effect - The {@linkcode HeldItemEffect | effect} to apply
    * @param params - The parameters to pass to the item attributes' `apply` methods
+   * @returns Whether at least one attribute was applied
    * @remarks
    * The execution order of multiple attributes is not guaranteed and should not be relied upon. \
    * Notably, this means that combining {@linkcode ConsumableHeldItemAttr}s with other attributes that depend on the item's current stack count
    * (including other consumable attributes) is undefined behavior.
    * @sealed
    */
-  public apply<E extends Attrs["effect"]>(effect: E, params: HeldItemEffectParamMap[E]): void {
+  public apply<E extends Attrs["effect"]>(effect: E, params: HeldItemEffectParamMap[E]): boolean {
+    let applied = false;
     for (const attr of this.getAttrs(effect) as readonly HeldItemAttr<E>[]) {
       if (attr.shouldApply(params)) {
         attr.apply(params);
+        applied = true;
       }
     }
+    return applied;
   }
 
   /**

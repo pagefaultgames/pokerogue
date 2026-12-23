@@ -251,24 +251,68 @@ describe("Items - Held Berries", () => {
     });
   });
 
-  describe("Turn-based berry limits and PostSummonPhase", () => {
-    it("should allow at most one healing berry (Sitrus or Enigma) to activate per turn", async () => {
-      game.override
-        .ability(AbilityId.STURDY)
-        .enemyLevel(100)
-        .startingHeldItems([{ entry: HeldItemId.ENIGMA_BERRY }, { entry: HeldItemId.SITRUS_BERRY }])
-        .enemyMoveset(MoveId.THUNDERBOLT);
+  describe("Multiple berry activations and PostSummonPhase", () => {
+    it("should activate one of every eligible pinch berry when below 1/4 HP", async () => {
+      game.override.startingHeldItems([{ entry: HeldItemId.LIECHI_BERRY }, { entry: HeldItemId.GANLON_BERRY }]);
+      const player = await runBerryTurn(0.2);
 
-      await game.classicMode.startBattle(SpeciesId.FEEBAS);
+      expect(player.getStatStage(Stat.ATK)).toBe(1);
+      expect(player.getStatStage(Stat.DEF)).toBe(1);
+      expect(player).not.toHaveHeldItem(HeldItemId.LIECHI_BERRY);
+      expect(player).not.toHaveHeldItem(HeldItemId.GANLON_BERRY);
+    });
+
+    it("should allow two Sitrus Berries to activate in the same turn when the 50% threshold is crossed twice", async () => {
+      game.override.enemySpecies(SpeciesId.MAGIKARP).enemyLevel(50).enemyMoveset(MoveId.SEISMIC_TOSS);
+
+      await game.classicMode.startBattle(SpeciesId.MAGIKARP, SpeciesId.SHUCKLE);
+      const shuckle = game.scene.getPlayerParty()[1];
+      // Shuckle at lv5 has ~20 HP; Seismic Toss from lv50 deals 50 HP unless Shuckle is lv50 (~125 HP)
+      shuckle.level = 50;
+      shuckle.calculateStats();
+      shuckle.hp = Math.floor(shuckle.getMaxHp() * 0.4);
+      shuckle.heldItemManager.add(HeldItemId.SITRUS_BERRY, 2);
+
+      // Switch in at 40% HP: PostSummonPhase eats 1st Sitrus Berry (heals to ~65% HP),
+      // then enemy Seismic Toss (50 dmg) drops Shuckle back below 50% HP in the same turn,
+      // and MoveEndPhase eats the 2nd Sitrus Berry.
+      game.doSwitchPokemon(1);
+      await game.toEndOfTurn(false);
+
+      expect(shuckle).not.toHaveHeldItem(HeldItemId.SITRUS_BERRY);
+    });
+
+    it("should allow two Lum Berries to activate in the same turn when statused twice independently", async () => {
+      game.override.startingHeldItems([{ entry: HeldItemId.LUM_BERRY, count: 2 }]).enemyMoveset(MoveId.CONFUSE_RAY);
+      await game.classicMode.startBattle(SpeciesId.MAGIKARP);
       const player = game.field.getPlayerPokemon();
 
+      // 1st confusion before turn resolves (consumes 1st Lum Berry, queues ResetStatusPhase)
+      player.addTag(BattlerTagType.CONFUSED, 3);
+      expect(player.heldItemManager.getStackCount(HeldItemId.LUM_BERRY)).toBe(1);
+
+      // Enemy uses Confuse Ray in the same turn -> consumes 2nd Lum Berry
       game.move.use(MoveId.SPLASH);
       await game.toEndOfTurn(false);
 
-      const hasEnigma = player.heldItemManager.hasItem(HeldItemId.ENIGMA_BERRY);
-      const hasSitrus = player.heldItemManager.hasItem(HeldItemId.SITRUS_BERRY);
-      // Exactly one healing berry should have been consumed
-      expect(hasEnigma !== hasSitrus).toBe(true);
+      expect(player.getTag(BattlerTagType.CONFUSED)).toBeUndefined();
+      expect(player).not.toHaveHeldItem(HeldItemId.LUM_BERRY);
+    });
+
+    it("should allow two Leppa Berries to activate in the same turn when PP is depleted twice independently", async () => {
+      game.override.startingHeldItems([{ entry: HeldItemId.LEPPA_BERRY, count: 2 }]);
+      await game.classicMode.startBattle(SpeciesId.MAGIKARP);
+      const player = game.field.getPlayerPokemon();
+      const splash = new PokemonMove(MoveId.SPLASH);
+      player.getMoveset().splice(0, player.getMoveset().length, splash);
+
+      splash.ppUsed = splash.getMovePp();
+      applySingleHeldItem(HeldItemId.LEPPA_BERRY, HeldItemEffect.BERRY_PP, { pokemon: player });
+      expect(player.heldItemManager.getStackCount(HeldItemId.LEPPA_BERRY)).toBe(1);
+
+      splash.ppUsed = splash.getMovePp();
+      applySingleHeldItem(HeldItemId.LEPPA_BERRY, HeldItemEffect.BERRY_PP, { pokemon: player });
+      expect(player).not.toHaveHeldItem(HeldItemId.LEPPA_BERRY);
     });
 
     it("should eat eligible berries in PostSummonPhase when switched onto the field", async () => {
