@@ -13279,30 +13279,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
-        speciesId: SpeciesId.SYLVEON,
-        preFormKey: "partner",
-        evoFormKey: "",
-        level: 1,
-        condition: [
-          { key: EvoCondKey.FRIENDSHIP, value: 120 },
-          { key: EvoCondKey.MOVE_TYPE, pkmnType: PokemonType.FAIRY },
-        ],
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
         speciesId: SpeciesId.ESPEON,
         preFormKey: "",
-        evoFormKey: "",
-        level: 1,
-        condition: [
-          { key: EvoCondKey.FRIENDSHIP, value: 120 },
-          { key: EvoCondKey.TIME, time: [TimeOfDay.DAWN, TimeOfDay.DAY] },
-        ],
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
-        speciesId: SpeciesId.ESPEON,
-        preFormKey: "partner",
         evoFormKey: "",
         level: 1,
         condition: [
@@ -13323,27 +13301,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
-        speciesId: SpeciesId.UMBREON,
-        preFormKey: "partner",
-        evoFormKey: "",
-        level: 1,
-        condition: [
-          { key: EvoCondKey.FRIENDSHIP, value: 120 },
-          { key: EvoCondKey.TIME, time: [TimeOfDay.DUSK, TimeOfDay.NIGHT] },
-        ],
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
         speciesId: SpeciesId.VAPOREON,
         preFormKey: "",
-        evoFormKey: "",
-        level: 1,
-        item: EvolutionItem.WATER_STONE,
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
-        speciesId: SpeciesId.VAPOREON,
-        preFormKey: "partner",
         evoFormKey: "",
         level: 1,
         item: EvolutionItem.WATER_STONE,
@@ -13358,24 +13317,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
-        speciesId: SpeciesId.JOLTEON,
-        preFormKey: "partner",
-        evoFormKey: "",
-        level: 1,
-        item: EvolutionItem.THUNDER_STONE,
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
         speciesId: SpeciesId.FLAREON,
         preFormKey: "",
-        evoFormKey: "",
-        level: 1,
-        item: EvolutionItem.FIRE_STONE,
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
-        speciesId: SpeciesId.FLAREON,
-        preFormKey: "partner",
         evoFormKey: "",
         level: 1,
         item: EvolutionItem.FIRE_STONE,
@@ -13390,24 +13333,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
-        speciesId: SpeciesId.LEAFEON,
-        preFormKey: "partner",
-        evoFormKey: "",
-        level: 1,
-        item: EvolutionItem.LEAF_STONE,
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
         speciesId: SpeciesId.GLACEON,
         preFormKey: "",
-        evoFormKey: "",
-        level: 1,
-        item: EvolutionItem.ICE_STONE,
-        evoDelay: [24, 28, 28],
-      }),
-      new SpeciesFormEvolution({
-        speciesId: SpeciesId.GLACEON,
-        preFormKey: "partner",
         evoFormKey: "",
         level: 1,
         item: EvolutionItem.ICE_STONE,
@@ -13415,13 +13342,6 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       }),
     ],
     formChanges: [
-      new SpeciesFormChange({
-        speciesId: SpeciesId.EEVEE,
-        preFormKey: "",
-        evoFormKey: SpeciesFormKey.GIGANTAMAX,
-        trigger: new SpeciesFormChangeItemTrigger(FormChangeItem.MAX_MUSHROOMS),
-        conditions: [],
-      }),
       new SpeciesFormChange({
         speciesId: SpeciesId.EEVEE,
         preFormKey: "partner",
