@@ -31,6 +31,7 @@ import { PokemonPhase } from "#phases/pokemon-phase";
 import { DamageAchv } from "#system/achv";
 import type { nil } from "#types/common";
 import type { DamageResult } from "#types/damage-result";
+import type { BerryParams } from "#types/held-item-parameter";
 import type { TurnMove } from "#types/turn-move";
 import { applyHeldItems } from "#utils/apply-held-items";
 import { BooleanHolder, NumberHolder } from "#utils/common";
@@ -602,6 +603,7 @@ export class MoveEffectPhase extends PokemonPhase {
     }
 
     const result = this.applyMoveDamage(user, target, effectiveness);
+    this.applyPostMoveBerries(user, target, result[0]);
 
     if (user.turnData.hitsLeft === 1 || target.isFainted()) {
       this.queueHitResultMessage(result[0]);
@@ -766,6 +768,21 @@ export class MoveEffectPhase extends PokemonPhase {
     if (!this.lastHit && user.turnData.hitsLeft > 1) {
       this.lastHit = true;
     }
+  }
+
+  private applyPostMoveBerries(user: Pokemon, target: Pokemon, result: HitResult) {
+    const targetParams: BerryParams = {
+      pokemon: target,
+    };
+
+    applyHeldItems(HeldItemEffect.BERRY_PP, { pokemon: user });
+
+    if (result === HitResult.SUPER_EFFECTIVE || result === HitResult.EXTREMELY_EFFECTIVE) {
+      applyHeldItems(HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE, targetParams);
+    }
+
+    applyHeldItems(HeldItemEffect.BERRY_HALF_HP, targetParams);
+    applyHeldItems(HeldItemEffect.BERRY_PINCH, targetParams);
   }
 
   /**
