@@ -93,7 +93,6 @@ export function canSteal(heldItemId: HeldItemId, holder: Pokemon, receiver: Poke
  * @param temporary - (Default `false`) Whether the transfer should affect the `tempStack`.
  * @returns true if at least one item was transfered.
  */
-// TODO: allow for transfering tempStack instead of stack
 export function tryTransferHeldItem(
   heldItemId: HeldItemId,
   holder: Pokemon,
