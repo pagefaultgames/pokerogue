@@ -4,7 +4,6 @@ import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
 import type { EntryHazardTag, SuppressAbilitiesTag } from "#data/arena-tag";
 import { type BattlerTag, CritBoostTag, SemiInvulnerableTag } from "#data/battler-tags";
-import { getBerryEffectFunc } from "#data/berry";
 import { allAbilities, allHeldItems, allMoves } from "#data/data-lists";
 import { SpeciesFormChangeAbilityTrigger, SpeciesFormChangeWeatherTrigger } from "#data/form-change-triggers";
 import { getPokeballName } from "#data/pokeball";
@@ -20,7 +19,7 @@ import { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { Command } from "#enums/command";
-import { HeldItemEffect } from "#enums/held-item-effect";
+import { type BerryItemEffect, berryItemEffects, HeldItemEffect } from "#enums/held-item-effect";
 import { type BerryItemId, HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { HitResult } from "#enums/hit-result";
 import { CommonAnim } from "#enums/move-anims-common";
@@ -4242,6 +4241,9 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
  *
  * @remarks
  * ⚠️ Must only be used by Cud Chew; do _not_ reuse this attribute for anything else.
+ * The Cud Chew implementation intentionally deviates from mainline for better balancing.
+ * One berry under each {@linkcode BerryItemEffect} may be activated from the previous turn,
+ * with priority given to the first berry eaten on that turn.
  *
  * @see {@link https://bulbapedia.bulbagarden.net/wiki/Cud_Chew_(Ability) | Cud Chew (Bulbapedia)}
  * @sealed
@@ -4263,11 +4265,18 @@ export class CudChewConsumeBerryAbAttr extends AbAttr {
       CommonAnim.USE_ITEM,
     );
 
-    // Re-apply effects of all berries previously scarfed.
+    // Re-apply effects of at most one berry per effect type from those eaten last turn,
+    // preferring whichever activated first.
     // This doesn't count as "eating" a berry (for unnerve/stuff cheeks/unburden) as no item is consumed.
+    const appliedEffects = new Set<BerryItemEffect>();
     for (const berryType of pokemon.summonData.berriesEatenLast) {
-      getBerryEffectFunc(berryType)(pokemon);
-      globalScene.eventTarget.dispatchEvent(new BerryUsedEvent(pokemon, berryType));
+      const berryItem = allHeldItems[berryType];
+      const effect = berryItemEffects.find(e => !appliedEffects.has(e) && berryItem.hasEffect(e));
+      if (effect != null) {
+        appliedEffects.add(effect);
+        berryItem.getAttrs(effect)[0].applyBerryEffect(pokemon);
+        globalScene.eventTarget.dispatchEvent(new BerryUsedEvent(pokemon, berryType));
+      }
     }
 
     // uncomment to make cheek pouch work with cud chew

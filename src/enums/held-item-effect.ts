@@ -41,13 +41,17 @@ export const HeldItemEffect = {
 
 export type HeldItemEffect = ValueOf<typeof HeldItemEffect>;
 
+/** All {@linkcode HeldItemEffect}s for berries. */
+export const berryItemEffects = [
+  HeldItemEffect.BERRY_PINCH,
+  HeldItemEffect.BERRY_HALF_HP,
+  HeldItemEffect.BERRY_PP,
+  HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE,
+  HeldItemEffect.BERRY_STATUS,
+] as const;
+
 /** Union of all {@linkcode HeldItemEffect}s for berries. */
-export type BerryItemEffect =
-  | typeof HeldItemEffect.BERRY_PINCH
-  | typeof HeldItemEffect.BERRY_HALF_HP
-  | typeof HeldItemEffect.BERRY_PP
-  | typeof HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE
-  | typeof HeldItemEffect.BERRY_STATUS;
+export type BerryItemEffect = (typeof berryItemEffects)[number];
 
 /** Type matching held item effects to their names. */
 export type HeldItemEffectNames = {

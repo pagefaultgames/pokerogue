@@ -73,7 +73,7 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
    * Apply the berry's effect to the consuming Pokemon.
    * @param consumer - The {@linkcode Pokemon} eating the berry
    */
-  protected abstract applyBerryEffect(consumer: Pokemon): void;
+  public abstract applyBerryEffect(consumer: Pokemon): void;
 
   /**
    * Heal the consumer by 1/4 of its max HP (doubled by Ripen).
@@ -121,7 +121,7 @@ export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEff
     }
   }
 
-  protected override applyBerryEffect(consumer: Pokemon): void {
+  public override applyBerryEffect(consumer: Pokemon): void {
     switch (this.berryType) {
       case HeldItemId.LIECHI_BERRY:
       case HeldItemId.GANLON_BERRY:
@@ -167,7 +167,7 @@ export class BerryHalfHpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEf
     return pokemon.getHpRatio() < 0.5;
   }
 
-  protected override applyBerryEffect(consumer: Pokemon): void {
+  public override applyBerryEffect(consumer: Pokemon): void {
     this.healQuarterMaxHp(consumer);
   }
 }
@@ -180,7 +180,7 @@ export class BerryPpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect
     return !!pokemon.getMoveset().find(m => !m.getPpRatio());
   }
 
-  protected override applyBerryEffect(consumer: Pokemon): void {
+  public override applyBerryEffect(consumer: Pokemon): void {
     // Pick the first move completely out of PP, or else the first one that has any PP missing
     const ppRestoreMove =
       consumer.getMoveset().find(m => m.ppUsed === m.getMovePp())
@@ -211,7 +211,7 @@ export class BerryHitSupereffectiveHeldItemAttr extends BerryHeldItemAttr<
     );
   }
 
-  protected override applyBerryEffect(consumer: Pokemon): void {
+  public override applyBerryEffect(consumer: Pokemon): void {
     this.healQuarterMaxHp(consumer);
   }
 }
@@ -224,7 +224,7 @@ export class BerryStatusHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEf
     return !!pokemon.status || !!pokemon.getTag(BattlerTagType.CONFUSED);
   }
 
-  protected override applyBerryEffect(consumer: Pokemon): void {
+  public override applyBerryEffect(consumer: Pokemon): void {
     if (consumer.status) {
       globalScene.phaseManager.queueMessage(
         getStatusEffectHealText(consumer.status.effect, getPokemonNameWithAffix(consumer)),
