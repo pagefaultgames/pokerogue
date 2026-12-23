@@ -61,6 +61,7 @@ const twoStackBerryIds: readonly BerryItemId[] = [
   HeldItemId.LEPPA_BERRY,
   HeldItemId.SITRUS_BERRY,
   HeldItemId.ENIGMA_BERRY,
+  HeldItemId.ORAN_BERRY,
 ];
 const berryAttrClasses = {
   [HeldItemId.SITRUS_BERRY]: BerryHalfHpHeldItemAttr,
@@ -74,6 +75,7 @@ const berryAttrClasses = {
   [HeldItemId.LANSAT_BERRY]: BerryPinchHeldItemAttr,
   [HeldItemId.STARF_BERRY]: BerryPinchHeldItemAttr,
   [HeldItemId.LEPPA_BERRY]: BerryPpHeldItemAttr,
+  [HeldItemId.ORAN_BERRY]: BerryHalfHpHeldItemAttr,
 } as const satisfies Record<BerryItemId, Constructor<BerryHeldItemAttr<BerryItemEffect>, [berry: BerryItemId]>>;
 
 const berryItems = berryItemIds.reduce(

@@ -190,22 +190,18 @@ export class HeldItem<Attrs extends HeldItemAttr = HeldItemAttr> extends HeldIte
    * {@linkcode HeldItemAttr.shouldApply | shouldApply} conditions.
    * @param effect - The {@linkcode HeldItemEffect | effect} to apply
    * @param params - The parameters to pass to the item attributes' `apply` methods
-   * @returns Whether at least one attribute was applied
    * @remarks
    * The execution order of multiple attributes is not guaranteed and should not be relied upon. \
    * Notably, this means that combining {@linkcode ConsumableHeldItemAttr}s with other attributes that depend on the item's current stack count
    * (including other consumable attributes) is undefined behavior.
    * @sealed
    */
-  public apply<E extends Attrs["effect"]>(effect: E, params: HeldItemEffectParamMap[E]): boolean {
-    let applied = false;
+  public apply<E extends Attrs["effect"]>(effect: E, params: HeldItemEffectParamMap[E]): void {
     for (const attr of this.getAttrs(effect) as readonly HeldItemAttr<E>[]) {
       if (attr.shouldApply(params)) {
         attr.apply(params);
-        applied = true;
       }
     }
-    return applied;
   }
 
   /**
@@ -248,6 +244,14 @@ export class CosmeticHeldItem extends HeldItemBase {
    * Its sole purpose is to ensure that typescript is able to properly differentiate cosmetic items from normal ones.
    */
   declare private _: never;
+
+  /**
+   * Dummy implementation to avoid `effect in x` whenever checking held item effects.
+   * @returns `false`
+   */
+  public hasEffect<E extends HeldItemEffect>(_effect: E): false {
+    return false;
+  }
 
   public override isStealable = false;
   public override isSuppressable = false;

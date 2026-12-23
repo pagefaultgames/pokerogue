@@ -8,7 +8,7 @@ import { HeldItemEffect } from "#enums/held-item-effect";
 import { HeldItemId } from "#enums/held-item-id";
 import { StatusEffect } from "#enums/status-effect";
 import { PokemonPhase } from "#phases/pokemon-phase";
-import { applyHeldItems, applySingleHeldItem } from "#utils/apply-held-items";
+import { applyBestHalfHpBerry, applyHeldItems, applySingleHeldItem } from "#utils/apply-held-items";
 
 export class PostSummonPhase extends PokemonPhase {
   public readonly phaseName = "PostSummonPhase";
@@ -39,7 +39,7 @@ export class PostSummonPhase extends PokemonPhase {
 
     // A Pokemon should eat its berry when summoned if it meets the conditions (e.g. was given the berry while benched)
     const params = { pokemon };
-    applySingleHeldItem(HeldItemId.SITRUS_BERRY, HeldItemEffect.BERRY_HALF_HP, params);
+    applyBestHalfHpBerry(pokemon);
     applyHeldItems(HeldItemEffect.BERRY_PINCH, params);
     applySingleHeldItem(HeldItemId.LUM_BERRY, HeldItemEffect.BERRY_STATUS, params);
 

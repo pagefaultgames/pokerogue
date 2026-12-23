@@ -76,11 +76,11 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
   public abstract applyBerryEffect(consumer: Pokemon): void;
 
   /**
-   * Heal the consumer by 1/4 of its max HP (doubled by Ripen).
+   * Heal the consumer by `baseHeal` HP (doubled by Ripen).
    * @sealed
    */
-  protected healQuarterMaxHp(consumer: Pokemon): void {
-    const hpHealed = new ValueHolder(toDmgValue(consumer.getMaxHp() / 4));
+  protected healBerry(consumer: Pokemon, baseHeal: number): void {
+    const hpHealed = new ValueHolder(baseHeal);
     applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: hpHealed });
     globalScene.phaseManager.unshiftNew("PokemonHealPhase", consumer.getBattlerIndex(), hpHealed.value, {
       message: i18next.t("battle:hpHealBerry", {
@@ -160,15 +160,31 @@ export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEff
 }
 
 /** Attribute for berries which activate at <= 50% HP. */
-export class BerryHalfHpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_HALF_HP> {
-  public override readonly effect = HeldItemEffect.BERRY_HALF_HP;
+export class BerryHalfHpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect.BERRY_HALF_HP_HEAL> {
+  public override readonly effect = HeldItemEffect.BERRY_HALF_HP_HEAL;
 
   protected override shouldEatBerry(pokemon: Pokemon): boolean {
     return pokemon.getHpRatio() < 0.5;
   }
 
+  /**
+   * Calculate the base HP healed by this berry for the given consumer (before Ripen).
+   * @param consumer - The {@linkcode Pokemon} eating the berry
+   */
+  public getHealAmount(consumer: Pokemon): number {
+    switch (this.berryType) {
+      case HeldItemId.ORAN_BERRY:
+        return Math.max(10, toDmgValue(consumer.getMaxHp() * 0.1));
+      case HeldItemId.SITRUS_BERRY:
+        return toDmgValue(consumer.getMaxHp() / 4);
+      default:
+        console.error("Incorrect HeldItemId %d passed to BerryHalfHpHeldItemAttr", this.berryType);
+        return 0;
+    }
+  }
+
   public override applyBerryEffect(consumer: Pokemon): void {
-    this.healQuarterMaxHp(consumer);
+    this.healBerry(consumer, this.getHealAmount(consumer));
   }
 }
 
@@ -212,7 +228,7 @@ export class BerryHitSupereffectiveHeldItemAttr extends BerryHeldItemAttr<
   }
 
   public override applyBerryEffect(consumer: Pokemon): void {
-    this.healQuarterMaxHp(consumer);
+    this.healBerry(consumer, toDmgValue(consumer.getMaxHp() / 4));
   }
 }
 

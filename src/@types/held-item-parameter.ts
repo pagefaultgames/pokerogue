@@ -144,7 +144,7 @@ export type HeldItemEffectParamMap = {
   [HeldItemEffect.RESET_NEGATIVE_STAT_STAGE]: ResetNegativeStatStageParams;
   [HeldItemEffect.EXP_BOOSTER]: ExpBoostParams;
   [HeldItemEffect.BERRY_PINCH]: BerryParams;
-  [HeldItemEffect.BERRY_HALF_HP]: BerryParams;
+  [HeldItemEffect.BERRY_HALF_HP_HEAL]: BerryParams;
   [HeldItemEffect.BERRY_PP]: BerryParams;
   [HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE]: BerryParams;
   [HeldItemEffect.BERRY_STATUS]: BerryParams;

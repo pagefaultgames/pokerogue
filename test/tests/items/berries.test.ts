@@ -73,6 +73,37 @@ describe("Items - Held Berries", () => {
     });
   });
 
+  describe("Oran Berry", () => {
+    const oran = HeldItemId.ORAN_BERRY;
+
+    it("should heal 10 HP when 10% of max HP is less than 10 and be consumed", async () => {
+      game.override.startingHeldItems([{ entry: oran }]);
+      const player = await runBerryTurn(0.3);
+
+      expect(player.getMaxHp()).toBeLessThan(100);
+      expect(player.hp).toBe(Math.floor(player.getMaxHp() * 0.3) + 10);
+      expect(player).not.toHaveHeldItem(oran);
+    });
+
+    it("should heal 10% of max HP when 10% of max HP is greater than 10 and be consumed", async () => {
+      game.override.startingLevel(100).startingHeldItems([{ entry: oran }]);
+      const player = await runBerryTurn(0.3);
+
+      expect(player.getMaxHp()).toBeGreaterThan(100);
+      const expectedHeal = toDmgValue(player.getMaxHp() * 0.1);
+      expect(player.hp).toBe(Math.floor(player.getMaxHp() * 0.3) + expectedHeal);
+      expect(player).not.toHaveHeldItem(oran);
+    });
+
+    it("should not activate when above half HP", async () => {
+      game.override.startingHeldItems([{ entry: oran }]);
+      const player = await runBerryTurn(0.9);
+
+      expect(player.hp).toBe(Math.floor(player.getMaxHp() * 0.9));
+      expect(player).toHaveHeldItem(oran);
+    });
+  });
+
   describe("Lum Berry", () => {
     const lum = HeldItemId.LUM_BERRY;
 
@@ -280,6 +311,24 @@ describe("Items - Held Berries", () => {
       await game.toEndOfTurn(false);
 
       expect(shuckle).not.toHaveHeldItem(HeldItemId.SITRUS_BERRY);
+    });
+
+    it("should prioritize Sitrus Berry over Oran Berry when both are held", async () => {
+      // Add Oran Berry first to verify priority is not insertion-order dependent
+      await game.classicMode.startBattle(SpeciesId.MAGIKARP, SpeciesId.SHUCKLE);
+      const shuckle = game.scene.getPlayerParty()[1];
+      shuckle.level = 100;
+      shuckle.calculateStats();
+      shuckle.hp = Math.floor(shuckle.getMaxHp() * 0.2);
+      shuckle.heldItemManager.add(HeldItemId.ORAN_BERRY, 1);
+      shuckle.heldItemManager.add(HeldItemId.SITRUS_BERRY, 1);
+
+      game.doSwitchPokemon(1);
+      await game.toEndOfTurn(false);
+
+      expect(shuckle.hp).toBe(Math.floor(shuckle.getMaxHp() * 0.2) + toDmgValue(shuckle.getMaxHp() / 4));
+      expect(shuckle).not.toHaveHeldItem(HeldItemId.SITRUS_BERRY);
+      expect(shuckle).toHaveHeldItem(HeldItemId.ORAN_BERRY);
     });
 
     it("should allow two Lum Berries to activate in the same turn when statused twice independently", async () => {

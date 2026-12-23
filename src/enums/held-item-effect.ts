@@ -10,7 +10,7 @@ export const HeldItemEffect = {
   /** Berries which activate at <= 25% HP */
   BERRY_PINCH: 6,
   /** Berries which activate at <= 50% HP */
-  BERRY_HALF_HP: 7,
+  BERRY_HALF_HP_HEAL: 7,
   /** Berries which activate when a move runs out of PP */
   BERRY_PP: 8,
   /** Berries which activate when hit by a supereffective move */
@@ -44,7 +44,7 @@ export type HeldItemEffect = ValueOf<typeof HeldItemEffect>;
 /** All {@linkcode HeldItemEffect}s for berries. */
 export const berryItemEffects = [
   HeldItemEffect.BERRY_PINCH,
-  HeldItemEffect.BERRY_HALF_HP,
+  HeldItemEffect.BERRY_HALF_HP_HEAL,
   HeldItemEffect.BERRY_PP,
   HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE,
   HeldItemEffect.BERRY_STATUS,

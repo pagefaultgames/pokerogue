@@ -16,6 +16,7 @@ const BERRY_IDS = {
   LANSAT_BERRY: 0x0109,
   STARF_BERRY: 0x010a,
   LEPPA_BERRY: 0x010b,
+  ORAN_BERRY: 0x010c,
 } as const;
 
 const TYPE_ATTACK_BOOSTER_IDS = {
@@ -201,6 +202,7 @@ export const berryItemIds = [
   HeldItemId.LANSAT_BERRY,
   HeldItemId.STARF_BERRY,
   HeldItemId.LEPPA_BERRY,
+  HeldItemId.ORAN_BERRY,
 ] as const;
 
 export type BerryItemId = (typeof berryItemIds)[number];
