@@ -3289,13 +3289,11 @@ export abstract class RemoveHeldItemAttr extends MoveEffectAttr {
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? -5 : 0;
   }
 }
 
@@ -3385,7 +3383,9 @@ export class EatBerryAttr extends MoveEffectAttr {
   }
 
   protected getTargetHeldBerries(target: Pokemon): BerryItemId[] {
-    return target.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)) as BerryItemId[];
+    return target.heldItemManager
+      .getFilteredItems((m): m is BerryItemId => isItemInCategory(m, HeldItemCategoryId.BERRY))
+      .toArray();
   }
 
   /**
@@ -11930,7 +11930,7 @@ export function initMoves() {
       .attr(EatBerryAttr, true)
       .attr(StatStageChangeAttr, [Stat.DEF], 2, true)
       .restriction(
-        user => user.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)).length === 0,
+        user => !user.heldItemManager.hasItem(HeldItemCategoryId.BERRY),
         "battle:moveDisabledNoBerry",
         true,
         3,

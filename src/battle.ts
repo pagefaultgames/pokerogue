@@ -195,7 +195,7 @@ export class Battle {
   }
 
   addPostBattleLoot(enemyPokemon: EnemyPokemon): void {
-    this.postBattleLoot.push(...enemyPokemon.getHeldItems());
+    this.postBattleLoot.push(...enemyPokemon.heldItemManager.getItems());
   }
 
   pickUpScatteredMoney(): void {

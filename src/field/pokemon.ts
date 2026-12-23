@@ -1237,11 +1237,6 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     this.setScale(this.getSpriteScale());
   }
 
-  // TODO: Review uses of this function - callers should try to use the held item manager's utils where possible
-  getHeldItems(excludeTempStack = false): HeldItemId[] {
-    return this.heldItemManager.getItems(excludeTempStack).toArray();
-  }
-
   public toggleFormChangeItem(id: FormChangeItemId): void {
     const toggled = this.heldItemManager.toggleActive(id);
 
@@ -6591,8 +6586,7 @@ export class PlayerPokemon extends Pokemon {
     }
 
     // combine the two mons' held items
-    const fusedPartyMemberHeldItems = pokemon.getHeldItems();
-    for (const item of fusedPartyMemberHeldItems) {
+    for (const item of pokemon.heldItemManager.getItems()) {
       tryTransferHeldItem(item, pokemon, this, pokemon.heldItemManager.getStackCount(item));
     }
     globalScene.updateItemBar(true);

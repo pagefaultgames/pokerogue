@@ -189,8 +189,7 @@ describe("The Strong Stuff - Mystery Encounter", () => {
       expect(enemyField.length).toBe(1);
       expect(enemyField[0].species.speciesId).toBe(SpeciesId.SHUCKLE);
       expect(enemyField[0].summonData.statStages).toEqual([0, 1, 0, 1, 0, 0, 0]);
-      const shuckleItems = enemyField[0].getHeldItems();
-      expect(shuckleItems.length).toBe(5);
+      expect(enemyField[0].heldItemManager.getItemCount()).toBe(5);
       expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
       expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.ENIGMA_BERRY)).toBe(1);
       expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.GANLON_BERRY)).toBe(1);

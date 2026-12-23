@@ -42,13 +42,13 @@ describe("Ability - Pickup", () => {
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const player = game.field.getPlayerPokemon();
-    expect(player.getHeldItems()).toHaveLength(0);
+    expect(player.heldItemManager.getItemCount()).toBe(0);
 
     game.move.use(MoveId.AERIAL_ACE);
     await game.toNextWave();
 
     expect(player.summonData.abilitiesApplied).toContain(AbilityId.PICKUP);
-    expect(player.getHeldItems()).toHaveLength(1);
+    expect(player.heldItemManager.getItemCount()).toBe(1);
   });
 
   it("should grab one of the enemies' items in a double battle if the other is caught", async () => {
@@ -58,14 +58,14 @@ describe("Ability - Pickup", () => {
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const player = game.field.getPlayerPokemon();
-    expect(player.getHeldItems()).toHaveLength(0);
+    expect(player.heldItemManager.getItemCount()).toBe(0);
 
     const enemy1 = game.field.getEnemyPokemon();
     game.field.mockAbility(enemy1, AbilityId.STURDY);
 
     game.move.use(MoveId.NUZZLE, BattlerIndex.PLAYER, BattlerIndex.ENEMY);
     await game.toNextTurn();
-    expect(enemy1.getHeldItems()).toHaveLength(0);
+    expect(enemy1.heldItemManager.getItemCount()).toBe(0);
 
     game.move.use(MoveId.AERIAL_ACE, BattlerIndex.PLAYER, BattlerIndex.ENEMY_2);
     await game.toNextTurn();
@@ -75,6 +75,6 @@ describe("Ability - Pickup", () => {
     await game.toNextWave();
 
     expect(player.summonData.abilitiesApplied).toContain(AbilityId.PICKUP);
-    expect(player.getHeldItems()).toHaveLength(1);
+    expect(player.heldItemManager.getItemCount()).toBe(1);
   });
 });

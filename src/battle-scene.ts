@@ -2263,7 +2263,9 @@ export class BattleScene extends SceneBase {
       * (enemy.level / this.getMaxExpLevel())
       * ((enemy.ivs.reduce((iv: number, total: number) => (total += iv), 0) / 93) * 0.2 + 0.8);
 
-    scoreIncrease *= enemy.getHeldItems().reduce((multi, item) => multi * allHeldItems[item].getScoreMultiplier(), 1);
+    scoreIncrease *= enemy.heldItemManager
+      .getItems()
+      .reduce((multi, item) => multi * allHeldItems[item].getScoreMultiplier(), 1);
 
     if (enemy.isBoss()) {
       scoreIncrease *= Math.sqrt(enemy.bossSegments);

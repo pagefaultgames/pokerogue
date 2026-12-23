@@ -31,9 +31,8 @@ export function getPartyItemsInCategory(category: HeldItemCategoryId): NonEmptyT
     .getPlayerParty()
     .values()
     .flatMap(pokemon =>
-      pokemon
-        .getHeldItems()
-        .values()
+      pokemon.heldItemManager
+        .getItems()
         .filter(item => isItemInCategory(item, category))
         .map(id => {
           // non-null assertion justified since we only consider items that are owned by the pokemon
