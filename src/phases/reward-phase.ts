@@ -32,41 +32,40 @@ export class RewardPhase extends BattlePhase {
       i18next.t("battle:rewardGain", {
         modifierName: this.reward.name,
       }),
-      { 
+      {
         callback: () => {
           if (this.reward instanceof PokemonReward) {
-            this.reward.openParty(
-              () => {
-                globalScene.ui.setMode(UiMode.MESSAGE);
-                console.log("Ending here");
-                this.end();
-              },
-              () => {
-                const confirmMenuConfig: ConfirmModeConfig = {
-                  yesHandler: () => {
-                    globalScene.ui.setMode(UiMode.MESSAGE);
-                    this.end();
-                    return true;
-                  },
-                  noHandler: () => {
-                    globalScene.phaseManager.unshiftPhase(this.copy());
-                    globalScene.ui.setMode(UiMode.MESSAGE);
-                    this.end();
-                    return true;
-                  },
-                };
-                globalScene.ui.setMode(UiMode.CONFIRM, confirmMenuConfig);
-                globalScene.ui.showText("Do you want to skip this reward?");
-              },
-              this,
-            );
+            // Set mode back to Message after applying a reward
+            const postApply = () => {
+              globalScene.ui.setMode(UiMode.MESSAGE);
+              this.end();
+            };
+            // Give player option to skip reward if they press cancel
+            const onCancel = () => {
+              const confirmMenuConfig: ConfirmModeConfig = {
+                yesHandler: () => {
+                  globalScene.ui.setMode(UiMode.MESSAGE);
+                  this.end();
+                  return true;
+                },
+                noHandler: () => {
+                  globalScene.phaseManager.unshiftPhase(this.copy());
+                  globalScene.ui.setMode(UiMode.MESSAGE);
+                  this.end();
+                  return true;
+                },
+              };
+              globalScene.ui.setMode(UiMode.CONFIRM, confirmMenuConfig);
+              globalScene.ui.showText("Do you want to skip this reward?");
+            };
+            this.reward.openParty(postApply, onCancel, this);
           } else {
             this.reward.apply({});
             globalScene.updateItemBar(true);
             this.end();
           }
         },
-      }
+      },
     );
   }
 
