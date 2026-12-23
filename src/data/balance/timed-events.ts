@@ -79,7 +79,14 @@ export const timedEvents: readonly TimedEvent[] = [
       { wave: 115, type: TrainerItemId.MEGA_BRACELET },
       { wave: 115, type: TrainerItemId.DYNAMAX_BAND },
     ],
-    delibirdyBuff: [TrainerItemId.CATCHING_CHARM, TrainerItemId.SHINY_CHARM, TrainerItemId.ABILITY_CHARM, TrainerItemId.EXP_CHARM, TrainerItemId.SUPER_EXP_CHARM, TrainerItemId.HEALING_CHARM],
+    delibirdyBuff: [
+      TrainerItemId.CATCHING_CHARM,
+      TrainerItemId.SHINY_CHARM,
+      TrainerItemId.ABILITY_CHARM,
+      TrainerItemId.EXP_CHARM,
+      TrainerItemId.SUPER_EXP_CHARM,
+      TrainerItemId.HEALING_CHARM,
+    ],
     mysteryEncounterTierChanges: [
       {
         mysteryEncounter: MysteryEncounterType.DELIBIRDY,

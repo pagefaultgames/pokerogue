@@ -82,7 +82,7 @@ export function waveScaledWeightFunc(
     const { waveIndex } = globalScene.currentBattle;
     const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
     return Phaser.Math.Clamp(Math.ceil(modeAdjustedWave / waveDivisor + stepOffset), 0, maxSteps) * weightPerStep;
-  }
+  };
 }
 
 /**
