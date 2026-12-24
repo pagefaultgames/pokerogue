@@ -158,7 +158,7 @@ describe("Moves - Reflecting effects", () => {
       await game.move.forceEnemyMove(MoveId.MAGIC_COAT);
       await game.toNextTurn();
 
-      expect(karp).toHaveUsedMove({ move: MoveId.SPORE, result: MoveResult.MISS, useMode: MoveUseMode.REFLECTED });
+      expect(karp).toHaveUsedMove({ move: MoveId.SPORE, result: MoveResult.FAIL, useMode: MoveUseMode.REFLECTED });
 
       game.move.use(MoveId.SPLASH);
       await game.move.forceEnemyMove(MoveId.STOMPING_TANTRUM);

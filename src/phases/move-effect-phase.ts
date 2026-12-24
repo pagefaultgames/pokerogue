@@ -235,7 +235,7 @@ export class MoveEffectPhase extends PokemonPhase {
       if (hitCheck[0] === HitCheckResult.HIT) {
         anySuccess = true;
       } else {
-        allMiss ||= hitCheck[0] === HitCheckResult.MISS;
+        allMiss &&= hitCheck[0] === HitCheckResult.MISS;
       }
       this.hitChecks[i] = hitCheck;
     }

@@ -43,7 +43,7 @@ describe("Powder Moves", () => {
     game.move.use(MoveId.SPORE);
     await game.toEndOfTurn();
 
-    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.SPORE, result: MoveResult.MISS });
+    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.SPORE, result: MoveResult.FAIL });
     expect(game.field.getEnemyPokemon()).toHaveStatusEffect(StatusEffect.NONE);
   });
 
@@ -55,7 +55,7 @@ describe("Powder Moves", () => {
     game.move.use(MoveId.SPORE);
     await game.toEndOfTurn();
 
-    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.SPORE, result: MoveResult.MISS });
+    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.SPORE, result: MoveResult.FAIL });
     expect(game.field.getEnemyPokemon()).toHaveStatusEffect(StatusEffect.NONE);
   });
 });

@@ -51,7 +51,7 @@ describe("Ability - Prankster", () => {
 
     expect(game.field.getEnemyPokemon()).toHaveStatStage(Stat.ATK, 0);
     expect(game.field.getEnemyPokemon()).toHaveStatStage(Stat.DEF, 0);
-    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.TICKLE, result: MoveResult.MISS });
+    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.TICKLE, result: MoveResult.FAIL });
   });
 
   // regression test for `Move#isTypeImmune`
@@ -64,6 +64,6 @@ describe("Ability - Prankster", () => {
 
     expect(game.field.getEnemyPokemon()).toHaveStatStage(Stat.ATK, 0);
     expect(game.field.getEnemyPokemon()).toHaveStatStage(Stat.DEF, 0);
-    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.TICKLE, result: MoveResult.MISS });
+    expect(game.field.getPlayerPokemon()).toHaveUsedMove({ move: MoveId.TICKLE, result: MoveResult.FAIL });
   });
 });
