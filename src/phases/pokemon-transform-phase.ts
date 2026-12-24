@@ -51,12 +51,16 @@ export class PokemonTransformPhase extends PokemonPhase {
       user.setStatStage(s, target.getStatStage(s));
     }
 
-    user.summonData.moveset = target.getMoveset().map(oldMove => {
+    const targetMoveset = target.getMoveset();
+    const newMoveset = targetMoveset.map(
       // If PP value is less than 5, do nothing. If greater, we need to reduce the value to 5.
-      const newMove = new PokemonMove(oldMove.moveId, 0, 0, Math.min(oldMove.getMove().pp, 5));
-      this.emitMovesetChange(oldMove, newMove);
-      return newMove;
-    });
+      oldMove => new PokemonMove(oldMove.moveId, 0, 0, Math.min(oldMove.getMove().pp, 5)),
+    );
+    user.summonData.moveset = newMoveset;
+
+    for (let i = 0; i < targetMoveset.length; i++) {
+      this.emitMovesetChange(targetMoveset[i], newMoveset[i]);
+    }
 
     // TODO: This should fallback to the target's original typing if none are left (from Burn Up, etc.)
     user.summonData.types = target.getTypes({ includeTeraType: false });
