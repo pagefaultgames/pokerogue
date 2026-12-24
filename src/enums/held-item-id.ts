@@ -206,7 +206,3 @@ export const berryItemIds = [
 ] as const;
 
 export type BerryItemId = (typeof berryItemIds)[number];
-
-export const healBerryItemIds = [HeldItemId.SITRUS_BERRY, HeldItemId.ENIGMA_BERRY] as const;
-
-export type HealBerryItemId = (typeof healBerryItemIds)[number];
