@@ -5,7 +5,6 @@ import { getPokemonNameWithAffix } from "#app/messages";
 import { initMoveAnim, loadMoveAnimAssets } from "#data/battle-anims";
 import { allMoves } from "#data/data-lists";
 import { SpeciesFormChangeMoveLearnedTrigger } from "#data/form-change-triggers";
-import { LearnMoveType } from "#enums/learn-move-type";
 import { MoveId } from "#enums/move-id";
 import { UiMode } from "#enums/ui-mode";
 import type { Pokemon } from "#field/pokemon";
@@ -22,19 +21,12 @@ export class LearnMovePhase extends PlayerPartyMemberPokemonPhase {
 
   private readonly moveId: MoveId;
   private messageMode: UiMode;
-  private readonly learnMoveType: LearnMoveType; // TODO: This is now unused, remove
   private readonly onLearnMove: (() => void) | undefined;
 
-  constructor(
-    partyMemberIndex: number,
-    moveId: MoveId,
-    learnMoveType: LearnMoveType = LearnMoveType.LEARN_MOVE,
-    onLearnMove?: () => void,
-  ) {
+  constructor(partyMemberIndex: number, moveId: MoveId, onLearnMove?: () => void) {
     super(partyMemberIndex);
 
     this.moveId = moveId;
-    this.learnMoveType = learnMoveType;
     this.onLearnMove = onLearnMove;
   }
 
@@ -190,7 +182,6 @@ export class LearnMovePhase extends PlayerPartyMemberPokemonPhase {
    * @param Pokemon - The Pokemon learning the move
    */
   private async learnMove(index: number, move: Move, pokemon: Pokemon, textMessage?: string): Promise<void> {
-
     pokemon.setMove(index, this.moveId);
     await initMoveAnim(this.moveId);
     await loadMoveAnimAssets([this.moveId]);
@@ -214,7 +205,7 @@ export class LearnMovePhase extends PlayerPartyMemberPokemonPhase {
     if (this.onLearnMove) {
       this.onLearnMove();
     }
-    
+
     globalScene.time.delayedCall(this.messageMode === UiMode.EVOLUTION_SCENE ? fixedInt(1000) : 0, () => this.end());
   }
 }

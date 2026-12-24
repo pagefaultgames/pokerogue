@@ -2,7 +2,6 @@ import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { getTmNumber, tmPoolTiers } from "#balance/tm-pool-tiers";
 import { allMoves } from "#data/data-lists";
-import { LearnMoveType } from "#enums/learn-move-type";
 import type { MoveId } from "#enums/move-id";
 import { PartyUiMode } from "#enums/party-ui-mode";
 import { PokemonType } from "#enums/pokemon-type";
@@ -58,7 +57,6 @@ export class TmReward extends PokemonReward<RewardId> {
       "LearnMovePhase",
       globalScene.getPlayerParty().indexOf(pokemon),
       this.moveId,
-      LearnMoveType.TM,
       () => {
         if (!pokemon.usedTMs.includes(this.moveId)) {
           pokemon.usedTMs.push(this.moveId);

@@ -174,7 +174,7 @@ export class SelectRewardPhase extends BattlePhase {
   private applyReward(reward: Reward, cost: number, rewardSelectCallback: RewardSelectCallback): boolean {
     if (reward instanceof PokemonReward) {
       reward.openParty(
-        () => this.postApplyPokemonReward(reward, true, cost),
+        () => this.postApplyPokemonReward(true, cost),
         () => this.resetRewardSelect(rewardSelectCallback),
         this,
       );
@@ -260,14 +260,10 @@ export class SelectRewardPhase extends BattlePhase {
 
   /**
    * Apply the effects of the chosen reward
-   * @param reward - The reward to apply
-   * @param cost - The cost of the reward if it was purchased, or -1 if selected as the reward reward
-   * @param playSound - Whether the 'obtain reward' sound should be played when adding the reward.
+   * @param result - `true` if the reward was applied succesfully
+   * @param cost - The cost of the reward if it was purchased, or -1 otherwise
    */
-  private postApplyPokemonReward(_reward: Reward, result = false, cost = -1): void {
-    // Queue a copy of this phase when applying a TM or Memory Mushroom.
-    // If the player selects either of these, then escapes out of consuming them,
-    // they are returned to a shop in the same state.
+  private postApplyPokemonReward(result = false, cost = -1): void {
     globalScene.ui.setMode(UiMode.REWARD_SELECT, this.isPlayer()).then(() => {
       if (cost > -1) {
         if (result) {

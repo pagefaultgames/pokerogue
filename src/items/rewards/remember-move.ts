@@ -1,5 +1,4 @@
 import { globalScene } from "#app/global-scene";
-import { LearnMoveType } from "#enums/learn-move-type";
 import { PartyUiMode } from "#enums/party-ui-mode";
 import { RewardId } from "#enums/reward-id";
 import { UiMode } from "#enums/ui-mode";
@@ -28,7 +27,6 @@ export class RememberMoveReward extends PokemonReward<RewardId> {
       "LearnMovePhase",
       globalScene.getPlayerParty().indexOf(pokemon as PlayerPokemon),
       pokemon.getLearnableLevelMoves()[moveIndex][1],
-      LearnMoveType.MEMORY,
       this.postApply,
     );
   }
