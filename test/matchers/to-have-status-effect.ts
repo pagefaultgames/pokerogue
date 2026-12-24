@@ -4,14 +4,16 @@ import { StatusEffect } from "#enums/status-effect";
 import type { Pokemon } from "#field/pokemon";
 import { getEnumStr, getOnelineDiffStr } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Parameter type for {@linkcode toHaveStatusEffect}, accepting a partially filled {@linkcode Status} object.
  * @sealed
  */
 export type PartiallyFilledStatus =
-  { effect: StatusEffect.TOXIC; toxicTurnCount: number } | { effect: StatusEffect.SLEEP; sleepTurnsRemaining: number };
+  | ({ effect: StatusEffect.TOXIC } & Pick<Status, "toxicTurnCount">)
+  | ({ effect: StatusEffect.SLEEP } & Pick<Status, "sleepTurnsRemaining">)
+  | ({ effect: StatusEffect.FREEZE } & Pick<Status, "freezeTurnsRemaining">);
 
 /**
  * Matcher that checks if a Pokemon's {@linkcode StatusEffect} is as expected
@@ -24,7 +26,7 @@ export function toHaveStatusEffect(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedStatus: StatusEffect | PartiallyFilledStatus,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,
