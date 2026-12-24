@@ -13,10 +13,8 @@ export class TestDialogueUiHandler extends FormModalUiHandler {
     super.setup();
 
     const flattenKeys = (object?: any, topKey?: string, middleKey?: string[]): any[] => {
-      return Object.keys(object ?? {})
-        .map((t, i) => {
-          const value = Object.values(object)[i];
-
+      return Object.entries(object ?? {})
+        .map(([t, value]) => {
           if (typeof value === "object" && value != null) {
             // we check for not null or undefined here because if the language json file has a null key, the typeof will still be an object, but that object will be null, causing issues
             // If the value is an object, execute the same process

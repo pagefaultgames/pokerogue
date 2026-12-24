@@ -6,7 +6,7 @@ import type { GameManager } from "#test/framework/game-manager";
 import { getOnelineDiffStr } from "#test/utils/string-utils";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
 import type { ArenaTagDataMap, SerializableArenaTagType } from "#types/arena-tags";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Helper type for a partially filled serializable {@linkcode ArenaTag}.
@@ -54,7 +54,7 @@ export function toHaveArenaTag<A extends ArenaTagType>(
   received: unknown,
   expectedTag: A | PartiallyFilledArenaTag<A>,
   side: ArenaTagSide = ArenaTagSide.BOTH,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,
