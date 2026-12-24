@@ -2,7 +2,7 @@ import { TrainerItemId } from "#enums/trainer-item-id";
 import type { GameManager } from "#test/framework/game-manager";
 import { getEnumStr } from "#test/utils/string-utils";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if the player currently has the given trainer item.
@@ -16,7 +16,7 @@ export function toHaveTrainerItem(
   received: unknown,
   expectedItem: TrainerItemId,
   count = 1,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,
