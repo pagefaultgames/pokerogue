@@ -210,3 +210,42 @@ export function getStarterColors(speciesId: SpeciesId): [string, string] {
   }
   return starterColors[speciesId];
 }
+
+export function getFormToUnlock(
+  caughtSpeciesId: SpeciesId,
+  unlockSpeciesId: SpeciesId,
+  formIndex: number,
+  formKey = "",
+): number {
+  if (formIndex === 0) {
+    return 0;
+  }
+  // In case a Pikachu with formIndex > 0 was unlocked, base form Pichu is also unlocked
+  if (caughtSpeciesId === SpeciesId.PIKACHU && unlockSpeciesId === SpeciesId.PICHU) {
+    return 0;
+  }
+  if (caughtSpeciesId === SpeciesId.URSHIFU) {
+    if (formIndex === 2) {
+      return 0;
+    }
+    if (formIndex === 3) {
+      return 1;
+    }
+  } else if (caughtSpeciesId === SpeciesId.ZYGARDE) {
+    if (formIndex === 4) {
+      return 2;
+    }
+    if (formIndex === 5) {
+      return 3;
+    }
+  } else {
+    const allFormChanges = speciesDataRegistry.getFormChanges(unlockSpeciesId);
+    const toCurrentFormChanges = allFormChanges.filter(f => f.formKey === formKey);
+    if (toCurrentFormChanges.length > 0) {
+      // Needs to do this or Castform can unlock the wrong form, etc.
+      return 0;
+    }
+  }
+  // Is this default okay?
+  return -1;
+}
