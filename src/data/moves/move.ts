@@ -29,7 +29,6 @@ import {
   TrappedTag,
   TypeBoostTag,
 } from "#data/battler-tags";
-import { getBerryEffectFunc } from "#data/berry";
 import { allAbilities, allHeldItems, allMoves } from "#data/data-lists";
 import { SpeciesFormChangeRevertWeatherFormTrigger } from "#data/form-change-triggers";
 import { DelayedAttackTag } from "#data/positional-tags/positional-tag";
@@ -72,7 +71,6 @@ import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { WeatherType } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
-import type { BerryHeldItemAttr } from "#items/berry";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import type { MultiHitCountHeldItemAttr } from "#items/multi-hit";
 import { applyMoveAttrs } from "#moves/apply-attrs";
@@ -1177,11 +1175,13 @@ export abstract class Move implements Localizable {
 
     if (!this.hasAttr("TypelessAttr")) {
       globalScene.arena.applyTags(WeakenMoveTypeTag, typeChangeHolder.value, power);
-      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, {
+      const attackTypeBoostParams = {
         pokemon: source,
         moveType: typeChangeHolder.value,
-        movePower: power,
-      });
+        movePower: power.value,
+      };
+      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, attackTypeBoostParams);
+      power.value = attackTypeBoostParams.movePower;
     }
 
     if (source.getTag(HelpingHandTag)) {
@@ -3289,13 +3289,11 @@ export abstract class RemoveHeldItemAttr extends MoveEffectAttr {
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? -5 : 0;
   }
 }
 
@@ -3385,7 +3383,9 @@ export class EatBerryAttr extends MoveEffectAttr {
   }
 
   protected getTargetHeldBerries(target: Pokemon): BerryItemId[] {
-    return target.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)) as BerryItemId[];
+    return target.heldItemManager
+      .getFilteredItems((m): m is BerryItemId => isItemInCategory(m, HeldItemCategoryId.BERRY))
+      .toArray();
   }
 
   /**
@@ -3398,13 +3398,10 @@ export class EatBerryAttr extends MoveEffectAttr {
    */
   protected eatBerry(consumer: Pokemon, berryOwner: Pokemon = consumer, updateHarvest = consumer === berryOwner) {
     // consumer eats berry, owner triggers unburden and similar effects
-    // TODO: This would ideally be accomplished by applying the berry with a parameter to customize its consumption procedure
-    // (rather than breaking encapsulation and doing it manually)
-    const { berryType } = allHeldItems[this.chosenBerry].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr;
-    getBerryEffectFunc(berryType)(consumer);
-    applyAbAttrs("PostItemLostAbAttr", { pokemon: berryOwner });
-    applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
-    consumer.recordEatenBerry(berryType, updateHarvest);
+    allHeldItems[this.chosenBerry].apply(HeldItemEffect.BERRY, {
+      pokemon: consumer,
+      forced: { owner: berryOwner, updateHarvest },
+    });
   }
 }
 
@@ -11933,7 +11930,7 @@ export function initMoves() {
       .attr(EatBerryAttr, true)
       .attr(StatStageChangeAttr, [Stat.DEF], 2, true)
       .restriction(
-        user => user.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)).length === 0,
+        user => !user.heldItemManager.hasItem(HeldItemCategoryId.BERRY),
         "battle:moveDisabledNoBerry",
         true,
         3,

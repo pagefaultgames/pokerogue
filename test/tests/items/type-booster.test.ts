@@ -7,7 +7,6 @@ import { SpeciesId } from "#enums/species-id";
 import { attackTypeToHeldItem } from "#items/attack-type-booster";
 import { GameManager } from "#test/framework/game-manager";
 import { applySingleHeldItem } from "#test/utils/item-test-utils";
-import { ValueHolder } from "#utils/value-holder";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -45,11 +44,11 @@ describe("Items - Type Boosters", () => {
       await game.classicMode.startBattle(SpeciesId.MAGIKARP);
 
       const player = game.field.getPlayerPokemon();
-      const movePower = new ValueHolder(100);
+      const params = { pokemon: player, moveType, movePower: 100 };
 
-      applySingleHeldItem(item, HeldItemEffect.ATTACK_TYPE_BOOST, { pokemon: player, moveType, movePower });
+      applySingleHeldItem(item, HeldItemEffect.ATTACK_TYPE_BOOST, params);
 
-      expect(movePower.value).toBe(120);
+      expect(params.movePower).toBe(120);
     },
   );
 
@@ -61,15 +60,11 @@ describe("Items - Type Boosters", () => {
     await game.classicMode.startBattle(SpeciesId.MAGIKARP);
 
     const player = game.field.getPlayerPokemon();
-    const movePower = new ValueHolder(power);
+    const params = { pokemon: player, moveType, movePower: power };
 
-    applySingleHeldItem(HeldItemId.CHARCOAL, HeldItemEffect.ATTACK_TYPE_BOOST, {
-      pokemon: player,
-      moveType,
-      movePower,
-    });
+    applySingleHeldItem(HeldItemId.CHARCOAL, HeldItemEffect.ATTACK_TYPE_BOOST, params);
 
-    expect(movePower.value).toBe(power);
+    expect(params.movePower).toBe(power);
   });
 
   it.each([2, 3])("should stack additively: %d stacks grant +40%/+60%", async stacks => {
@@ -77,14 +72,10 @@ describe("Items - Type Boosters", () => {
     await game.classicMode.startBattle(SpeciesId.MAGIKARP);
 
     const player = game.field.getPlayerPokemon();
-    const movePower = new ValueHolder(100);
+    const params = { pokemon: player, moveType: PokemonType.FIRE, movePower: 100 };
 
-    applySingleHeldItem(HeldItemId.CHARCOAL, HeldItemEffect.ATTACK_TYPE_BOOST, {
-      pokemon: player,
-      moveType: PokemonType.FIRE,
-      movePower,
-    });
+    applySingleHeldItem(HeldItemId.CHARCOAL, HeldItemEffect.ATTACK_TYPE_BOOST, params);
 
-    expect(movePower.value).toBe(Math.floor(100 * (1 + 0.2 * stacks)));
+    expect(params.movePower).toBe(Math.floor(100 * (1 + 0.2 * stacks)));
   });
 });

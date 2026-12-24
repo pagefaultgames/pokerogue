@@ -31,9 +31,8 @@ export function getPartyItemsInCategory(category: HeldItemCategoryId): NonEmptyT
     .getPlayerParty()
     .values()
     .flatMap(pokemon =>
-      pokemon
-        .getHeldItems()
-        .values()
+      pokemon.heldItemManager
+        .getItems()
         .filter(item => isItemInCategory(item, category))
         .map(id => {
           // non-null assertion justified since we only consider items that are owned by the pokemon
@@ -93,7 +92,6 @@ export function canSteal(heldItemId: HeldItemId, holder: Pokemon, receiver: Poke
  * @param temporary - (Default `false`) Whether the transfer should affect the `tempStack`.
  * @returns true if at least one item was transfered.
  */
-// TODO: allow for transfering tempStack instead of stack
 export function tryTransferHeldItem(
   heldItemId: HeldItemId,
   holder: Pokemon,

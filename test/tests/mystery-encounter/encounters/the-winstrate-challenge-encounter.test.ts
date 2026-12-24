@@ -129,7 +129,7 @@ describe("The Winstrate Challenge - Mystery Encounter", () => {
         const enemyParty = scene.getEnemyParty();
         expect(enemyParty.length).toBeGreaterThan(0);
         for (const enemy of enemyParty) {
-          expect(enemy.getHeldItems().length).toBeGreaterThan(0);
+          expect(enemy.heldItemManager.getItemCount()).toBeGreaterThan(0);
           expect(enemy.heldItemManager.getTransferableItems().toArray()).toEqual([]);
         }
         await skipBattleToNextBattle(game);
