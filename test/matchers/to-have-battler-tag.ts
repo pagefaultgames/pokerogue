@@ -5,7 +5,7 @@ import type { OneOther } from "#test/@types/test-helpers";
 import { getEnumStr, getOnelineDiffStr } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import type { BattlerTagDataMap, SerializableBattlerTagType } from "#types/battler-tags";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Helper type for a partially filled serializable {@linkcode BattlerTag}.
@@ -50,7 +50,7 @@ export function toHaveBattlerTag<B extends BattlerTagType>(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedTag: B | BattlerTagTypeMap[B] | PartiallyFilledBattlerTag<B>,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,
