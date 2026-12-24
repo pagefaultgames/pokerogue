@@ -104,7 +104,4 @@ export enum BattlerTagType {
 }
 
 export type ChooseItemBattlerTagType =
-  | BattlerTagType.FLING
-  | BattlerTagType.BESTOW
-  | BattlerTagType.TRICK
-  | BattlerTagType.SWITCHEROO;
+  BattlerTagType.FLING | BattlerTagType.BESTOW | BattlerTagType.TRICK | BattlerTagType.SWITCHEROO;
