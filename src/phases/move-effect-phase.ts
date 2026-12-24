@@ -11,7 +11,7 @@ import { ArenaTagSide } from "#enums/arena-tag-side";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
-import { HeldItemEffect } from "#enums/held-item-effect";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import { HitCheckResult } from "#enums/hit-check-result";
 import { HitResult } from "#enums/hit-result";
 import { MoveCategory } from "#enums/move-category";
@@ -31,9 +31,8 @@ import { PokemonPhase } from "#phases/pokemon-phase";
 import { DamageAchv } from "#system/achv";
 import type { nil } from "#types/common";
 import type { DamageResult } from "#types/damage-result";
-import type { BerryParams } from "#types/held-item-parameter";
 import type { TurnMove } from "#types/turn-move";
-import { applyBestHalfHpBerry, applyHeldItems } from "#utils/apply-held-items";
+import { applyBerries, applyHeldItems } from "#utils/apply-held-items";
 import { BooleanHolder, NumberHolder } from "#utils/common";
 import i18next from "i18next";
 
@@ -772,16 +771,14 @@ export class MoveEffectPhase extends PokemonPhase {
   }
 
   private applyPostMoveBerries(target: Pokemon, result: HitResult) {
-    const targetParams: BerryParams = {
-      pokemon: target,
-    };
+    const effects: BerryItemEffect[] = [];
 
     if (result === HitResult.SUPER_EFFECTIVE || result === HitResult.EXTREMELY_EFFECTIVE) {
-      applyHeldItems(HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE, targetParams);
+      effects.push(HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE);
     }
 
-    applyBestHalfHpBerry(target);
-    applyHeldItems(HeldItemEffect.BERRY_PINCH, targetParams);
+    effects.push(HeldItemEffect.BERRY_HALF_HP_HEAL, HeldItemEffect.BERRY_PINCH);
+    applyBerries(target, effects);
   }
 
   /**

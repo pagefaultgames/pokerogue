@@ -1,7 +1,6 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
-import { getBerryName } from "#data/berry";
 import { getStatusEffectHealText } from "#data/status-effect";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
@@ -13,9 +12,11 @@ import { BerryUsedEvent } from "#events/battle-scene";
 import type { Pokemon } from "#field/pokemon";
 import { ConsumableHeldItemAttr } from "#items/held-item-attr";
 import type { BerryParams, ForcedBerryParams } from "#types/held-item-parameter";
+import type { StatChange } from "#types/stat-change";
 import { randSeedInt, toDmgValue } from "#utils/common";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
+import type { Writable } from "type-fest";
 
 export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends ConsumableHeldItemAttr<T> {
   public abstract override readonly effect: T;
@@ -30,9 +31,9 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
     return !!forced || this.shouldEatBerry(pokemon);
   }
 
-  public override apply({ pokemon, forced }: BerryParams): void {
+  public override apply({ pokemon, forced, statChanges }: BerryParams): void {
     if (forced) {
-      this.applyForced(pokemon, forced);
+      this.applyForced(pokemon, forced, statChanges);
       return;
     }
 
@@ -40,7 +41,7 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
     globalScene.applyPlayerItems(TrainerItemEffect.PRESERVE_BERRY, { pokemon, doPreserve: preserve });
     const consumed = !preserve.value;
 
-    this.applyBerryEffect(pokemon);
+    this.applyBerryEffect(pokemon, statChanges);
     this.consume(pokemon, consumed);
 
     // Update berry eaten trackers for Belch, Harvest, Cud Chew, etc.
@@ -56,8 +57,12 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
    * @param consumer - The {@linkcode Pokemon} eating the berry
    * @param forced - The {@linkcode ForcedBerryParams | options} for how the berry is eaten
    */
-  private applyForced(consumer: Pokemon, { owner = consumer, updateHarvest = consumer === owner }: ForcedBerryParams) {
-    this.applyBerryEffect(consumer);
+  private applyForced(
+    consumer: Pokemon,
+    { owner = consumer, updateHarvest = consumer === owner }: ForcedBerryParams,
+    statChanges?: Writable<StatChange>[],
+  ) {
+    this.applyBerryEffect(consumer, statChanges);
     applyAbAttrs("PostItemLostAbAttr", { pokemon: owner });
     applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
     consumer.recordEatenBerry(this.berryType, updateHarvest);
@@ -74,7 +79,7 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
    * Apply the berry's effect to the consuming Pokemon.
    * @param consumer - The {@linkcode Pokemon} eating the berry
    */
-  public abstract applyBerryEffect(consumer: Pokemon): void;
+  public abstract applyBerryEffect(consumer: Pokemon, statChanges?: Writable<StatChange>[]): void;
 
   /**
    * Heal the consumer by `baseHeal` HP (doubled by Ripen).
@@ -86,7 +91,7 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
     globalScene.phaseManager.unshiftNew("PokemonHealPhase", consumer.getBattlerIndex(), hpHealed.value, {
       message: i18next.t("battle:hpHealBerry", {
         pokemonNameWithAffix: getPokemonNameWithAffix(consumer),
-        berryName: getBerryName(this.berryType),
+        berryName: this.item.name,
       }),
     });
   }
@@ -122,7 +127,30 @@ export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEff
     }
   }
 
-  public override applyBerryEffect(consumer: Pokemon): void {
+  private applyStatChange(
+    consumer: Pokemon,
+    stat: BattleStat,
+    stages: number,
+    statChanges?: Writable<StatChange>[],
+  ): void {
+    if (statChanges != null) {
+      const existing = statChanges.find(c => c.stat === stat);
+      if (existing) {
+        existing.stages += stages;
+      } else {
+        statChanges.push({ stat, stages });
+      }
+      return;
+    }
+
+    globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
+      battlerIndex: consumer.getBattlerIndex(),
+      changes: [{ stat, stages }],
+      sourcePokemon: consumer,
+    });
+  }
+
+  public override applyBerryEffect(consumer: Pokemon, statChanges?: Writable<StatChange>[]): void {
     switch (this.berryType) {
       case HeldItemId.LIECHI_BERRY:
       case HeldItemId.GANLON_BERRY:
@@ -133,11 +161,7 @@ export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEff
         const stat: BattleStat = this.berryType - HeldItemId.ENIGMA_BERRY;
         const statStages = new ValueHolder(1);
         applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: statStages });
-        globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
-          battlerIndex: consumer.getBattlerIndex(),
-          changes: [{ stat, stages: statStages.value }],
-          sourcePokemon: consumer,
-        });
+        this.applyStatChange(consumer, stat, statStages.value, statChanges);
         break;
       }
       case HeldItemId.LANSAT_BERRY:
@@ -147,11 +171,7 @@ export class BerryPinchHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEff
         const randStat = randSeedInt(Stat.SPD, Stat.ATK);
         const stages = new ValueHolder(2);
         applyAbAttrs("DoubleBerryEffectAbAttr", { pokemon: consumer, effectValue: stages });
-        globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
-          battlerIndex: consumer.getBattlerIndex(),
-          changes: [{ stat: randStat, stages: stages.value }],
-          sourcePokemon: consumer,
-        });
+        this.applyStatChange(consumer, randStat, stages.value, statChanges);
         break;
       }
       default:
@@ -208,7 +228,7 @@ export class BerryPpHeldItemAttr extends BerryHeldItemAttr<typeof HeldItemEffect
         i18next.t("battle:ppHealBerry", {
           pokemonNameWithAffix: getPokemonNameWithAffix(consumer),
           moveName: ppRestoreMove.getName(),
-          berryName: getBerryName(this.berryType),
+          berryName: this.item.name,
         }),
       );
     }

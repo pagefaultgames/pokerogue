@@ -3,7 +3,9 @@ import type { MoveId } from "#enums/move-id";
 import type { PokemonType } from "#enums/pokemon-type";
 import type { Stat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
+import type { StatChange } from "#types/stat-change";
 import type { ValueHolder } from "#utils/value-holder";
+import type { Writable } from "type-fest";
 
 /** Base interface for all held item parameter types. */
 export interface DefaultHeldItemParams {
@@ -49,6 +51,11 @@ export interface BerryParams extends DefaultHeldItemParams {
    * callers are responsible for extra effects like these.
    */
   readonly forced?: ForcedBerryParams;
+  /**
+   * Optional accumulator for stat changes from pinch berries so simultaneous
+   * berry activations can be merged into a single {@linkcode StatStageChangePhase}.
+   */
+  readonly statChanges?: Writable<StatChange>[];
 }
 
 export interface BypassSpeedChanceParams extends DefaultHeldItemParams {}

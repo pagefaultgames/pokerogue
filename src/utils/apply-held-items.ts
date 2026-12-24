@@ -1,11 +1,14 @@
+import { globalScene } from "#app/global-scene";
 import { allHeldItems } from "#data/data-lists";
-import { HeldItemEffect } from "#enums/held-item-effect";
-import type { HeldItemId } from "#enums/held-item-id";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
+import { HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
 import type { BerryHalfHpHeldItemAttr } from "#items/berry";
 import type { CosmeticHeldItem, HeldItem } from "#items/held-item";
 import type { HeldItemEffectParamMap } from "#types/held-item-parameter";
+import type { StatChange } from "#types/stat-change";
 import { areItemsSuppressed } from "#utils/item-utils";
+import type { Writable } from "type-fest";
 
 /**
  * Attempt to apply a single held item's attributes for the given {@linkcode HeldItemEffect}.
@@ -69,5 +72,39 @@ export function applyBestHalfHpBerry(pokemon: Pokemon): void {
 
   if (bestItemId != null) {
     applySingleHeldItem(bestItemId, HeldItemEffect.BERRY_HALF_HP_HEAL, { pokemon });
+  }
+}
+
+/**
+ * Apply all eligible berries held by `pokemon` for the given {@linkcode BerryItemEffect}s,
+ * merging any resulting stat stage changes into a single {@linkcode StatStageChangePhase}.
+ * @param pokemon - The {@linkcode Pokemon} to apply berries for
+ * @param effects - The {@linkcode BerryItemEffect}s to evaluate in order
+ */
+export function applyBerries(pokemon: Pokemon, effects: readonly BerryItemEffect[]): void {
+  const statChanges: Writable<StatChange>[] = [];
+  for (const effect of effects) {
+    switch (effect) {
+      case HeldItemEffect.BERRY_HALF_HP_HEAL:
+        applyBestHalfHpBerry(pokemon);
+        break;
+      case HeldItemEffect.BERRY_STATUS:
+        applySingleHeldItem(HeldItemId.LUM_BERRY, effect, { pokemon });
+        break;
+      case HeldItemEffect.BERRY_PP:
+        applySingleHeldItem(HeldItemId.LEPPA_BERRY, effect, { pokemon });
+        break;
+      case HeldItemEffect.BERRY_PINCH:
+      case HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE:
+        applyHeldItems(effect, { pokemon, statChanges });
+        break;
+    }
+  }
+  if (statChanges.length > 0) {
+    globalScene.phaseManager.unshiftNew("StatStageChangePhase", {
+      battlerIndex: pokemon.getBattlerIndex(),
+      changes: statChanges,
+      sourcePokemon: pokemon,
+    });
   }
 }
