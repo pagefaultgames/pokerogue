@@ -77,6 +77,7 @@ import { fixedInt, randInt, randSeedItem } from "#utils/common";
 import { decrypt, encrypt, getDataTypeKey, isValidJSON } from "#utils/data";
 import { getEnumKeys } from "#utils/enums";
 import { compareVersions } from "#utils/migrator-utils";
+import { getFormToUnlock } from "#utils/pokemon-utils";
 import { toCamelCase } from "#utils/strings";
 import { ValueHolder } from "#utils/value-holder";
 import { AES, enc } from "crypto-js";
@@ -1660,31 +1661,9 @@ export class GameData {
     // This snippet assumes that the base form has formIndex equal to 0, which should be
     // always true except for the case of Urshifu.
     const formKey = pokemon.getFormKey();
-    if (formIndex > 0) {
-      // In case a Pikachu with formIndex > 0 was unlocked, base form Pichu is also unlocked
-      if (pokemon.species.speciesId === SpeciesId.PIKACHU && species.speciesId === SpeciesId.PICHU) {
-        dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(0);
-      }
-      if (pokemon.species.speciesId === SpeciesId.URSHIFU) {
-        if (formIndex === 2) {
-          dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(0);
-        } else if (formIndex === 3) {
-          dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(1);
-        }
-      } else if (pokemon.species.speciesId === SpeciesId.ZYGARDE) {
-        if (formIndex === 4) {
-          dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(2);
-        } else if (formIndex === 5) {
-          dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(3);
-        }
-      } else {
-        const allFormChanges = speciesDataRegistry.getFormChanges(species.speciesId);
-        const toCurrentFormChanges = allFormChanges.filter(f => f.formKey === formKey);
-        if (toCurrentFormChanges.length > 0) {
-          // Needs to do this or Castform can unlock the wrong form, etc.
-          dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(0);
-        }
-      }
+    const baseForm = getFormToUnlock(pokemon.species.speciesId, species.speciesId, formIndex, formKey);
+    if (baseForm > -1) {
+      dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(baseForm);
     }
 
     // Unlock ability
