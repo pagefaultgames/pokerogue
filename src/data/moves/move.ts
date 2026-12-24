@@ -71,6 +71,7 @@ import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { WeatherType } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
+import { berryIdToEffect } from "#items/all-held-items";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import type { MultiHitCountHeldItemAttr } from "#items/multi-hit";
 import { applyMoveAttrs } from "#moves/apply-attrs";
@@ -3398,7 +3399,7 @@ export class EatBerryAttr extends MoveEffectAttr {
    */
   protected eatBerry(consumer: Pokemon, berryOwner: Pokemon = consumer, updateHarvest = consumer === berryOwner) {
     // consumer eats berry, owner triggers unburden and similar effects
-    allHeldItems[this.chosenBerry].apply(HeldItemEffect.BERRY, {
+    allHeldItems[this.chosenBerry].apply(berryIdToEffect[this.chosenBerry], {
       pokemon: consumer,
       forced: { owner: berryOwner, updateHarvest },
     });

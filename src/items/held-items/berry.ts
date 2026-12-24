@@ -61,6 +61,7 @@ export abstract class BerryHeldItemAttr<T extends BerryItemEffect> extends Consu
     applyAbAttrs("PostItemLostAbAttr", { pokemon: owner });
     applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
     consumer.recordEatenBerry(this.berryType, updateHarvest);
+    globalScene.eventTarget.dispatchEvent(new BerryUsedEvent(consumer, this.berryType));
   }
 
   /**

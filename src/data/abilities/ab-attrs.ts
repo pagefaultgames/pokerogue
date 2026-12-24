@@ -19,7 +19,7 @@ import { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { Command } from "#enums/command";
-import { type BerryItemEffect, berryItemEffects, HeldItemEffect } from "#enums/held-item-effect";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import { type BerryItemId, HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { HitResult } from "#enums/hit-result";
 import { CommonAnim } from "#enums/move-anims-common";
@@ -39,8 +39,9 @@ import { StatChangeSource } from "#enums/stat-change-source";
 import { StatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
 import { WeatherType } from "#enums/weather-type";
-import { BerryUsedEvent, MoveUsedEvent } from "#events/battle-scene";
+import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
+import { berryIdToEffect } from "#items/all-held-items";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import { getMoveTargets } from "#moves/move-utils";
 import { PokemonMove } from "#moves/pokemon-move";
@@ -4267,12 +4268,10 @@ export class CudChewConsumeBerryAbAttr extends AbAttr {
     // This doesn't count as "eating" a berry (for unnerve/stuff cheeks/unburden) as no item is consumed.
     const appliedEffects = new Set<BerryItemEffect>();
     for (const berryType of pokemon.summonData.berriesEatenLast) {
-      const berryItem = allHeldItems[berryType];
-      const effect = berryItemEffects.find(e => !appliedEffects.has(e) && berryItem.hasEffect(e));
-      if (effect != null) {
+      const effect = berryIdToEffect[berryType];
+      if (!appliedEffects.has(effect)) {
         appliedEffects.add(effect);
-        berryItem.getAttrs(effect)[0].applyBerryEffect(pokemon);
-        globalScene.eventTarget.dispatchEvent(new BerryUsedEvent(pokemon, berryType));
+        allHeldItems[berryType].apply(effect, { pokemon, forced: { updateHarvest: false } });
       }
     }
 

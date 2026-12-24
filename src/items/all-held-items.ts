@@ -5,7 +5,7 @@
  */
 import { allHeldItems } from "#data/data-lists";
 import { FormChangeItemId } from "#enums/form-change-item-id";
-import type { BerryItemEffect } from "#enums/held-item-effect";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import {
   type BaseStatItemId,
   type BerryItemId,
@@ -63,26 +63,36 @@ const twoStackBerryIds: readonly BerryItemId[] = [
   HeldItemId.ENIGMA_BERRY,
   HeldItemId.ORAN_BERRY,
 ];
-const berryAttrClasses = {
-  [HeldItemId.SITRUS_BERRY]: BerryHalfHpHeldItemAttr,
-  [HeldItemId.LUM_BERRY]: BerryStatusHeldItemAttr,
-  [HeldItemId.ENIGMA_BERRY]: BerryHitSupereffectiveHeldItemAttr,
-  [HeldItemId.LIECHI_BERRY]: BerryPinchHeldItemAttr,
-  [HeldItemId.GANLON_BERRY]: BerryPinchHeldItemAttr,
-  [HeldItemId.PETAYA_BERRY]: BerryPinchHeldItemAttr,
-  [HeldItemId.APICOT_BERRY]: BerryPinchHeldItemAttr,
-  [HeldItemId.SALAC_BERRY]: BerryPinchHeldItemAttr,
-  [HeldItemId.LANSAT_BERRY]: BerryPinchHeldItemAttr,
-  [HeldItemId.STARF_BERRY]: BerryPinchHeldItemAttr,
-  [HeldItemId.LEPPA_BERRY]: BerryPpHeldItemAttr,
-  [HeldItemId.ORAN_BERRY]: BerryHalfHpHeldItemAttr,
-} as const satisfies Record<BerryItemId, Constructor<BerryHeldItemAttr<BerryItemEffect>, [berry: BerryItemId]>>;
+
+/** Map of each {@linkcode BerryItemId} to its {@linkcode BerryItemEffect}. */
+export const berryIdToEffect = {
+  [HeldItemId.SITRUS_BERRY]: HeldItemEffect.BERRY_HALF_HP_HEAL,
+  [HeldItemId.LUM_BERRY]: HeldItemEffect.BERRY_STATUS,
+  [HeldItemId.ENIGMA_BERRY]: HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE,
+  [HeldItemId.LIECHI_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.GANLON_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.PETAYA_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.APICOT_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.SALAC_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.LANSAT_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.STARF_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.LEPPA_BERRY]: HeldItemEffect.BERRY_PP,
+  [HeldItemId.ORAN_BERRY]: HeldItemEffect.BERRY_HALF_HP_HEAL,
+} as const satisfies Record<BerryItemId, BerryItemEffect>;
+
+const berryEffectToAttrClass = {
+  [HeldItemEffect.BERRY_PINCH]: BerryPinchHeldItemAttr,
+  [HeldItemEffect.BERRY_HALF_HP_HEAL]: BerryHalfHpHeldItemAttr,
+  [HeldItemEffect.BERRY_PP]: BerryPpHeldItemAttr,
+  [HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE]: BerryHitSupereffectiveHeldItemAttr,
+  [HeldItemEffect.BERRY_STATUS]: BerryStatusHeldItemAttr,
+} as const satisfies Record<BerryItemEffect, Constructor<BerryHeldItemAttr<BerryItemEffect>, [berry: BerryItemId]>>;
 
 const berryItems = berryItemIds.reduce(
   (ret, berry) => {
     const maxStackCount = twoStackBerryIds.includes(berry) ? 2 : 3;
     ret[berry] = new HeldItemBuilder(berry, maxStackCount) //
-      .attr(berryAttrClasses[berry], berry)
+      .attr(berryEffectToAttrClass[berryIdToEffect[berry]], berry)
       .iconName(HeldItemNames[berry].toLowerCase())
       .build();
     return ret;
