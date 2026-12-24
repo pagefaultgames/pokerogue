@@ -3,7 +3,7 @@ import type { BattleStat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
 import { getStatName } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if a Pokemon has a specific {@linkcode BattleStat | Stat} stage.
@@ -17,7 +17,7 @@ export function toHaveStatStage(
   received: unknown,
   stat: BattleStat,
   expectedStage: number,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,
