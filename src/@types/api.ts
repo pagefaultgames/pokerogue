@@ -1,3 +1,4 @@
+import type { AdminRole } from "#enums/admin";
 import type { SessionSaveData, SystemSaveData } from "#types/save-data";
 
 export interface UserInfo {
@@ -5,7 +6,7 @@ export interface UserInfo {
   lastSessionSlot: number;
   discordId: string;
   googleId: string;
-  hasAdminRole: boolean;
+  adminRoles: AdminRole[];
 }
 
 export interface TitleStatsResponse {
