@@ -307,7 +307,7 @@ describe("Abilities - Dancer", () => {
 
     const oricorio = game.field.getPlayerPokemon();
     expect(oricorio).toHaveUsedMove(
-      { move: MoveId.REVELATION_DANCE, useMode: MoveUseMode.INDIRECT, result: MoveResult.MISS },
+      { move: MoveId.REVELATION_DANCE, useMode: MoveUseMode.INDIRECT, result: MoveResult.FAIL },
       1,
     );
   });
