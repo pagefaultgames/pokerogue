@@ -75,7 +75,6 @@ export class TmReward extends PokemonReward<RewardId> {
       -1,
       (slotIndex: number, _option: PartyOption) => {
         if (slotIndex < 6) {
-          // TODO: improve this check here
           const params: PokemonRewardParams = { pokemon: globalScene.getPlayerParty()[slotIndex] };
           this.apply(params);
           globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {

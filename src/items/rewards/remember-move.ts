@@ -40,7 +40,6 @@ export class RememberMoveReward extends PokemonReward<RewardId> {
       -1,
       (slotIndex: number, option: PartyOption) => {
         if (slotIndex < 6) {
-          // TODO: improve this check here
           const params: PokemonMoveRecallRewardParams = {
             pokemon: globalScene.getPlayerParty()[slotIndex],
             moveIndex: option,

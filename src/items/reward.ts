@@ -48,8 +48,8 @@ import { globalScene } from "#app/global-scene";
 import type { Phase } from "#app/phase";
 import { PartyUiMode } from "#enums/party-ui-mode";
 import type { RarityTier } from "#enums/rarity-tier";
-import { UiMode } from "#enums/ui-mode";
 import { getRewardCategory, type RewardCategoryId, type RewardId } from "#enums/reward-id";
+import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon } from "#field/pokemon";
 import type { PokemonMove } from "#moves/pokemon-move";
 // biome-ignore lint/correctness/noUnusedImports: used in TSDoc
@@ -160,7 +160,6 @@ export abstract class PokemonReward<Id extends RewardPoolId = RewardPoolId> exte
       -1,
       (slotIndex: number, _option: PartyOption) => {
         if (slotIndex < 6) {
-          // TODO: improve this check here
           const params: PokemonRewardParams = { pokemon: globalScene.getPlayerParty()[slotIndex] };
           this.apply(params);
           globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {
@@ -205,7 +204,6 @@ export abstract class PokemonMoveReward extends PokemonReward<RewardId> {
       -1,
       (slotIndex: number, option: PartyOption) => {
         if (slotIndex < 6) {
-          // TODO: improve this check here
           const params: PokemonMoveRewardParams = {
             pokemon: globalScene.getPlayerParty()[slotIndex],
             moveIndex: option - PartyOption.MOVE_1,
