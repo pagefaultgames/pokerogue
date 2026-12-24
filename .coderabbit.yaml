@@ -33,13 +33,13 @@ reviews:
   high_level_summary: false
   high_level_summary_in_walkthrough: false
 
-  # Trim walkthrough noise while keeping status messages out-of-the-way in an accordion
+  # Trim walkthrough noise and suppress "Review skipped" status messages
   poem: false
   changed_files_summary: false
   sequence_diagrams: false
   related_prs: false
   collapse_walkthrough: true
-  review_status: true
+  review_status: false
   review_details: true
   review_info: true
 
