@@ -165,10 +165,12 @@ export function getRandomStatusEffect(statusEffectA: StatusEffect, statusEffectB
  * @param statusB The second Status
  */
 export function getRandomStatus(statusA: Status | null, statusB: Status | null): Status | null {
-  if (!statusA || statusA.effect === StatusEffect.NONE || statusA.effect === StatusEffect.FAINT) {
-    return statusB;
+  const invalidA = !statusA || statusA.effect === StatusEffect.FAINT || statusA.effect === StatusEffect.NONE;
+  const invalidB = !statusB || statusB.effect === StatusEffect.FAINT || statusB.effect === StatusEffect.NONE;
+  if (invalidA) {
+    return invalidB ? null : statusB;
   }
-  if (!statusB || statusB.effect === StatusEffect.NONE || statusB.effect === StatusEffect.FAINT) {
+  if (invalidB) {
     return statusA;
   }
 
