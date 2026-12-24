@@ -3,7 +3,9 @@ import type { MoveId } from "#enums/move-id";
 import type { PokemonType } from "#enums/pokemon-type";
 import type { Stat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
+import type { StatChange } from "#types/stat-change";
 import type { ValueHolder } from "#utils/value-holder";
+import type { Writable } from "type-fest";
 
 /** Base interface for all held item parameter types. */
 export interface DefaultHeldItemParams {
@@ -49,6 +51,11 @@ export interface BerryParams extends DefaultHeldItemParams {
    * callers are responsible for extra effects like these.
    */
   readonly forced?: ForcedBerryParams;
+  /**
+   * Optional accumulator for stat changes from pinch berries so simultaneous
+   * berry activations can be merged into a single {@linkcode StatStageChangePhase}.
+   */
+  readonly statChanges?: Writable<StatChange>[];
 }
 
 export interface BypassSpeedChanceParams extends DefaultHeldItemParams {}
@@ -143,7 +150,11 @@ export type HeldItemEffectParamMap = {
   [HeldItemEffect.HIT_HEAL]: HitHealParams;
   [HeldItemEffect.RESET_NEGATIVE_STAT_STAGE]: ResetNegativeStatStageParams;
   [HeldItemEffect.EXP_BOOSTER]: ExpBoostParams;
-  [HeldItemEffect.BERRY]: BerryParams;
+  [HeldItemEffect.BERRY_PINCH]: BerryParams;
+  [HeldItemEffect.BERRY_HALF_HP_HEAL]: BerryParams;
+  [HeldItemEffect.BERRY_PP]: BerryParams;
+  [HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE]: BerryParams;
+  [HeldItemEffect.BERRY_STATUS]: BerryParams;
   [HeldItemEffect.BASE_STAT_MULTIPLY]: BaseStatParams;
   [HeldItemEffect.INSTANT_REVIVE]: InstantReviveParams;
   [HeldItemEffect.STAT_MULTIPLY]: StatBoostParams;

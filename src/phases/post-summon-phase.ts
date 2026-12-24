@@ -4,8 +4,10 @@ import { EntryHazardTag } from "#data/arena-tag";
 import { MysteryEncounterPostSummonTag } from "#data/battler-tags";
 import { ArenaTagType } from "#enums/arena-tag-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
+import { HeldItemEffect } from "#enums/held-item-effect";
 import { StatusEffect } from "#enums/status-effect";
 import { PokemonPhase } from "#phases/pokemon-phase";
+import { applyBerries } from "#utils/apply-held-items";
 
 export class PostSummonPhase extends PokemonPhase {
   public readonly phaseName = "PostSummonPhase";
@@ -33,6 +35,9 @@ export class PostSummonPhase extends PokemonPhase {
     for (const p of pokemon.getAlliesGenerator()) {
       applyAbAttrs("CommanderAbAttr", { pokemon: p });
     }
+
+    // A Pokemon should eat its berry when summoned if it meets the conditions (e.g. was given the berry while benched)
+    applyBerries(pokemon, [HeldItemEffect.BERRY_HALF_HP_HEAL, HeldItemEffect.BERRY_PINCH, HeldItemEffect.BERRY_STATUS]);
 
     this.end();
   }
