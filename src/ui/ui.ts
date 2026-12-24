@@ -335,7 +335,7 @@ export class UI extends Phaser.GameObjects.Container {
   public async showDialoguePromise(
     keyOrText: string,
     name: string,
-    { delay = 0, callbackDelay, promptDelay }: Omit<ShowDialogueOptions, "name"> = {},
+    { delay, callbackDelay, promptDelay }: Omit<ShowDialogueOptions, "name"> = {},
   ): Promise<void> {
     const { promise, resolve } = Promise.withResolvers<void>();
 
@@ -348,7 +348,7 @@ export class UI extends Phaser.GameObjects.Container {
     keyOrText: string,
     name: string,
     callback: () => void,
-    { delay = 0, callbackDelay, promptDelay }: Omit<ShowDialogueOptions, "name"> = {},
+    { delay, callbackDelay, promptDelay }: Omit<ShowDialogueOptions, "name"> = {},
   ): void {
     // Get localized dialogue (if available)
     let hasi18n = false;
