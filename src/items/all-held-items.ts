@@ -8,8 +8,8 @@ import { FormChangeItemId } from "#enums/form-change-item-id";
 import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import {
   type BaseStatItemId,
+  BERRY_IDS,
   type BerryItemId,
-  berryItemIds,
   HeldItemId,
   HeldItemNames,
   type TypeBoostItemId,
@@ -88,7 +88,7 @@ const berryEffectToAttrClass = {
   [HeldItemEffect.BERRY_STATUS]: BerryStatusHeldItemAttr,
 } as const satisfies Record<BerryItemEffect, Constructor<BerryHeldItemAttr<BerryItemEffect>, [berry: BerryItemId]>>;
 
-const berryItems = berryItemIds.reduce(
+const berryItems = Object.values(BERRY_IDS).reduce(
   (ret, berry) => {
     const maxStackCount = twoStackBerryIds.includes(berry) ? 2 : 3;
     ret[berry] = new HeldItemBuilder(berry, maxStackCount) //

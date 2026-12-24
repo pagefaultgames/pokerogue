@@ -1,7 +1,7 @@
 import type { BattleScene } from "#app/battle-scene";
 import { AbilityId } from "#enums/ability-id";
 import { BiomeId } from "#enums/biome-id";
-import { berryItemIds, HeldItemCategoryId } from "#enums/held-item-id";
+import { BERRY_IDS, HeldItemCategoryId } from "#enums/held-item-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
@@ -145,7 +145,7 @@ describe("Berries Abound - Mystery Encounter", () => {
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(5);
       for (const option of rewardSelectHandler.options) {
-        expect(berryItemIds).toContain(option.rewardOption.reward.id);
+        expect(Object.values(BERRY_IDS)).toContain(option.rewardOption.reward.id);
       }
     });
   });
@@ -228,7 +228,7 @@ describe("Berries Abound - Mystery Encounter", () => {
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(5);
       for (const option of rewardSelectHandler.options) {
-        expect(berryItemIds).toContain(option.rewardOption.reward.id);
+        expect(Object.values(BERRY_IDS)).toContain(option.rewardOption.reward.id);
       }
 
       expect(EncounterDialogueUtils.showEncounterText).toHaveBeenCalledWith(`${namespace}:option.2.selected`);
