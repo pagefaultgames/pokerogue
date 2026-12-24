@@ -5,7 +5,7 @@ import { getStatName } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import type { GetEffectiveStatParams } from "#types/pokemon-common";
 import type { AtLeastOne } from "#types/type-helpers";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if a {@linkcode Pokemon}'s effective stat equals a certain value.
@@ -21,7 +21,7 @@ export function toHaveEffectiveStat(
   stat: EffectiveStat,
   expectedValue: number,
   options?: AtLeastOne<GetEffectiveStatParams>,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

@@ -77,6 +77,17 @@ export abstract class ItemManager<Id extends number, Data extends { stack: numbe
     return stack >= this.getMaxStackCount(itemType);
   }
 
+  /**
+   * Check whether the manager has room for more stacks of an item before reaching its maximum.
+   * @param itemType - The item to check
+   * @param stacks - (Default `1`) The number of stacks that would be added
+   * @param excludeTempStack - (Default `false`) Whether the temporary stack should be excluded.
+   * @returns Whether `stacks` more of `itemType` fit without being capped
+   */
+  public hasRoomFor(itemType: Id, stacks = 1, excludeTempStack = false): boolean {
+    return this.getMaxStackCount(itemType) - this.getStackCount(itemType, excludeTempStack) >= stacks;
+  }
+
   // Only to be used in tests, can bypass maxstack
   public setStack(itemType: Id, count: number): void {
     const item = this.items.get(itemType);

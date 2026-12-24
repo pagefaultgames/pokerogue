@@ -3,7 +3,7 @@ import { AbilityId } from "#enums/ability-id";
 import type { Pokemon } from "#field/pokemon";
 import { getEnumStr } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if a {@linkcode Pokemon} has applied a specific {@linkcode AbilityId}.
@@ -15,7 +15,7 @@ export function toHaveAbilityApplied(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedAbilityId: AbilityId,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

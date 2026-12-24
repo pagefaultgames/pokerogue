@@ -69,10 +69,7 @@ export type DamagingBattlerTagType = DamageOverTimeTagType | DamagingTrapBattler
  * Subset of {@linkcode BattlerTagType}s that are related to protection effects.
  */
 export type ProtectionBattlerTagType =
-  | BattlerTagType.PROTECTED
-  | BattlerTagType.SPIKY_SHIELD
-  | ContactSetStatusProtectedTagType
-  | DamageProtectedTagType;
+  BattlerTagType.PROTECTED | BattlerTagType.SPIKY_SHIELD | ContactSetStatusProtectedTagType | DamageProtectedTagType;
 
 /**
  * Subset of {@linkcode BattlerTagType}s related to protection effects that block damage but not status moves.
@@ -88,9 +85,7 @@ export type ContactSetStatusProtectedTagType = BattlerTagType.BANEFUL_BUNKER | B
  * Subset of {@linkcode BattlerTagType}s related to protection effects that change stat stages of the attacker.
  */
 export type ContactStatStageChangeProtectedTagType =
-  | BattlerTagType.KINGS_SHIELD
-  | BattlerTagType.SILK_TRAP
-  | BattlerTagType.OBSTRUCT;
+  BattlerTagType.KINGS_SHIELD | BattlerTagType.SILK_TRAP | BattlerTagType.OBSTRUCT;
 
 /** Subset of {@linkcode BattlerTagType}s that provide the Endure effect */
 export type EndureTagType = BattlerTagType.ENDURE_TOKEN | BattlerTagType.ENDURING;
@@ -99,10 +94,7 @@ export type EndureTagType = BattlerTagType.ENDURE_TOKEN | BattlerTagType.ENDURIN
  * Subset of {@linkcode BattlerTagType}s that are related to semi-invulnerable states.
  */
 export type SemiInvulnerableTagType =
-  | BattlerTagType.FLYING
-  | BattlerTagType.UNDERGROUND
-  | BattlerTagType.UNDERWATER
-  | BattlerTagType.HIDDEN;
+  BattlerTagType.FLYING | BattlerTagType.UNDERGROUND | BattlerTagType.UNDERWATER | BattlerTagType.HIDDEN;
 
 /**
  * Subset of {@linkcode BattlerTagType}s corresponding to {@linkcode AbilityBattlerTag}s

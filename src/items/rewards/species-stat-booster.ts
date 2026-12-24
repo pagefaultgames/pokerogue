@@ -3,7 +3,6 @@ import { allHeldItems } from "#data/data-lists";
 import { HeldItemEffect } from "#enums/held-item-effect";
 import type { SpeciesStatBoosterItemId } from "#enums/held-item-id";
 import { HeldItemId } from "#enums/held-item-id";
-import { SpeciesId } from "#enums/species-id";
 import { RewardGenerator } from "#items/reward";
 import { HeldItemReward } from "./held-item-reward";
 
@@ -40,25 +39,21 @@ export class SpeciesStatBoosterRewardGenerator extends RewardGenerator<SpeciesSt
     const itemWeights = new Map<SpeciesStatBoosterItemId, number>();
 
     for (const p of globalScene.getPlayerParty()) {
-      const speciesId = p.getSpeciesForm(true).speciesId;
-      const fusionSpeciesId = p.isFusion() ? p.getFusionSpeciesForm(true).speciesId : null;
       // TODO: Use commented boolean when Fling is implemented
       const hasFling = false; /* p.getMoveset(true).some(m => m.moveId === MoveId.FLING) */
 
       for (const item of tierItems) {
-        // TODO: Handle this more gracefully with some semblance of encapsulation
-        const checkedSpecies = allHeldItems[item].getAttrs(HeldItemEffect.STAT_MULTIPLY)[0].species;
-
         // If party member already has the item being weighted currently, skip to the next item
         if (p.heldItemManager.hasItem(item)) {
           continue;
         }
 
-        if (checkedSpecies.includes(speciesId) || (!!fusionSpeciesId && checkedSpecies.includes(fusionSpeciesId))) {
-          // Add weight if party member has a matching species or, if applicable, a matching fusion species
-          itemWeights.set(item, (itemWeights.get(item) ?? 0) + 1);
-        } else if (checkedSpecies.includes(SpeciesId.PIKACHU) && hasFling) {
-          // Add weight to Light Ball if party member has Fling
+        const isSpeciesMatch = allHeldItems[item]
+          .getAttrs(HeldItemEffect.STAT_MULTIPLY)
+          .some(attr => attr.matchesSpecies(p));
+
+        if (isSpeciesMatch || (item === HeldItemId.LIGHT_BALL && hasFling)) {
+          // Add weight if party member has a matching species (or fusion species), or has Fling for Light Ball
           itemWeights.set(item, (itemWeights.get(item) ?? 0) + 1);
         }
       }

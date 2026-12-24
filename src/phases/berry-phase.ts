@@ -34,8 +34,8 @@ export class BerryPhase extends FieldPhase {
    * @param pokemon - The {@linkcode Pokemon} to check
    */
   eatBerries(pokemon: Pokemon): void {
-    const hasUsableBerry = pokemon
-      .getHeldItems()
+    const hasUsableBerry = pokemon.heldItemManager
+      .getItems()
       .some(
         m =>
           isItemInCategory(m, HeldItemCategoryId.BERRY)

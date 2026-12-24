@@ -409,7 +409,7 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
 
         const selectableFilter = (pokemon: Pokemon) => {
           // If pokemon has valid item, it can be selected
-          const hasValidItem = pokemon.getHeldItems().some(item => REQUIRED_ITEMS.includes(item));
+          const hasValidItem = pokemon.heldItemManager.getItems().some(item => REQUIRED_ITEMS.includes(item));
           if (!hasValidItem) {
             return getEncounterText(`${namespace}:option.3.invalidSelection`) ?? null;
           }

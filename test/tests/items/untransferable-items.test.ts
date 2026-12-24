@@ -148,6 +148,6 @@ describe("Items - Untransferable held items", () => {
     game.move.use(MoveId.KNOCK_OFF);
     await game.toEndOfTurn();
 
-    expect(enemy.getHeldItems().length).toBe(1);
+    expect(enemy.heldItemManager.getItems().toArray()).toHaveLength(1);
   });
 });

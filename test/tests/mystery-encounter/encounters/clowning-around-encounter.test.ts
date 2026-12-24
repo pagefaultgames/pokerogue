@@ -260,18 +260,20 @@ describe("Clowning Around - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 2);
 
-      const leadItemsAfter = game.field.getPlayerPokemon().getHeldItems();
-      const ultraCountAfter = leadItemsAfter
+      const ultraCountAfter = game.field
+        .getPlayerPokemon()
+        .heldItemManager.getItems()
         .filter(m => getHeldItemTier(m) === RarityTier.ULTRA)
         .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStackCount(b), 0);
-      const rogueCountAfter = leadItemsAfter
+      const rogueCountAfter = game.field
+        .getPlayerPokemon()
+        .heldItemManager.getItems()
         .filter(m => getHeldItemTier(m) === RarityTier.ROGUE)
         .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStackCount(b), 0);
       expect(ultraCountAfter).toBe(13);
       expect(rogueCountAfter).toBe(7);
 
-      const secondItemsAfter = scene.getPlayerParty()[1].getHeldItems();
-      expect(secondItemsAfter.length).toBe(1);
+      expect(scene.getPlayerParty()[1].heldItemManager.getItemCount()).toBe(1);
       expect(scene.getPlayerParty()[1].heldItemManager.getStackCount(HeldItemId.SOUL_DEW)).toBe(5);
     });
 
