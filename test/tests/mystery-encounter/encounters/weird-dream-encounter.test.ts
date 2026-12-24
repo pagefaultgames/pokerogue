@@ -1,10 +1,11 @@
 import type { BattleScene } from "#app/battle-scene";
 import { BiomeId } from "#enums/biome-id";
+import { HeldItemId } from "#enums/held-item-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { UiMode } from "#enums/ui-mode";
 import * as EncounterPhaseUtils from "#mystery-encounters/encounter-phase-utils";
@@ -139,12 +140,12 @@ describe("Weird Dream - Mystery Encounter", () => {
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(6);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual(RewardId.MEMORY_MUSHROOM);
-      expect(rewardSelectHandler.options[1].rewardOption.type.id).toEqual(RewardId.ROGUE_BALL);
-      expect(rewardSelectHandler.options[2].rewardOption.type.id).toEqual(RewardId.MINT);
-      expect(rewardSelectHandler.options[3].rewardOption.type.id).toEqual(RewardId.MINT);
-      expect(rewardSelectHandler.options[4].rewardOption.type.id).toEqual(RewardId.MINT);
-      expect(rewardSelectHandler.options[5].rewardOption.type.id).toEqual(RewardId.MINT);
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toEqual(RewardId.MEMORY_MUSHROOM);
+      expect(rewardSelectHandler.options[1].rewardOption.reward.id).toEqual(RewardId.ROGUE_BALL);
+      expect(rewardSelectHandler.options[2].rewardOption.reward.id).toEqual(RewardId.MINT);
+      expect(rewardSelectHandler.options[3].rewardOption.reward.id).toEqual(RewardId.MINT);
+      expect(rewardSelectHandler.options[4].rewardOption.reward.id).toEqual(RewardId.MINT);
+      expect(rewardSelectHandler.options[5].rewardOption.reward.id).toEqual(RewardId.MINT);
     });
 
     it("should leave encounter without battle", async () => {
@@ -181,6 +182,20 @@ describe("Weird Dream - Mystery Encounter", () => {
       expect(game).toBeAtPhase("CommandPhase");
       expect(enemyField.length).toBe(1);
       expect(scene.getEnemyParty().length).toBe(scene.getPlayerParty().length);
+    });
+
+    it("should make the copied held items of the transformation team untransferable", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.WEIRD_DREAM, defaultParty);
+      // Give every transformation a held item to be copied over to its enemy counterpart
+      for (const transformation of scene.currentBattle.mysteryEncounter!.misc.teamTransformations) {
+        transformation.heldItems = [{ id: HeldItemId.LEFTOVERS, stack: 1 }];
+      }
+      await runMysteryEncounterToEnd(game, 2, undefined, true);
+
+      for (const enemy of scene.getEnemyParty()) {
+        expect(enemy).toHaveHeldItem(HeldItemId.LEFTOVERS);
+        expect(enemy.heldItemManager.getTransferableItems().toArray()).toEqual([]);
+      }
     });
 
     it("should have 2 Rogue/2 Ultra/2 Great items in allRewards", async () => {

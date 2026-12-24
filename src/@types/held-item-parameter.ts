@@ -19,9 +19,8 @@ export interface AccuracyBoostParams extends DefaultHeldItemParams {
 export interface AttackTypeBoostParams extends DefaultHeldItemParams {
   /** The resolved type of the move */
   readonly moveType: PokemonType;
-  /** Holder for the damage value */
-  // TODO: https://github.com/pagefaultgames/pokerogue/pull/5656#discussion_r2119660807
-  readonly movePower: ValueHolder<number>;
+  /** The move's power, modified in place on the params object after item application */
+  movePower: number;
 }
 
 export interface BaseStatParams extends DefaultHeldItemParams {
@@ -29,9 +28,28 @@ export interface BaseStatParams extends DefaultHeldItemParams {
   readonly baseStats: number[];
 }
 
-export interface BatonParams extends DefaultHeldItemParams {}
+/** Options for eating a berry outside of the usual berry triggers, e.g. via Teatime or Pluck. */
+export interface ForcedBerryParams {
+  /**
+   * The Pokemon whose berry is being eaten, if not the one eating it.
+   * @defaultValue The Pokemon eating the berry
+   */
+  readonly owner?: Pokemon;
+  /**
+   * Whether to track the berry for Harvest.
+   * @defaultValue Whether the berry is eaten by its own owner
+   */
+  readonly updateHarvest?: boolean;
+}
 
-export interface BerryParams extends DefaultHeldItemParams {}
+export interface BerryParams extends DefaultHeldItemParams {
+  /**
+   * If present, the berry is eaten regardless of its usual trigger conditions.
+   * The item is also neither removed nor preserved by Berry Pouch, so
+   * callers are responsible for extra effects like these.
+   */
+  readonly forced?: ForcedBerryParams;
+}
 
 export interface BypassSpeedChanceParams extends DefaultHeldItemParams {}
 
@@ -75,10 +93,11 @@ export interface InstantReviveParams extends DefaultHeldItemParams {
   readonly reviveApplied?: ValueHolder<boolean>;
 }
 
-export interface ItemStealParams extends DefaultHeldItemParams {
-  /** The pokemon to steal from (optional) */
-  // TODO: This should not be optional
-  readonly target?: Pokemon;
+export interface TurnEndItemStealParams extends DefaultHeldItemParams {}
+
+export interface ContactItemStealParams extends DefaultHeldItemParams {
+  /** The pokemon to steal from */
+  readonly target: Pokemon;
 }
 
 export interface MultiHitCountParams extends DefaultHeldItemParams {
@@ -140,9 +159,8 @@ export type HeldItemEffectParamMap = {
   [HeldItemEffect.MULTI_HIT_COUNT]: MultiHitCountParams;
   [HeldItemEffect.MULTI_HIT_DAMAGE]: MultiHitDamageParams;
   [HeldItemEffect.DAMAGE_MONEY_REWARD]: DamageMoneyRewardParams;
-  [HeldItemEffect.BATON]: BatonParams;
-  [HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE]: ItemStealParams;
-  [HeldItemEffect.TURN_END_ITEM_STEAL]: ItemStealParams;
+  [HeldItemEffect.CONTACT_ITEM_STEAL_CHANCE]: ContactItemStealParams;
+  [HeldItemEffect.TURN_END_ITEM_STEAL]: TurnEndItemStealParams;
   [HeldItemEffect.BASE_STAT_ADD]: BaseStatParams;
   [HeldItemEffect.MACHO_BRACE]: StatBoostParams;
 };

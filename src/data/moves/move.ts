@@ -29,7 +29,6 @@ import {
   TrappedTag,
   TypeBoostTag,
 } from "#data/battler-tags";
-import { getBerryEffectFunc } from "#data/berry";
 import { allAbilities, allHeldItems, allMoves } from "#data/data-lists";
 import { SpeciesFormChangeRevertWeatherFormTrigger } from "#data/form-change-triggers";
 import { DelayedAttackTag } from "#data/positional-tags/positional-tag";
@@ -72,7 +71,6 @@ import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { WeatherType } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
-import type { BerryHeldItemAttr } from "#items/berry";
 import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import type { MultiHitCountHeldItemAttr } from "#items/multi-hit";
 import { applyMoveAttrs } from "#moves/apply-attrs";
@@ -123,6 +121,7 @@ import type { GetEffectiveStatParams } from "#types/pokemon-common";
 import type { StatStageChangePhaseOptions } from "#types/stat-change";
 import type { TurnMove } from "#types/turn-move";
 import type { AbstractConstructor } from "#types/type-helpers";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { coerceArray } from "#utils/array";
 import { applyChallenges } from "#utils/challenge-utils";
 import {
@@ -136,7 +135,7 @@ import {
 } from "#utils/common";
 import { getEnumValues } from "#utils/enums";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
-import { applyHeldItems, getHeldItemCategory, isItemInCategory } from "#utils/item-utils";
+import { getHeldItemCategory, isItemInCategory } from "#utils/item-utils";
 import { areAllies, canSpeciesTera, willTerastallize } from "#utils/pokemon-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { groupStatChange } from "#utils/stat-change";
@@ -157,7 +156,7 @@ type GetRemoveArenaTagSideFunc = (user: Pokemon, target: Pokemon) => ArenaTagSid
  * A function used to conditionally determine execution of a given {@linkcode MoveAttr}.
  * Conventionally returns `true` for success and `false` for failure.
  */
-export type MoveConditionFunc = (user: Pokemon, target: Pokemon, move: Move) => boolean;
+export type MoveConditionFunc = (user: Pokemon, target: Pokemon, move: Move, simulated?: boolean) => boolean;
 export type UserMoveConditionFunc = (user: Pokemon, move: Move) => boolean;
 
 export abstract class Move implements Localizable {
@@ -495,6 +494,7 @@ export abstract class Move implements Localizable {
     const bypassed = new BooleanHolder(false);
     // TODO: Allow this to be simulated
     applyAbAttrs("InfiltratorAbAttr", { pokemon: user, bypassed });
+    applyAbAttrs("BypassSubstituteAbAttr", { pokemon: user, bypassed });
 
     return !bypassed.value && !this.hasFlag(MoveFlags.SOUND_BASED) && !this.hasFlag(MoveFlags.IGNORE_SUBSTITUTE);
   }
@@ -947,11 +947,12 @@ export abstract class Move implements Localizable {
    * @param user - The {@linkcode Pokemon} using this move
    * @param target - The {@linkcode Pokemon} targeted by this move
    * @param sequence - (Default `4`) The sequence number where the condition check occurs, or `-1` to check all
+   * @param simulated - (Default `false`) Whether the check is only a prediction
    * @returns Whether all conditions passed
    * @remarks
    * Only applies conditions intrinsic to the particular move being used.
    */
-  public applyConditions(user: Pokemon, target: Pokemon, sequence: -1 | 2 | 3 | 4 = 4): boolean {
+  public applyConditions(user: Pokemon, target: Pokemon, sequence: -1 | 2 | 3 | 4 = 4, simulated = false): boolean {
     let conditionsArray: MoveCondition[];
     switch (sequence) {
       case -1:
@@ -967,7 +968,7 @@ export abstract class Move implements Localizable {
       default:
         conditionsArray = this.conditions;
     }
-    return conditionsArray.every(cond => cond.apply(user, target, this));
+    return conditionsArray.every(cond => cond.apply(user, target, this, simulated));
   }
 
   /**
@@ -1174,11 +1175,13 @@ export abstract class Move implements Localizable {
 
     if (!this.hasAttr("TypelessAttr")) {
       globalScene.arena.applyTags(WeakenMoveTypeTag, typeChangeHolder.value, power);
-      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, {
+      const attackTypeBoostParams = {
         pokemon: source,
         moveType: typeChangeHolder.value,
-        movePower: power,
-      });
+        movePower: power.value,
+      };
+      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, attackTypeBoostParams);
+      power.value = attackTypeBoostParams.movePower;
     }
 
     if (source.getTag(HelpingHandTag)) {
@@ -1883,7 +1886,7 @@ export class PreMoveMessageAttr extends MoveAttr {
 
     // TODO: Consider changing if/when MoveAttr `apply` return values become significant
     if (message) {
-      globalScene.phaseManager.queueMessage(message, 500);
+      globalScene.phaseManager.queueMessage(message, { callbackDelay: 500 });
       return true;
     }
     return false;
@@ -2025,7 +2028,7 @@ export class TargetHalfHpDamageAttr extends FixedDamageAttr {
     const [dmg] = args;
 
     // first, determine if the hit is coming from multi lens or not
-    const lensCount = user.heldItemManager.getStack(HeldItemId.MULTI_LENS);
+    const lensCount = user.heldItemManager.getStackCount(HeldItemId.MULTI_LENS);
     if (lensCount <= 0) {
       // no multi lenses; we can just halve the target's hp and call it a day
       dmg.value = toDmgValue(target.hp / 2);
@@ -2202,7 +2205,7 @@ export class MessageAttr extends MoveEffectAttr {
 
     // TODO: Consider changing if/when MoveAttr `apply` return values become significant
     if (message) {
-      globalScene.phaseManager.queueMessage(message, 500);
+      globalScene.phaseManager.queueMessage(message, { callbackDelay: 500 });
       return true;
     }
     return false;
@@ -2210,10 +2213,12 @@ export class MessageAttr extends MoveEffectAttr {
 }
 
 export class RecoilAttr extends MoveEffectAttr {
+  /** Whether the recoil damage should be based on the user's maximum HP instead of the damage dealt. */
   private readonly useHp: boolean;
   private readonly damageRatio: number;
   private readonly unblockable: boolean;
 
+  // TODO: Make the parameter order more sensible - damage ratio required first, then the other 2 booleans
   constructor(useHp = false, damageRatio = 0.25, unblockable = false) {
     super(true, { lastHitOnly: true });
 
@@ -2234,15 +2239,14 @@ export class RecoilAttr extends MoveEffectAttr {
       return false;
     }
 
-    const cancelled = new BooleanHolder(false);
     if (!this.unblockable) {
+      const cancelled = new ValueHolder(false);
       const abAttrParams: AbAttrParamsWithCancel = { pokemon: user, cancelled };
       applyAbAttrs("BlockRecoilDamageAttr", abAttrParams);
       applyAbAttrs("BlockNonDirectDamageAbAttr", abAttrParams);
-    }
-
-    if (cancelled.value) {
-      return false;
+      if (cancelled.value) {
+        return false;
+      }
     }
 
     // Chloroblast and Struggle should not deal recoil damage if the move was not successful
@@ -2277,14 +2281,6 @@ export class SacrificialAttr extends MoveEffectAttr {
     super(true, { trigger: MoveEffectTrigger.POST_TARGET });
   }
 
-  /**
-   * Deals damage to the user equal to their current hp
-   * @param user {@linkcode Pokemon} that used the move
-   * @param target {@linkcode Pokemon} target of the move
-   * @param move {@linkcode Move} with this attribute
-   * @param args N/A
-   * @returns true if the function succeeds
-   */
   apply(user: Pokemon, _target: Pokemon, _move: Move, _args: any[]): boolean {
     user.damageAndUpdate(user.hp, { result: HitResult.INDIRECT, ignoreSegments: true });
     user.turnData.damageTaken += user.hp;
@@ -3153,14 +3149,14 @@ export class PsychoShiftEffectAttr extends MoveEffectAttr {
   }
 
   getCondition(): MoveConditionFunc {
-    return (user, target) => {
+    return (user, target, _move, simulated) => {
       if (target.status?.effect) {
         return false;
       }
 
       const statusToApply =
         user.status?.effect ?? (user.hasAbility(AbilityId.COMATOSE) ? StatusEffect.SLEEP : StatusEffect.NONE);
-      return !!statusToApply && target.canSetStatus(statusToApply, false, false, user);
+      return !!statusToApply && target.canSetStatus(statusToApply, simulated, false, user);
     };
   }
 
@@ -3191,7 +3187,10 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
       return false;
     }
 
-    const heldItems = target.heldItemManager.getTransferableHeldItems().filter(id => canSteal(id, target, user));
+    const heldItems = target.heldItemManager
+      .getTransferableItems()
+      .filter(id => canSteal(id, target, user))
+      .toArray();
     if (heldItems.length === 0) {
       return false;
     }
@@ -3213,36 +3212,42 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.heldItemManager.getTransferableHeldItems();
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.heldItemManager.getTransferableHeldItems();
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? -5 : 0;
   }
 }
 
 /**
- * Removes a random held item (or berry) from target.
- * Used for Incinerate and Knock Off.
+ * Abstract base class for effects that permanently remove a random held item from the target.
  * Not Implemented Cases: (Same applies for Thief)
  * "If the user faints due to the target's Ability (Rough Skin or Iron Barbs) or held Rocky Helmet, it cannot remove the target's held item."
  * "If the Pokémon is knocked out by the attack, Sticky Hold does not protect the held item."
  */
-// TODO: Split up into a separate abstract class for Incinerate vs Knock Off,
-// rather than using a single class for both
-export class RemoveHeldItemAttr extends MoveEffectAttr {
-  /** Optional restriction for item pool to berries only; i.e. Incinerate */
-  private readonly berriesOnly: boolean;
-
-  constructor(berriesOnly = false) {
+export abstract class RemoveHeldItemAttr extends MoveEffectAttr {
+  constructor() {
     super(false);
-    this.berriesOnly = berriesOnly;
   }
 
   /**
-   * Attempt to permanently remove a held
+   * Get the items that this effect may remove from the target.
+   * @param target - The {@linkcode Pokemon} targeted by the move
+   * @returns An iterator over the removable {@linkcode HeldItemId}s
+   */
+  protected abstract getRemovableItems(target: Pokemon): IteratorObject<HeldItemId>;
+
+  /**
+   * Get the message to display after an item has been removed.
+   * @param user - The {@linkcode Pokemon} that used the move
+   * @param target - The {@linkcode Pokemon} targeted by the move
+   * @param removedItem - The {@linkcode HeldItemId} that was removed
+   */
+  protected abstract getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string;
+
+  /**
+   * Attempt to permanently remove a held item
    * @param user - The {@linkcode Pokemon} that used the move
    * @param target - The {@linkcode Pokemon} targeted by the move
    * @param move - N/A
@@ -3259,13 +3264,7 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
       return false;
     }
 
-    // Considers entire transferrable item pool by default (Knock Off).
-    // Otherwise only consider berries (Incinerate).
-    let heldItems = target.heldItemManager.getTransferableHeldItems();
-
-    if (this.berriesOnly) {
-      heldItems = heldItems.filter(m => getHeldItemCategory(m) === HeldItemCategoryId.BERRY);
-    }
+    const heldItems = this.getRemovableItems(target).toArray();
 
     if (heldItems.length === 0) {
       return false;
@@ -3277,35 +3276,55 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
     target.loseHeldItem(removedItem);
     globalScene.updateItemBar(target.isPlayer());
 
-    if (this.berriesOnly) {
-      globalScene.phaseManager.queueMessage(
-        i18next.t("moveTriggers:incineratedItem", {
-          pokemonName: getPokemonNameWithAffix(user),
-          targetName: getPokemonNameWithAffix(target),
-          itemName: allHeldItems[removedItem].name,
-        }),
-      );
-    } else {
-      globalScene.phaseManager.queueMessage(
-        i18next.t("moveTriggers:knockedOffItem", {
-          pokemonName: getPokemonNameWithAffix(user),
-          targetName: getPokemonNameWithAffix(target),
-          itemName: allHeldItems[removedItem].name,
-        }),
-      );
-    }
+    globalScene.phaseManager.queueMessage(this.getRemovalMessage(user, target, removedItem));
 
     return true;
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? -5 : 0;
+  }
+}
+
+/**
+ * Removes a random transferable held item from the target.
+ * Used for Knock Off and Corrosive Gas.
+ */
+export class RemoveRandomHeldItemAttr extends RemoveHeldItemAttr {
+  protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
+    return target.heldItemManager.getTransferableItems();
+  }
+
+  protected override getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string {
+    return i18next.t("moveTriggers:knockedOffItem", {
+      pokemonName: getPokemonNameWithAffix(user),
+      targetName: getPokemonNameWithAffix(target),
+      itemName: allHeldItems[removedItem].name,
+    });
+  }
+}
+
+/**
+ * Removes a random transferable berry from the target.
+ * Used for Incinerate.
+ */
+export class RemoveRandomBerryAttr extends RemoveHeldItemAttr {
+  protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
+    return target.heldItemManager
+      .getTransferableItems()
+      .filter(m => getHeldItemCategory(m) === HeldItemCategoryId.BERRY);
+  }
+
+  protected override getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string {
+    return i18next.t("moveTriggers:incineratedItem", {
+      pokemonName: getPokemonNameWithAffix(user),
+      targetName: getPokemonNameWithAffix(target),
+      itemName: allHeldItems[removedItem].name,
+    });
   }
 }
 
@@ -3357,7 +3376,9 @@ export class EatBerryAttr extends MoveEffectAttr {
   }
 
   protected getTargetHeldBerries(target: Pokemon): BerryItemId[] {
-    return target.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)) as BerryItemId[];
+    return target.heldItemManager
+      .getFilteredItems((m): m is BerryItemId => isItemInCategory(m, HeldItemCategoryId.BERRY))
+      .toArray();
   }
 
   /**
@@ -3370,13 +3391,10 @@ export class EatBerryAttr extends MoveEffectAttr {
    */
   protected eatBerry(consumer: Pokemon, berryOwner: Pokemon = consumer, updateHarvest = consumer === berryOwner) {
     // consumer eats berry, owner triggers unburden and similar effects
-    // TODO: This would ideally be accomplished by applying the berry with a parameter to customize its consumption procedure
-    // (rather than breaking encapsulation and doing it manually)
-    const { berryType } = allHeldItems[this.chosenBerry].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr;
-    getBerryEffectFunc(berryType)(consumer);
-    applyAbAttrs("PostItemLostAbAttr", { pokemon: berryOwner });
-    applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
-    consumer.recordEatenBerry(berryType, updateHarvest);
+    allHeldItems[this.chosenBerry].apply(HeldItemEffect.BERRY, {
+      pokemon: consumer,
+      forced: { owner: berryOwner, updateHarvest },
+    });
   }
 }
 
@@ -3614,9 +3632,9 @@ export class OneHitKOAttr extends MoveAttr {
   }
 
   getCondition(): MoveConditionFunc {
-    return (user, target, _move) => {
+    return (user, target, _move, simulated) => {
       const cancelled = new BooleanHolder(false);
-      applyAbAttrs("BlockOneHitKOAbAttr", { pokemon: target, cancelled });
+      applyAbAttrs("BlockOneHitKOAbAttr", { pokemon: target, cancelled, simulated });
       return !cancelled.value && user.level >= target.level;
     };
   }
@@ -3912,6 +3930,8 @@ export class StatStageChangeAttr extends MoveEffectAttr {
     return false;
   }
 
+  // TODO: This should arguably be a lambda function set on construction (if we need the custom behavior)
+  // instead of requiring 1 subclass per type
   getLevels(_user: Pokemon): number {
     return this.stages;
   }
@@ -4279,7 +4299,17 @@ export class GrowthStatStageChangeAttr extends StatStageChangeAttr {
 }
 
 export class CutHpStatStageBoostAttr extends StatStageChangeAttr {
-  private readonly cutRatio: number; // TODO: NOT A RATIO, THIS IS A DIVISOR
+  /**
+   * A divisor for the user's maximum HP to be lost.
+   * The move will fail if less than this amount is available.
+   */
+  // TODO: Change to a % ratio so the name matches the functionality
+  private readonly cutRatio: number;
+  /**
+   * An optional callback function to be called after the HP loss is applied, allowing for custom messages or effects to be triggered.
+   */
+  // TODO: If this is supposed to display a message, the type should encode that information (return string instead of void)
+  private readonly messageCallback: ((user: Pokemon) => void) | undefined;
 
   constructor(stat: BattleStat[], levels: number, cutRatio: number, options: Partial<StatStageChangeAttrOptions> = {}) {
     super(stat, levels, true, options);
@@ -4289,12 +4319,15 @@ export class CutHpStatStageBoostAttr extends StatStageChangeAttr {
 
   override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     user.damageAndUpdate(toDmgValue(user.getMaxHp() / this.cutRatio), { result: HitResult.INDIRECT });
-    user.updateInfo();
-    return super.apply(user, target, move, args);
+    user.updateInfo(); // TODO: Floating promise!!!
+    const ret = super.apply(user, target, move, args);
+    this.messageCallback?.(user);
+    return ret;
   }
 
   getCondition(): MoveConditionFunc {
-    return user => user.getHpRatio() > 1 / this.cutRatio && this.stats.some(s => user.getStatStage(s) < 6);
+    // TODO: This may not be accurate for contrary on some moves (needs confirmation)
+    return user => user.hp > user.getMaxHp() / this.cutRatio && this.stats.some(s => user.getStatStage(s) < 6);
   }
 }
 
@@ -5207,6 +5240,9 @@ export class LastMoveDoublePowerAttr extends VariablePowerAttr {
   apply(_user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
     const power = args[0] as NumberHolder;
     for (const p of globalScene.phaseManager.dynamicQueueManager.getLastTurnOrder().slice(0, -1).reverse()) {
+      if (!p.isOnField()) {
+        break;
+      }
       const [lastMove] = p.getLastXMoves(1);
       if (lastMove.result !== MoveResult.FAIL) {
         if (lastMove.result === MoveResult.SUCCESS && lastMove.move === this.move) {
@@ -7150,8 +7186,7 @@ export class RevivalBlessingAttr extends MoveEffectAttr {
       pokemon.heal(Math.min(toDmgValue(0.5 * pokemon.getMaxHp()), pokemon.getMaxHp()));
       globalScene.phaseManager.queueMessage(
         i18next.t("moveTriggers:revivalBlessing", { pokemonName: getPokemonNameWithAffix(pokemon) }),
-        0,
-        true,
+        { callbackDelay: 0, prompt: true },
       );
       const allyPokemon = user.getAlly();
       if (
@@ -7298,9 +7333,7 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
         switchOutTarget.leaveField(false);
         globalScene.phaseManager.queueMessage(
           i18next.t("moveTriggers:fled", { pokemonName: getPokemonNameWithAffix(switchOutTarget) }),
-          null,
-          true,
-          500,
+          { prompt: true, promptDelay: 500 },
         );
 
         // in double battles redirect potential moves off fled pokemon
@@ -7367,20 +7400,21 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
   }
 
   getCondition(): MoveConditionFunc {
-    return (user, target, move) =>
-      move.category !== MoveCategory.STATUS || this.getSwitchOutCondition()(user, target, move);
+    return (user, target, move, simulated) =>
+      move.category !== MoveCategory.STATUS || this.getSwitchOutCondition()(user, target, move, simulated);
   }
 
   getFailedText(_user: Pokemon, target: Pokemon, _move: Move): string | undefined {
     const cancelled = new BooleanHolder(false);
-    applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled });
+    // simulated, as the move's condition has already shown the ability's flyout
+    applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled, simulated: true });
     if (cancelled.value) {
       return i18next.t("moveTriggers:cannotBeSwitchedOut", { pokemonName: getPokemonNameWithAffix(target) });
     }
   }
 
   getSwitchOutCondition(): MoveConditionFunc {
-    return (user, target, move) => {
+    return (user, target, move, simulated) => {
       const switchOutTarget = this.selfSwitch ? user : target;
       const player = switchOutTarget.isPlayer();
       const forceSwitchAttr = move
@@ -7418,7 +7452,7 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
         }
 
         const blockedByAbility = new BooleanHolder(false);
-        applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled: blockedByAbility });
+        applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled: blockedByAbility, simulated });
         if (blockedByAbility.value) {
           return false;
         }
@@ -7486,8 +7520,9 @@ export class ChillyReceptionAttr extends ForceSwitchOutAttr {
 
   getCondition(): MoveConditionFunc {
     // chilly reception move will go through if the weather is change-able to snow, or the user can switch out, else move will fail
-    return (user, target, move) =>
-      globalScene.arena.weather?.weatherType !== WeatherType.SNOW || super.getSwitchOutCondition()(user, target, move);
+    return (user, target, move, simulated) =>
+      globalScene.arena.weather?.weatherType !== WeatherType.SNOW
+      || super.getSwitchOutCondition()(user, target, move, simulated);
   }
 }
 
@@ -8970,7 +9005,7 @@ const failIfLastInPartyCondition: MoveConditionFunc = user => {
 const failIfGhostTypeCondition: MoveConditionFunc = (_user, target) => !target.isOfType(PokemonType.GHOST);
 
 const failIfNoTargetHeldItemsCondition: MoveConditionFunc = (_user, target) =>
-  target.heldItemManager.getTransferableHeldItems().length > 0;
+  target.heldItemManager.getTransferableItems().some(() => true);
 
 // #endregion Condition functions
 
@@ -8979,11 +9014,11 @@ const attackedByItemMessageFunc: MoveMessageFunc = (_user, target) => {
     // Fix bug when used against targets that have both fainted
     return "";
   }
-  const heldItems = target.heldItemManager.getTransferableHeldItems();
-  if (heldItems.length === 0) {
+  const firstItem = target.heldItemManager.getTransferableItems().next().value;
+  if (firstItem === undefined) {
     return "";
   }
-  const itemName = allHeldItems[heldItems[0]].name ?? "item";
+  const itemName = allHeldItems[firstItem].name ?? "item";
   const message = i18next.t("moveTriggers:attackedByItem", { pokemonName: getPokemonNameWithAffix(target), itemName });
   return message;
 };
@@ -9209,7 +9244,8 @@ const MoveAttrs = Object.freeze({
   MultiStatusEffectAttr,
   PsychoShiftEffectAttr,
   StealHeldItemChanceAttr,
-  RemoveHeldItemAttr,
+  RemoveRandomHeldItemAttr,
+  RemoveRandomBerryAttr,
   EatBerryAttr,
   StealEatBerryAttr,
   HealStatusEffectAttr,
@@ -9676,7 +9712,7 @@ export function initMoves() {
     new StatusMove(MoveId.MIMIC, PokemonType.NORMAL, -1, 10, -1, 0, 1) //
       .attr(MovesetCopyMoveAttr)
       .ignoresSubstitute(),
-    new StatusMove(MoveId.SCREECH, PokemonType.NORMAL, 85, 40, -1, 0, 1) //
+    new StatusMove(MoveId.SCREECH, PokemonType.NORMAL, 100, 40, -1, 0, 1) //
       .attr(StatStageChangeAttr, [Stat.DEF], -2)
       .soundBased()
       .reflectable(),
@@ -9838,7 +9874,7 @@ export function initMoves() {
     new SelfStatusMove(MoveId.REST, PokemonType.PSYCHIC, -1, 5, -1, 0, 1) //
       .attr(RestAttr, 3)
       .healingMove(),
-    new AttackMove(MoveId.ROCK_SLIDE, PokemonType.ROCK, MoveCategory.PHYSICAL, 75, 90, 10, 30, 0, 1)
+    new AttackMove(MoveId.ROCK_SLIDE, PokemonType.ROCK, MoveCategory.PHYSICAL, 75, 95, 10, 20, 0, 1)
       .attr(FlinchAttr)
       .makesContact(false)
       .target(MoveTarget.ALL_NEAR_ENEMIES),
@@ -10036,7 +10072,7 @@ export function initMoves() {
     new AttackMove(MoveId.FURY_CUTTER, PokemonType.BUG, MoveCategory.PHYSICAL, 40, 95, 20, -1, 0, 2)
       .attr(ConsecutiveUseDoublePowerAttr, 3, true)
       .slicingMove(),
-    new AttackMove(MoveId.STEEL_WING, PokemonType.STEEL, MoveCategory.PHYSICAL, 70, 90, 25, 10, 0, 2) //
+    new AttackMove(MoveId.STEEL_WING, PokemonType.STEEL, MoveCategory.PHYSICAL, 70, 100, 25, 10, 0, 2) //
       .attr(StatStageChangeAttr, [Stat.DEF], 1, true),
     new StatusMove(MoveId.MEAN_LOOK, PokemonType.NORMAL, -1, 5, -1, 0, 2)
       .condition(failIfGhostTypeCondition)
@@ -10315,9 +10351,9 @@ export function initMoves() {
       .edgeCase(),
     new AttackMove(MoveId.KNOCK_OFF, PokemonType.DARK, MoveCategory.PHYSICAL, 65, 100, 20, -1, 0, 3)
       .attr(MovePowerMultiplierAttr, (_user, target) =>
-        target.heldItemManager.getTransferableHeldItems().length > 0 ? 1.5 : 1,
+        target.heldItemManager.getTransferableItems().some(() => true) ? 1.5 : 1,
       )
-      .attr(RemoveHeldItemAttr, false)
+      .attr(RemoveRandomHeldItemAttr)
       // Should not be able to remove held item if user faints due to Rough Skin, Iron Barbs, etc.
       // Should be able to remove items from pokemon with Sticky Hold if the damage causes them to faint
       .edgeCase(),
@@ -10447,7 +10483,7 @@ export function initMoves() {
     new AttackMove(MoveId.SILVER_WIND, PokemonType.BUG, MoveCategory.SPECIAL, 60, 100, 5, 10, 0, 3)
       .attr(StatStageChangeAttr, [Stat.ATK, Stat.DEF, Stat.SPATK, Stat.SPDEF, Stat.SPD], 1, true)
       .windMove(),
-    new StatusMove(MoveId.METAL_SOUND, PokemonType.STEEL, 85, 40, -1, 0, 3)
+    new StatusMove(MoveId.METAL_SOUND, PokemonType.STEEL, 100, 40, -1, 0, 3)
       .attr(StatStageChangeAttr, [Stat.SPDEF], -2)
       .soundBased()
       .reflectable(),
@@ -10838,8 +10874,10 @@ export function initMoves() {
       .attr(HighCritAttr)
       .makesContact(false),
     new StatusMove(MoveId.CAPTIVATE, PokemonType.NORMAL, 100, 20, -1, 0, 4)
-      .attr(StatStageChangeAttr, [Stat.SPATK], -2)
-      .condition((user, target, _move) => target.isOppositeGender(user))
+      .attr(StatStageChangeAttr, [Stat.SPATK], -2, false, {
+        condition: (user, target, _move) => target.isOppositeGender(user),
+      })
+      .condition((user, _target, _move) => user.getOpponents().some(opp => opp.isOppositeGender(user)))
       .target(MoveTarget.ALL_NEAR_ENEMIES)
       .reflectable(),
     new StatusMove(MoveId.STEALTH_ROCK, PokemonType.ROCK, -1, 20, -1, 0, 4)
@@ -11069,7 +11107,7 @@ export function initMoves() {
       .hidesTarget(),
     new AttackMove(MoveId.INCINERATE, PokemonType.FIRE, MoveCategory.SPECIAL, 60, 100, 15, -1, 0, 5)
       .target(MoveTarget.ALL_NEAR_ENEMIES)
-      .attr(RemoveHeldItemAttr, true)
+      .attr(RemoveRandomBerryAttr)
       // Should be able to remove items from pokemon with Sticky Hold if the damage causes them to faint
       .edgeCase(),
     new StatusMove(MoveId.QUASH, PokemonType.DARK, 100, 15, -1, 0, 5)
@@ -11081,8 +11119,8 @@ export function initMoves() {
         // Scale linearly from 2x-1x power with 0-5+ held items
         const { heldItemManager } = user;
         const stackCounts = heldItemManager
-          .getTransferableHeldItems()
-          .reduce((acc, id) => acc + heldItemManager.getStack(id), 0);
+          .getTransferableItems()
+          .reduce((acc, id) => acc + heldItemManager.getStackCount(id), 0);
         return Math.max(1, 2 - 0.2 * stackCounts);
       }),
     new StatusMove(MoveId.REFLECT_TYPE, PokemonType.NORMAL, -1, 15, -1, 0, 5) //
@@ -11143,7 +11181,7 @@ export function initMoves() {
       )
       .makesContact(false)
       .target(MoveTarget.ALL_NEAR_OTHERS),
-    new AttackMove(MoveId.FROST_BREATH, PokemonType.ICE, MoveCategory.SPECIAL, 60, 90, 10, -1, 0, 5) //
+    new AttackMove(MoveId.FROST_BREATH, PokemonType.ICE, MoveCategory.SPECIAL, 60, 100, 10, -1, 0, 5) //
       .attr(CritOnlyAttr),
     new AttackMove(MoveId.DRAGON_TAIL, PokemonType.DRAGON, MoveCategory.PHYSICAL, 60, 90, 10, -1, -6, 5)
       .attr(ForceSwitchOutAttr, false, SwitchType.FORCE_SWITCH)
@@ -11900,7 +11938,7 @@ export function initMoves() {
       .attr(EatBerryAttr, true)
       .attr(StatStageChangeAttr, [Stat.DEF], 2, true)
       .restriction(
-        user => user.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)).length === 0,
+        user => !user.heldItemManager.hasItem(HeldItemCategoryId.BERRY),
         "battle:moveDisabledNoBerry",
         true,
         3,
@@ -12131,7 +12169,7 @@ export function initMoves() {
       .attr(PreMoveMessageAttr, attackedByItemMessageFunc)
       .makesContact(false),
     new StatusMove(MoveId.CORROSIVE_GAS, PokemonType.POISON, 100, 40, -1, 0, 8)
-      .attr(RemoveHeldItemAttr, false)
+      .attr(RemoveRandomHeldItemAttr)
       .target(MoveTarget.ALL_NEAR_OTHERS)
       .reflectable(),
     new StatusMove(MoveId.COACHING, PokemonType.FIGHTING, -1, 10, -1, 0, 8)

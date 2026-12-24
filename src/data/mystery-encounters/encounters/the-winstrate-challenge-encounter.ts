@@ -1,5 +1,6 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
+import { assetManager } from "#app/global-asset-manager";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
@@ -12,11 +13,10 @@ import { MysteryEncounterMode } from "#enums/mystery-encounter-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { Nature } from "#enums/nature";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerType } from "#enums/trainer-type";
-import type { Reward } from "#items/reward";
 import { applyReward, generateRewardOptionFromId } from "#items/reward-utils";
 import { showEncounterDialogue, showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
 import type { EnemyPartyConfig } from "#mystery-encounters/encounter-phase-utils";
@@ -28,9 +28,8 @@ import {
 } from "#mystery-encounters/encounter-phase-utils";
 import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
+import { playTween } from "#utils/anim-utils";
 import i18next from "i18next";
-
-// TODO: make all items unstealable
 
 /** the i18n namespace for the encounter */
 const namespace = "mysteryEncounters/theWinstrateChallenge";
@@ -144,7 +143,7 @@ export const TheWinstrateChallengeEncounter: MysteryEncounter = MysteryEncounter
       // Refuse the challenge, they full heal the party and give the player a Rarer Candy
       globalScene.phaseManager.unshiftNew("PartyHealPhase", true);
       setEncounterRewards({
-        guaranteedRewardSpecs: [RewardId.RARER_CANDY],
+        guaranteedRewardConfigs: [RewardId.RARER_CANDY],
         fillRemaining: false,
       });
       leaveEncounterWithoutBattle();
@@ -155,6 +154,7 @@ export const TheWinstrateChallengeEncounter: MysteryEncounter = MysteryEncounter
 async function spawnNextTrainerOrEndEncounter() {
   const encounter = globalScene.currentBattle.mysteryEncounter!;
   const nextConfig = encounter.enemyPartyConfigs.pop();
+  assetManager.sweep();
   if (nextConfig) {
     await initBattleWithEnemyConfig(nextConfig);
   } else {
@@ -162,16 +162,15 @@ async function spawnNextTrainerOrEndEncounter() {
     await showEncounterDialogue(`${namespace}:victory`, `${namespace}:speaker`);
 
     // Give 10x Voucher
-    // TODO: Fix
-    const reward = generateRewardOptionFromId(RewardId.VOUCHER_PREMIUM).type;
-    applyReward(reward as Reward, {});
+    const reward = generateRewardOptionFromId(RewardId.VOUCHER_PREMIUM)!.reward;
+    applyReward(reward, {});
     audioManager.playSound("item_fanfare");
-    await showEncounterText(i18next.t("battle:rewardGain", { modifierName: (reward as Reward).name }));
+    await showEncounterText(i18next.t("battle:rewardGain", { modifierName: reward.name }));
 
     await showEncounterDialogue(`${namespace}:victory2`, `${namespace}:speaker`);
     globalScene.ui.clearText(); // Clears "Winstrate" title from screen as rewards get animated in
     const machoBrace = generateRewardOptionFromId(HeldItemId.MACHO_BRACE)!;
-    machoBrace.type.tier = RarityTier.MASTER;
+    machoBrace.tier = RarityTier.MASTER;
     setEncounterRewards({
       guaranteedRewardOptions: [machoBrace],
       fillRemaining: false,
@@ -188,17 +187,16 @@ async function endTrainerBattleAndShowDialogue(): Promise<void> {
     // Battle is over
     const trainer = globalScene.currentBattle.trainer;
     if (trainer) {
-      globalScene.tweens.add({
+      await playTween({
         targets: trainer,
         x: "+=16",
         y: "-=16",
         alpha: 0,
         ease: "Sine.easeInOut",
         duration: 750,
-        onComplete: () => {
-          globalScene.field.remove(trainer, true);
-        },
       });
+      globalScene.field.remove(trainer, true);
+      assetManager.sweep();
     }
 
     await spawnNextTrainerOrEndEncounter();
@@ -258,6 +256,7 @@ async function endTrainerBattleAndShowDialogue(): Promise<void> {
 function getVictorTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VICTOR,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.SWELLOW),
@@ -288,6 +287,7 @@ function getVictorTrainerConfig(): EnemyPartyConfig {
 function getVictoriaTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VICTORIA,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.ROSERADE),
@@ -318,6 +318,7 @@ function getVictoriaTrainerConfig(): EnemyPartyConfig {
 function getViviTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VIVI,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.SEAKING),
@@ -356,6 +357,7 @@ function getViviTrainerConfig(): EnemyPartyConfig {
 function getVickyTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VICKY,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.MEDICHAM),
@@ -372,6 +374,7 @@ function getVickyTrainerConfig(): EnemyPartyConfig {
 function getVitoTrainerConfig(): EnemyPartyConfig {
   return {
     trainerType: TrainerType.VITO,
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: speciesDataRegistry.getSpecies(SpeciesId.HISUI_ELECTRODE),

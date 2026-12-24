@@ -5,16 +5,17 @@ import type { NumberHolderParams } from "#types/trainer-item-parameter";
 
 export class ExpBoosterTrainerItemAttr extends TrainerItemAttr<typeof TrainerItemEffect.EXP_BOOSTER> {
   public override readonly effect = TrainerItemEffect.EXP_BOOSTER;
-  private readonly boostPercent: number;
+  /** The decimal boost to experience gained per stack. */
+  private readonly boost: number;
 
-  constructor(boostPercent: number) {
+  constructor(boost: number) {
     super();
 
-    this.boostPercent = boostPercent;
+    this.boost = boost;
   }
 
-  public override apply({ numberHolder: boost }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
-    boost.value = Math.floor(boost.value * (1 + stack * this.boostPercent * 0.01));
+  public override apply({ numberHolder: expAmount }: NumberHolderParams, manager: TrainerItemManager): void {
+    const stack = manager.getStackCount(this.type);
+    expAmount.value = Math.floor(expAmount.value * (1 + stack * this.boost));
   }
 }

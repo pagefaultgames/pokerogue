@@ -10,7 +10,7 @@ export class PreserveBerryTrainerItemAttr extends TrainerItemAttr<typeof Trainer
   private readonly chance: number;
 
   /**
-   * @param chance The chance one Berry Pouch has to preserve a berry. This is multiplicative.
+   * @param chance - The chance each stack of this item has to preserve a berry, expressed as a decimal.
    */
   constructor(chance: number) {
     super();
@@ -18,7 +18,7 @@ export class PreserveBerryTrainerItemAttr extends TrainerItemAttr<typeof Trainer
   }
 
   public override apply({ pokemon, doPreserve }: PreserveBerryParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
-    doPreserve.value ||= pokemon.randBattleSeedInt(this.chance) < stack * 3;
+    const stack = manager.getStackCount(this.type);
+    doPreserve.value ||= pokemon.randBattleSeedInt(100) < Math.round(stack * this.chance * 100);
   }
 }

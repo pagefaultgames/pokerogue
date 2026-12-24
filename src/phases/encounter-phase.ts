@@ -8,6 +8,7 @@ import { activeOverrides } from "#app/overrides";
 import { handleTutorial, Tutorial } from "#app/tutorial";
 import { initEncounterAnims, loadEncounterAnimAssets } from "#data/battle-anims";
 import { getCharVariantFromDialogue } from "#data/dialogue";
+import { SpeciesFormChangePreSummonTrigger } from "#data/form-change-triggers";
 import { getNatureName } from "#data/nature";
 import { BattleType } from "#enums/battle-type";
 import { BattlerIndex } from "#enums/battler-index";
@@ -30,7 +31,6 @@ import { BattlePhase } from "#phases/battle-phase";
 import { achvs } from "#system/achv";
 import { randSeedInt, randSeedItem } from "#utils/common";
 import i18next from "i18next";
-import Phaser from "phaser";
 
 export class EncounterPhase extends BattlePhase {
   // Union type is necessary as this is subclassed, and typescript will otherwise complain
@@ -44,7 +44,7 @@ export class EncounterPhase extends BattlePhase {
     this.loaded = loaded;
   }
 
-  start() {
+  public override start(): void {
     super.start();
 
     globalScene.updateGameInfo();
@@ -82,9 +82,10 @@ export class EncounterPhase extends BattlePhase {
       }, battle.waveIndex);
 
       // Add any special encounter animations to load
-      if (mysteryEncounter.encounterAnimations && mysteryEncounter.encounterAnimations.length > 0) {
+      const { encounterAnimations } = mysteryEncounter;
+      if (encounterAnimations && encounterAnimations.length > 0) {
         loadEnemyAssets.push(
-          initEncounterAnims(mysteryEncounter.encounterAnimations).then(() => loadEncounterAnimAssets(true)),
+          initEncounterAnims(encounterAnimations).then(() => loadEncounterAnimAssets(encounterAnimations)),
         );
       }
 
@@ -93,17 +94,40 @@ export class EncounterPhase extends BattlePhase {
       globalScene.field.add(mysteryEncounter.introVisuals!);
     }
 
-    let totalBst = 0;
+    if (!battle.isBattleMysteryEncounter() && !this.loaded) {
+      if (battle.battleType === BattleType.TRAINER) {
+        const trainer = battle.trainer!;
+        const config = trainer.config;
+        const isDoubleTrainer = !!config.trainerTypeDouble && trainer.isDouble() && !config.doubleOnly;
+        const template = trainer.getPartyTemplate();
+        const leftoverIndices: number[] = [];
 
-    battle.enemyLevels?.every((level, e) => {
-      if (battle.isBattleMysteryEncounter()) {
-        // Skip enemy loading for MEs, those are loaded elsewhere
-        return false;
-      }
-      if (!this.loaded) {
-        if (battle.battleType === BattleType.TRAINER) {
-          battle.enemyParty[e] = battle.trainer?.genPartyMember(e)!; // TODO:: is the bang correct here?
+        // Generate static members first
+        if (isDoubleTrainer) {
+          battle.enemyLevels?.forEach((level, i) => {
+            battle.enemyParty[i] = trainer.genPartyMember(i, level, isDoubleTrainer, false);
+          });
         } else {
+          battle.enemyLevels?.forEach((level, i) => {
+            const hasOffsetIndex = Object.hasOwn(config.partyMemberFuncs, i - template.size);
+            const hasNormalIndex = Object.hasOwn(config.partyMemberFuncs, i);
+            if (hasOffsetIndex || hasNormalIndex) {
+              battle.enemyParty[i] = trainer.genPartyMember(
+                hasNormalIndex ? i : i - template.size,
+                level,
+                isDoubleTrainer,
+                true,
+              );
+            } else {
+              leftoverIndices.push(i);
+            }
+          });
+          for (const i of leftoverIndices) {
+            battle.enemyParty[i] = trainer.genPartyMember(i, battle.enemyLevels![i], isDoubleTrainer, false);
+          }
+        }
+      } else {
+        battle.enemyLevels?.forEach((level, i) => {
           let enemySpecies = globalScene.randomSpecies(battle.waveIndex, level, true);
           // If player has golden bug net, rolls 10% chance to replace non-boss wave wild species from the golden bug net bug pool
           if (
@@ -114,7 +138,7 @@ export class EncounterPhase extends BattlePhase {
           ) {
             enemySpecies = getGoldenBugNetSpecies(level);
           }
-          battle.enemyParty[e] = globalScene.addEnemyPokemon(
+          battle.enemyParty[i] = globalScene.addEnemyPokemon(
             enemySpecies,
             level,
             TrainerSlot.NONE,
@@ -122,19 +146,24 @@ export class EncounterPhase extends BattlePhase {
             this.isEncounterShinyLocked(),
           );
           if (globalScene.currentBattle.isClassicFinalBoss) {
-            battle.enemyParty[e].ivs.fill(31);
+            battle.enemyParty[i].ivs.fill(31);
           }
           globalScene
             .getPlayerParty()
             .slice(0, battle.double ? 2 : 1)
             .reverse()
             .forEach(playerPokemon => {
-              applyAbAttrs("SyncEncounterNatureAbAttr", { pokemon: playerPokemon, target: battle.enemyParty[e] });
+              applyAbAttrs("SyncEncounterNatureAbAttr", { pokemon: playerPokemon, target: battle.enemyParty[i] });
             });
-        }
+        });
       }
-      const enemyPokemon = globalScene.getEnemyParty()[e];
-      if (e < (battle.double ? 2 : 1)) {
+    }
+
+    const enemyParty = globalScene.getEnemyParty();
+    let totalBst = 0;
+
+    enemyParty.forEach((enemyPokemon, i) => {
+      if (i < (battle.double ? 2 : 1)) {
         enemyPokemon.setX(-66 + enemyPokemon.getFieldPositionOffset()[0]);
         enemyPokemon.fieldSetup(true);
       }
@@ -187,7 +216,6 @@ export class EncounterPhase extends BattlePhase {
         `${enemyPokemon.isBoss() ? `| Boss Bars: ${enemyPokemon.bossSegments}` : ""}`,
       );
       console.log("Moveset:", moveset);
-      return true;
     });
 
     if (globalScene.getPlayerParty().filter(p => p.isShiny()).length === PLAYER_PARTY_MAX_SIZE) {
@@ -195,7 +223,7 @@ export class EncounterPhase extends BattlePhase {
     }
 
     if (battle.battleType === BattleType.TRAINER) {
-      loadEnemyAssets.push(battle.trainer?.loadAssets().then(() => battle.trainer?.initSprite())!); // TODO: is this bang correct?
+      loadEnemyAssets.push(battle.trainer!.loadAssets().then(() => battle.trainer?.initSprite()));
     } else if (battle.isBattleMysteryEncounter()) {
       if (battle.mysteryEncounter?.introVisuals) {
         loadEnemyAssets.push(
@@ -207,18 +235,10 @@ export class EncounterPhase extends BattlePhase {
       if (battle.mysteryEncounter?.loadAssets && battle.mysteryEncounter.loadAssets.length > 0) {
         loadEnemyAssets.push(...battle.mysteryEncounter.loadAssets);
       }
-      // Load Mystery Encounter Exclamation bubble and sfx
-      loadEnemyAssets.push(
-        new Promise<void>(resolve => {
-          globalScene
-            .loadSe("GEN8- Exclaim", "battle_anims", "GEN8- Exclaim.wav")
-            .loadImage("encounter_exclaim", "mystery-encounters");
-          globalScene.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
-          if (!globalScene.load.isLoading()) {
-            globalScene.load.start();
-          }
-        }),
-      );
+      // Load Mystery Encounter Exclamation bubble and sfx, and any assets the encounter declares
+      if (battle.mysteryEncounter) {
+        loadEnemyAssets.push(battle.mysteryEncounter.loadDeclaredAssets());
+      }
     } else {
       const overridedBossSegments = activeOverrides.ENEMY_HEALTH_SEGMENTS_OVERRIDE > 1;
       // for double battles, reduce the health segments for boss Pokemon unless there is an override
@@ -233,6 +253,12 @@ export class EncounterPhase extends BattlePhase {
             enemyPokemon.initBattleInfo();
           }
         }
+      }
+    }
+
+    if (battle.battleType === BattleType.WILD) {
+      for (const enemyPokemon of battle.enemyParty.slice(0, battle.double ? 2 : 1)) {
+        loadEnemyAssets.push(globalScene.triggerSilentFormChange(enemyPokemon, SpeciesFormChangePreSummonTrigger));
       }
     }
 
@@ -417,7 +443,7 @@ export class EncounterPhase extends BattlePhase {
       }
       globalScene.updateFieldScale();
       if (showEncounterMessage) {
-        globalScene.ui.showText(this.getEncounterMessage(), null, () => this.end(), 1500);
+        globalScene.ui.showText(this.getEncounterMessage(), { callback: () => this.end(), callbackDelay: 1500 });
       } else {
         this.end();
       }
@@ -441,7 +467,10 @@ export class EncounterPhase extends BattlePhase {
           this.end();
         };
         if (showEncounterMessage) {
-          globalScene.ui.showText(this.getEncounterMessage(), null, doTrainerSummon, 1500, true);
+          globalScene.ui.showText(
+            this.getEncounterMessage(), //
+            { callback: doTrainerSummon, callbackDelay: 1500, prompt: true },
+          );
         } else {
           doTrainerSummon();
         }
@@ -458,18 +487,20 @@ export class EncounterPhase extends BattlePhase {
           globalScene.currentBattle.waveIndex,
         );
         const showDialogueAndSummon = () => {
-          globalScene.ui.showDialogue(message, trainer?.getName(TrainerSlot.NONE, true), null, () => {
-            globalScene.charSprite.hide().then(() => globalScene.hideFieldOverlay(250).then(() => doSummon()));
+          globalScene.ui.showDialogue(message, trainer!.getName(TrainerSlot.NONE, true), () => {
+            globalScene.charSprite
+              .hide()
+              .then(() => globalScene.hideFieldOverlay(250))
+              .then(() => doSummon());
           });
         };
         if (trainer?.config.hasCharSprite && !globalScene.ui.shouldSkipDialogue(message)) {
           globalScene
             .showFieldOverlay(500)
             .then(() =>
-              globalScene.charSprite
-                .showCharacter(trainer.getKey()!, getCharVariantFromDialogue(encounterMessages[0]))
-                .then(() => showDialogueAndSummon()),
-            ); // TODO: is this bang correct?
+              globalScene.charSprite.showCharacter(trainer.getKey(), getCharVariantFromDialogue(encounterMessages[0])),
+            )
+            .then(() => showDialogueAndSummon());
         } else {
           showDialogueAndSummon();
         }
@@ -502,13 +533,14 @@ export class EncounterPhase extends BattlePhase {
           const showNextDialogue = () => {
             const nextAction = i === introDialogue.length - 1 ? doShowEncounterOptions : showNextDialogue;
             const dialogue = introDialogue[i];
-            const title = getEncounterText(dialogue?.speaker);
-            const text = getEncounterText(dialogue.text)!;
+            const title = getEncounterText(dialogue.speaker);
+            const text = getEncounterText(dialogue.text);
             i++;
+            const delayValue = i === 1 ? FIRST_DIALOGUE_PROMPT_DELAY : 0;
             if (title) {
-              globalScene.ui.showDialogue(text, title, null, nextAction, 0, i === 1 ? FIRST_DIALOGUE_PROMPT_DELAY : 0);
+              globalScene.ui.showDialogue(text, title, nextAction, { callbackDelay: 0, promptDelay: delayValue });
             } else {
-              globalScene.ui.showText(text, null, nextAction, i === 1 ? FIRST_DIALOGUE_PROMPT_DELAY : 0, true);
+              globalScene.ui.showText(text, { callback: nextAction, callbackDelay: delayValue, prompt: true });
             }
           };
 
@@ -524,8 +556,11 @@ export class EncounterPhase extends BattlePhase {
 
       if (encounterMessage) {
         doTrainerExclamation();
-        globalScene.ui.showDialogue(encounterMessage, "???", null, () => {
-          globalScene.charSprite.hide().then(() => globalScene.hideFieldOverlay(250).then(() => doEncounter()));
+        globalScene.ui.showDialogue(encounterMessage, "???", () => {
+          globalScene.charSprite
+            .hide()
+            .then(() => globalScene.hideFieldOverlay(250))
+            .then(() => doEncounter());
         });
       } else {
         doEncounter();
@@ -533,7 +568,7 @@ export class EncounterPhase extends BattlePhase {
     }
   }
 
-  end() {
+  public override end(): void {
     const enemyField = globalScene.getEnemyField();
 
     enemyField.forEach((enemyPokemon, e) => {
@@ -592,12 +627,11 @@ export class EncounterPhase extends BattlePhase {
 
   protected displayFinalBossDialogue(): void {
     const { gameData, ui } = globalScene;
-    const enemy = globalScene.getEnemyPokemon();
 
-    ui.showText(
-      this.getEncounterMessage(),
-      null,
-      () => {
+    const enemy = globalScene.getEnemyPokemon()!;
+
+    ui.showText(this.getEncounterMessage(), {
+      callback: () => {
         const localizationKey = "battleSpecDialogue:encounter";
         if (ui.shouldSkipDialogue(localizationKey)) {
           // Logging mirrors logging found in dialogue-ui-handler
@@ -608,10 +642,7 @@ export class EncounterPhase extends BattlePhase {
           // The line below checks if an English ordinal is necessary or not based on whether an entry for encounterLocalizationKey exists in the language or not.
           const ordinalUsed =
             !i18next.exists(localizationKey, { fallbackLng: [] }) || i18next.resolvedLanguage === "en"
-              ? i18next.t("battleSpecDialogue:key", {
-                  count,
-                  ordinal: true,
-                })
+              ? i18next.t("battleSpecDialogue:key", { count, ordinal: true })
               : "";
           const cycleCount = count.toLocaleString() + ordinalUsed;
           const cycleCountNoOrdinal = count.toLocaleString();
@@ -625,14 +656,12 @@ export class EncounterPhase extends BattlePhase {
           if (!gameData.getSeenDialogues()[localizationKey]) {
             gameData.saveSeenDialogue(localizationKey);
           }
-          ui.showDialogue(encounterDialogue, enemy?.species.name, null, () => {
-            this.doEncounterCommon(false);
-          });
+          ui.showDialogue(encounterDialogue, enemy.species.name, () => this.doEncounterCommon(false));
         }
       },
-      1500,
-      true,
-    );
+      callbackDelay: 1500,
+      prompt: true,
+    });
   }
 
   /**

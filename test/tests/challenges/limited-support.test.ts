@@ -2,6 +2,7 @@ import { AbilityId } from "#enums/ability-id";
 import { Challenges } from "#enums/challenges";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
+import { TrainerItemId } from "#enums/trainer-item-id";
 import { UiMode } from "#enums/ui-mode";
 import { GameManager } from "#test/framework/game-manager";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
@@ -71,8 +72,7 @@ describe("Challenges - Limited Support", () => {
     await game.doKillOpponents();
     await game.toNextWave();
 
-    // TODO: Update this check to use the new held item system (ExpBoosterModifier no longer exists)
-    // expect(game.scene.getModifiers(ExpBoosterModifier)).toHaveLength(1);
+    expect(game).toHaveTrainerItem(TrainerItemId.EXP_CHARM, 2);
     expect(playerPokemon).not.toHaveFullHp();
 
     game.move.use(MoveId.SPLASH);

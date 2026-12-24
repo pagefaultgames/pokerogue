@@ -9,7 +9,7 @@ export class HiddenAbilityChanceBoosterTrainerItemAttr extends TrainerItemAttr<
   public override readonly effect = TrainerItemEffect.HIDDEN_ABILITY_CHANCE_BOOSTER;
 
   public override apply({ numberHolder: boost }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     boost.value *= Math.pow(2, -1 - stack);
   }
 }

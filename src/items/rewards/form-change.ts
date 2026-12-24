@@ -13,24 +13,19 @@ import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon } from "#field/pokemon";
-import { PokemonReward, type PokemonRewardParams, RewardGenerator } from "#items/reward";
+import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator } from "#items/reward";
 import { type PartyOption, PartyUiHandler } from "#ui/party-ui-handler";
-import { randSeedItem } from "#utils/common";
 import { isItemInCategory } from "#utils/item-utils";
 
 /**
  * Class that represents form changing items
  */
-export class FormChangeItemReward extends PokemonReward {
-  public formChangeItemId: FormChangeItemId;
+export class FormChangeItemReward extends PokemonReward<RewardId> {
+  public readonly formChangeItemId: FormChangeItemId;
 
   constructor(id: RewardId, formChangeItemId: FormChangeItemId) {
-    super(id, "", allHeldItems[formChangeItemId].iconName, (pokemon: PlayerPokemon) =>
-      pokemon.isFormChangeItemCompatible(this.formChangeItemId) ? null : PartyUiHandler.NoEffectMessage,
-    );
-
+    super(id);
     this.formChangeItemId = formChangeItemId;
-    this.id = RewardId.FORM_CHANGE_ITEM;
   }
 
   get name(): string {
@@ -41,17 +36,27 @@ export class FormChangeItemReward extends PokemonReward {
     return allHeldItems[this.formChangeItemId].description;
   }
 
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  get iconName(): string {
+    return allHeldItems[this.formChangeItemId].iconName;
+  }
+
+  public override equals(other: Reward): boolean {
+    return other instanceof FormChangeItemReward && this.formChangeItemId === other.formChangeItemId;
+  }
+
+  protected override getIneligibilityMessage(pokemon: PlayerPokemon): string | null {
+    return pokemon.isFormChangeItemCompatible(this.formChangeItemId) ? null : PartyUiHandler.NoEffectMessage;
+  }
+
+  apply({ pokemon }: PokemonRewardParams): void {
     if (pokemon.heldItemManager.hasItem(this.formChangeItemId)) {
-      return false;
+      return;
     }
 
     pokemon.heldItemManager.add(this.formChangeItemId);
     pokemon.toggleFormChangeItem(this.formChangeItemId);
 
     globalScene.updateItemBar(true);
-
-    return true;
   }
 
   openParty(postApply: () => void, onCancel: () => void, _callingPhase: Phase): void {
@@ -61,7 +66,6 @@ export class FormChangeItemReward extends PokemonReward {
       -1,
       (slotIndex: number, _option: PartyOption) => {
         if (slotIndex < 6) {
-          // TODO: improve this check here
           const params: PokemonRewardParams = { pokemon: globalScene.getPlayerParty()[slotIndex] };
           this.apply(params);
           globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {
@@ -78,24 +82,18 @@ export class FormChangeItemReward extends PokemonReward {
   }
 }
 
-export class FormChangeItemRewardGenerator extends RewardGenerator {
-  private isRareFormChangeItem: boolean;
+export class FormChangeItemRewardGenerator extends RewardGenerator<FormChangeItemId> {
+  private readonly isRareFormChangeItem: boolean;
 
   constructor(isRareFormChangeItem: boolean) {
     super();
     this.isRareFormChangeItem = isRareFormChangeItem;
   }
 
-  override generateReward(pregenArgs?: FormChangeItemId) {
-    if (pregenArgs !== undefined) {
-      return new FormChangeItemReward(
-        this.isRareFormChangeItem ? RewardId.RARE_FORM_CHANGE_ITEM : RewardId.FORM_CHANGE_ITEM,
-        pregenArgs,
-      );
-    }
+  public override getAllAvailableItems(): FormChangeItemId[] {
     const party = globalScene.getPlayerParty();
 
-    // TODO: REFACTOR THIS FUCKERY PLEASE
+    // TODO: refactor/simplify form change code here
     const formChangeItemPool = [
       ...new Set(
         party
@@ -155,15 +153,22 @@ export class FormChangeItemRewardGenerator extends RewardGenerator {
           this.isRareFormChangeItem ? HeldItemCategoryId.RARE_FORM_CHANGE : HeldItemCategoryId.FORM_CHANGE,
         ),
       );
-    // convert it into a set to remove duplicate values, which can appear when the same species with a potential form change is in the party.
 
-    if (formChangeItemPool.length === 0) {
-      return null;
-    }
-
-    return new FormChangeItemReward(
-      this.isRareFormChangeItem ? RewardId.RARE_FORM_CHANGE_ITEM : RewardId.FORM_CHANGE_ITEM,
-      randSeedItem(formChangeItemPool),
-    );
+    return formChangeItemPool;
   }
+
+  override generateReward(formChangeItemId: FormChangeItemId): FormChangeItemReward {
+    return createFormChangeItemReward(formChangeItemId);
+  }
+}
+
+/**
+ * Create a form change item reward for a specific form change item.
+ * @param formChangeItemId - The form change item to grant
+ */
+export function createFormChangeItemReward(formChangeItemId: FormChangeItemId): FormChangeItemReward {
+  const id = isItemInCategory(formChangeItemId, HeldItemCategoryId.RARE_FORM_CHANGE)
+    ? RewardId.RARE_FORM_CHANGE_ITEM
+    : RewardId.FORM_CHANGE_ITEM;
+  return new FormChangeItemReward(id, formChangeItemId);
 }

@@ -6,9 +6,6 @@ import type { HeldItemAttr } from "#items/held-item-attr";
 import type { InferKeys } from "#types/type-helpers";
 import type { NonEmptyTuple } from "type-fest";
 
-// TODO: This file is less of a _data_ types file and more of an _everything_ types file;
-// we should rename it to clarify that intent
-
 /**
  * Runtime data for a particular held item.
  */
@@ -27,6 +24,16 @@ export interface HeldItemData {
    * @defaultValue `false`
    */
   active?: boolean;
+  /**
+   * Whether this particular item is blocked from being transferred or stolen,
+   * regardless of whether the item can normally be transferred.
+   * @defaultValue `false`
+   *
+   * @remarks
+   * This flag can only restrict transferability. Setting `untransferable = false`
+   * manually on a normally-untransferable item will not make it transferable.
+   */
+  untransferable?: boolean;
 }
 
 export type HeldItemDataMap = Map<HeldItemId, HeldItemData>;
@@ -65,7 +72,6 @@ export type HeldItemWeightFunc = (pokemon: Pokemon) => number;
 /** A list of items and/or categories to exclude from an entry's results. */
 export type HeldItemExclusionList = readonly (HeldItemId | GeneratableHeldItemCategoryId)[];
 
-// TODO I prefer this format over duplicating `count` on every "subtype", but it isn't necessary (and `AnyHeldItemRoll` is needed anyway)
 /** Fields shared by every kind of roll. */
 interface HeldItemRoll {
   /**

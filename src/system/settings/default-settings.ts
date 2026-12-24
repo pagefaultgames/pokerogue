@@ -77,6 +77,8 @@ const defaultAudioSettings: AudioSettings = {
   musicPreference: MusicPreference.ALL_GENS,
   soundEffectsVolume: 0.5,
   uiVolume: 0.5,
+  uninterruptedBiomeBgm: false,
+  bgmStreaming: false,
 };
 
 const defaultGamepadSettings: GamepadSettings = {

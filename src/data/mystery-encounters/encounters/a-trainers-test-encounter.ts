@@ -5,8 +5,8 @@ import { EggSourceType } from "#enums/egg-source-types";
 import { EggTier } from "#enums/egg-type";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerType } from "#enums/trainer-type";
 import type { EnemyPartyConfig } from "#mystery-encounters/encounter-phase-utils";
@@ -164,7 +164,7 @@ export const ATrainersTestEncounter: MysteryEncounter = MysteryEncounterBuilder.
       encounter.setDialogueToken("eggType", i18next.t(`${namespace}:eggTypes.epic`));
       setEncounterRewards(
         {
-          guaranteedRewardSpecs: [RewardId.RELIC_GOLD],
+          guaranteedRewardConfigs: [RewardId.RELIC_GOLD],
           guaranteedRarityTiers: [RarityTier.ROGUE, RarityTier.ROGUE],
           fillRemaining: true,
         },

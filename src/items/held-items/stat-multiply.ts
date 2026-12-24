@@ -2,6 +2,7 @@ import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { HeldItemEffect } from "#enums/held-item-effect";
 import type { SpeciesId } from "#enums/species-id";
 import type { Stat } from "#enums/stat";
+import type { Pokemon } from "#field/pokemon";
 import { HeldItemAttr } from "#items/held-item-attr";
 import type { StatBoostParams } from "#types/held-item-parameter";
 import type { NonEmptyTuple } from "type-fest";
@@ -34,7 +35,6 @@ abstract class StatMultiplyHeldItemAttr extends HeldItemAttr<typeof HeldItemEffe
   }
 }
 
-// TODO: Since the core logic for both classes is somewhat similar, could we try to combine them?
 /**
  * Attribute used for held items that only boost stats of pre-evolved pokemon.
  */
@@ -72,22 +72,26 @@ export class EvolutionStatBoostHeldItemAttr extends StatMultiplyHeldItemAttr {
 
 export class SpeciesStatBoostHeldItemAttr extends StatMultiplyHeldItemAttr {
   /** The species that the held item's stat boost(s) apply to */
-  public readonly species: readonly SpeciesId[];
+  private readonly species: NonEmptyTuple<SpeciesId>;
 
   constructor(stats: NonEmptyTuple<Stat>, multiplier: number, species: NonEmptyTuple<SpeciesId>) {
     super(stats, multiplier);
     this.species = species;
   }
 
-  public override shouldApply(params: StatBoostParams): boolean {
-    if (!super.shouldApply(params)) {
-      return false;
-    }
-
-    const { pokemon } = params;
+  /**
+   * Check whether this item's stat boost applies to the given Pokemon's species (or fusion species).
+   * @param pokemon - The {@linkcode Pokemon} to check
+   * @returns Whether `pokemon` (or its fusion species) is one of the boosted species
+   */
+  public matchesSpecies(pokemon: Pokemon): boolean {
     return (
       this.species.includes(pokemon.getSpeciesForm(true).speciesId)
       || (pokemon.isFusion() && this.species.includes(pokemon.getFusionSpeciesForm(true).speciesId))
     );
+  }
+
+  public override shouldApply(params: StatBoostParams): boolean {
+    return super.shouldApply(params) && this.matchesSpecies(params.pokemon);
   }
 }

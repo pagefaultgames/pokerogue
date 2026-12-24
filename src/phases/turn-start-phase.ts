@@ -9,7 +9,7 @@ import { SwitchType } from "#enums/switch-type";
 import type { Pokemon } from "#field/pokemon";
 import { PokemonMove } from "#moves/pokemon-move";
 import { FieldPhase } from "#phases/field-phase";
-import { applyHeldItems } from "#utils/item-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 
 export class TurnStartPhase extends FieldPhase {
@@ -118,7 +118,12 @@ export class TurnStartPhase extends FieldPhase {
         this.handleFightCommand(turnCommand, pokemon);
         break;
       case Command.BALL:
-        globalScene.phaseManager.unshiftNew("AttemptCapturePhase", turnCommand.targets![0] % 2, turnCommand.cursor!); //TODO: is the bang correct here?
+        // Type assertion (at least the `0 | 1` part) is safe due to modulus (TS doesn't model integer arithmetic)
+        globalScene.phaseManager.unshiftNew(
+          "AttemptCapturePhase",
+          (turnCommand.targets![0] % 2) as 0 | 1,
+          turnCommand.cursor!,
+        ); //TODO: is the bang correct here?
         break;
       case Command.POKEMON:
         globalScene.phaseManager.unshiftNew(

@@ -12,7 +12,7 @@ import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { TrainerType } from "#enums/trainer-type";
 import type { BiomeLinks } from "#types/biomes";
 import type { EventEncounter, EventMysteryEncounterTier, EventWeatherPools, TimedEvent } from "#types/game-events";
-import type { SilentReward } from "#types/rewards";
+import type { RewardPoolId } from "#types/rewards";
 import { randSeedShuffle } from "#utils/common";
 import i18next from "i18next";
 
@@ -73,7 +73,7 @@ export class TimedEventManager {
     return this.activeEvent()?.shinyCatchMultiplier ?? SHINY_CATCH_RATE_MULTIPLIER;
   }
 
-  getEventBannerFilename(): string {
+  getEventBannerKey(): string {
     return this.activeEvent()?.bannerKey ?? "";
   }
 
@@ -83,6 +83,10 @@ export class TimedEventManager {
 
   getEventBannerLangs(): string[] {
     return [...(this.activeEvent()?.availableLangs ?? [])];
+  }
+
+  getBannerBases(): number {
+    return this.activeEvent()?.bannerBases ?? 0;
   }
 
   getEventEncounters(): EventEncounter[] {
@@ -202,7 +206,7 @@ export class TimedEventManager {
    * @param wave the wave to check for associated rewards
    * @returns array of strings of the event reward types
    */
-  getFixedBattleEventRewards(wave: number): SilentReward[] {
+  getFixedBattleEventRewards(wave: number): RewardPoolId[] {
     return (
       this.activeEvent()
         ?.classicWaveRewards?.filter(cwr => cwr.wave === wave)
@@ -369,7 +373,7 @@ export class TimedEventManager {
     return event.textReplacements != null && event.textReplacements.length > 0;
   }
 
-  public getEventDailyStartingItems(): readonly SilentReward[] {
+  public getEventDailyStartingItems(): readonly RewardPoolId[] {
     return this.activeEvent()?.dailyRunStartingItems ?? [];
   }
 

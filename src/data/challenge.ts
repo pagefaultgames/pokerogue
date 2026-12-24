@@ -21,8 +21,8 @@ import type { MoveSourceType } from "#enums/move-source-type";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { Nature } from "#enums/nature";
 import { PokemonType, type RegularPokemonType } from "#enums/pokemon-type";
+import { RarityTier } from "#enums/rarity-tier";
 import { getRewardCategory, RewardCategoryId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerType } from "#enums/trainer-type";
 import { TrainerVariant } from "#enums/trainer-variant";
@@ -1270,7 +1270,7 @@ export class HardcoreChallenge extends Challenge {
     if (!shopItem) {
       return true;
     }
-    isValid.value = getRewardCategory(shopItem.type.id) !== RewardCategoryId.REVIVE;
+    isValid.value = getRewardCategory(shopItem.reward.id) !== RewardCategoryId.REVIVE;
     return true;
   }
 

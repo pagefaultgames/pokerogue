@@ -1195,14 +1195,17 @@ export class SummaryUiHandler extends UiHandler {
         });
         this.ivContainer.setVisible(false);
 
-        const heldItems = this.pokemon?.getHeldItems(true).sort((a, b) => a - b);
+        const heldItems = this.pokemon?.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b);
 
         heldItems?.forEach((itemKey, i) => {
           const heldItem = allHeldItems[itemKey];
 
           if (this.pokemon) {
             const icon = heldItem.createSummaryIcon(this.pokemon);
-            if (this.pokemon.heldItemManager.getStack(itemKey) === 0) {
+            if (this.pokemon.heldItemManager.getStackCount(itemKey) === 0) {
               icon.alpha = 0.3;
             }
 

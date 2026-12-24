@@ -1,10 +1,14 @@
 import { pokerogueApi } from "#api/api";
 import { AbilityId } from "#enums/ability-id";
 import { BiomeId } from "#enums/biome-id";
+import { HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { Nature } from "#enums/nature";
+import { type PoolRarityTier, RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
+import { Unlockables } from "#enums/unlockables";
+import { playerRewardPool } from "#items/reward-pool";
 import { GameManager } from "#test/framework/game-manager";
 import { stringifyEnumArray } from "#test/utils/string-utils";
 import { getPartyLuckValue } from "#utils/party";
@@ -37,7 +41,7 @@ describe("Daily Mode", () => {
       expect(pkm.level).toBe(20);
       expect(pkm.moveset.length).toBeGreaterThan(0);
     });
-    expect(game.scene.trainerItems.getStack(TrainerItemId.MAP)).toBe(1);
+    expect(game).toHaveTrainerItem(TrainerItemId.MAP, 1);
   });
 
   describe("Custom Seeds", () => {
@@ -294,32 +298,44 @@ describe("Daily Mode", () => {
   });
 });
 
-// TODO: adapt this test to item refactor
-describe.todo("Shop modifications", async () => {
+function getPoolEntryWeight(tier: PoolRarityTier, id: HeldItemId): number {
+  const entry = playerRewardPool["entries"][tier].find(e => e.id === id);
+  expect(entry).toBeDefined();
+  return typeof entry!.weight === "function" ? entry!.weight(0) : entry!.weight;
+}
+
+describe("Shop modifications", () => {
   let phaserGame: Phaser.Game;
   let game: GameManager;
-
   beforeAll(() => {
     phaserGame = new Phaser.Game({
       type: Phaser.HEADLESS,
     });
   });
+
   beforeEach(() => {
     game = new GameManager(phaserGame);
-
-    game.override
-      .startingWave(9)
-      .startingBiome(BiomeId.ICE_CAVE)
-      .battleStyle("single")
-      .startingLevel(100) // Avoid levelling up
-      .disableTrainerWaves()
-      .moveset([MoveId.SPLASH])
-      .enemyMoveset(MoveId.SPLASH);
-    vi.spyOn(pokerogueApi.daily, "getSeed").mockResolvedValue("test-seed");
   });
 
-  // TODO: Rework to check the item pools directly
-  it.todo("should not have Eviolite and Mini Black Hole available in Classic if not unlocked", async () => {});
+  it("should not have Eviolite and Mini Black Hole available in Classic if not unlocked", async () => {
+    await game.classicMode.startBattle(SpeciesId.BULBASAUR);
 
-  it.todo("should have Eviolite and Mini Black Hole available in Daily even if not unlocked");
+    expect(game.scene.gameData.isUnlocked(Unlockables.EVIOLITE)).toBe(false);
+    expect(game.scene.gameData.isUnlocked(Unlockables.MINI_BLACK_HOLE)).toBe(false);
+
+    expect(getPoolEntryWeight(RarityTier.ULTRA, HeldItemId.EVIOLITE)).toBe(0);
+    expect(getPoolEntryWeight(RarityTier.MASTER, HeldItemId.MINI_BLACK_HOLE)).toBe(0);
+  });
+
+  it("should have Eviolite and Mini Black Hole available in Daily even if not unlocked", async () => {
+    // seed starts with bulbasaur to make eviolite eligible
+    vi.spyOn(pokerogueApi.daily, "getSeed").mockResolvedValue('{"starters":[{"speciesId":1}],"seed":"test"}');
+    await game.dailyMode.startBattle();
+
+    expect(game.scene.gameData.isUnlocked(Unlockables.EVIOLITE)).toBe(false);
+    expect(game.scene.gameData.isUnlocked(Unlockables.MINI_BLACK_HOLE)).toBe(false);
+
+    expect(getPoolEntryWeight(RarityTier.ULTRA, HeldItemId.EVIOLITE)).toBeGreaterThan(0);
+    expect(getPoolEntryWeight(RarityTier.MASTER, HeldItemId.MINI_BLACK_HOLE)).toBeGreaterThan(0);
+  });
 });

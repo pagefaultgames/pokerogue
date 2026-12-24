@@ -6,7 +6,7 @@ import { SpeciesId } from "#enums/species-id";
 import { type PermanentStat, Stat } from "#enums/stat";
 import { StatusEffect } from "#enums/status-effect";
 import { TrainerItemId } from "#enums/trainer-item-id";
-import type { HeldItemSpecs } from "#types/held-item-data-types";
+import type { HeldItemSpecs } from "#types/held-item-types";
 import type { TrainerItemSpecs } from "#types/trainer-item-data-types";
 
 // #region Legacy modifier data types

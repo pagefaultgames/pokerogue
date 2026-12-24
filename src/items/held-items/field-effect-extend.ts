@@ -22,6 +22,6 @@ export class FieldEffectExtendHeldItemAttr extends HeldItemAttr<typeof HeldItemE
    * by the holder.
    */
   public override apply({ pokemon, fieldEffectDuration }: FieldEffectExtendParams): void {
-    fieldEffectDuration.value += this.turns * pokemon.heldItemManager.getStack(this.type);
+    fieldEffectDuration.value += this.turns * pokemon.heldItemManager.getStackCount(this.type);
   }
 }

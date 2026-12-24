@@ -5,12 +5,12 @@ import { Reward } from "#items/reward";
 import { getVoucherTypeIcon, getVoucherTypeName } from "#system/voucher";
 import i18next from "i18next";
 
-export class AddVoucherReward extends Reward {
+export class AddVoucherReward extends Reward<RewardId> {
   private voucherType: VoucherType;
   private count: number;
 
   constructor(id: RewardId, voucherType: VoucherType, count: number) {
-    super(id, "", getVoucherTypeIcon(voucherType), "voucher");
+    super(id, { iconName: getVoucherTypeIcon(voucherType) });
     this.count = count;
     this.voucherType = voucherType;
   }
@@ -32,12 +32,9 @@ export class AddVoucherReward extends Reward {
   /**
    * Applies {@linkcode AddVoucherReward}
    * @param battleScene {@linkcode BattleScene}
-   * @returns always `true`
    */
-  apply(): boolean {
+  apply(): void {
     const voucherCounts = globalScene.gameData.voucherCounts;
     voucherCounts[this.voucherType] += this.count;
-
-    return true;
   }
 }

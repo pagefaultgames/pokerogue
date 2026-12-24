@@ -14,8 +14,7 @@ import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import type { PokeballType } from "#enums/pokeball";
-import { RewardPoolType } from "#enums/reward-pool-type";
-import { RarityTier } from "#enums/reward-tier";
+import { type PoolRarityTier, RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerSlot } from "#enums/trainer-slot";
 import { TrainerType } from "#enums/trainer-type";
@@ -23,7 +22,7 @@ import type { PlayerPokemon, Pokemon } from "#field/pokemon";
 import { EnemyPokemon } from "#field/pokemon";
 import { getHeldItemTier } from "#items/held-item-default-tiers";
 import type { RewardOption } from "#items/reward";
-import { generatePlayerRewardOptions, generateRewardPoolWeights, getRewardPoolForType } from "#items/reward-pool-utils";
+import { generatePlayerRewardOptions } from "#items/reward-pool-utils";
 import { isTmReward } from "#items/reward-utils";
 import { PokemonMove } from "#moves/pokemon-move";
 import { getEncounterText, showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
@@ -197,7 +196,7 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
                   + " "
                   + getNatureName(tradePokemon.getNature())
                   + (formName ? `     |     ${i18next.t("pokemonInfoContainer:form")} ${formName}` : "");
-                showEncounterText(`${line1}\n${line2}`, 0, 0, false);
+                showEncounterText(`${line1}\n${line2}`, { delay: 0, prompt: false });
               },
             };
             return option;
@@ -245,7 +244,7 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
         // Show the trade animation
         await showTradeBackground();
         await doPokemonTradeSequence(tradedPokemon, newPlayerPokemon);
-        await showEncounterText(`${namespace}:tradeReceived`, null, 0, true, 4000);
+        await showEncounterText(`${namespace}:tradeReceived`, { promptDelay: 4000 });
         audioManager.playBgm(encounter.misc.bgmKey);
         await addPokemonDataToDexAndValidateAchievements(newPlayerPokemon);
         await hideTradeBackground();
@@ -345,7 +344,7 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
         // Show the trade animation
         await showTradeBackground();
         await doPokemonTradeSequence(tradedPokemon, newPlayerPokemon);
-        await showEncounterText(`${namespace}:tradeReceived`, null, 0, true, 4000);
+        await showEncounterText(`${namespace}:tradeReceived`, { promptDelay: 4000 });
         audioManager.playBgm(encounter.misc.bgmKey);
         await addPokemonDataToDexAndValidateAchievements(newPlayerPokemon);
         await hideTradeBackground();
@@ -366,7 +365,7 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
         const encounter = globalScene.currentBattle.mysteryEncounter!;
         const onPokemonSelected = (pokemon: PlayerPokemon) => {
           // Get Pokemon held items and filter for valid ones
-          const validItems = pokemon.heldItemManager.getTransferableHeldItems();
+          const validItems = pokemon.heldItemManager.getTransferableItems().toArray();
 
           return validItems.map((id: HeldItemId) => {
             const option: OptionSelectItem = {
@@ -385,7 +384,7 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
 
         const selectableFilter = (pokemon: Pokemon) => {
           // If pokemon has items to trade
-          const meetsReqs = pokemon.heldItemManager.getTransferableHeldItems().length > 0;
+          const meetsReqs = pokemon.heldItemManager.getTransferableItems().some(() => true);
           if (!meetsReqs) {
             return getEncounterText(`${namespace}:option.3.invalidSelection`) ?? null;
           }
@@ -401,24 +400,22 @@ export const GlobalTradeSystemEncounter: MysteryEncounter = MysteryEncounterBuil
         const chosenPokemon: PlayerPokemon = encounter.misc.chosenPokemon;
 
         // Check tier of the traded item, the received item will be one tier up
-        let tier = getHeldItemTier(heldItemId) ?? RarityTier.GREAT;
+        const baseTier = getHeldItemTier(heldItemId);
+        const tier: PoolRarityTier =
+          baseTier < RarityTier.MASTER ? ((baseTier + 1) as PoolRarityTier) : RarityTier.MASTER;
 
-        // Increment tier by 1
-        if (tier < RarityTier.MASTER) {
-          tier++;
-        }
-
-        generateRewardPoolWeights(getRewardPoolForType(RewardPoolType.PLAYER));
         let item: RewardOption | null = null;
         // TMs excluded from possible rewards
-        while (!item || isTmReward(item.type)) {
-          item = generatePlayerRewardOptions(1, [], {
-            guaranteedRarityTiers: [tier],
-            allowLuckUpgrades: false,
+        while (!item || isTmReward(item.reward)) {
+          item = generatePlayerRewardOptions(1, {
+            customSettings: {
+              guaranteedRarityTiers: [tier],
+              allowLuckUpgrades: false,
+            },
           })[0];
         }
 
-        encounter.setDialogueToken("itemName", item.type.name);
+        encounter.setDialogueToken("itemName", item.reward.name);
         setEncounterRewards({
           guaranteedRewardOptions: [item],
           fillRemaining: false,

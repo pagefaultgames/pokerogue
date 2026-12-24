@@ -5,7 +5,7 @@ import type { OneOther } from "#test/@types/test-helpers";
 import { getEnumStr, getOnelineDiffStr, getOrdinal } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import type { TurnMove } from "#types/turn-move";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher to check the contents of a {@linkcode Pokemon}'s move history.
@@ -20,7 +20,7 @@ export function toHaveUsedMove(
   received: unknown,
   expectedMove: MoveId | OneOther<TurnMove, "move">,
   index = 0,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

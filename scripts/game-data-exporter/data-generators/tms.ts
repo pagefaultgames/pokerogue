@@ -7,7 +7,7 @@
 
 import { tmPoolTiers } from "#balance/tm-pool-tiers";
 import { MoveId } from "#enums/move-id";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { writeData } from "../helpers";
 import type { TmTierEntry } from "../types";
 

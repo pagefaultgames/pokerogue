@@ -18,7 +18,7 @@ export class ExpBoosterHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.E
   }
 
   public override apply({ pokemon, expAmount }: ExpBoostParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     expAmount.value = Math.floor(expAmount.value * (1 + stackCount * this.boost));
   }
 }

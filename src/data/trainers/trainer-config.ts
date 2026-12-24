@@ -1,4 +1,6 @@
 import { getRandomRivalPartyMemberFunc } from "#ai/rival-team-gen";
+import { atlasAsset, TRAINER_SPRITE_ANIM } from "#app/asset-requests";
+import { assetManager } from "#app/global-asset-manager";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
@@ -41,7 +43,8 @@ import {
   TrainerPartyTemplate,
   trainerPartyTemplates,
 } from "#trainers/trainer-party-template";
-import type { SilentReward } from "#types/rewards";
+import type { AssetRequest } from "#types/asset-set";
+import type { RewardPoolId } from "#types/rewards";
 import type {
   GenAIFunc,
   GenTrainerItemsFunc,
@@ -131,6 +134,7 @@ export class TrainerConfig {
   public nameFemale: string;
   public nameDouble: string;
   public title: string;
+  public titleFemale?: string | undefined;
   public titleDouble: string;
   public hasGenders = false;
   /**
@@ -159,7 +163,7 @@ export class TrainerConfig {
   public victoryBgm: string;
   public genTrainerItemsFunc: GenTrainerItemsFunc;
   public genAIFuncs: GenAIFunc[] = [];
-  public silentRewards: SilentReward[] = [];
+  public rewards: RewardPoolId[] = [];
   public partyTemplates: TrainerPartyTemplate[];
   public partyTemplateFunc: PartyTemplateFunc;
   public partyMemberFuncs: PartyMemberFuncs = {};
@@ -246,11 +250,24 @@ export class TrainerConfig {
     this.hasVoucher = hasVoucher;
   }
 
-  setTitle(title: string): TrainerConfig {
+  /**
+   * Sets the title from the i18n file.
+   * @param title - The i18n key of the title
+   * @param titleFemale - (Optional) The i18n key of the title used by the female variant. \
+   * Ignored if the key does not exist in the current language, in which case `title` is used.
+   */
+  setTitle(title: string, titleFemale?: string): TrainerConfig {
     title = toCamelCase(title);
 
     // Get the title from the i18n file
     this.title = i18next.t(`titles:${title}`);
+
+    if (titleFemale) {
+      const femaleKey = `titles:${toCamelCase(titleFemale)}`;
+      if (i18next.exists(femaleKey)) {
+        this.titleFemale = i18next.t(femaleKey);
+      }
+    }
 
     return this;
   }
@@ -545,8 +562,8 @@ export class TrainerConfig {
     return this;
   }
 
-  setSilentReward(...silentRewards: SilentReward[]): TrainerConfig {
-    this.silentRewards = silentRewards;
+  setRewards(...rewards: RewardPoolId[]): TrainerConfig {
+    this.rewards = rewards;
     return this;
   }
 
@@ -810,56 +827,26 @@ export class TrainerConfig {
     return ret;
   }
 
-  loadAssets(variant: TrainerVariant): Promise<void> {
-    return new Promise(resolve => {
-      const isDouble = variant === TrainerVariant.DOUBLE;
-      const trainerKey = this.getSpriteKey(variant === TrainerVariant.FEMALE, false);
-      const partnerTrainerKey = this.getSpriteKey(true, true);
-      globalScene.loadAtlas(trainerKey, "trainer");
-      if (isDouble) {
-        globalScene.loadAtlas(partnerTrainerKey, "trainer");
-      }
-      globalScene.load.once(Phaser.Loader.Events.COMPLETE, () => {
-        const originalWarn = console.warn;
-        // Ignore warnings for missing frames, because there will be a lot
-        console.warn = () => {};
-        const frameNames = globalScene.anims.generateFrameNames(trainerKey, {
-          zeroPad: 4,
-          suffix: ".png",
-          start: 1,
-          end: 128,
-        });
-        const partnerFrameNames = isDouble
-          ? globalScene.anims.generateFrameNames(partnerTrainerKey, {
-              zeroPad: 4,
-              suffix: ".png",
-              start: 1,
-              end: 128,
-            })
-          : "";
-        console.warn = originalWarn;
-        if (!globalScene.anims.exists(trainerKey)) {
-          globalScene.anims.create({
-            key: trainerKey,
-            frames: frameNames,
-            frameRate: 24,
-            repeat: -1,
-          });
-        }
-        if (isDouble && !globalScene.anims.exists(partnerTrainerKey)) {
-          globalScene.anims.create({
-            key: partnerTrainerKey,
-            frames: partnerFrameNames,
-            frameRate: 24,
-            repeat: -1,
-          });
-        }
-        resolve();
-      });
-      if (!globalScene.load.isLoading()) {
-        globalScene.load.start();
-      }
-    });
+  /**
+   * Get the assets needed to show this trainer: its sprite (along with its animation), and its partner's in doubles.
+   * @param variant - The trainer variant to get assets for
+   * @returns The requests for the trainer's assets
+   */
+  public getAssetRequests(variant: TrainerVariant): AssetRequest[] {
+    const requests = atlasAsset(
+      this.getSpriteKey(variant === TrainerVariant.FEMALE, false),
+      "trainer",
+      undefined,
+      TRAINER_SPRITE_ANIM,
+    );
+    if (variant === TrainerVariant.DOUBLE) {
+      requests.push(...atlasAsset(this.getSpriteKey(true, true), "trainer", undefined, TRAINER_SPRITE_ANIM));
+    }
+    return requests;
+  }
+
+  public loadAssets(variant: TrainerVariant): Promise<void> {
+    return assetManager.load(this.getAssetRequests(variant), globalScene);
   }
 
   /**
@@ -880,6 +867,7 @@ export class TrainerConfig {
     clone = this.hasGenders ? clone.setHasGenders(this.nameFemale, this.femaleEncounterBgm) : clone;
     clone = this.hasDouble ? clone.setHasDouble(this.nameDouble, this.doubleEncounterBgm) : clone;
     clone = this.title ? clone.setTitle(this.title) : clone;
+    clone.titleFemale = this.titleFemale;
     clone = this.titleDouble ? clone.setDoubleTitle(this.titleDouble) : clone;
     clone = this.hasCharSprite ? clone.setHasCharSprite() : clone;
     clone = this.doubleOnly ? clone.setDoubleOnly() : clone;
@@ -892,9 +880,9 @@ export class TrainerConfig {
     clone = this.victoryBgm ? clone.setVictoryBgm(this.victoryBgm) : clone;
     clone = this.genTrainerItemsFunc ? clone.setGenTrainerItemsFunc(this.genTrainerItemsFunc) : clone;
 
-    if (this.silentRewards) {
+    if (this.rewards) {
       // Clones array instead of passing ref
-      clone.silentRewards = this.silentRewards.slice(0);
+      clone.rewards = this.rewards.slice(0);
     }
 
     if (this.partyTemplates) {
@@ -4277,7 +4265,7 @@ export const trainerConfigs: TrainerConfigs = {
       4,
       getRandomPartyMemberFunc([SpeciesId.BARBARACLE], TrainerSlot.TRAINER, true, p => {
         p.setBoss(true, 2);
-        p.abilityIndex = 1; // Tough Claws
+        p.abilityIndex = 0; // Tough Claws
         p.generateAndPopulateMoveset();
       }),
     ),
@@ -5717,27 +5705,27 @@ export const trainerConfigs: TrainerConfigs = {
     .setName("Finn")
     .setHasGenders("Ivy")
     .setHasCharSprite()
-    .setTitle("Rival")
+    .setTitle("Rival", "RivalFemale")
     .setStaticParty()
     .setEncounterBgm(TrainerType.RIVAL)
     .setBattleBgm("battle_rival")
     .setMixedBattleBgm("battle_rival")
     .setPartyTemplates(trainerPartyTemplates.RIVAL)
-    .setSilentReward(TrainerItemId.SUPER_EXP_CHARM, TrainerItemId.EXP_SHARE)
+    .setRewards(TrainerItemId.SUPER_EXP_CHARM, TrainerItemId.EXP_SHARE)
     .setPartyMemberFunc(0, getRandomRivalPartyMemberFunc(RIVAL_1_POOL, 0))
     .setPartyMemberFunc(1, getRandomRivalPartyMemberFunc(RIVAL_1_POOL, 1)),
   [TrainerType.RIVAL_2]: new TrainerConfig(++t)
     .setName("Finn")
     .setHasGenders("Ivy")
     .setHasCharSprite()
-    .setTitle("Rival")
+    .setTitle("Rival", "RivalFemale")
     .setStaticParty()
     .setMoneyMultiplier(1.25)
     .setEncounterBgm(TrainerType.RIVAL)
     .setBattleBgm("battle_rival")
     .setMixedBattleBgm("battle_rival")
     .setPartyTemplates(trainerPartyTemplates.RIVAL_2)
-    .setSilentReward(TrainerItemId.EXP_SHARE)
+    .setRewards(TrainerItemId.EXP_SHARE)
     .setPartyMemberFunc(0, getRandomRivalPartyMemberFunc(RIVAL_2_POOL, 0))
     .setPartyMemberFunc(1, getRandomRivalPartyMemberFunc(RIVAL_2_POOL, 1))
     .setPartyMemberFunc(2, getRandomRivalPartyMemberFunc(RIVAL_2_POOL, 2)),
@@ -5745,7 +5733,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setName("Finn")
     .setHasGenders("Ivy")
     .setHasCharSprite()
-    .setTitle("Rival")
+    .setTitle("Rival", "RivalFemale")
     .setStaticParty()
     .setMoneyMultiplier(1.5)
     .setEncounterBgm(TrainerType.RIVAL)
@@ -5760,7 +5748,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setName("Finn")
     .setHasGenders("Ivy")
     .setHasCharSprite()
-    .setTitle("Rival")
+    .setTitle("Rival", "RivalFemale")
     .setBoss()
     .setStaticParty()
     .setMoneyMultiplier(1.75)
@@ -5768,7 +5756,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setBattleBgm("battle_rival_2")
     .setMixedBattleBgm("battle_rival_2")
     .setPartyTemplates(trainerPartyTemplates.RIVAL_4)
-    .setSilentReward(TrainerItemId.TERA_ORB)
+    .setRewards(TrainerItemId.TERA_ORB)
     .setPartyMemberFunc(0, getRandomRivalPartyMemberFunc(RIVAL_4_POOL, 0))
     .setPartyMemberFunc(1, getRandomRivalPartyMemberFunc(RIVAL_4_POOL, 1))
     .setPartyMemberFunc(2, getRandomRivalPartyMemberFunc(RIVAL_4_POOL, 2))
@@ -5779,7 +5767,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setName("Finn")
     .setHasGenders("Ivy")
     .setHasCharSprite()
-    .setTitle("Rival")
+    .setTitle("Rival", "RivalFemale")
     .setBoss()
     .setStaticParty()
     .setMoneyMultiplier(2.5)
@@ -5798,7 +5786,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setName("Finn")
     .setHasGenders("Ivy")
     .setHasCharSprite()
-    .setTitle("Rival")
+    .setTitle("Rival", "RivalFemale")
     .setBoss()
     .setStaticParty()
     .setMoneyMultiplier(3)

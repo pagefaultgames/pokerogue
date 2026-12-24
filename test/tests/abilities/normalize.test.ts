@@ -73,9 +73,9 @@ describe("Abilities - Normalize", () => {
     game.move.select(MoveId.LEAFAGE);
     await game.phaseInterceptor.to("BerryPhase");
 
-    // 1.2 from normalize boost, second 1.2 from
+    // 1.2 from normalize boost, second 1.2 from the item
     expect(powerSpy).toHaveLastReturnedWith(
-      toDmgValue(allMoves[MoveId.LEAFAGE].power * 1.2 * (1 + TYPE_BOOST_ITEM_BOOST_PERCENT / 100)),
+      allMoves[MoveId.LEAFAGE].power * 1.2 * (1 + TYPE_BOOST_ITEM_BOOST_PERCENT / 100),
     );
   });
 

@@ -163,8 +163,8 @@ export const FormChangeItemId = {
   DRACO_PLATE: 0x0c1c,
   DREAD_PLATE: 0x0c1d,
   PIXIE_PLATE: 0x0c1e,
-  BLANK_PLATE: 0x0c1f, // TODO: Find a potential use for this
-  LEGEND_PLATE: 0x0c20, // TODO: Find a potential use for this
+  BLANK_PLATE: 0x0c1f,
+  LEGEND_PLATE: 0x0c20,
   FIGHTING_MEMORY: 0x0c21,
   FLYING_MEMORY: 0x0c22,
   POISON_MEMORY: 0x0c23,

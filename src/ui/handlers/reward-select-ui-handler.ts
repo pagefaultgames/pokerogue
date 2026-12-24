@@ -198,11 +198,9 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
 
     this.hideShop = !!params.hideShop;
 
-    const partyHasHeldItem =
-      globalScene
-        .getPlayerParty()
-        .map(p => p.heldItemManager.getTransferableHeldItems().length)
-        .reduce((tot, i) => tot + i, 0) > 0;
+    const partyHasHeldItem = globalScene
+      .getPlayerParty()
+      .some(p => p.heldItemManager.getTransferableItems().some(() => true));
     const canLockRarities = !!globalScene.trainerItems.hasItem(TrainerItemId.LOCK_CAPSULE);
 
     this.transferButtonContainer.setVisible(false);
@@ -694,21 +692,20 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
         );
       }
 
-      const reward = options[this.cursor].rewardOption.type;
+      const reward = options[this.cursor].rewardOption.reward;
       if (reward) {
         const messageHandler = ui.getMessageHandler();
         ui.showText(reward.description);
 
         const cost = options[this.cursor].rewardOption.cost;
-        const type = options[this.cursor].rewardOption.type;
         if (cost > 0) {
           const formattedMoney = formatMoney(settings.display.moneyFormat, cost);
           const costStyleName = cost <= globalScene.money ? "MONEY" : "PARTY_RED";
           const costText = i18next.t("RewardSelectUiHandler:itemCost", { formattedMoney });
-          const nameWithCost = `${type.name}\u00A0\u00A0\u00A0@[${costStyleName}]{${costText}}`;
-          messageHandler.showNameText(getTextWithColors(nameWithCost, TextStyle.MESSAGE, true), type.iconName);
+          const nameWithCost = `${reward.name}\u00A0\u00A0\u00A0@[${costStyleName}]{${costText}}`;
+          messageHandler.showNameText(getTextWithColors(nameWithCost, TextStyle.MESSAGE, true), reward.iconName);
         } else {
-          messageHandler.showNameText(type.name, type.iconName);
+          messageHandler.showNameText(reward.name, reward.iconName);
         }
 
         if (isTmReward(reward)) {
@@ -942,7 +939,7 @@ class RewardSelectOption extends Phaser.GameObjects.Container {
     this.add(this.itemContainer);
 
     const getItem = () => {
-      const item = globalScene.add.sprite(0, 0, "items", this.rewardOption.type.iconName);
+      const item = globalScene.add.sprite(0, 0, "items", this.rewardOption.reward.iconName);
       return item;
     };
 
@@ -956,12 +953,12 @@ class RewardSelectOption extends Phaser.GameObjects.Container {
       this.itemContainer.add(this.itemTint);
     }
 
-    this.itemText = addTextObject(0, 35, this.rewardOption.type.name, TextStyle.PARTY, { align: "center" });
+    this.itemText = addTextObject(0, 35, this.rewardOption.reward.name, TextStyle.PARTY, { align: "center" });
     this.itemText.setOrigin(0.5, 0);
     if (!this.rewardOption.source) {
       this.itemText.setAlpha(0);
     }
-    this.itemText.setTint(this.rewardOption.type.tier ? getRarityTierTextTint(this.rewardOption.type.tier) : undefined);
+    this.itemText.setTint(this.rewardOption.tier ? getRarityTierTextTint(this.rewardOption.tier) : undefined);
     this.add(this.itemText);
 
     if (this.rewardOption.cost) {
@@ -993,7 +990,7 @@ class RewardSelectOption extends Phaser.GameObjects.Container {
       this.pokemonIcon.setTexture(species.getIconAtlasKey(formIndex, false, variant));
       this.pokemonIcon.setFrame(species.getIconId(female, formIndex, false, variant));
       this.bringToTop(this.pokemonIcon);
-    }
+    }    
   }
 
   // TODO @SirzBenjie: Review to make sure I didn't bork the method
@@ -1200,7 +1197,7 @@ class RewardSelectOption extends Phaser.GameObjects.Container {
   }
 
   getPbAtlasKey(tierOffset = 0) {
-    return getPokeballAtlasKey((this.rewardOption.type.tier + tierOffset) as number as PokeballType);
+    return getPokeballAtlasKey((this.rewardOption.tier + tierOffset) as number as PokeballType);
   }
 
   updateCostText(): void {

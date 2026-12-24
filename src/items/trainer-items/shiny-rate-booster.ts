@@ -7,7 +7,7 @@ export class ShinyRateBoosterTrainerItemAttr extends TrainerItemAttr<typeof Trai
   public override readonly effect = TrainerItemEffect.SHINY_RATE_BOOSTER;
 
   public override apply({ numberHolder: boost }: NumberHolderParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
+    const stack = manager.getStackCount(this.type);
     boost.value *= Math.pow(2, 1 + stack);
   }
 }

@@ -4,7 +4,7 @@ import { allHeldItems } from "#data/data-lists";
 import { BattleType } from "#enums/battle-type";
 import type { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import { isItemInCategory } from "#utils/item-utils";
 import { ValueHolder } from "#utils/value-holder";
 import type { NonEmptyTuple } from "type-fest";
@@ -31,9 +31,8 @@ export function getPartyItemsInCategory(category: HeldItemCategoryId): NonEmptyT
     .getPlayerParty()
     .values()
     .flatMap(pokemon =>
-      pokemon
-        .getHeldItems()
-        .values()
+      pokemon.heldItemManager
+        .getItems()
         .filter(item => isItemInCategory(item, category))
         .map(id => {
           // non-null assertion justified since we only consider items that are owned by the pokemon
@@ -55,8 +54,8 @@ export function getPartyItemsInCategory(category: HeldItemCategoryId): NonEmptyT
  * @returns The stack size of the item that can be transfered.
  */
 export function getTransferableAmount(heldItemId: HeldItemId, holder: Pokemon, receiver: Pokemon): number {
-  const holderItemStack = holder.heldItemManager.getStack(heldItemId);
-  const receiverItemStack = receiver.heldItemManager.getStack(heldItemId);
+  const holderItemStack = holder.heldItemManager.getStackCount(heldItemId);
+  const receiverItemStack = receiver.heldItemManager.getStackCount(heldItemId);
 
   const maxStackCount = allHeldItems[heldItemId].maxStackCount;
   if (receiverItemStack >= maxStackCount) {
@@ -93,7 +92,6 @@ export function canSteal(heldItemId: HeldItemId, holder: Pokemon, receiver: Poke
  * @param temporary - (Default `false`) Whether the transfer should affect the `tempStack`.
  * @returns true if at least one item was transfered.
  */
-// TODO: allow for transfering tempStack instead of stack
 export function tryTransferHeldItem(
   heldItemId: HeldItemId,
   holder: Pokemon,
