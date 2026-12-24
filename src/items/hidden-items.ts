@@ -2,17 +2,18 @@ import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
 import { activeOverrides } from "#app/overrides";
 import { BiomeId } from "#enums/biome-id";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import { doTrainerExclamation } from "#mystery-encounters/encounter-phase-utils";
-import type { RewardPool, RewardPoolEntry } from "#types/rewards";
+import type { RewardPoolEntry } from "#types/rewards";
 import { randSeedFloat, randSeedInt } from "#utils/common";
 import { getPartyLuckValue } from "#utils/party";
 import { weightedPick } from "#utils/random";
 import { NumberHolder } from "#utils/value-holder";
 import type { RewardOption } from "./reward";
+import { RewardPool } from "./reward-pool";
 import { generateRewardOptionFromId } from "./reward-utils";
 
 const BASE_CHANCE_ON_FIELD = 0.5; // 0.05
@@ -60,6 +61,10 @@ export function findHiddenItems(): Promise<void> {
         const pickedPoolEntry = weightedPick(rewardMap);
 
         const rewardOption = generateRewardOptionFromId(pickedPoolEntry.id, 0, tier, 0);
+        if (!rewardOption) {
+          resolve();
+          return;
+        }
         rewardOption.source = pokemon;
 
         rewardOptions.push(rewardOption);
@@ -71,6 +76,10 @@ export function findHiddenItems(): Promise<void> {
 
       if (randSeedFloat() < honeyGatherChance.value) {
         const rewardOption = generateRewardOptionFromId(RewardId.RELIC_GOLD, 0, RarityTier.LUXURY, 0);
+        if (!rewardOption) {
+          resolve();
+          return;
+        }
         rewardOption.source = pokemon;
         rewardOptions.push(rewardOption);
       }
@@ -83,11 +92,15 @@ export function findHiddenItems(): Promise<void> {
         const rewardMap = new Map<RewardPoolEntry, number>();
 
         for (const entry of ballFetchPool) {
-          rewardMap.set(entry, typeof entry.weight === "number" ? entry.weight : entry.weight());
+          rewardMap.set(entry, typeof entry.weight === "number" ? entry.weight : entry.weight(0));
         }
         const pickedPoolEntry = weightedPick(rewardMap);
 
         const rewardOption = generateRewardOptionFromId(pickedPoolEntry.id, 0, RarityTier.LUXURY, 0);
+        if (!rewardOption) {
+          resolve();
+          return;
+        }
         rewardOption.source = pokemon;
         rewardOptions.push(rewardOption);
       }
@@ -104,17 +117,13 @@ export function findHiddenItems(): Promise<void> {
       .map(source => source.getNameToRender({ useIllusion: false, prependFormName: false }))
       .join(", ");
 
-    globalScene.ui.showText(
-      `${pokemonString} found some hidden items!`,
-      null,
-      () => {
+    globalScene.ui.showText(`${pokemonString} found some hidden items!`, {
+      callback: () => {
         const customShopRewards = { guaranteedRewardOptions: rewardOptions };
         globalScene.phaseManager.unshiftNew("SelectRewardPhase", 0, undefined, customShopRewards, false, true);
         resolve();
       },
-      null,
-      true,
-    );
+    });
   });
 }
 
@@ -126,7 +135,8 @@ const ballFetchPool: RewardPoolEntry[] = [
   { id: RewardId.MASTER_BALL, weight: 1 },
 ];
 
-const baseHiddenItemsPool: RewardPool = {
+const baseHiddenItemsPool: RewardPool = new RewardPool();
+baseHiddenItemsPool.setEntries({
   [RarityTier.COMMON]: [
     { id: RewardId.NUGGET, weight: 1 },
     { id: RewardId.BERRY, weight: 1 },
@@ -144,8 +154,7 @@ const baseHiddenItemsPool: RewardPool = {
     { id: TrainerItemId.BERRY_POUCH, weight: 1 },
   ],
   [RarityTier.MASTER]: [{ id: RewardId.DNA_SPLICERS, weight: 1 }],
-  [RarityTier.LUXURY]: [],
-};
+});
 
 function editHiddenItemMapPokemon(
   rewardMap: Map<RewardPoolEntry, number>,
@@ -171,15 +180,16 @@ function editHiddenItemMapPokemon(
 }
 
 const hiddenItemsPokemonPools: Partial<Record<SpeciesId, RewardPool>> = {
-  [SpeciesId.ZYGARDE]: {
-    [RarityTier.COMMON]: [{ id: RewardId.HYPER_POTION, weight: 10 }],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
+  [SpeciesId.ZYGARDE]: new RewardPool(),
 };
+
+hiddenItemsPokemonPools[SpeciesId.ZYGARDE]!.setEntries({
+  [RarityTier.COMMON]: [{ id: RewardId.HYPER_POTION, weight: 10 }],
+  [RarityTier.GREAT]: [],
+  [RarityTier.ULTRA]: [],
+  [RarityTier.ROGUE]: [],
+  [RarityTier.MASTER]: [],
+});
 
 function editHiddenItemMapBiome(rewardMap: Map<RewardPoolEntry, number>, biomeId: BiomeId, tier: RarityTier): void {
   const newEntries = hiddenItemsBiomePools[biomeId][tier];
@@ -198,321 +208,50 @@ function editHiddenItemMapBiome(rewardMap: Map<RewardPoolEntry, number>, biomeId
 }
 
 const hiddenItemsBiomePools: Record<BiomeId, RewardPool> = {
-  [BiomeId.TOWN]: {
-    [RarityTier.COMMON]: [
-      { id: RewardId.POTION, weight: 1 },
-      { id: RewardId.BERRY, weight: 0 },
-    ],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.PLAINS]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.GRASS]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.TALL_GRASS]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.METROPOLIS]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.FOREST]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.SEA]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.SWAMP]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.BEACH]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.LAKE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.SEABED]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.MOUNTAIN]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.BADLANDS]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.CAVE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.DESERT]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.ICE_CAVE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.MEADOW]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.POWER_PLANT]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.VOLCANO]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.GRAVEYARD]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.DOJO]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.FACTORY]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.RUINS]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.WASTELAND]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.ABYSS]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.SPACE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.CONSTRUCTION_SITE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.JUNGLE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.FAIRY_CAVE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.TEMPLE]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.SLUM]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.SNOWY_FOREST]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.ISLAND]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.LABORATORY]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
-
-  [BiomeId.END]: {
-    [RarityTier.COMMON]: [],
-    [RarityTier.GREAT]: [],
-    [RarityTier.ULTRA]: [],
-    [RarityTier.ROGUE]: [],
-    [RarityTier.MASTER]: [],
-    [RarityTier.LUXURY]: [],
-  },
+  [BiomeId.TOWN]: new RewardPool(),
+  [BiomeId.PLAINS]: new RewardPool(),
+  [BiomeId.GRASS]: new RewardPool(),
+  [BiomeId.TALL_GRASS]: new RewardPool(),
+  [BiomeId.METROPOLIS]: new RewardPool(),
+  [BiomeId.FOREST]: new RewardPool(),
+  [BiomeId.SEA]: new RewardPool(),
+  [BiomeId.SWAMP]: new RewardPool(),
+  [BiomeId.BEACH]: new RewardPool(),
+  [BiomeId.LAKE]: new RewardPool(),
+  [BiomeId.SEABED]: new RewardPool(),
+  [BiomeId.MOUNTAIN]: new RewardPool(),
+  [BiomeId.BADLANDS]: new RewardPool(),
+  [BiomeId.CAVE]: new RewardPool(),
+  [BiomeId.DESERT]: new RewardPool(),
+  [BiomeId.ICE_CAVE]: new RewardPool(),
+  [BiomeId.MEADOW]: new RewardPool(),
+  [BiomeId.POWER_PLANT]: new RewardPool(),
+  [BiomeId.VOLCANO]: new RewardPool(),
+  [BiomeId.GRAVEYARD]: new RewardPool(),
+  [BiomeId.DOJO]: new RewardPool(),
+  [BiomeId.FACTORY]: new RewardPool(),
+  [BiomeId.RUINS]: new RewardPool(),
+  [BiomeId.WASTELAND]: new RewardPool(),
+  [BiomeId.ABYSS]: new RewardPool(),
+  [BiomeId.SPACE]: new RewardPool(),
+  [BiomeId.CONSTRUCTION_SITE]: new RewardPool(),
+  [BiomeId.JUNGLE]: new RewardPool(),
+  [BiomeId.FAIRY_CAVE]: new RewardPool(),
+  [BiomeId.TEMPLE]: new RewardPool(),
+  [BiomeId.SLUM]: new RewardPool(),
+  [BiomeId.SNOWY_FOREST]: new RewardPool(),
+  [BiomeId.ISLAND]: new RewardPool(),
+  [BiomeId.LABORATORY]: new RewardPool(),
+  [BiomeId.END]: new RewardPool(),
 };
+
+hiddenItemsBiomePools[BiomeId.TOWN].setEntries({
+  [RarityTier.COMMON]: [
+    { id: RewardId.POTION, weight: 1 },
+    { id: RewardId.BERRY, weight: 0 },
+  ],
+  [RarityTier.GREAT]: [],
+  [RarityTier.ULTRA]: [],
+  [RarityTier.ROGUE]: [],
+  [RarityTier.MASTER]: [],
+});

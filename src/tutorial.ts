@@ -88,9 +88,9 @@ const tutorialHandlers = {
     return new Promise<void>(resolve => {
       globalScene.ui.setModeWithoutClear(UiMode.MESSAGE).then(() => {
         showTutorialDialogue("tutorial:hiddenItems", () =>
-          globalScene.ui.showText("", null, () =>
-            globalScene.ui.setModeWithoutClear(UiMode.REWARD_SELECT).then(() => resolve()),
-          ),
+          globalScene.ui.showText("", {
+            callback: () => globalScene.ui.setModeWithoutClear(UiMode.REWARD_SELECT).then(() => resolve()),
+          }),
         );
       });
     });

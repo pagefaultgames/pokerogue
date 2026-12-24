@@ -168,7 +168,11 @@ export class SelectRewardPhase extends BattlePhase {
   }
 
   // Apply a chosen reward: do an effect or open the party menu
-  private applyRewardOption(rewardOption: RewardOption, cost: number, rewardSelectCallback: RewardSelectCallback): boolean {
+  private applyRewardOption(
+    rewardOption: RewardOption,
+    cost: number,
+    rewardSelectCallback: RewardSelectCallback,
+  ): boolean {
     const { reward } = rewardOption;
     if (reward instanceof PokemonReward) {
       reward.openParty(

@@ -990,7 +990,7 @@ class RewardSelectOption extends Phaser.GameObjects.Container {
       this.pokemonIcon.setTexture(species.getIconAtlasKey(formIndex, false, variant));
       this.pokemonIcon.setFrame(species.getIconId(female, formIndex, false, variant));
       this.bringToTop(this.pokemonIcon);
-    }    
+    }
   }
 
   // TODO @SirzBenjie: Review to make sure I didn't bork the method
