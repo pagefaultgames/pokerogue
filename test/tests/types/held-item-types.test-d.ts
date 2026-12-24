@@ -1,4 +1,4 @@
-import { HeldItemEffect } from "#enums/held-item-effect";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import { HeldItemId } from "#enums/held-item-id";
 import type { HeldItem } from "#items/held-item";
 import { ConsumableHeldItemAttr, HeldItemAttr } from "#items/held-item-attr";
@@ -108,6 +108,6 @@ describe("HeldItemAttr", () => {
 
 describe("ExtractItemEffect", () => {
   it("should map item IDs to effects", () => {
-    expectTypeOf<ExtractHeldItemEffect<typeof HeldItemId.SITRUS_BERRY>>().toEqualTypeOf<typeof HeldItemEffect.BERRY>();
+    expectTypeOf<ExtractHeldItemEffect<typeof HeldItemId.SITRUS_BERRY>>().toEqualTypeOf<BerryItemEffect>();
   });
 });
