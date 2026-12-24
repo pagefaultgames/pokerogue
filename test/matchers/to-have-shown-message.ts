@@ -1,7 +1,7 @@
 import type { GameManager } from "#test/framework/game-manager";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
 import { truncateString } from "#utils/common";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher to check if the {@linkcode GameManager} has shown the given message at least once.
@@ -13,7 +13,7 @@ export function toHaveShownMessage(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedMessage: string,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,

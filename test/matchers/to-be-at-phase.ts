@@ -2,7 +2,7 @@ import type { Phase } from "#app/phase";
 import type { GameManager } from "#test/framework/game-manager";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
 import type { PhaseString } from "#types/phase-types";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if the current {@linkcode Phase} is of the given type.
@@ -14,7 +14,7 @@ export function toBeAtPhase(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedPhase: PhaseString,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,
