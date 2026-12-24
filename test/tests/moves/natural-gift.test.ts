@@ -107,7 +107,7 @@ describe("Moves - Natural Gift", () => {
     expect(spyEnemy).toHaveReturnedWith(0);
     expect(spyPlayer).toHaveReturnedWith(0);
 
-    expect(playerPokemon.heldItemManager.getStack(HeldItemId.APICOT_BERRY)).toBe(0);
-    expect(enemyPokemon.heldItemManager.getStack(HeldItemId.APICOT_BERRY)).toBe(0);
+    expect(playerPokemon.heldItemManager.getStackCount(HeldItemId.APICOT_BERRY)).toBe(0);
+    expect(enemyPokemon.heldItemManager.getStackCount(HeldItemId.APICOT_BERRY)).toBe(0);
   });
 });

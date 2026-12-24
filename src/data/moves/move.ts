@@ -108,7 +108,7 @@ import { getCounterAttackTarget, getMoveTargets } from "#moves/move-utils";
 import { PokemonMove } from "#moves/pokemon-move";
 import type { MovePhase } from "#phases/move-phase";
 import type { Constructor } from "#types/common";
-import type { HeldItemSortFunc } from "#types/held-item-data-types";
+import type { HeldItemSortFunc } from "#types/held-item-types";
 import type { Localizable } from "#types/locales";
 import type {
   ChargingMove,
@@ -1922,12 +1922,12 @@ export class PreMoveChooseAnyItemAttr extends PreMoveChooseItemAttr {
   apply(user: Pokemon, target: Pokemon, move: Move): boolean {
     const message = typeof this.message === "function" ? this.message(user, target, move) : this.message;
 
-    const items = user.heldItemManager.getTransferableHeldItems();
+    const items = user.heldItemManager.getTransferableItems().toArray();
 
     items.sort((a, b) => this.sortFunc(a, b));
 
     if (message) {
-      globalScene.phaseManager.queueMessage(message, 500);
+      globalScene.phaseManager.queueMessage(message, { callbackDelay: 500 });
 
       const chooseItemPhase = globalScene.phaseManager.create(
         "ItemSelectPhase",
@@ -1956,7 +1956,7 @@ export class PreMoveChooseBerryAttr extends PreMoveChooseItemAttr {
 
     items.sort((a, b) => naturalGiftSortFunc(a, b));
 
-    globalScene.phaseManager.queueMessage("What berry to choose for Natural Gift?", 500);
+    globalScene.phaseManager.queueMessage("What berry to choose for Natural Gift?", { callbackDelay: 500 });
 
     const chooseItemPhase = globalScene.phaseManager.create(
       "ItemSelectPhase",
@@ -2317,7 +2317,7 @@ export class PostFlingAttr extends MoveEffectAttr {
     user.removeTag(BattlerTagType.FLING);
     globalScene.updateItemBar(user.isPlayer());
 
-    globalScene.phaseManager.queueMessage(`${user.name} threw its ${allHeldItems[item].name}!`, 500);
+    globalScene.phaseManager.queueMessage(`${user.name} threw its ${allHeldItems[item].name}!`, { callbackDelay: 500 });
     return true;
   }
 }
@@ -2343,7 +2343,9 @@ export class PostNaturalGiftAttr extends MoveEffectAttr {
 
     user.battleData.berriesEaten.push(item);
 
-    globalScene.phaseManager.queueMessage(`${user.name} consumed its ${allHeldItems[item].name}!`, 500);
+    globalScene.phaseManager.queueMessage(`${user.name} consumed its ${allHeldItems[item].name}!`, {
+      callbackDelay: 500,
+    });
     return true;
   }
 }
@@ -4961,7 +4963,7 @@ export class FlingPowerAttr extends VariablePowerAttr {
     // If there is no battle tag, choose a new item based on the priority list
     // This should happen if the move is used by an enemy Pokémon, or if the move is called through other means
     if (!item) {
-      const items = user.heldItemManager.getTransferableHeldItems();
+      const items = user.heldItemManager.getTransferableItems().toArray();
       if (items.length === 0) {
         return false;
       }
@@ -7942,7 +7944,8 @@ export class SwapHeldItemAttr extends MoveEffectAttr {
     }
 
     const stealableHeldItems = target.heldItemManager
-      .getTransferableHeldItems()
+      .getTransferableItems()
+      .toArray()
       .filter(id => canSteal(id, target, user));
     if (stealableHeldItems.length === 0) {
       return false;
@@ -7970,7 +7973,8 @@ export class SwapHeldItemAttr extends MoveEffectAttr {
   getCondition(): MoveConditionFunc {
     return (user, target) => {
       const stealableHeldItems = target.heldItemManager
-        .getTransferableHeldItems()
+        .getTransferableItems()
+        .toArray()
         .filter(id => canSteal(id, target, user));
       const givenItem = user.getTag(this.tagType)?.item;
       return !!givenItem && getTransferableAmount(givenItem, user, target) > 0 && stealableHeldItems.length > 0;
@@ -9383,7 +9387,7 @@ const failIfNoTargetHeldItemsCondition: MoveConditionFunc = (_user, target) =>
   target.heldItemManager.getTransferableItems().some(() => true);
 
 const failIfNoUserHeldItemsCondition: MoveConditionFunc = (user, _target) =>
-  user.heldItemManager.getTransferableHeldItems().length > 0;
+  user.heldItemManager.getTransferableItems().toArray().length > 0;
 
 // #endregion Condition functions
 
