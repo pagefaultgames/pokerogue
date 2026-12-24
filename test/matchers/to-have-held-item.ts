@@ -6,7 +6,7 @@ import { getEnumStr, getOnelineDiffStr, stringifyEnumArray } from "#test/utils/s
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import type { HeldItemSpecs } from "#types/held-item-types";
 import { isCategoryId, isItemInCategory } from "#utils/item-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Options type for {@linkcode toHaveHeldItem}.
@@ -26,7 +26,7 @@ export function toHaveHeldItem(
   received: unknown,
   expectedItem: HeldItemId | HeldItemCategoryId | ExpectedHeldItemType,
   count = 1,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

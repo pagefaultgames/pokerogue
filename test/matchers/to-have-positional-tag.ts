@@ -7,7 +7,7 @@ import { getOnelineDiffStr } from "#test/utils/string-utils";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
 import { isBetween } from "#utils/common";
 import { toTitleCase } from "#utils/strings";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Parameter type for {@linkcode toHavePositionalTag}, accepting a partially filled {@linkcode PositionalTag} of the given type.
@@ -31,7 +31,7 @@ export function toHavePositionalTag<P extends PositionalTagType>(
   received: unknown,
   expectedTag: P | PartiallyFilledPositionalTag<P>,
   count = this.isNot ? 0 : 1,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,
@@ -71,7 +71,7 @@ export function toHavePositionalTag<P extends PositionalTagType>(
     const hasTags = matchingTags.length === count;
     const expectedStr = getPosTagStr(expectedTag, count);
 
-    // Since vitest checks based off a local copy of `isNot` (see `@vitest/expect/index.js`), we adjust return manually to account for custom behaviour
+    // Since vitest checks based off a local copy of `isNot` (bundled in `vitest`), we adjust return manually to account for custom behaviour
     return {
       pass: hasTags !== this.isNot,
       message: () => `Expected the Arena to have ${expectedStr} active, but got ${matchingTags.length} instead!`,

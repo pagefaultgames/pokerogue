@@ -1195,7 +1195,10 @@ export class SummaryUiHandler extends UiHandler {
         });
         this.ivContainer.setVisible(false);
 
-        const heldItems = this.pokemon?.getHeldItems(true).sort((a, b) => a - b);
+        const heldItems = this.pokemon?.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b);
 
         heldItems?.forEach((itemKey, i) => {
           const heldItem = allHeldItems[itemKey];

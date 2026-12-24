@@ -1372,11 +1372,11 @@ export class PartyUiHandler extends MessageUiHandler {
   }
 
   private updateOptionsWithItemTransferMode(pokemon): void {
-    const items = pokemon.getHeldItems();
-    for (let im = 0; im < items.length; im++) {
-      this.options.push(im);
+    let im = 0;
+    for (const _ of pokemon.heldItemManager.getItems()) {
+      this.options.push(im++);
     }
-    if (items.length > 1) {
+    if (im > 1) {
       this.options.push(PartyOption.ALL);
     }
   }
@@ -1669,8 +1669,7 @@ export class PartyUiHandler extends MessageUiHandler {
         // add the number of items to the `all` option
         optionName += ` (${pokemon.heldItemManager.getTransferableItems().toArray().length})`;
       } else {
-        const items = pokemon.getHeldItems();
-        const item = items[option];
+        const item = pokemon.heldItemManager.getItems().drop(option).next().value!;
         optionName = allHeldItems[item].name;
       }
 
@@ -1704,8 +1703,7 @@ export class PartyUiHandler extends MessageUiHandler {
       optionText.setOrigin(0);
 
       /** For every item that has stack bigger than 1, display the current quantity selection */
-      const items = pokemon.getHeldItems();
-      const item = items[option];
+      const item = option >= 0 ? pokemon.heldItemManager.getItems().drop(option).next().value : undefined;
       if (
         this.isItemManageMode()
         && this.transferQuantitiesMax[option] > 1

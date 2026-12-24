@@ -9,7 +9,7 @@ import type { HeldItemEffectParamMap } from "#types/held-item-parameter";
 import type { ApplicableHeldItemId, ExtractHeldItemEffect } from "#types/held-item-types";
 import type { AtLeastOne } from "#types/type-helpers";
 import { enumValueToKey } from "#utils/enums";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 import { type MockInstance, vi } from "vitest";
 
 /**
@@ -39,7 +39,7 @@ export function toHaveAppliedItem<T extends ApplicableHeldItemId, E extends Extr
   id: T,
   effect: E,
   options: ToHaveAppliedItemOptions<E> = {} as ToHaveAppliedItemOptions<E>,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

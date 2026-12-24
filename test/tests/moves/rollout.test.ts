@@ -44,7 +44,7 @@ describe("Moves - Rollout", () => {
 
     const enemyPkm = game.field.getEnemyPokemon();
     vi.spyOn(enemyPkm, "stats", "get").mockReturnValue([500000, 1, 1, 1, 1, 1]); // HP, ATK, DEF, SPATK, SPDEF, SPD
-    vi.spyOn(enemyPkm, "getHeldItems").mockReturnValue([]); //no berries
+    enemyPkm.heldItemManager.clearItems(); //no berries
 
     enemyPkm.hp = enemyPkm.getMaxHp();
     let previousHp = enemyPkm.hp;

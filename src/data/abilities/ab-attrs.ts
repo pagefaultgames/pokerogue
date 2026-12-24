@@ -1019,6 +1019,7 @@ export class PostReceiveCritStatStageChangeAbAttr extends AbAttr {
 export class PostDefendContactDamageAbAttr extends PostDefendAbAttr {
   private readonly damageRatio: number;
 
+  // TODO: This is a divisor, not a ratio
   constructor(damageRatio: number) {
     super();
 
@@ -4188,13 +4189,12 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
   override canApply({ pokemon }: AbAttrBaseParams): boolean {
     // Ensure we have at least 1 recoverable berry (at least 1 berry in berriesEaten is not capped)
     const cappedBerries = new Set(
-      (
-        pokemon
-          .getHeldItems()
-          .filter(
-            bm => isItemInCategory(bm, HeldItemCategoryId.BERRY) && pokemon.heldItemManager.isMaxStack(bm),
-          ) as BerryItemId[]
-      ).map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
+      pokemon.heldItemManager
+        .getFilteredItems(
+          (bm): bm is BerryItemId =>
+            isItemInCategory(bm, HeldItemCategoryId.BERRY) && pokemon.heldItemManager.isMaxStack(bm),
+        )
+        .map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
     );
 
     this.berriesUnderCap = pokemon.battleData.berriesEaten.filter(bt => !cappedBerries.has(bt));
@@ -4945,6 +4945,7 @@ export class PostFaintFormChangeAbAttr extends PostFaintAbAttr {
 export class PostFaintContactDamageAbAttr extends PostFaintAbAttr {
   private readonly damageRatio: number;
 
+  // TODO: This is a divisor, not a ratio
   constructor(damageRatio: number) {
     super(true);
 
@@ -5242,6 +5243,11 @@ export interface MoveAbilityBypassAbAttrParams extends AbAttrBaseParams {
 }
 
 export class MoveAbilityBypassAbAttr extends AbAttr {
+  /**
+   * A lambda function to determine whether a given ability should be ignored.
+   * @defaultValue `() => true` (ignores all abilities)
+   */
+  // TODO: Nothing uses the pokemon parameter; remove it?
   private readonly moveIgnoreFunc: (pokemon: Pokemon, move: Move) => boolean;
 
   constructor(moveIgnoreFunc: (pokemon: Pokemon, move: Move) => boolean = () => true) {
