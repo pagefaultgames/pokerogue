@@ -77,6 +77,3 @@ export interface RewardGenerationOptions {
 }
 
 // #endregion Pools
-
-// TODO: remove this
-export type SilentReward = TrainerItemId | HeldItemId | RewardId;

@@ -4,7 +4,7 @@ import { UiMode } from "#enums/ui-mode";
 import { PokemonReward, Reward } from "#items/reward";
 import { generateRewardOptionFromId } from "#items/reward-utils";
 import { BattlePhase } from "#phases/battle-phase";
-import type { SilentReward } from "#types/rewards";
+import type { RewardPoolId } from "#types/rewards";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import i18next from "i18next";
 
@@ -14,7 +14,7 @@ export class RewardPhase extends BattlePhase {
   public readonly phaseName: "RewardPhase" | "RibbonRewardPhase" | "GameOverRewardPhase" = "RewardPhase";
   protected reward: Reward;
 
-  constructor(reward: SilentReward | Reward) {
+  constructor(reward: RewardPoolId | Reward) {
     super();
 
     this.reward = reward instanceof Reward ? reward : generateRewardOptionFromId(reward)!.reward;

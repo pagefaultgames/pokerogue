@@ -4,7 +4,7 @@ import type { PokemonSpecies } from "#data/pokemon-species";
 import { UiMode } from "#enums/ui-mode";
 import type { Reward } from "#items/reward";
 import { RewardPhase } from "#phases/reward-phase";
-import type { SilentReward } from "#types/rewards";
+import type { RewardPoolId } from "#types/rewards";
 import i18next from "i18next";
 
 export class RibbonRewardPhase extends RewardPhase {
@@ -12,7 +12,7 @@ export class RibbonRewardPhase extends RewardPhase {
 
   private readonly species: PokemonSpecies;
 
-  constructor(reward: SilentReward | Reward, species: PokemonSpecies) {
+  constructor(reward: RewardPoolId | Reward, species: PokemonSpecies) {
     super(reward);
 
     this.species = species;
@@ -31,7 +31,7 @@ export class RibbonRewardPhase extends RewardPhase {
         callback: () => {
           super.doReward();
         },
-        promptDelay: 1500 
+        promptDelay: 1500,
       },
     );
   }
