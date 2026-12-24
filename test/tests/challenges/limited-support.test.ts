@@ -2,10 +2,10 @@ import { AbilityId } from "#enums/ability-id";
 import { Challenges } from "#enums/challenges";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
+import { TrainerItemId } from "#enums/trainer-item-id";
 import { UiMode } from "#enums/ui-mode";
-import { ExpBoosterModifier } from "#modifiers/modifier";
 import { GameManager } from "#test/framework/game-manager";
-import { ModifierSelectUiHandler } from "#ui/modifier-select-ui-handler";
+import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -36,13 +36,13 @@ describe("Challenges - Limited Support", () => {
 
     game.move.use(MoveId.SPLASH);
     await game.doKillOpponents();
-    await game.phaseInterceptor.to("SelectModifierPhase");
+    await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(game.scene.ui.mode).toBe(UiMode.MODIFIER_SELECT);
-    const modifierSelectHandler = game.scene.ui.handlers.find(
-      h => h instanceof ModifierSelectUiHandler,
-    ) as ModifierSelectUiHandler;
-    expect(modifierSelectHandler.shopOptionsRows).toHaveLength(0);
+    expect(game.scene.ui.mode).toBe(UiMode.REWARD_SELECT);
+    const rewardSelectHandler = game.scene.ui.handlers.find(
+      h => h instanceof RewardSelectUiHandler,
+    ) as RewardSelectUiHandler;
+    expect(rewardSelectHandler.shopOptionsRows).toHaveLength(0);
   });
 
   it('should disable the automatic party heal in "No Heal"', async () => {
@@ -72,17 +72,17 @@ describe("Challenges - Limited Support", () => {
     await game.doKillOpponents();
     await game.toNextWave();
 
-    expect(game.scene.getModifiers(ExpBoosterModifier)).toHaveLength(1);
+    expect(game).toHaveTrainerItem(TrainerItemId.EXP_CHARM, 2);
     expect(playerPokemon).not.toHaveFullHp();
 
     game.move.use(MoveId.SPLASH);
     await game.doKillOpponents();
-    await game.phaseInterceptor.to("SelectModifierPhase");
+    await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(game.scene.ui.mode).toBe(UiMode.MODIFIER_SELECT);
-    const modifierSelectHandler = game.scene.ui.handlers.find(
-      h => h instanceof ModifierSelectUiHandler,
-    ) as ModifierSelectUiHandler;
-    expect(modifierSelectHandler.shopOptionsRows).toHaveLength(0);
+    expect(game.scene.ui.mode).toBe(UiMode.REWARD_SELECT);
+    const rewardSelectHandler = game.scene.ui.handlers.find(
+      h => h instanceof RewardSelectUiHandler,
+    ) as RewardSelectUiHandler;
+    expect(rewardSelectHandler.shopOptionsRows).toHaveLength(0);
   });
 });

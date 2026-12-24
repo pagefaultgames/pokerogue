@@ -1,10 +1,10 @@
 import { getPokemonNameWithAffix } from "#app/messages";
-import { AttackTypeBoosterModifier, HitHealModifier } from "#app/modifier/modifier";
-import { allMoves } from "#data/data-lists";
+import { allHeldItems, allMoves } from "#data/data-lists";
 import { AbilityId } from "#enums/ability-id";
 import { BattleType } from "#enums/battle-type";
 import { BattlerIndex } from "#enums/battler-index";
 import { Button } from "#enums/buttons";
+import { HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { MoveResult } from "#enums/move-result";
 import { PokeballType } from "#enums/pokeball";
@@ -13,6 +13,7 @@ import { PositionalTagType } from "#enums/positional-tag-type";
 import { SpeciesId } from "#enums/species-id";
 import { Stat } from "#enums/stat";
 import { UiMode } from "#enums/ui-mode";
+import { HitHealHeldItemAttr } from "#items/hit-heal";
 import { GameManager } from "#test/framework/game-manager";
 import i18next from "i18next";
 import Phaser from "phaser";
@@ -327,13 +328,12 @@ describe("Moves - Delayed Attacks", () => {
     expect(typeMock).toHaveLastReturnedWith(PokemonType.ELECTRIC);
   });
 
-  // https://github.com/pagefaultgames/pokerogue/issues/5355
   it.each([
     { name: "on field", switchOut: false },
     { name: "off field", switchOut: true },
   ])("should not apply the enemy's Shell Bell recovery or crash if the user is $name", async ({ switchOut }) => {
     // Trainer battle so the enemy has another Pokemon to switch to
-    game.override.battleType(BattleType.TRAINER).enemyHeldItems([{ name: "SHELL_BELL" }]);
+    game.override.battleType(BattleType.TRAINER).enemyHeldItems([{ entry: HeldItemId.SHELL_BELL }]);
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const futureSightUser = game.field.getEnemyPokemon();
@@ -357,7 +357,7 @@ describe("Moves - Delayed Attacks", () => {
     // Stop once the attack is queued, then spy only on its hit
     // (every other move used, including Splash, also considers Shell Bell)
     await passTurns(1, false);
-    const shellBellSpy = vi.spyOn(HitHealModifier.prototype, "apply");
+    const shellBellSpy = vi.spyOn(HitHealHeldItemAttr.prototype, "apply");
     await game.toEndOfTurn();
 
     expect(game.field.getPlayerPokemon()).not.toHaveFullHp();
@@ -366,12 +366,12 @@ describe("Moves - Delayed Attacks", () => {
   });
 
   // The player's Shell Bell currently isn't checked for delayed attacks at all (their phase is created with the
-  // user's ID instead of a battler index, so it always looks up enemy modifiers), but it shouldn't apply either way
+  // user's ID instead of a battler index, so it always looks up enemy held items), but it shouldn't apply either way
   it.each([
     { name: "on field", switchOut: false },
     { name: "off field", switchOut: true },
   ])("should not apply the player's Shell Bell recovery if the user is $name", async ({ switchOut }) => {
-    game.override.startingHeldItems([{ name: "SHELL_BELL" }]);
+    game.override.startingHeldItems([{ entry: HeldItemId.SHELL_BELL }]);
     await game.classicMode.startBattle(SpeciesId.FEEBAS, SpeciesId.MILOTIC);
 
     const futureSightUser = game.field.getPlayerPokemon();
@@ -393,7 +393,7 @@ describe("Moves - Delayed Attacks", () => {
     // Stop once the attack is queued, then spy only on its hit
     // (every other move used, including Splash, also considers Shell Bell)
     await passTurns(1, false);
-    const shellBellSpy = vi.spyOn(HitHealModifier.prototype, "apply");
+    const shellBellSpy = vi.spyOn(HitHealHeldItemAttr.prototype, "apply");
     await game.toEndOfTurn();
 
     expect(game.field.getEnemyPokemon()).not.toHaveFullHp();
@@ -433,7 +433,7 @@ describe("Moves - Delayed Attacks", () => {
   });
 
   it.todo("should not apply the user's held items when dealing damage if the user is inactive", async () => {
-    game.override.startingHeldItems([{ name: "ATTACK_TYPE_BOOSTER", count: 99, type: PokemonType.PSYCHIC }]);
+    game.override.startingHeldItems([{ entry: HeldItemId.TWISTED_SPOON, count: 99 }]);
     await game.classicMode.startBattle(SpeciesId.FEEBAS, SpeciesId.MILOTIC);
 
     game.move.use(MoveId.FUTURE_SIGHT);
@@ -446,7 +446,7 @@ describe("Moves - Delayed Attacks", () => {
     game.doSwitchPokemon(1);
 
     const powerMock = vi.spyOn(allMoves[MoveId.FUTURE_SIGHT], "calculateBattlePower");
-    const typeBoostSpy = vi.spyOn(AttackTypeBoosterModifier.prototype, "apply");
+    const typeBoostSpy = vi.spyOn(allHeldItems[HeldItemId.SILK_SCARF], "apply");
 
     await game.toNextTurn();
 
@@ -455,7 +455,7 @@ describe("Moves - Delayed Attacks", () => {
   });
 
   it("should not crash when catching & releasing a Pokemon on the same turn its delayed attack expires", async () => {
-    game.override.startingModifier([{ name: "MASTER_BALL", count: 1 }]);
+    game.override.startingPokeballs({ [PokeballType.MASTER_BALL]: 1 });
     await game.classicMode.startBattle(
       SpeciesId.FEEBAS,
       SpeciesId.FEEBAS,

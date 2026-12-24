@@ -29,9 +29,9 @@ import {
   TrappedTag,
   TypeBoostTag,
 } from "#data/battler-tags";
-import { getBerryEffectFunc } from "#data/berry";
-import { allAbilities, allMoves } from "#data/data-lists";
+import { allAbilities, allHeldItems, allMoves } from "#data/data-lists";
 import { SpeciesFormChangeRevertWeatherFormTrigger } from "#data/form-change-triggers";
+import { DelayedAttackTag } from "#data/positional-tags/positional-tag";
 import { getNonVolatileStatusEffects, getStatusEffectHealText, isNonVolatileStatusEffect } from "#data/status-effect";
 import { TerrainType } from "#data/terrain";
 import { getTypeDamageMultiplier } from "#data/type";
@@ -46,8 +46,9 @@ import { BiomeId } from "#enums/biome-id";
 import { ChallengeType } from "#enums/challenge-type";
 import { Command } from "#enums/command";
 import { FieldPosition } from "#enums/field-position";
+import { HeldItemEffect } from "#enums/held-item-effect";
+import { type BerryItemId, HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { HitResult } from "#enums/hit-result";
-import { ModifierPoolType } from "#enums/modifier-pool-type";
 import { ChargeAnim } from "#enums/move-anims-common";
 import { MoveCategory, type MoveDamageCategory } from "#enums/move-category";
 import { MoveEffectTrigger } from "#enums/move-effect-trigger";
@@ -66,17 +67,12 @@ import { SpeciesId } from "#enums/species-id";
 import { BATTLE_STATS, type BattleStat, type EffectiveStat, getStatKey, Stat } from "#enums/stat";
 import { StatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
+import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { WeatherType } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
-import {
-  AttackTypeBoosterModifier,
-  BerryModifier,
-  PokemonHeldItemModifier,
-  PokemonMoveAccuracyBoosterModifier,
-  PokemonMultiHitModifier,
-  PreserveBerryModifier,
-} from "#modifiers/modifier";
+import { canSteal, tryStealHeldItem } from "#items/item-utility";
+import type { MultiHitCountHeldItemAttr } from "#items/multi-hit";
 import { applyMoveAttrs } from "#moves/apply-attrs";
 import {
   invalidAssistMoves,
@@ -125,6 +121,7 @@ import type { GetEffectiveStatParams } from "#types/pokemon-common";
 import type { StatStageChangePhaseOptions } from "#types/stat-change";
 import type { TurnMove } from "#types/turn-move";
 import type { AbstractConstructor } from "#types/type-helpers";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { coerceArray } from "#utils/array";
 import { applyChallenges } from "#utils/challenge-utils";
 import {
@@ -138,6 +135,7 @@ import {
 } from "#utils/common";
 import { getEnumValues } from "#utils/enums";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
+import { getHeldItemCategory, isItemInCategory } from "#utils/item-utils";
 import { areAllies, canSpeciesTera, willTerastallize } from "#utils/pokemon-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { groupStatChange } from "#utils/stat-change";
@@ -1080,7 +1078,7 @@ export abstract class Move implements Localizable {
     const isOhko = this.hasAttr("OneHitKOAccuracyAttr");
 
     if (!isOhko) {
-      globalScene.applyModifiers(PokemonMoveAccuracyBoosterModifier, user.isPlayer(), user, moveAccuracy);
+      applyHeldItems(HeldItemEffect.ACCURACY_BOOSTER, { pokemon: user, moveAccuracy });
     }
 
     if (getEffectiveWeatherForMove(user) === WeatherType.FOG) {
@@ -1146,7 +1144,7 @@ export abstract class Move implements Localizable {
       && power.value < 60
       && this.priority <= 0
       && !this.hasAttr("MultiHitAttr")
-      && !globalScene.findModifier(m => m instanceof PokemonMultiHitModifier && m.pokemonId === source.id)
+      && !source.heldItemManager.hasItem(HeldItemId.MULTI_LENS)
     ) {
       power.value = 60;
     }
@@ -1177,7 +1175,13 @@ export abstract class Move implements Localizable {
 
     if (!this.hasAttr("TypelessAttr")) {
       globalScene.arena.applyTags(WeakenMoveTypeTag, typeChangeHolder.value, power);
-      globalScene.applyModifiers(AttackTypeBoosterModifier, source.isPlayer(), source, typeChangeHolder.value, power);
+      const attackTypeBoostParams = {
+        pokemon: source,
+        moveType: typeChangeHolder.value,
+        movePower: power.value,
+      };
+      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, attackTypeBoostParams);
+      power.value = attackTypeBoostParams.movePower;
     }
 
     if (source.getTag(HelpingHandTag)) {
@@ -1337,8 +1341,8 @@ export abstract class Move implements Localizable {
 
   /**
    * Check whether this Move can be given additional strikes from enhancing effects.
-   * @see {@link https://bulbapedia.bulbagarden.net/wiki/Parental_Bond_(Ability) | Parental Bond (Bulbapedia)}
-   * and {@linkcode PokemonMultiHitModifier | Multi Lens}
+   * Currently used for {@link https://bulbapedia.bulbagarden.net/wiki/Parental_Bond_(Ability) | Parental Bond}
+   * and {@linkcode MultiHitCountHeldItemAttr | Multi Lens}.
    * @param user - The {@linkcode Pokemon} using the move
    * @param restrictSpread - (Default `false`) Whether the enhancing effect should ignore multi-target moves
    * @param target - (Optional) The targeted pokemon, used for Pollen Puff
@@ -2024,11 +2028,7 @@ export class TargetHalfHpDamageAttr extends FixedDamageAttr {
     const [dmg] = args;
 
     // first, determine if the hit is coming from multi lens or not
-    const lensCount =
-      user
-        .getHeldItems()
-        .find(i => i instanceof PokemonMultiHitModifier)
-        ?.getStackCount() ?? 0;
+    const lensCount = user.heldItemManager.getStackCount(HeldItemId.MULTI_LENS);
     if (lensCount <= 0) {
       // no multi lenses; we can just halve the target's hp and call it a day
       dmg.value = toDmgValue(target.hp / 2);
@@ -3187,22 +3187,17 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
       return false;
     }
 
-    const heldItems = this.getTargetHeldItems(target).filter(i => i.isTransferable);
+    const heldItems = target.heldItemManager
+      .getTransferableItems()
+      .filter(id => canSteal(id, target, user))
+      .toArray();
     if (heldItems.length === 0) {
       return false;
     }
 
-    const poolType = target.isPlayer()
-      ? ModifierPoolType.PLAYER
-      : target.hasTrainer()
-        ? ModifierPoolType.TRAINER
-        : ModifierPoolType.WILD;
-    const highestItemTier = heldItems
-      .map(m => m.type.getOrInferTier(poolType))
-      .reduce((highestTier, tier) => Math.max(tier!, highestTier), 0); // TODO: is the bang after tier correct?
-    const tierHeldItems = heldItems.filter(m => m.type.getOrInferTier(poolType) === highestItemTier);
-    const stolenItem = tierHeldItems[user.randBattleSeedInt(tierHeldItems.length)];
-    if (!globalScene.tryTransferHeldItemModifier(stolenItem, user, false)) {
+    const stolenItem = heldItems[user.randBattleSeedInt(heldItems.length)];
+
+    if (!tryStealHeldItem(stolenItem, target, user)) {
       return false;
     }
 
@@ -3210,48 +3205,49 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
       i18next.t("moveTriggers:stoleItem", {
         pokemonName: getPokemonNameWithAffix(user),
         targetName: getPokemonNameWithAffix(target),
-        itemName: stolenItem.type.name,
+        itemName: allHeldItems[stolenItem].name,
       }),
     );
     return true;
   }
 
-  getTargetHeldItems(target: Pokemon): PokemonHeldItemModifier[] {
-    return globalScene.findModifiers(
-      m => m instanceof PokemonHeldItemModifier && m.pokemonId === target.id,
-      target.isPlayer(),
-    ) as PokemonHeldItemModifier[];
-  }
-
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = this.getTargetHeldItems(target);
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = this.getTargetHeldItems(target);
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? -5 : 0;
   }
 }
 
 /**
- * Removes a random held item (or berry) from target.
- * Used for Incinerate and Knock Off.
+ * Abstract base class for effects that permanently remove a random held item from the target.
  * Not Implemented Cases: (Same applies for Thief)
  * "If the user faints due to the target's Ability (Rough Skin or Iron Barbs) or held Rocky Helmet, it cannot remove the target's held item."
  * "If the Pokémon is knocked out by the attack, Sticky Hold does not protect the held item."
  */
-export class RemoveHeldItemAttr extends MoveEffectAttr {
-  /** Optional restriction for item pool to berries only; i.e. Incinerate */
-  private readonly berriesOnly: boolean;
-
-  constructor(berriesOnly = false) {
+export abstract class RemoveHeldItemAttr extends MoveEffectAttr {
+  constructor() {
     super(false);
-    this.berriesOnly = berriesOnly;
   }
 
   /**
-   * Attempt to permanently remove a held
+   * Get the items that this effect may remove from the target.
+   * @param target - The {@linkcode Pokemon} targeted by the move
+   * @returns An iterator over the removable {@linkcode HeldItemId}s
+   */
+  protected abstract getRemovableItems(target: Pokemon): IteratorObject<HeldItemId>;
+
+  /**
+   * Get the message to display after an item has been removed.
+   * @param user - The {@linkcode Pokemon} that used the move
+   * @param target - The {@linkcode Pokemon} targeted by the move
+   * @param removedItem - The {@linkcode HeldItemId} that was removed
+   */
+  protected abstract getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string;
+
+  /**
+   * Attempt to permanently remove a held item
    * @param user - The {@linkcode Pokemon} that used the move
    * @param target - The {@linkcode Pokemon} targeted by the move
    * @param move - N/A
@@ -3259,27 +3255,16 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
    * @returns `true` if an item was able to be removed
    */
   apply(user: Pokemon, target: Pokemon, _move: Move, _args: any[]): boolean {
-    if (!this.berriesOnly && target.isPlayer()) {
-      // "Wild Pokemon cannot knock off Player Pokemon's held items" (See Bulbapedia)
-      return false;
-    }
-
     // Check for abilities that block item theft
     // TODO: This should not trigger if the target would faint beforehand
-    const cancelled = new BooleanHolder(false);
-    applyAbAttrs("BlockItemTheftAbAttr", { pokemon: target, cancelled });
+    const blockRemoval = new ValueHolder(false);
+    applyAbAttrs("BlockItemTheftAbAttr", { pokemon: target, cancelled: blockRemoval });
 
-    if (cancelled.value) {
+    if (blockRemoval.value) {
       return false;
     }
 
-    // Considers entire transferrable item pool by default (Knock Off).
-    // Otherwise only consider berries (Incinerate).
-    let heldItems = this.getTargetHeldItems(target).filter(i => i.isTransferable);
-
-    if (this.berriesOnly) {
-      heldItems = heldItems.filter(m => m instanceof BerryModifier && m.pokemonId === target.id, target.isPlayer());
-    }
+    const heldItems = this.getRemovableItems(target).toArray();
 
     if (heldItems.length === 0) {
       return false;
@@ -3289,44 +3274,57 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
 
     // Decrease item amount and update icon
     target.loseHeldItem(removedItem);
-    globalScene.updateModifiers(target.isPlayer());
+    globalScene.updateItemBar(target.isPlayer());
 
-    if (this.berriesOnly) {
-      globalScene.phaseManager.queueMessage(
-        i18next.t("moveTriggers:incineratedItem", {
-          pokemonName: getPokemonNameWithAffix(user),
-          targetName: getPokemonNameWithAffix(target),
-          itemName: removedItem.type.name,
-        }),
-      );
-    } else {
-      globalScene.phaseManager.queueMessage(
-        i18next.t("moveTriggers:knockedOffItem", {
-          pokemonName: getPokemonNameWithAffix(user),
-          targetName: getPokemonNameWithAffix(target),
-          itemName: removedItem.type.name,
-        }),
-      );
-    }
+    globalScene.phaseManager.queueMessage(this.getRemovalMessage(user, target, removedItem));
 
     return true;
   }
 
-  getTargetHeldItems(target: Pokemon): PokemonHeldItemModifier[] {
-    return globalScene.findModifiers(
-      m => m instanceof PokemonHeldItemModifier && m.pokemonId === target.id,
-      target.isPlayer(),
-    ) as PokemonHeldItemModifier[];
-  }
-
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = this.getTargetHeldItems(target);
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = this.getTargetHeldItems(target);
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? -5 : 0;
+  }
+}
+
+/**
+ * Removes a random transferable held item from the target.
+ * Used for Knock Off and Corrosive Gas.
+ */
+export class RemoveRandomHeldItemAttr extends RemoveHeldItemAttr {
+  protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
+    return target.heldItemManager.getTransferableItems();
+  }
+
+  protected override getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string {
+    return i18next.t("moveTriggers:knockedOffItem", {
+      pokemonName: getPokemonNameWithAffix(user),
+      targetName: getPokemonNameWithAffix(target),
+      itemName: allHeldItems[removedItem].name,
+    });
+  }
+}
+
+/**
+ * Removes a random transferable berry from the target.
+ * Used for Incinerate.
+ */
+export class RemoveRandomBerryAttr extends RemoveHeldItemAttr {
+  protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
+    return target.heldItemManager
+      .getTransferableItems()
+      .filter(m => getHeldItemCategory(m) === HeldItemCategoryId.BERRY);
+  }
+
+  protected override getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string {
+    return i18next.t("moveTriggers:incineratedItem", {
+      pokemonName: getPokemonNameWithAffix(user),
+      targetName: getPokemonNameWithAffix(target),
+      itemName: allHeldItems[removedItem].name,
+    });
   }
 }
 
@@ -3334,11 +3332,7 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
  * Attribute that causes targets of the move to eat a berry. Used for Teatime, Stuff Cheeks
  */
 export class EatBerryAttr extends MoveEffectAttr {
-  protected chosenBerry: BerryModifier;
-
-  constructor(selfTarget: boolean) {
-    super(selfTarget);
-  }
+  protected chosenBerry: BerryItemId;
 
   /**
    * Causes the target to eat a berry.
@@ -3364,9 +3358,9 @@ export class EatBerryAttr extends MoveEffectAttr {
     this.chosenBerry = heldBerries[user.randBattleSeedInt(heldBerries.length)];
     const preserve = new BooleanHolder(false);
     // check for berry pouch preservation
-    globalScene.applyModifiers(PreserveBerryModifier, pokemon.isPlayer(), pokemon, preserve);
+    globalScene.applyPlayerItems(TrainerItemEffect.PRESERVE_BERRY, { pokemon, doPreserve: preserve });
     if (!preserve.value) {
-      this.reduceBerryModifier(pokemon);
+      this.reduceBerryItem(pokemon);
     }
 
     // Don't update harvest for berries preserved via Berry pouch (no item dupes lol)
@@ -3375,18 +3369,16 @@ export class EatBerryAttr extends MoveEffectAttr {
     return true;
   }
 
-  getTargetHeldBerries(target: Pokemon): BerryModifier[] {
-    return globalScene.findModifiers(
-      m => m instanceof BerryModifier && (m as BerryModifier).pokemonId === target.id,
-      target.isPlayer(),
-    ) as BerryModifier[];
+  protected reduceBerryItem(target: Pokemon) {
+    // Berries eaten in this way are lost permanently
+    target.loseHeldItem(this.chosenBerry, false);
+    globalScene.updateItemBar(target.isPlayer());
   }
 
-  reduceBerryModifier(target: Pokemon) {
-    if (this.chosenBerry) {
-      target.loseHeldItem(this.chosenBerry);
-    }
-    globalScene.updateModifiers(target.isPlayer());
+  protected getTargetHeldBerries(target: Pokemon): BerryItemId[] {
+    return target.heldItemManager
+      .getFilteredItems((m): m is BerryItemId => isItemInCategory(m, HeldItemCategoryId.BERRY))
+      .toArray();
   }
 
   /**
@@ -3399,10 +3391,10 @@ export class EatBerryAttr extends MoveEffectAttr {
    */
   protected eatBerry(consumer: Pokemon, berryOwner: Pokemon = consumer, updateHarvest = consumer === berryOwner) {
     // consumer eats berry, owner triggers unburden and similar effects
-    getBerryEffectFunc(this.chosenBerry.berryType)(consumer);
-    applyAbAttrs("PostItemLostAbAttr", { pokemon: berryOwner });
-    applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
-    consumer.recordEatenBerry(this.chosenBerry.berryType, updateHarvest);
+    allHeldItems[this.chosenBerry].apply(HeldItemEffect.BERRY, {
+      pokemon: consumer,
+      forced: { owner: berryOwner, updateHarvest },
+    });
   }
 }
 
@@ -3444,10 +3436,10 @@ export class StealEatBerryAttr extends EatBerryAttr {
     const message = i18next.t("battle:stealEatBerry", {
       pokemonName: user.name,
       targetName: target.name,
-      berryName: this.chosenBerry.type.name,
+      berryName: allHeldItems[this.chosenBerry].name,
     });
     globalScene.phaseManager.queueMessage(message);
-    this.reduceBerryModifier(target);
+    this.reduceBerryItem(target);
     this.eatBerry(user, target);
 
     return true;
@@ -5698,7 +5690,7 @@ export class VariableMoveTypeAttr extends MoveAttr {
   }
 }
 
-export class FormChangeItemTypeAttr extends VariableMoveTypeAttr {
+export class FormChangeItemIdTypeAttr extends VariableMoveTypeAttr {
   apply(user: Pokemon, _target: Pokemon, move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
     if (!("value" in moveType)) {
@@ -6619,6 +6611,16 @@ export class LeechSeedAttr extends AddBattlerTagAttr {
 }
 
 /**
+ * Adds a tag to prevent the user from using held items.
+ * Used by {@link https://bulbapedia.bulbagarden.net/wiki/Embargo_(move) | Embargo}.
+ */
+export class EmbargoAttr extends AddBattlerTagAttr {
+  constructor() {
+    super(BattlerTagType.EMBARGO);
+  }
+}
+
+/**
  * Attribute to add the `IGNORE_FLYING` BattlerTag to the target.
  *
  * Does nothing if the target was not already ungrounded.
@@ -7182,13 +7184,6 @@ export class RevivalBlessingAttr extends MoveEffectAttr {
       const slotIndex = globalScene.getEnemyParty().findIndex(p => pokemon.id === p.id);
       pokemon.resetStatus(true, false, false, true);
       pokemon.heal(Math.min(toDmgValue(0.5 * pokemon.getMaxHp()), pokemon.getMaxHp()));
-      const postBattleLoot = globalScene.currentBattle.postBattleLoot;
-      // Reclaim held items that were banked as post-battle loot when this Pokemon fainted earlier
-      for (let i = postBattleLoot.length - 1; i >= 0; i--) {
-        if (postBattleLoot[i].pokemonId === pokemon.id) {
-          postBattleLoot.splice(i, 1);
-        }
-      }
       globalScene.phaseManager.queueMessage(
         i18next.t("moveTriggers:revivalBlessing", { pokemonName: getPokemonNameWithAffix(pokemon) }),
         { callbackDelay: 0, prompt: true },
@@ -7346,9 +7341,6 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
           globalScene.redirectPokemonMoves(switchOutTarget, allyPokemon);
         }
       }
-
-      // clear out enemy held item modifiers of the switch out target
-      globalScene.clearEnemyHeldItemModifiers(switchOutTarget);
 
       if (!allyPokemon?.isActive(true) && switchOutTarget.hp) {
         globalScene.phaseManager.pushNew("BattleEndPhase", false);
@@ -9013,7 +9005,7 @@ const failIfLastInPartyCondition: MoveConditionFunc = user => {
 const failIfGhostTypeCondition: MoveConditionFunc = (_user, target) => !target.isOfType(PokemonType.GHOST);
 
 const failIfNoTargetHeldItemsCondition: MoveConditionFunc = (_user, target) =>
-  target.getHeldItems().filter(i => i.isTransferable)?.length > 0;
+  target.heldItemManager.getTransferableItems().some(() => true);
 
 // #endregion Condition functions
 
@@ -9022,15 +9014,12 @@ const attackedByItemMessageFunc: MoveMessageFunc = (_user, target) => {
     // Fix bug when used against targets that have both fainted
     return "";
   }
-  const heldItems = target.getHeldItems().filter(i => i.isTransferable);
-  if (heldItems.length === 0) {
+  const firstItem = target.heldItemManager.getTransferableItems().next().value;
+  if (firstItem === undefined) {
     return "";
   }
-  const itemName = heldItems[0]?.type?.name ?? "item";
-  const message: string = i18next.t("moveTriggers:attackedByItem", {
-    pokemonName: getPokemonNameWithAffix(target),
-    itemName,
-  });
+  const itemName = allHeldItems[firstItem].name ?? "item";
+  const message = i18next.t("moveTriggers:attackedByItem", { pokemonName: getPokemonNameWithAffix(target), itemName });
   return message;
 };
 
@@ -9255,7 +9244,8 @@ const MoveAttrs = Object.freeze({
   MultiStatusEffectAttr,
   PsychoShiftEffectAttr,
   StealHeldItemChanceAttr,
-  RemoveHeldItemAttr,
+  RemoveRandomHeldItemAttr,
+  RemoveRandomBerryAttr,
   EatBerryAttr,
   StealEatBerryAttr,
   HealStatusEffectAttr,
@@ -9333,7 +9323,7 @@ const MoveAttrs = Object.freeze({
   TeraBlastPowerAttr,
   ShellSideArmCategoryAttr,
   VariableMoveTypeAttr,
-  FormChangeItemTypeAttr,
+  FormChangeItemIdTypeAttr,
   TechnoBlastTypeAttr,
   AuraWheelTypeAttr,
   RagingBullTypeAttr,
@@ -10360,10 +10350,10 @@ export function initMoves() {
       // should not check Safeguard when triggering drowsiness
       .edgeCase(),
     new AttackMove(MoveId.KNOCK_OFF, PokemonType.DARK, MoveCategory.PHYSICAL, 65, 100, 20, -1, 0, 3)
-      .attr(MovePowerMultiplierAttr, (_user, target, _move) =>
-        target.getHeldItems().filter(i => i.isTransferable).length > 0 ? 1.5 : 1,
+      .attr(MovePowerMultiplierAttr, (_user, target) =>
+        target.heldItemManager.getTransferableItems().some(() => true) ? 1.5 : 1,
       )
-      .attr(RemoveHeldItemAttr, false)
+      .attr(RemoveRandomHeldItemAttr)
       // Should not be able to remove held item if user faints due to Rough Skin, Iron Barbs, etc.
       // Should be able to remove items from pokemon with Sticky Hold if the damage causes them to faint
       .edgeCase(),
@@ -10676,8 +10666,8 @@ export function initMoves() {
     new AttackMove(MoveId.ASSURANCE, PokemonType.DARK, MoveCategory.PHYSICAL, 60, 100, 10, -1, 0, 4) //
       .attr(MovePowerMultiplierAttr, (_user, target, _move) => (target.turnData.damageTaken > 0 ? 2 : 1)),
     new StatusMove(MoveId.EMBARGO, PokemonType.DARK, 100, 15, -1, 0, 4) //
-      .reflectable()
-      .unimplemented(),
+      .attr(EmbargoAttr)
+      .reflectable(),
     new AttackMove(MoveId.FLING, PokemonType.DARK, MoveCategory.PHYSICAL, -1, 100, 10, -1, 0, 4)
       .makesContact(false)
       .unimplemented(),
@@ -10901,7 +10891,7 @@ export function initMoves() {
       .attr(ConfuseAttr)
       .soundBased(),
     new AttackMove(MoveId.JUDGMENT, PokemonType.NORMAL, MoveCategory.SPECIAL, 100, 100, 10, -1, 0, 4) //
-      .attr(FormChangeItemTypeAttr),
+      .attr(FormChangeItemIdTypeAttr),
     new AttackMove(MoveId.BUG_BITE, PokemonType.BUG, MoveCategory.PHYSICAL, 60, 100, 20, -1, 0, 4) //
       .attr(StealEatBerryAttr),
     new AttackMove(MoveId.CHARGE_BEAM, PokemonType.ELECTRIC, MoveCategory.SPECIAL, 50, 90, 10, 70, 0, 4) //
@@ -11000,9 +10990,9 @@ export function initMoves() {
       .affectedByGravity()
       .reflectable(),
     new StatusMove(MoveId.MAGIC_ROOM, PokemonType.PSYCHIC, -1, 10, -1, 0, 5)
+      .attr(AddArenaTagAttr, ArenaTagType.MAGIC_ROOM, 5)
       .ignoresProtect()
-      .target(MoveTarget.BOTH_SIDES)
-      .unimplemented(),
+      .target(MoveTarget.BOTH_SIDES),
     new AttackMove(MoveId.SMACK_DOWN, PokemonType.ROCK, MoveCategory.PHYSICAL, 50, 100, 15, -1, 0, 5)
       .attr(FallDownAttr)
       .attr(HitsTagAttr, BattlerTagType.FLYING)
@@ -11117,7 +11107,7 @@ export function initMoves() {
       .hidesTarget(),
     new AttackMove(MoveId.INCINERATE, PokemonType.FIRE, MoveCategory.SPECIAL, 60, 100, 15, -1, 0, 5)
       .target(MoveTarget.ALL_NEAR_ENEMIES)
-      .attr(RemoveHeldItemAttr, true)
+      .attr(RemoveRandomBerryAttr)
       // Should be able to remove items from pokemon with Sticky Hold if the damage causes them to faint
       .edgeCase(),
     new StatusMove(MoveId.QUASH, PokemonType.DARK, 100, 15, -1, 0, 5)
@@ -11125,12 +11115,13 @@ export function initMoves() {
       .condition((_user, target, _move) => !target.turnData.acted)
       .attr(ForceLastAttr),
     new AttackMove(MoveId.ACROBATICS, PokemonType.FLYING, MoveCategory.PHYSICAL, 55, 100, 15, -1, 0, 5) //
-      .attr(MovePowerMultiplierAttr, (user, _target, _move) => {
-        const itemCount = user
-          .getHeldItems()
-          .filter(i => i.isTransferable)
-          .reduce((v, m) => v + m.stackCount, 0);
-        return Math.max(1, 2 - 0.2 * itemCount);
+      .attr(MovePowerMultiplierAttr, user => {
+        // Scale linearly from 2x-1x power with 0-5+ held items
+        const { heldItemManager } = user;
+        const stackCounts = heldItemManager
+          .getTransferableItems()
+          .reduce((acc, id) => acc + heldItemManager.getStackCount(id), 0);
+        return Math.max(1, 2 - 0.2 * stackCounts);
       }),
     new StatusMove(MoveId.REFLECT_TYPE, PokemonType.NORMAL, -1, 15, -1, 0, 5) //
       .ignoresSubstitute()
@@ -11839,7 +11830,7 @@ export function initMoves() {
     new AttackMove(MoveId.NATURES_MADNESS, PokemonType.FAIRY, MoveCategory.SPECIAL, -1, 90, 10, -1, 0, 7) //
       .attr(TargetHalfHpDamageAttr),
     new AttackMove(MoveId.MULTI_ATTACK, PokemonType.NORMAL, MoveCategory.PHYSICAL, 120, 100, 10, -1, 0, 7) //
-      .attr(FormChangeItemTypeAttr),
+      .attr(FormChangeItemIdTypeAttr),
     /* Unused */
     // biome-ignore format: slightly too long
     new AttackMove(MoveId.TEN_MILLION_VOLT_THUNDERBOLT, PokemonType.ELECTRIC, MoveCategory.SPECIAL, 195, -1, 1, -1, 0, 7)
@@ -11947,7 +11938,7 @@ export function initMoves() {
       .attr(EatBerryAttr, true)
       .attr(StatStageChangeAttr, [Stat.DEF], 2, true)
       .restriction(
-        user => globalScene.findModifiers(m => m instanceof BerryModifier, user.isPlayer()).length === 0,
+        user => !user.heldItemManager.hasItem(HeldItemCategoryId.BERRY),
         "battle:moveDisabledNoBerry",
         true,
         3,
@@ -12178,9 +12169,9 @@ export function initMoves() {
       .attr(PreMoveMessageAttr, attackedByItemMessageFunc)
       .makesContact(false),
     new StatusMove(MoveId.CORROSIVE_GAS, PokemonType.POISON, 100, 40, -1, 0, 8)
+      .attr(RemoveRandomHeldItemAttr)
       .target(MoveTarget.ALL_NEAR_OTHERS)
-      .reflectable()
-      .unimplemented(),
+      .reflectable(),
     new StatusMove(MoveId.COACHING, PokemonType.FIGHTING, -1, 10, -1, 0, 8)
       .attr(StatStageChangeAttr, [Stat.ATK, Stat.DEF], 1)
       .target(MoveTarget.NEAR_ALLY)

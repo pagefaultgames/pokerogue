@@ -6,7 +6,6 @@ import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { BASE_HIDDEN_ABILITY_RATE, BASE_SHINY_CHANCE } from "#balance/rates";
 import { initMoveAnim, loadMoveAnimAssets } from "#data/battle-anims";
-import { modifierTypes } from "#data/data-lists";
 import type { IEggOptions } from "#data/egg";
 import { Egg } from "#data/egg";
 import type { Gender } from "#data/gender";
@@ -15,11 +14,9 @@ import type { CustomPokemonData } from "#data/pokemon-data";
 import type { PokemonSpecies } from "#data/pokemon-species";
 import { Status } from "#data/status-effect";
 import type { AiType } from "#enums/ai-type";
-import { BattleType } from "#enums/battle-type";
 import type { BattlerTagType } from "#enums/battler-tag-type";
 import { ChallengeType } from "#enums/challenge-type";
 import { FieldPosition } from "#enums/field-position";
-import { ModifierPoolType } from "#enums/modifier-pool-type";
 import type { MoveId } from "#enums/move-id";
 import { MysteryEncounterMode } from "#enums/mystery-encounter-mode";
 import type { Nature } from "#enums/nature";
@@ -33,13 +30,7 @@ import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
 import { EnemyPokemon } from "#field/pokemon";
 import { Trainer } from "#field/trainer";
-import type { CustomModifierSettings, ModifierType } from "#modifiers/modifier-type";
-import {
-  getPartyLuckValue,
-  ModifierTypeGenerator,
-  ModifierTypeOption,
-  regenerateModifierPoolThresholds,
-} from "#modifiers/modifier-type";
+import type { CustomRewardSettings } from "#items/reward-pool-utils";
 import { PokemonMove } from "#moves/pokemon-move";
 import { showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
 import type { MysteryEncounterOption } from "#mystery-encounters/mystery-encounter-option";
@@ -47,13 +38,14 @@ import type { Variant } from "#sprites/variant";
 import type { PokemonData } from "#system/pokemon-data";
 import type { TrainerConfig } from "#trainers/trainer-config";
 import { trainerConfigs } from "#trainers/trainer-config";
-import type { HeldModifierConfig } from "#types/held-modifier-config";
+import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-types";
 import type { RandomEncounterParams } from "#types/pokemon-common";
 import type { OptionSelectItem, OptionSelectModeConfig } from "#types/ui-types";
 import type { PartyOption, PokemonSelectFilter } from "#ui/party-ui-handler";
 import { coerceArray } from "#utils/array";
 import { applyChallenges } from "#utils/challenge-utils";
 import { BooleanHolder, randSeedInt, randSeedItem } from "#utils/common";
+import { getPartyLuckValue } from "#utils/party";
 import i18next from "i18next";
 import Phaser from "phaser";
 
@@ -105,7 +97,7 @@ export interface EnemyPokemonConfig {
   /** Can set just the status, or pass a timer on the status turns */
   status?: StatusEffect | [StatusEffect, number];
   mysteryEncounterBattleEffects?: (pokemon: Pokemon) => void;
-  modifierConfigs?: HeldModifierConfig[];
+  heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[];
   tags?: BattlerTagType[];
   dataSource?: PokemonData;
   tera?: PokemonType;
@@ -128,6 +120,8 @@ export interface EnemyPartyConfig {
   disableSwitch?: boolean;
   /** `true` or leaving undefined will increment dex seen count for the encounter battle, `false` will not */
   countAsSeen?: boolean;
+  /** `true` will prevent the held items of every enemy Pokemon (including any added later) from being transferred or stolen */
+  untransferableHeldItems?: boolean;
 }
 
 /**
@@ -222,6 +216,7 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
             TrainerSlot.TRAINER,
             config.isBoss,
             false,
+            config.heldItemConfig ?? [],
             config.dataSource,
           );
           trainer.registerRepresentedSpecies(config.species.speciesId);
@@ -254,6 +249,7 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
         let enemySpecies: PokemonSpecies | undefined;
         let dataSource: PokemonData | undefined;
         let isBoss = false;
+        let heldItemConfig: HeldItemConfiguration | HeldItemSpecs[] | undefined = [];
 
         if (partyConfig?.pokemonConfigs && i < partyConfig.pokemonConfigs.length) {
           const config = partyConfig.pokemonConfigs[i];
@@ -263,6 +259,7 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
           isBoss = config.isBoss;
           enemySpecies = config.species;
           dataSource = config.dataSource;
+          heldItemConfig = config.heldItemConfig;
           if (isBoss) {
             globalScene.currentBattle.mysteryEncounter!.encounterMode = MysteryEncounterMode.BOSS_BATTLE;
           }
@@ -276,6 +273,7 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
           TrainerSlot.NONE,
           isBoss,
           false,
+          heldItemConfig,
           dataSource,
         );
       });
@@ -290,6 +288,10 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
     enemyPokemon.hp = enemyPokemon.getMaxHp();
     enemyPokemon.status = null;
     enemyPokemon.passive = false;
+
+    if (partyConfig.untransferableHeldItems) {
+      enemyPokemon.heldItemManager.setItemsUntransferable();
+    }
 
     if (e < (doubleBattle ? 2 : 1)) {
       enemyPokemon.setX(-66 + enemyPokemon.getFieldPositionOffset()[0]);
@@ -477,16 +479,6 @@ export async function initBattleWithEnemyConfig(partyConfig: EnemyPartyConfig): 
       enemyPokemon_2.x += 300;
     }
   });
-  if (!loaded) {
-    regenerateModifierPoolThresholds(
-      globalScene.getEnemyField(),
-      battle.battleType === BattleType.TRAINER ? ModifierPoolType.TRAINER : ModifierPoolType.WILD,
-    );
-    const customModifierTypes = partyConfig?.pokemonConfigs
-      ?.filter(config => config?.modifierConfigs)
-      .map(config => config.modifierConfigs!);
-    globalScene.generateEnemyModifiers(customModifierTypes);
-  }
 }
 
 /**
@@ -525,45 +517,6 @@ export function updatePlayerMoney(moneyAmount: number, playSound = true, showMes
     const text = i18next.t(`mysteryEncounterMessages:${i18nKey}Money`, { amount });
     globalScene.phaseManager.queueMessage(text, { prompt: true });
   }
-}
-
-/**
- * Converts modifier bullshit to an actual item
- * @param modifier
- * @param pregenArgs Can specify BerryType for berries, TM for TMs, AttackBoostType for item, etc.
- */
-export function generateModifierType(modifier: () => ModifierType, pregenArgs?: any[]): ModifierType | null {
-  const modifierId = Object.keys(modifierTypes).find(k => modifierTypes[k] === modifier);
-  if (!modifierId) {
-    return null;
-  }
-
-  let result: ModifierType = modifierTypes[modifierId]();
-
-  // Populates item id and tier (order matters)
-  result = result
-    .withIdFromFunc(modifierTypes[modifierId])
-    .withTierFromPool(ModifierPoolType.PLAYER, globalScene.getPlayerParty());
-
-  return result instanceof ModifierTypeGenerator
-    ? result.generateType(globalScene.getPlayerParty(), pregenArgs)
-    : result;
-}
-
-/**
- * Converts modifier bullshit to an actual item
- * @param modifier
- * @param pregenArgs - can specify BerryType for berries, TM for TMs, AttackBoostType for item, etc.
- */
-export function generateModifierTypeOption(
-  modifier: () => ModifierType,
-  pregenArgs?: any[],
-): ModifierTypeOption | null {
-  const result = generateModifierType(modifier, pregenArgs);
-  if (result) {
-    return new ModifierTypeOption(result, 0);
-  }
-  return result;
 }
 
 /**
@@ -759,12 +712,12 @@ export function selectOptionThenPokemon(
 /**
  * Will initialize reward phases to follow the mystery encounter
  * Can have shop displayed or skipped
- * @param customShopRewards - adds a shop phase with the specified rewards / reward tiers
+ * @param customShopRewards - adds a shop phase with the specified reward tiers
  * @param eggRewards
  * @param preRewardsCallback - can execute an arbitrary callback before the new phases if necessary (useful for updating items/party/injecting new phases before {@linkcode MysteryEncounterRewardsPhase})
  */
 export function setEncounterRewards(
-  customShopRewards?: CustomModifierSettings,
+  customShopRewards?: CustomRewardSettings,
   eggRewards?: IEggOptions[],
   preRewardsCallback?: () => void,
 ): void {
@@ -774,7 +727,7 @@ export function setEncounterRewards(
     }
 
     if (customShopRewards) {
-      globalScene.phaseManager.unshiftNew("SelectModifierPhase", 0, undefined, customShopRewards);
+      globalScene.phaseManager.unshiftNew("SelectRewardPhase", 0, undefined, customShopRewards);
     } else {
       globalScene.phaseManager.removeAllPhasesOfType("MysteryEncounterRewardsPhase");
     }
@@ -1068,7 +1021,7 @@ export function getRandomEncounterPokemon(params: RandomEncounterParams): EnemyP
       globalScene.currentBattle.waveIndex,
       level,
       0,
-      getPartyLuckValue(globalScene.getPlayerParty()),
+      getPartyLuckValue(),
       isBoss,
     );
   }

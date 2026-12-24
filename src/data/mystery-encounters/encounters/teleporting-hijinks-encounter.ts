@@ -3,9 +3,9 @@ import { assetManager } from "#app/global-asset-manager";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
-import { modifierTypes } from "#data/data-lists";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { BiomeId } from "#enums/biome-id";
+import { HeldItemId } from "#enums/held-item-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
@@ -15,11 +15,9 @@ import { TrainerSlot } from "#enums/trainer-slot";
 import { getBiomeKey } from "#field/arena";
 import type { Pokemon } from "#field/pokemon";
 import { EnemyPokemon } from "#field/pokemon";
-import { getPartyLuckValue } from "#modifiers/modifier-type";
 import { queueEncounterMessage, showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
 import type { EnemyPartyConfig } from "#mystery-encounters/encounter-phase-utils";
 import {
-  generateModifierTypeOption,
   initBattleWithEnemyConfig,
   setEncounterExp,
   setEncounterRewards,
@@ -37,6 +35,7 @@ import { MoneyRequirement, WaveModulusRequirement } from "#mystery-encounters/my
 import { PokemonData } from "#system/pokemon-data";
 import { playTween } from "#utils/anim-utils";
 import { randSeedInt } from "#utils/common";
+import { getPartyLuckValue } from "#utils/party";
 import { groupStatChange } from "#utils/stat-change";
 
 /** the i18n namespace for this encounter */
@@ -161,7 +160,7 @@ export const TeleportingHijinksEncounter: MysteryEncounter = MysteryEncounterBui
         globalScene.currentBattle.waveIndex,
         level,
         0,
-        getPartyLuckValue(globalScene.getPlayerParty()),
+        getPartyLuckValue(),
         true,
       );
       const bossPokemon = new EnemyPokemon(bossSpecies, level, TrainerSlot.NONE, true);
@@ -177,10 +176,8 @@ export const TeleportingHijinksEncounter: MysteryEncounter = MysteryEncounterBui
         ],
       };
 
-      const magnet = generateModifierTypeOption(modifierTypes.ATTACK_TYPE_BOOSTER, [PokemonType.STEEL])!;
-      const metalCoat = generateModifierTypeOption(modifierTypes.ATTACK_TYPE_BOOSTER, [PokemonType.ELECTRIC])!;
       setEncounterRewards({
-        guaranteedModifierTypeOptions: [magnet, metalCoat],
+        guaranteedRewardConfigs: [HeldItemId.MAGNET, HeldItemId.METAL_COAT],
         fillRemaining: true,
       });
       await transitionMysteryEncounterIntroVisuals(true, true);
@@ -210,7 +207,7 @@ async function doBiomeTransitionDialogueAndBattleInit() {
     globalScene.currentBattle.waveIndex,
     level,
     0,
-    getPartyLuckValue(globalScene.getPlayerParty()),
+    getPartyLuckValue(),
     true,
   );
   const bossPokemon = new EnemyPokemon(bossSpecies, level, TrainerSlot.NONE, true);
