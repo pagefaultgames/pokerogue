@@ -1355,7 +1355,7 @@ class SpeciesStatBoosterModifierTypeGenerator extends ModifierTypeGenerator {
     LIGHT_BALL: {
       stats: [Stat.ATK, Stat.SPATK],
       multiplier: 2,
-      species: [SpeciesId.PIKACHU],
+      species: [SpeciesId.PIKACHU, SpeciesId.COSPLAY_PIKACHU],
       rare: true,
     },
     THICK_CLUB: {
