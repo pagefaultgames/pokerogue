@@ -6,15 +6,17 @@
 
 import { getPokemonNameWithAffix } from "#app/messages";
 import { AbilityId } from "#enums/ability-id";
+import { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
 import { SpeciesId } from "#enums/species-id";
 import { Stat } from "#enums/stat";
+import type { EnemyCommandPhase } from "#phases/enemy-command-phase";
 import { GameManager } from "#test/framework/game-manager";
 import i18next from "i18next";
 import Phaser from "phaser";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("Move - Curse", () => {
   let phaserGame: Phaser.Game;
@@ -115,6 +117,96 @@ describe("Move - Curse", () => {
     expect(player.getHpRatio(true)).toBeCloseTo(0.5);
   });
 
-  // TODO: add test when this interaction is fixed
-  it.todo("should curse the enemy Pokemon if the player uses it on the same turn as Terastallizing into a Ghost type");
+  it("should curse the target if used on the same turn as Terastallizing into a Ghost type", async () => {
+    await game.classicMode.startBattle(SpeciesId.FEEBAS);
+
+    const player = game.field.getPlayerPokemon();
+    const enemy = game.field.getEnemyPokemon();
+    player.teraType = PokemonType.GHOST;
+
+    game.move.use(MoveId.CURSE, BattlerIndex.PLAYER, undefined, true);
+    await game.toEndOfTurn(false);
+
+    expect(player.isTerastallized).toBe(true);
+    expect(player).toHaveUsedMove({ move: MoveId.CURSE, targets: [BattlerIndex.ENEMY] });
+    expect(enemy).toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(player).not.toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(player.getHpRatio(true)).toBeCloseTo(0.5);
+  });
+
+  it("should curse the chosen target in double battles if used while Terastallizing into a Ghost type", async () => {
+    game.override.battleStyle("double");
+    await game.classicMode.startBattle(SpeciesId.FEEBAS, SpeciesId.MAGIKARP);
+
+    const [player] = game.scene.getPlayerField();
+    const [enemy1, enemy2] = game.scene.getEnemyField();
+    player.teraType = PokemonType.GHOST;
+
+    game.move.use(MoveId.CURSE, BattlerIndex.PLAYER, BattlerIndex.ENEMY_2, true);
+    game.move.use(MoveId.SPLASH, BattlerIndex.PLAYER_2);
+    await game.toEndOfTurn(false);
+
+    expect(player).toHaveUsedMove({ move: MoveId.CURSE, targets: [BattlerIndex.ENEMY_2] });
+    expect(enemy2).toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(enemy1).not.toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(player).not.toHaveBattlerTag(BattlerTagType.CURSED);
+  });
+
+  it("should curse the target if a Ghost type uses it on the same turn as Terastallizing into Stellar", async () => {
+    await game.classicMode.startBattle(SpeciesId.SHUPPET);
+
+    const player = game.field.getPlayerPokemon();
+    const enemy = game.field.getEnemyPokemon();
+    player.teraType = PokemonType.STELLAR;
+
+    game.move.use(MoveId.CURSE, BattlerIndex.PLAYER, undefined, true);
+    await game.toEndOfTurn(false);
+
+    expect(player.isTerastallized).toBe(true);
+    expect(player).toHaveUsedMove({ move: MoveId.CURSE, targets: [BattlerIndex.ENEMY] });
+    expect(enemy).toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(player).not.toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(player.getHpRatio(true)).toBeCloseTo(0.5);
+  });
+
+  it("should target the user if used on the same turn as Terastallizing out of the Ghost type", async () => {
+    await game.classicMode.startBattle(SpeciesId.SHUPPET);
+
+    const player = game.field.getPlayerPokemon();
+    const enemy = game.field.getEnemyPokemon();
+    player.teraType = PokemonType.NORMAL;
+
+    game.move.use(MoveId.CURSE, BattlerIndex.PLAYER, undefined, true);
+    await game.toEndOfTurn();
+
+    expect(player.isTerastallized).toBe(true);
+    expect(player).toHaveUsedMove({ move: MoveId.CURSE, targets: [BattlerIndex.PLAYER] });
+    expect(player).toHaveStatStage(Stat.ATK, 1);
+    expect(player).toHaveStatStage(Stat.DEF, 1);
+    expect(player).toHaveStatStage(Stat.SPD, -1);
+    expect(player).toHaveFullHp();
+    expect(enemy).not.toHaveBattlerTag(BattlerTagType.CURSED);
+  });
+
+  it("should curse the target if used by an enemy on the same turn as Terastallizing into a Ghost type", async () => {
+    game.override.enemyMoveset(MoveId.CURSE);
+    await game.classicMode.startBattle(SpeciesId.FEEBAS);
+
+    const player = game.field.getPlayerPokemon();
+    const enemy = game.field.getEnemyPokemon();
+    enemy.teraType = PokemonType.GHOST;
+
+    game.move.use(MoveId.SPLASH);
+    // Force the enemy to Terastallize, but let it pick Curse's target on its own
+    await game.phaseInterceptor.to("EnemyCommandPhase", false);
+    const enemyCommandPhase = game.scene.phaseManager.getCurrentPhase() as EnemyCommandPhase;
+    vi.spyOn(enemyCommandPhase as any, "shouldTera").mockReturnValueOnce(true);
+    await game.toEndOfTurn(false);
+
+    expect(enemy.isTerastallized).toBe(true);
+    expect(enemy).toHaveUsedMove({ move: MoveId.CURSE, targets: [BattlerIndex.PLAYER] });
+    expect(player).toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(enemy).not.toHaveBattlerTag(BattlerTagType.CURSED);
+    expect(enemy.getHpRatio(true)).toBeCloseTo(0.5);
+  });
 });

@@ -1,5 +1,7 @@
+import { globalScene } from "#app/global-scene";
 import { allMoves } from "#data/data-lists";
 import { BattlerIndex } from "#enums/battler-index";
+import { Command } from "#enums/command";
 import { MoveCategory, type MoveDamageCategory } from "#enums/move-category";
 import type { MoveId } from "#enums/move-id";
 import { MoveTarget } from "#enums/move-target";
@@ -52,6 +54,33 @@ export function isSpreadMove(move: Move): boolean {
   return false;
 }
 
+/**
+ * Determine whether the given Pokemon should use the Ghost-type effect of Curse.
+ * @param user - The {@linkcode Pokemon} using Curse
+ * @returns Whether `user` is Ghost-type, or will become Ghost-type by Terastallizing this turn
+ * @remarks
+ * Curse's targets are chosen upon move selection (before the user Terastallizes),
+ * so a pending Terastallization must be accounted for ahead of time. \
+ * Type changes from Protean/Libero are intentionally ignored, as they occur after targets are chosen
+ * (causing Ghost-type Curse to target the user instead).
+ */
+function isGhostTypeForCurse(user: Pokemon): boolean {
+  const willTerastallize =
+    !user.isTerastallized
+    && globalScene.currentBattle.preTurnCommands[user.getBattlerIndex()]?.command === Command.TERA;
+
+  if (!willTerastallize) {
+    return user.isOfType(PokemonType.GHOST, { returnOriginalTypesIfStellar: true });
+  }
+
+  const teraType = user.getTeraType();
+  if (teraType === PokemonType.STELLAR) {
+    // Tera Stellar keeps the user's original types, minus any added by Trick-or-Treat or Forest's Curse
+    return user.isOfType(PokemonType.GHOST, { ignoreThirdType: true });
+  }
+  return teraType === PokemonType.GHOST;
+}
+
 export function getMoveTargets(user: Pokemon, move: MoveId, replaceTarget?: MoveTarget): MoveTargetSet {
   const variableTarget = new ValueHolder(replaceTarget ?? allMoves[move].moveTarget);
   user.getOpponents(false).forEach(p => applyMoveAttrs("VariableTargetAttr", user, p, allMoves[move], variableTarget));
@@ -71,8 +100,7 @@ export function getMoveTargets(user: Pokemon, move: MoveId, replaceTarget?: Move
     // biome-ignore lint/suspicious/noFallthroughSwitchClause: intentional
     case MoveTarget.CURSE:
       // Non ghost-type Curse targets exclusively the user; ghost-type Curse targets any enemy
-      // TODO: check if the user is about to Terastallize to/from Ghost type
-      if (!user.isOfType(PokemonType.GHOST, { returnOriginalTypesIfStellar: true })) {
+      if (!isGhostTypeForCurse(user)) {
         set = [user];
         break;
       }
