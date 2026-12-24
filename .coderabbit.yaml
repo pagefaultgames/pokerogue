@@ -19,9 +19,9 @@
 language: "en-US"
 
 tone_instructions: >-
-  Be brief: state concrete defects with evidence and an obvious fix.
-  No praise, fluff, or code summaries.
-  Be patient, especially with new contributors; feel free to be witty with maintainers.
+  Write like a calm, helpful teammate in plain English.
+  Lead with the bug and the fix(es); skip praise, fluff, and code summaries.
+  Keep it direct and concise, not stiff or robotic.
 
 reviews:
   # Stay on "chill" - "assertive" produces excessive low-signal comments
@@ -37,6 +37,7 @@ reviews:
   poem: false
   changed_files_summary: false
   sequence_diagrams: false
+  related_prs: false
   collapse_walkthrough: true
   review_status: true
   review_details: true
@@ -81,7 +82,7 @@ reviews:
   path_instructions:
     - path: "src/**/*.ts"
       instructions: >-
-        Focus on concrete bugs, regressions, edge cases, reuse of existing helpers and overall code simplicity and idiomacy (ES2025).
+        Focus on concrete bugs, regressions, edge cases, reuse of existing helpers, and overall code simplicity, idiomacy (ES2025) and maintainability.
         Don't over-complicate code to satisfy a minor edge case.
         Don't treat legacy code as a style guide or suggest drive-by refactors in unrelated PRs.
         Avoid flagging rules already enforced by Biome/tsc/dependency-cruiser CI, and respect warn/info rules in biome.jsonc.
@@ -104,9 +105,10 @@ reviews:
       - "^beta$"
       - "^main$"
       - "^release$"
-      # TODO: Remove once the modifier rework is merged
-      - "modifier-rework"
       - "^hotfix.*$"
+
+      # Long-lived feature branches; remove once merged
+      - "modifier-rework"
     ignore_usernames:
       - "github-actions[bot]"
       - "dependabot[bot]"
