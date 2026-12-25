@@ -1840,6 +1840,7 @@ export class BattleScene extends SceneBase {
       case SpeciesId.ORICORIO:
       case SpeciesId.ZARUDE:
       case SpeciesId.SQUAWKABILLY:
+      case SpeciesId.COSPLAY_PIKACHU:
       case SpeciesId.PALDEA_TAUROS:
         return randSeedInt(species.forms.length);
       case SpeciesId.SINISTEA:
