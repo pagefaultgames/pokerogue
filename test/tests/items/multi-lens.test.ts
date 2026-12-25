@@ -111,6 +111,30 @@ describe("Items - Multi Lens", () => {
     expect(magikarp.turnData.hitCount).toBe(2);
   });
 
+  it("should only repeat a spread move against targets hit by the first strike", async () => {
+    game.override
+      .battleStyle("double")
+      .passiveAbility(AbilityId.BALL_FETCH) // No Guard would bypass the forced miss.
+      .moveset([MoveId.WILDBOLT_STORM, MoveId.SPLASH]);
+
+    await game.classicMode.startBattle(SpeciesId.MAGIKARP, SpeciesId.FEEBAS);
+    const [missedTarget, hitTarget] = game.scene.getEnemyField();
+
+    game.move.select(MoveId.WILDBOLT_STORM);
+    game.move.select(MoveId.SPLASH, BattlerIndex.PLAYER_2);
+    game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.PLAYER_2, BattlerIndex.ENEMY, BattlerIndex.ENEMY_2]);
+
+    await game.move.forceHit();
+    await game.move.forceMiss(true);
+    await game.phaseInterceptor.to("MoveEffectPhase");
+    expect(missedTarget).toHaveFullHp();
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(1);
+
+    await game.phaseInterceptor.to("MoveEndPhase", false);
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(2);
+    expect(missedTarget).toHaveFullHp();
+  });
+
   it("should enhance fixed-damage moves while also applying damage reduction", async () => {
     game.override.startingHeldItems([{ name: "MULTI_LENS", count: 1 }]).moveset(MoveId.SEISMIC_TOSS);
 
