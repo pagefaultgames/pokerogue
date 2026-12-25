@@ -229,6 +229,7 @@ export const FORCED_SIGNATURE_MOVES: Partial<Record<SpeciesId, MoveId | MoveId[]
     MoveId.SAPPY_SEED,
     MoveId.SPARKLY_SWIRL,
   ],
+  [SpeciesId.PIKACHU]: [MoveId.SPLISHY_SPLASH, MoveId.FLOATY_FALL],
   [SpeciesId.ARCTOVISH]: MoveId.FISHIOUS_REND, // Benjie prefers this be addressed outside of signature moves
   [SpeciesId.DRACOVISH]: MoveId.FISHIOUS_REND, // Benjie doesn't approve >:o
   [SpeciesId.ARCTOZOLT]: MoveId.BOLT_BEAK,
@@ -249,14 +250,8 @@ export const FORCED_SIGNATURE_MOVES: Partial<Record<SpeciesId, MoveId | MoveId[]
   [SpeciesId.HOUNDSTONE]: MoveId.LAST_RESPECTS,
   [SpeciesId.ANNIHILAPE]: MoveId.RAGE_FIST,
   [SpeciesId.DRAGAPULT]: MoveId.DRAGON_DARTS,
-  // Partner / Cosplay Moves
-  [SpeciesId.COSPLAY_PIKACHU]: [
-    MoveId.SPLISHY_SPLASH,
-    MoveId.FLOATY_FALL,
-    MoveId.METEOR_MASH,
-    MoveId.ICICLE_CRASH,
-    MoveId.FLYING_PRESS,
-  ],
+  // Cosplay Moves
+  [SpeciesId.COSPLAY_PIKACHU]: [MoveId.METEOR_MASH, MoveId.ICICLE_CRASH, MoveId.FLYING_PRESS],
   // These are here to make up for movegen jank
   [SpeciesId.HONCHKROW]: [MoveId.NIGHT_SLASH, MoveId.SUCKER_PUNCH], // Avoids special moves / works with ability
   [SpeciesId.NIHILEGO]: MoveId.POWER_GEM, // Avoids Head Smash
