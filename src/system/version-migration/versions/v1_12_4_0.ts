@@ -102,7 +102,7 @@ function migrateSystemCosplayPikachu(data: SystemSaveData): void {
   moveGmaxFormData(pikachuDexData);
 }
 
-const splitPikachuSystem: SystemSaveMigrator = {
+const splitPikachuSystem = {
   name: "splitPikachuSystem",
   version: "1.12.4.0",
   migrate: (data): void => {
@@ -112,7 +112,7 @@ const splitPikachuSystem: SystemSaveMigrator = {
     }
     migrateSystemCosplayPikachu(data);
   },
-};
+} as const satisfies SystemSaveMigrator;
 
 //#endregion System
 //#region Session
@@ -143,7 +143,7 @@ function migrateSessionCosplayPikachuFusion(data: Record<string, any>, monoGen1:
   }
 }
 
-const migratePikachuSession: SessionSaveMigrator = {
+const migratePikachuSession = {
   name: "splitPikachuSession",
   version: "1.12.4.0",
   migrate: (data): void => {
@@ -162,7 +162,7 @@ const migratePikachuSession: SessionSaveMigrator = {
       }
     }
   },
-};
+} as const satisfies SessionSaveMigrator;
 
 //#endregion Session
 
