@@ -75,6 +75,7 @@ import {
   NoFusionAbilityAbAttr,
   NonSuperEffectiveImmunityAbAttr,
   NoTransformAbilityAbAttr,
+  OnAttackCheckTruantAbAttr,
   PokemonTypeChangeAbAttr,
   PostAttackApplyBattlerTagAbAttr,
   PostAttackApplyStatusEffectAbAttr,
@@ -122,6 +123,7 @@ import {
   PostSummonMessageAbAttr,
   PostSummonRemoveArenaTagAbAttr,
   PostSummonRemoveBattlerTagAbAttr,
+  PostSummonResetTruantAbAttr,
   PostSummonStatStageChangeAbAttr,
   PostSummonStatStageChangeOnArenaAbAttr,
   PostSummonTerrainChangeAbAttr,
@@ -468,7 +470,8 @@ export function initAbilities() {
       .unsuppressable()
       .build(),
     new AbBuilder(AbilityId.TRUANT, 3) //
-      .attr(PostSummonAddBattlerTagAbAttr, BattlerTagType.TRUANT, 1, false)
+      .attr(PostSummonResetTruantAbAttr)
+      .attr(OnAttackCheckTruantAbAttr, false)
       .build(),
     new AbBuilder(AbilityId.HUSTLE, 3) //
       .attr(StatMultiplierAbAttr, Stat.ATK, 1.5)

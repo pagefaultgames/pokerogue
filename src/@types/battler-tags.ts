@@ -108,7 +108,6 @@ export type AbilityBattlerTagType =
   | BattlerTagType.QUARK_DRIVE
   | BattlerTagType.UNBURDEN
   | BattlerTagType.SLOW_START
-  | BattlerTagType.TRUANT
   | BattlerTagType.SUPREME_OVERLORD
   | BattlerTagType.GORILLA_TACTICS;
 
