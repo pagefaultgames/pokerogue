@@ -44,19 +44,18 @@
  * @packageDocumentation
  */
 
-import { globalScene } from "#app/global-scene";
-import type { Phase } from "#app/phase";
-import { PartyUiMode } from "#enums/party-ui-mode";
+import type { EvolutionItemId } from "#enums/evolution-item";
+import type { FormChangeItemId } from "#enums/form-change-item-id";
+import type { MoveId } from "#enums/move-id";
 import type { RarityTier } from "#enums/rarity-tier";
 import { getRewardCategory, type RewardCategoryId, type RewardId } from "#enums/reward-id";
-import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon } from "#field/pokemon";
 import type { PokemonMove } from "#moves/pokemon-move";
 // biome-ignore lint/correctness/noUnusedImports: used in TSDoc
 import type { SelectRewardPhase } from "#phases/select-reward-phase";
 import type { RewardPoolId } from "#types/rewards";
 import type { Exact } from "#types/type-helpers";
-import { PartyOption, type PokemonMoveSelectFilter, type PokemonSelectFilter } from "#ui/party-ui-handler";
+import type { PokemonMoveSelectFilter, PokemonSelectFilter } from "#ui/party-ui-handler";
 import { weightedPick } from "#utils/random";
 import i18next from "i18next";
 
@@ -130,6 +129,16 @@ export abstract class Reward<Id extends RewardPoolId = RewardPoolId> {
 
 // #region Pokemon rewards
 
+/** Describes the intent/effect of a {@linkcode PokemonReward} so a handler can take the correct action. */
+export type PokemonRewardTarget =
+  | { kind: "pokemon" }
+  | { kind: "pokemonMove" }
+  | { kind: "tm"; moveId: MoveId }
+  | { kind: "rememberMove" }
+  | { kind: "evolutionItem"; evolutionItemId: EvolutionItemId }
+  | { kind: "formChangeItem"; formChangeItemId: FormChangeItemId }
+  | { kind: "splice" };
+
 /** Rewards that are applied to individual Pokemon. */
 export abstract class PokemonReward<Id extends RewardPoolId = RewardPoolId> extends Reward<Id> {
   constructor(id: Id, config: RewardAssetConfig = {}) {
@@ -153,24 +162,8 @@ export abstract class PokemonReward<Id extends RewardPoolId = RewardPoolId> exte
 
   abstract override apply(_params: PokemonRewardParams): void;
 
-  openParty(postApply: () => void, onCancel: () => void, _callingPhase: Phase): void {
-    globalScene.ui.setModeWithoutClear(
-      UiMode.PARTY,
-      PartyUiMode.REWARD,
-      -1,
-      (slotIndex: number, _option: PartyOption) => {
-        if (slotIndex < 6) {
-          const params: PokemonRewardParams = { pokemon: globalScene.getPlayerParty()[slotIndex] };
-          this.apply(params);
-          globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {
-            postApply();
-          });
-        } else {
-          onCancel();
-        }
-      },
-      this.selectFilter,
-    );
+  public getTarget(): PokemonRewardTarget {
+    return { kind: "pokemon" };
   }
 }
 
@@ -197,29 +190,8 @@ export abstract class PokemonMoveReward extends PokemonReward<RewardId> {
 
   abstract override apply(_params: PokemonMoveRewardParams): void;
 
-  openParty(postApply: () => void, onCancel: () => void, _callingPhase: Phase): void {
-    globalScene.ui.setModeWithoutClear(
-      UiMode.PARTY,
-      PartyUiMode.MOVE_REWARD,
-      -1,
-      (slotIndex: number, option: PartyOption) => {
-        if (slotIndex < 6) {
-          const params: PokemonMoveRewardParams = {
-            pokemon: globalScene.getPlayerParty()[slotIndex],
-            moveIndex: option - PartyOption.MOVE_1,
-          };
-          this.apply(params);
-          globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {
-            postApply();
-          });
-        } else {
-          onCancel();
-        }
-      },
-      this.selectFilter,
-      this.moveSelectFilter,
-      { showMovePp: true },
-    );
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "pokemonMove" };
   }
 }
 
