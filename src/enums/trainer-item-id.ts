@@ -97,7 +97,7 @@ function getTrainerItemCategoryKey(itemId: TrainerItemId): string | undefined {
 export function resolveTrainerItemDescriptionKey(
   itemId: TrainerItemId,
   customKey?: string,
-): [itemKey: string, categoryKey?: string] {
+): [itemKey: string, categoryKey: string] | [itemKey: string] {
   const itemKey = customKey ?? `item:${toCamelCase(TrainerItemNames[itemId])}.description`;
   const categoryKey = getTrainerItemCategoryKey(itemId);
 

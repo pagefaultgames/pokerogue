@@ -1,10 +1,11 @@
 import { HeldItemEffect, type HeldItemEffectNames } from "#enums/held-item-effect";
-import { type HeldItemId, HeldItemNames, resolveHeldItemDescriptionKey } from "#enums/held-item-id";
+import { type HeldItemId, HeldItemNames } from "#enums/held-item-id";
 import { CosmeticHeldItem, HeldItem, type HeldItemBase } from "#items/held-item";
 import type { ConsumableHeldItemAttr, HeldItemAttr, HeldItemRecord } from "#items/held-item-attr";
 import type { DataMap } from "#types/common";
 import type { ErrorType } from "#types/error-type";
 import type { ItemLocaleConfig } from "#types/locales";
+import { resolveHeldItemDescriptionKey } from "#utils/item-utils";
 import { toCamelCase } from "#utils/strings";
 import type i18next from "i18next";
 import type { Constructor } from "type-fest";

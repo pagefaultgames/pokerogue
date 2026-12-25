@@ -7,10 +7,11 @@ import { type BerryItemId, HeldItemId, HeldItemNames } from "#enums/held-item-id
 import { HitResult } from "#enums/hit-result";
 import { type BattleStat, Stat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
+import type { ItemLocaleOptions } from "#types/locales";
 import { randSeedInt, toDmgValue } from "#utils/common";
 import { toCamelCase } from "#utils/strings";
 import { ValueHolder } from "#utils/value-holder";
-import i18next, { type TOptions } from "i18next";
+import i18next from "i18next";
 
 export function getBerryKey(berryType: BerryItemId): string {
   return HeldItemNames[berryType].replace("_BERRY", "").toLowerCase();
@@ -20,7 +21,7 @@ export function getBerryName(berryType: BerryItemId): string {
   return i18next.t(`item:${getBerryKey(berryType)}.name`);
 }
 
-interface BerryDescriptionOptions extends TOptions {
+interface BerryDescriptionOptions extends ItemLocaleOptions {
   healPercent?: number;
   thresholdPercent?: number;
   restorePp?: number;

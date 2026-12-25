@@ -2,11 +2,18 @@ import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
 import { ArenaTagType } from "#enums/arena-tag-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
-import { HeldItemCategoryId, type HeldItemId, HeldItemNames, ITEM_CATEGORY_MASK } from "#enums/held-item-id";
+import {
+  HeldItemCategoryId,
+  HeldItemCategoryNames,
+  HeldItemId,
+  HeldItemNames,
+  ITEM_CATEGORY_MASK,
+} from "#enums/held-item-id";
 import { TrainerItemNames } from "#enums/trainer-item-id";
 import type { Pokemon } from "#field/pokemon";
 import type { HeldItemConfiguration, HeldItemPool, HeldItemSpecs } from "#types/held-item-types";
 import type { TrainerItemPool, TrainerItemSpecs } from "#types/trainer-item-data-types";
+import { toCamelCase } from "#utils/strings";
 import { ValueHolder } from "./value-holder";
 
 /**
@@ -89,4 +96,43 @@ export function isCategoryId(id: number): id is HeldItemCategoryId {
  */
 export function getHeldItemCategory(itemId: HeldItemId): HeldItemCategoryId {
   return (itemId & ITEM_CATEGORY_MASK) as HeldItemCategoryId;
+}
+
+/**
+ * Compute the locales key of the category of the provided held item.
+ * @param itemId - The ID of the item
+ * @returns The locales key of the category associated with the item
+ *
+ * @remarks
+ * There is not a locales entry for every category and this function does not
+ * verify that one exists. As a result, category keys should only be used as fallbacks
+ * for item-specific keys. This allows using one category key instead of individually
+ * defined keys for repetitive items (i.e. x items) without code changes.
+ */
+function getHeldItemCategoryKey(itemId: HeldItemId): string {
+  const category = getHeldItemCategory(itemId);
+  switch (category) {
+    case HeldItemCategoryId.RARE_FORM_CHANGE:
+      return "item:formChange.description";
+    default:
+      if (itemId === HeldItemId.LUCKY_EGG || itemId === HeldItemId.GOLDEN_EGG) {
+        // can't put this in the switch because the category is shared with soothe bell
+        return "item:pokemonExpBooster.description";
+      }
+      return `item:${toCamelCase(HeldItemCategoryNames[category])}.description`;
+  }
+}
+
+/**
+ * Resolve a {@linkcode HeldItemId} into an [itemKey, categoryKey] tuple.
+ * @param itemId - The ID of the item
+ * @param customKey - A key to use instead of the default derived from {@linkcode HeldItemNames}
+ * @returns The [itemKey, categoryKey] tuple
+ */
+export function resolveHeldItemDescriptionKey(
+  itemId: HeldItemId,
+  customKey?: string,
+): [itemKey: string, categoryKey: string] {
+  const itemKey = customKey ?? `item:${toCamelCase(HeldItemNames[itemId])}.description`;
+  return [itemKey, getHeldItemCategoryKey(itemId)];
 }
