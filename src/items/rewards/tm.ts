@@ -2,13 +2,18 @@ import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { getTmNumber, tmPoolTiers } from "#balance/tm-pool-tiers";
 import { allMoves } from "#data/data-lists";
-import { LearnMoveType } from "#enums/learn-move-type";
 import type { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
 import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
 import type { PlayerPokemon } from "#field/pokemon";
-import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator } from "#items/reward";
+import {
+  PokemonReward,
+  type PokemonRewardParams,
+  type PokemonRewardTarget,
+  type Reward,
+  RewardGenerator,
+} from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import i18next from "i18next";
 
@@ -46,16 +51,17 @@ export class TmReward extends PokemonReward<RewardId> {
   }
 
   /**
-   * Apply this reward, queueing a `LearnMovePhase` for the target.
-   * @param pokemon - The {@linkcode PlayerPokemon} that should learn the TM
+   * Record that this TM has been used by the target Pokemon.
+   * @param pokemon - The {@linkcode PlayerPokemon} that learned the TM
    */
   apply({ pokemon }: PokemonRewardParams): void {
-    globalScene.phaseManager.unshiftNew(
-      "LearnMovePhase",
-      globalScene.getPlayerParty().indexOf(pokemon),
-      this.moveId,
-      LearnMoveType.TM,
-    );
+    if (!pokemon.usedTMs.includes(this.moveId)) {
+      pokemon.usedTMs.push(this.moveId);
+    }
+  }
+
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "tm", moveId: this.moveId };
   }
 }
 

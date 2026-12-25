@@ -10,7 +10,13 @@ import { SpeciesFormKey } from "#enums/species-form-key";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import type { PlayerPokemon } from "#field/pokemon";
-import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator } from "#items/reward";
+import {
+  PokemonReward,
+  type PokemonRewardParams,
+  type PokemonRewardTarget,
+  type Reward,
+  RewardGenerator,
+} from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import { isItemInCategory } from "#utils/item-utils";
 
@@ -54,6 +60,10 @@ export class FormChangeItemReward extends PokemonReward<RewardId> {
     pokemon.toggleFormChangeItem(this.formChangeItemId);
 
     globalScene.updateItemBar(true);
+  }
+
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "formChangeItem", formChangeItemId: this.formChangeItemId };
   }
 }
 

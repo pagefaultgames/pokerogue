@@ -14,6 +14,7 @@ import { initStarterColors } from "#init/init-starter-colors";
 import { initHeldItems } from "#items/all-held-items";
 import { initTrainerItems } from "#items/all-trainer-items";
 import { initHeldItemPools } from "#items/held-item-pool";
+import { initHiddenItemPools } from "#items/hidden-items";
 import { initRewardPools } from "#items/init-reward-pools";
 import { initTrainerItemPools } from "#items/init-trainer-item-pools";
 import { initMoves } from "#moves/move";
@@ -51,4 +52,5 @@ function initItems() {
   initTrainerItems();
   initTrainerItemPools();
   initRewardPools();
+  initHiddenItemPools();
 }
