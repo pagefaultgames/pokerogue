@@ -134,7 +134,7 @@ function migrateSessionCosplayPikachu(data: Record<string, any>, monoGen1: boole
     if (monoGen1) {
       data.fusionFormIndex = 0;
     } else {
-      data.fusionSpecies = SpeciesId.COSPLAY_PIKACHU; // was incorrectly overwriting data.species
+      data.fusionSpecies = SpeciesId.COSPLAY_PIKACHU;
       data.fusionFormIndex -= 2;
     }
   } else if (data.fusionFormIndex === GMAX_FORM_INDEX) {
@@ -162,5 +162,5 @@ const migratePikachuSession: SessionSaveMigrator = {
 
 //#endregion Session
 
-export const systemMigrators = [migratePikachuSystem] as const satisfies readonly SystemSaveMigrator[];
+export const systemMigrators = [splitPikachuSystem] as const satisfies readonly SystemSaveMigrator[];
 export const sessionMigrators = [migratePikachuSession] as const satisfies readonly SessionSaveMigrator[];
