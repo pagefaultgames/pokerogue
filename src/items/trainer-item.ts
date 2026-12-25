@@ -6,9 +6,11 @@ import { MAX_STACK_COUNT_TINT } from "#items/item-utility";
 import type { TrainerItemAttr, TrainerItemRecord } from "#items/trainer-item-attr";
 import type { TrainerItemBuilder } from "#items/trainer-item-builder";
 import type { TrainerItemManager } from "#items/trainer-item-manager";
+import type { ItemLocaleConfig } from "#types/locales";
 import type { TrainerItemEffectParamMap } from "#types/trainer-item-parameter";
 import { addTextObject } from "#ui/text";
 import { hslToHex } from "#utils/color-utils";
+import { resolveTrainerItemDescriptionKey } from "#utils/item-utils";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 import type { NonEmptyTuple } from "type-fest";
@@ -38,7 +40,7 @@ export abstract class TrainerItemBase {
   }
 
   public get description(): string {
-    return i18next.t(`item:${toCamelCase(TrainerItemNames[this.id])}.description`);
+    return i18next.t(resolveTrainerItemDescriptionKey(this.id));
   }
 
   public get iconName(): string {
@@ -210,11 +212,25 @@ export abstract class TrainerItem<out Attrs extends TrainerItemAttr = TrainerIte
 
 export class MarkerTrainerItem extends TrainerItemBase {
   private readonly customIconName?: string | undefined;
+  private readonly descriptionParams?: Parameters<typeof i18next.t> | undefined;
 
-  constructor(type: TrainerItemId, maxStackCount: number, iconName?: string | undefined) {
+  constructor(
+    type: TrainerItemId,
+    maxStackCount: number,
+    iconName?: string | undefined,
+    descriptionConfig?: ItemLocaleConfig | undefined,
+  ) {
     super(type, maxStackCount);
 
     this.customIconName = iconName;
+    if (descriptionConfig) {
+      const key = resolveTrainerItemDescriptionKey(type, descriptionConfig.key);
+      this.descriptionParams = descriptionConfig.options == null ? [key] : [key, descriptionConfig.options];
+    }
+  }
+
+  public override get description(): string {
+    return this.descriptionParams ? i18next.t(...this.descriptionParams) : super.description;
   }
 
   public override get iconName(): string {

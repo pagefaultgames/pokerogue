@@ -158,6 +158,22 @@ export const HeldItemCategoryId = {
 
 export type HeldItemCategoryId = ValueOf<typeof HeldItemCategoryId>;
 
+type HeldItemCategoryNameMap = {
+  [k in HeldItemCategoryName as (typeof HeldItemCategoryId)[k]]: k;
+};
+
+type HeldItemCategoryName = keyof typeof HeldItemCategoryId;
+
+export const HeldItemCategoryNames = Object.freeze(
+  Object.entries(HeldItemCategoryId).reduce(
+    (acc, [key, value]) => {
+      acc[value] = key;
+      return acc;
+    },
+    {} as Record<HeldItemCategoryId, HeldItemCategoryName>,
+  ),
+) as HeldItemCategoryNameMap;
+
 /**
  * Runtime list of every item in each generatable category.
  */
