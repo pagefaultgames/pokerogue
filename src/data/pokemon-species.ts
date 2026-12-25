@@ -548,6 +548,8 @@ export abstract class PokemonSpeciesForm {
 
     if (speciesId >= 2000) {
       switch (speciesId) {
+        case SpeciesId.COSPLAY_PIKACHU:
+          break;
         case SpeciesId.GALAR_SLOWPOKE:
           break;
         case SpeciesId.ETERNAL_FLOETTE:
