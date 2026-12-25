@@ -10,9 +10,10 @@ import {
 import { eventBus } from "#app/event-bus";
 import type { GameMode } from "#app/game-mode";
 import { getGameMode } from "#app/game-mode";
+import { assetManager } from "#app/global-asset-manager";
 import { audioManager } from "#app/global-audio-manager";
 import { timedEventManager } from "#app/global-event-manager";
-import { initGlobalScene } from "#app/global-scene";
+import { globalScene, initGlobalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { InputsController } from "#app/inputs-controller";
@@ -20,15 +21,21 @@ import { LoadingScene } from "#app/loading-scene";
 import { activeOverrides } from "#app/overrides";
 import type { Phase } from "#app/phase";
 import { PhaseManager } from "#app/phase-manager";
-import { FieldSpritePipeline } from "#app/pipelines/field-sprite";
-import { InvertPostFX } from "#app/pipelines/invert";
-import { SpritePipeline } from "#app/pipelines/sprite";
+import { FieldSpriteBatchHandler, FieldSpriteSubmitter } from "#app/render-nodes/field-sprite";
+import { SpriteBatchHandler, SpriteSubmitter } from "#app/render-nodes/sprite";
 import { SceneBase } from "#app/scene-base";
 import { TurnCommandManager } from "#app/turn-command-manager";
 import { UiInputs } from "#app/ui-inputs";
 import { STARTING_WAVE } from "#balance/misc";
 import { FRIENDSHIP_GAIN_FROM_BATTLE } from "#balance/starters";
-import { initCommonAnims, initMoveAnim, loadCommonAnimAssets, loadMoveAnimAssets } from "#data/battle-anims";
+import {
+  getCommonAnimAssetRequests,
+  getMoveAnimAssetRequests,
+  initCommonAnims,
+  initMoveAnim,
+  loadCommonAnimAssets,
+  loadMoveAnimAssets,
+} from "#data/battle-anims";
 import { getDailyMysteryEncounter } from "#data/daily-run";
 import { allHeldItems, allMoves, allTrainerItems, biomeDepths } from "#data/data-lists";
 import { classicFinalBossDialogue } from "#data/dialogue";
@@ -37,8 +44,10 @@ import { SpeciesFormChangeManualTrigger, SpeciesFormChangeTimeOfDayTrigger } fro
 import { Gender } from "#data/gender";
 import type { SpeciesFormChange } from "#data/pokemon-forms";
 import type { PokemonSpecies, PokemonSpeciesFilter } from "#data/pokemon-species";
+import { DelayedAttackTag } from "#data/positional-tags/positional-tag";
 import { getTypeRgb } from "#data/type";
 import { BattleType } from "#enums/battle-type";
+import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { BiomeId } from "#enums/biome-id";
 import { FormChangeItemId } from "#enums/form-change-item-id";
@@ -66,9 +75,10 @@ import type { TrainerSlot } from "#enums/trainer-slot";
 import { TrainerType } from "#enums/trainer-type";
 import { TrainerVariant } from "#enums/trainer-variant";
 import type { UiWindowStyle } from "#enums/ui-window-style";
+import type { Unlockables } from "#enums/unlockables";
 import { VolumeSetting } from "#enums/volume-setting";
 import { NewArenaEvent } from "#events/battle-scene";
-import { Arena, getBiomeHasProps, getBiomeKey } from "#field/arena";
+import { Arena, getBiomeAssetRequests, getBiomeKey } from "#field/arena";
 import { ArenaBase } from "#field/arena-base";
 import { DamageNumberHandler } from "#field/damage-number-handler";
 import type { Pokemon } from "#field/pokemon";
@@ -77,8 +87,7 @@ import { PokemonSpriteTeraSparkleHandler } from "#field/pokemon-sprite-tera-spar
 import { Trainer } from "#field/trainer";
 import { applyTrainerItems } from "#items/all-trainer-items";
 import type { EnemyAttackStatusEffectChanceTrainerItemAttr } from "#items/enemy-tokens";
-import { assignEnemyHeldItemsForWave, assignItemsFromConfiguration } from "#items/held-item-pool";
-import type { Reward } from "#items/reward";
+import { assignItemsFromConfiguration, generateEnemyPokemonHeldItems } from "#items/held-item-pool";
 import type { TrainerItem } from "#items/trainer-item";
 import { TrainerItemManager } from "#items/trainer-item-manager";
 import { getNewTrainerItemFromPool } from "#items/trainer-item-pool";
@@ -86,7 +95,6 @@ import { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { allMysteryEncounters, mysteryEncountersByBiome } from "#mystery-encounters/mystery-encounter-biomes";
 import { MysteryEncounterSaveData } from "#mystery-encounters/mystery-encounter-save-data";
 import { expSpriteKeys } from "#sprites/sprite-keys";
-import { hasExpSprite } from "#sprites/sprite-utils";
 import type { Variant } from "#sprites/variant";
 import { clearVariantData, variantData } from "#sprites/variant";
 import type { Achv } from "#system/achv";
@@ -97,9 +105,10 @@ import type { PokemonData } from "#system/pokemon-data";
 import type { Voucher } from "#system/voucher";
 import { vouchers } from "#system/voucher";
 import { trainerConfigs } from "#trainers/trainer-config";
+import type { AssetRef } from "#types/asset-set";
 import type { Constructor } from "#types/common";
 import type { SettingsUpdateEventArgs } from "#types/event-bus-types";
-import type { HeldItemConfiguration } from "#types/held-item-data-types";
+import type { HeldItemConfiguration, HeldItemSpecs } from "#types/held-item-types";
 import type { Localizable } from "#types/locales";
 import type {
   NewBattleConstructedProps,
@@ -111,7 +120,6 @@ import type { SessionSaveData } from "#types/save-data";
 import type { VolumeSettingsKey } from "#types/settings";
 import type { TrainerItemConfiguration, TrainerItemSaveData } from "#types/trainer-item-data-types";
 import type { TrainerItemEffectParamMap } from "#types/trainer-item-parameter";
-import type { Exact } from "#types/type-helpers";
 import { AbilityBar } from "#ui/ability-bar";
 import { ArenaFlyout } from "#ui/arena-flyout";
 import { CandyBar } from "#ui/candy-bar";
@@ -124,8 +132,8 @@ import { addTextObject, getTextColor, RAINBOW_TINT } from "#ui/text";
 import { UI } from "#ui/ui";
 import { addUiThemeOverrides, updateWindowType } from "#ui/ui-theme";
 import { playTween } from "#utils/anim-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
 import {
-  BooleanHolder,
   fixedInt,
   formatMoney,
   getBiomeName,
@@ -133,23 +141,32 @@ import {
   isBetween,
   NumberHolder,
   randomString,
+  randSeedBinomial,
   randSeedInt,
   randSeedItem,
+  randSeedShuffle,
   shiftCharCodes,
 } from "#utils/common";
 import { deepMergeSpriteData } from "#utils/data";
 import { getEnumValues } from "#utils/enums";
 import { cachedFetch } from "#utils/fetch-utils";
-import { applyHeldItems, isTrainerItemPool, isTrainerItemSpecs } from "#utils/item-utils";
+import { isTrainerItemPool, isTrainerItemSpecs } from "#utils/item-utils";
 import { getLuckString, getLuckTextTint, getPartyLuckValue } from "#utils/party";
 import { decodeNickname } from "#utils/pokemon-utils";
 import { capitalizeFirstLetterOnly } from "#utils/strings";
-import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 import Phaser from "phaser";
 
-export type PokeballCounts = Record<Exclude<PokeballType, PokeballType.LUXURY_BALL>, number>;
+// TODO: Move this elsewhere
+export type PokeballCounts = Record<PokeballType, number>;
 
+type BattlerIndexToPokemon<B extends BattlerIndex> = B extends BattlerIndex.ENEMY | BattlerIndex.ENEMY_2
+  ? EnemyPokemon
+  : B extends BattlerIndex.PLAYER | BattlerIndex.PLAYER_2
+    ? PlayerPokemon
+    : Pokemon;
+
+// TODO: Move this elsewhere
 export interface InfoToggle {
   toggleInfo(force?: boolean): void;
   isActive(): boolean;
@@ -210,6 +227,8 @@ export class BattleScene extends SceneBase {
   public arenaEnemy: ArenaBase;
   public arenaNextEnemy: ArenaBase;
 
+  private invertFilter: Phaser.Filters.ColorMatrix | null = null;
+
   public arena: Arena;
   public gameMode: GameMode;
   public score: number;
@@ -257,8 +276,10 @@ export class BattleScene extends SceneBase {
   public damageNumberHandler: DamageNumberHandler;
   private spriteTeraSparkleHandler: PokemonSpriteTeraSparkleHandler;
 
-  public fieldSpritePipeline: FieldSpritePipeline;
-  public spritePipeline: SpritePipeline;
+  public fieldSpriteSubmitter: FieldSpriteSubmitter;
+  public fieldSpriteBatchHandler: FieldSpriteBatchHandler;
+  public spriteSubmitter: SpriteSubmitter;
+  public spriteBatchHandler: SpriteBatchHandler;
 
   private playTimeTimer: Phaser.Time.TimerEvent;
 
@@ -282,6 +303,8 @@ export class BattleScene extends SceneBase {
   /** A helper class containing several animation-related functions. */
   public readonly animations: Animation = new Animation();
   declare renderer: Phaser.Renderer.WebGL.WebGLRenderer;
+
+  public titleStatsTimer: NodeJS.Timeout | null = null;
 
   constructor() {
     super("battle");
@@ -336,22 +359,16 @@ export class BattleScene extends SceneBase {
         this.updateShopOverlayOpacity(value);
         return;
       }
-    });
-  }
 
-  public loadPokemonAtlas(key: string, atlasPath: string, experimental = settings.expSpritesEnabled): void {
-    const variant = atlasPath.includes("variant/") || /_[0-3]$/.test(atlasPath);
-    if (experimental) {
-      experimental = hasExpSprite(key);
-    }
-    if (variant) {
-      atlasPath = atlasPath.replace("variant/", "");
-    }
-    this.load.atlas(
-      key,
-      `images/pokemon/${variant ? "variant/" : ""}${experimental ? "exp/" : ""}${atlasPath}.png`,
-      `images/pokemon/${variant ? "variant/" : ""}${experimental ? "exp/" : ""}${atlasPath}.json`,
-    );
+      if (
+        key === "uninterruptedBiomeBgm"
+        && this.currentBattle
+        && !this.phaseManager.getCurrentPhase()?.is("PartyHealPhase")
+      ) {
+        audioManager.playBgm(undefined, true);
+        return;
+      }
+    });
   }
 
   /**
@@ -366,9 +383,17 @@ export class BattleScene extends SceneBase {
     const defaultMoves = [MoveId.TACKLE, MoveId.TAIL_WHIP, MoveId.FOCUS_ENERGY, MoveId.STRUGGLE];
 
     await Promise.all([
+      this.initExpSprites(),
       this.initVariantData(),
-      initCommonAnims().then(() => loadCommonAnimAssets(true)),
-      Promise.all(defaultMoves.map(m => initMoveAnim(m))).then(() => loadMoveAnimAssets(defaultMoves, true)),
+      initCommonAnims().then(() => {
+        // Common animations can play at any time, so they are never unloaded
+        assetManager.retain(getCommonAnimAssetRequests());
+        return loadCommonAnimAssets();
+      }),
+      Promise.all(defaultMoves.map(m => initMoveAnim(m))).then(() => {
+        assetManager.retain(getMoveAnimAssetRequests(defaultMoves));
+        return loadMoveAnimAssets(defaultMoves);
+      }),
     ]).catch(reason => {
       throw new Error(`Unexpected error during BattleScene preLoad!\nReason: ${reason}`);
     });
@@ -390,12 +415,65 @@ export class BattleScene extends SceneBase {
 
     this.load.setBaseURL();
 
-    this.spritePipeline = new SpritePipeline(this.game);
-    this.renderer.pipelines.add("Sprite", this.spritePipeline);
-    this.fieldSpritePipeline = new FieldSpritePipeline(this.game);
-    this.renderer.pipelines.add("FieldSprite", this.fieldSpritePipeline);
+    this.invertFilter = this.cameras.main.filters.external.addColorMatrix().setActive(false);
+    this.invertFilter.colorMatrix.negative();
 
+    // Condition check needed for when running headless mode during tests
+    if (this.renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) {
+      this.spriteSubmitter = new SpriteSubmitter(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(SpriteSubmitter.NAME, this.spriteSubmitter);
+      this.spriteBatchHandler = new SpriteBatchHandler(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(SpriteBatchHandler.NAME, this.spriteBatchHandler);
+      this.fieldSpriteSubmitter = new FieldSpriteSubmitter(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(FieldSpriteSubmitter.NAME, this.fieldSpriteSubmitter);
+      this.fieldSpriteBatchHandler = new FieldSpriteBatchHandler(this.renderer.renderNodes);
+      this.renderer.renderNodes.addNode(FieldSpriteBatchHandler.NAME, this.fieldSpriteBatchHandler);
+    }
+
+    this.registerRequiredAssets();
     this.launchBattle();
+  }
+
+  /**
+   * Tell the asset manager which assets this scene still needs, and which of the assets loaded at boot it may unload.
+   */
+  private registerRequiredAssets(): void {
+    // Town is the base biome, so it is never unloaded
+    assetManager.retain(getBiomeAssetRequests(BiomeId.TOWN));
+    // The starting biome was loaded by the loading scene; adopt it so it can be unloaded once the run moves on
+    assetManager.adopt(Object.values(BiomeId).flatMap(biome => getBiomeAssetRequests(biome)));
+    assetManager.addRootProvider(() => this.getRequiredAssets());
+  }
+
+  /**
+   * @returns Every asset the current run may use without loading it again first: \
+   * both parties', the current trainer's and mystery encounter's, the current turn's, \
+   * the current biome's, and the animations of delayed attacks that have yet to land.
+   */
+  private getRequiredAssets(): AssetRef[] {
+    const assets: AssetRef[] = [];
+    for (const pokemon of [...this.getPlayerParty(), ...this.getEnemyParty()]) {
+      assets.push(...pokemon.getRequiredAssets());
+    }
+    if (this.currentBattle?.trainer) {
+      assets.push(...this.currentBattle.trainer.getRequiredAssets());
+    }
+    if (this.currentBattle?.mysteryEncounter) {
+      assets.push(...this.currentBattle.mysteryEncounter.getRequiredAssets());
+    }
+    if (this.currentBattle) {
+      assets.push(...this.currentBattle.turnAssets);
+    }
+    if (this.arena) {
+      assets.push(...getBiomeAssetRequests(this.arena.biomeId));
+      // Delayed attacks (e.g. Future Sight) play their move's animation when they land, and the move may not be in
+      // anyone's moveset (e.g. when called by Metronome)
+      const delayedMoves = this.arena.positionalTagManager.tags
+        .filter(tag => tag instanceof DelayedAttackTag)
+        .map(tag => tag.sourceMove);
+      assets.push(...getMoveAnimAssetRequests(delayedMoves));
+    }
+    return assets;
   }
 
   update() {
@@ -410,14 +488,16 @@ export class BattleScene extends SceneBase {
     this.arenaBg = this.add
       .sprite(0, 0, `${biomeKey}_bg`)
       .setName("sprite-arena-bg")
-      .setPipeline(this.fieldSpritePipeline)
+      .setRenderNodeRole("Submitter", this.fieldSpriteSubmitter)
+      .setRenderNodeRole("BatchHandler", this.fieldSpriteBatchHandler)
       .setScale(6)
       .setOrigin(0)
       .setSize(320, 240);
     this.arenaBgTransition = this.add
       .sprite(0, 0, `${biomeKey}_bg`)
       .setName("sprite-arena-bg-transition")
-      .setPipeline(this.fieldSpritePipeline)
+      .setRenderNodeRole("Submitter", this.fieldSpriteSubmitter)
+      .setRenderNodeRole("BatchHandler", this.fieldSpriteBatchHandler)
       .setScale(6)
       .setOrigin(0)
       .setSize(320, 240)
@@ -753,7 +833,7 @@ export class BattleScene extends SceneBase {
   /**
    * Returns an array of Pokemon on both sides of the battle - player first, then enemy.
    * Does not actually check if the pokemon are on the field or not, and always has length 4 regardless of battle type.
-   * @param activeOnly - Whether to consider only active pokemon (as described by {@linkcode Pokemon.isActive()}); default `false`.
+   * @param activeOnly - Whether to consider only active pokemon (as described by {@linkcode Pokemon#isActive()}); default `false`.
    * If `true`, will also remove all `null` values from the array.
    * @returns An array of {@linkcode Pokemon}, as described above.
    *
@@ -771,6 +851,22 @@ export class BattleScene extends SceneBase {
   }
 
   /**
+   * Return the on-field Pokemon with the given battler index, if present.
+   * @param battlerIndex - The {@linkcode BattlerIndex} to search for
+   * @returns The {@linkcode Pokemon} with the given battler index,
+   * or `undefined` if no such Pokemon exists.
+   * @remarks
+   * This function is allowed to return inactive (i.e. fainted) Pokemon.
+   */
+  // TODO: Replace prior indexing into `getField` with this abstraction to make an overhaul of this system easier
+  public getPokemonByBattlerIndex<B extends BattlerIndex>(battlerIndex: B): BattlerIndexToPokemon<B> | undefined;
+  public getPokemonByBattlerIndex(battlerIndex: BattlerIndex): Pokemon | undefined {
+    // NB: `?? undefined` required due to the questionable practice of
+    // splicing `null`s into `getField`
+    return this.getField()[battlerIndex] ?? undefined;
+  }
+
+  /**
    * Attempt to redirect a move in double battles from a fainted/removed Pokemon to its ally.
    * @param removedPokemon - The {@linkcode Pokemon} having been removed from the field.
    * @param allyPokemon - The {@linkcode Pokemon} allied with the removed Pokemon; will have moves redirected to it
@@ -781,7 +877,7 @@ export class BattleScene extends SceneBase {
 
   /**
    * Returns the ItemBar of this scene, which is declared private and therefore not accessible elsewhere
-   * @param isEnemy - Whether to return the enemy modifier bar instead of the player bar; default `false`
+   * @param isEnemy - Whether to return the enemy item bar instead of the player bar; default `false`
    * @returns The {@linkcode ItemBar} for the given side of the field
    */
   getItemBar(isEnemy = false): ItemBar {
@@ -827,7 +923,7 @@ export class BattleScene extends SceneBase {
     variant?: Variant,
     ivs?: number[],
     nature?: Nature,
-    heldItemConfig?: HeldItemConfiguration,
+    heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[],
     dataSource?: Pokemon | PokemonData,
     postProcess?: (playerPokemon: PlayerPokemon) => void,
   ): PlayerPokemon {
@@ -881,7 +977,7 @@ export class BattleScene extends SceneBase {
     trainerSlot: TrainerSlot,
     boss = false,
     shinyLock = false,
-    heldItemConfig?: HeldItemConfiguration,
+    heldItemConfig?: HeldItemConfiguration | HeldItemSpecs[],
     dataSource?: PokemonData,
     postProcess?: (enemyPokemon: EnemyPokemon) => void,
     forRival = false,
@@ -909,7 +1005,7 @@ export class BattleScene extends SceneBase {
       pokemon.generateFusionSpecies();
     }
 
-    if (boss && !dataSource) {
+    if (boss && !dataSource && !this.gameMode.dailyConfig?.boss?.ivs) {
       const secondaryIvs = getIvsFromId(randSeedInt(4294967296));
 
       for (let s = 0; s < pokemon.ivs.length; s++) {
@@ -969,7 +1065,7 @@ export class BattleScene extends SceneBase {
       this.field.remove(pokemon, true);
       pokemon.destroy();
     }
-    this.updateItems(true);
+    this.updateItemBar(true);
   }
 
   addPokemonIcon(
@@ -1116,16 +1212,10 @@ export class BattleScene extends SceneBase {
 
     this.lockRarityTiers = false;
 
+    this.pokeballCounts = Object.fromEntries(getEnumValues(PokeballType).map(t => [t, 0]));
+    this.pokeballCounts[PokeballType.POKEBALL] += 5;
     if (activeOverrides.POKEBALL_OVERRIDE.active) {
       this.pokeballCounts = activeOverrides.POKEBALL_OVERRIDE.pokeballs;
-    } else {
-      // TODO: Remove unused luxury balls and remove the `filter`
-      this.pokeballCounts = Object.fromEntries(
-        getEnumValues(PokeballType)
-          .filter(pt => pt !== PokeballType.LUXURY_BALL)
-          .map(t => [t, 0]),
-      );
-      this.pokeballCounts[PokeballType.POKEBALL] = 5;
     }
 
     this.trainerItems.clearItems();
@@ -1145,6 +1235,11 @@ export class BattleScene extends SceneBase {
     if (this.currentBattle?.mysteryEncounter?.introVisuals) {
       this.field.remove(this.currentBattle.mysteryEncounter?.introVisuals, true);
     }
+
+    // Same for trainers, which would otherwise stay on the field into the next run
+    this.currentBattle?.trainer?.destroy();
+    this.lastEnemyTrainer?.destroy();
+    this.lastEnemyTrainer = null;
 
     this.currentBattle = null!; // TODO: this should never be `null`, probably needs multiple scenes
 
@@ -1189,11 +1284,7 @@ export class BattleScene extends SceneBase {
     this.updateGameInfo();
 
     if (reloadI18n) {
-      const localizable: Localizable[] = [
-        ...speciesDataRegistry.getAllSpecies(),
-        ...allMoves,
-        //TODO: do we need to add items and rewards here?
-      ];
+      const localizable: Localizable[] = [...speciesDataRegistry.getAllSpecies(), ...allMoves];
       for (const item of localizable) {
         item.localize();
       }
@@ -1264,6 +1355,13 @@ export class BattleScene extends SceneBase {
     } else {
       this.handleNonFixedBattle(resolved);
     }
+
+    // Reset all temporary stacks, if they have not already been reset in reward selection
+    for (const p of this.getPlayerParty()) {
+      p.heldItemManager.clearTempStacks();
+    }
+    this.trainerItems.clearTempStacks();
+    this.updateItemBar();
 
     if (resolved.battleType == null) {
       throw new Error(
@@ -1543,17 +1641,20 @@ export class BattleScene extends SceneBase {
       this.arena.updatePoolsForTimeOfDay();
     }
 
-    // use the old value of `double` to ensure both combatants get recalled properly when going from double to single battles
+    // use the old value of `double` to ensure both combatants are handled properly when going from double to single battles
     const playerField = this.getPlayerParty().slice(0, 1 + Number(lastBattle.double));
     if (resetArenaState) {
-      this.arena.resetArenaEffects();
-
-      playerField.forEach((pokemon, index) => {
+      // Remove the tag so that Tatsugiri is ejected, and will be recalled correctly
+      for (const pokemon of playerField) {
         pokemon.lapseTag(BattlerTagType.COMMANDED);
-        if (pokemon.isOnField()) {
-          this.phaseManager.pushNew("ReturnPhase", index);
-        }
-      });
+      }
+    }
+
+    // Recalls, repositions and sends out the player's Pokemon as needed for the new battle
+    this.phaseManager.unshiftNew("PartyReorderSwitchPhase", resetArenaState);
+
+    if (resetArenaState) {
+      this.arena.resetArenaEffects();
 
       for (const pokemon of this.getPlayerParty()) {
         pokemon.resetBattleAndWaveData();
@@ -1590,7 +1691,7 @@ export class BattleScene extends SceneBase {
     this.arena = new Arena(biome, playerFaints);
     this.eventTarget.dispatchEvent(new NewArenaEvent());
 
-    this.arenaBg.pipelineData = {
+    this.arenaBg.renderNodeData[globalScene.fieldSpriteSubmitter.name] = {
       terrainColorRatio: this.arena.bgTerrainColorRatioForBiome,
     };
 
@@ -1603,79 +1704,8 @@ export class BattleScene extends SceneBase {
    * @param biome - The {@linkcode BiomeId} of the biome to load assets for
    * @returns A promise that resolves when the assets have finished loading
    */
-  public async loadBiomeAssets(biome: BiomeId): Promise<void> {
-    const { promise, resolve } = Promise.withResolvers<void>();
-    const btKey = getBiomeKey(biome);
-
-    // Already in texture cache — nothing to load
-    if (this.textures.exists(`${btKey}_bg`)) {
-      resolve();
-      return promise;
-    }
-
-    const isBaseAnimated = btKey === "end";
-    const baseAKey = `${btKey}_a`;
-    const baseBKey = `${btKey}_b`;
-
-    this.loadImage(`${btKey}_bg`, "arenas");
-
-    if (isBaseAnimated) {
-      this.loadAtlas(baseAKey, "arenas") //
-        .loadAtlas(baseBKey, "arenas");
-    } else {
-      this.loadImage(baseAKey, "arenas") //
-        .loadImage(baseBKey, "arenas");
-    }
-
-    if (getBiomeHasProps(biome)) {
-      for (let p = 1; p <= 3; p++) {
-        const isPropAnimated = p === 3 && ["power_plant", "end"].includes(btKey);
-        const propKey = `${btKey}_b_${p}`;
-        if (isPropAnimated) {
-          this.loadAtlas(propKey, "arenas");
-        } else {
-          this.loadImage(propKey, "arenas");
-        }
-      }
-    }
-
-    this.load.once(Phaser.Loader.Events.COMPLETE, resolve);
-    this.load.start();
-
-    return promise;
-  }
-
-  /**
-   * Clears the visual assets for a given biome from the texture cache to free up memory. \
-   * The "TOWN" biome is exempt from clearing as it is the base biome.
-   * @param biome - The {@linkcode BiomeId} of the biome to clear assets for
-   */
-  public clearBiomeAssets(biome: BiomeId): void {
-    const btKey = getBiomeKey(biome);
-
-    // Don't clear TOWN — it's the starting biome
-    if (btKey === "town") {
-      return;
-    }
-
-    const keysToClear = [`${btKey}_bg`, `${btKey}_a`, `${btKey}_b`];
-
-    if (getBiomeHasProps(biome)) {
-      for (let p = 1; p <= 3; p++) {
-        keysToClear.push(`${btKey}_b_${p}`);
-      }
-    }
-
-    for (const key of keysToClear) {
-      if (this.anims.exists(key)) {
-        console.log(`Removing animation for key ${key}..`);
-        this.anims.remove(key);
-      }
-
-      if (this.textures.exists(key)) {
-        this.textures.remove(key);
-      }
-    }
+  public loadBiomeAssets(biome: BiomeId): Promise<void> {
+    return assetManager.load(getBiomeAssetRequests(biome), this);
   }
 
   updateFieldScale(): Promise<void> {
@@ -2031,14 +2061,10 @@ export class BattleScene extends SceneBase {
     frame?: string | number,
     terrainColorRatio = 0,
   ): Phaser.GameObjects.Sprite {
-    const ret = this.add //
+    return this.add
       .sprite(x, y, texture, frame)
-      .setPipeline(this.fieldSpritePipeline);
-    if (terrainColorRatio) {
-      ret.pipelineData["terrainColorRatio"] = terrainColorRatio;
-    }
-
-    return ret;
+      .setRenderNodeRole("Submitter", this.fieldSpriteSubmitter, terrainColorRatio ? { terrainColorRatio } : undefined)
+      .setRenderNodeRole("BatchHandler", this.fieldSpriteBatchHandler);
   }
 
   addPokemonSprite(
@@ -2061,13 +2087,15 @@ export class BattleScene extends SceneBase {
     hasShadow = false,
     ignoreOverride = false,
   ): Phaser.GameObjects.Sprite {
-    sprite.setPipeline(this.spritePipeline, {
-      tone: [0.0, 0.0, 0.0, 0.0],
-      hasShadow,
-      ignoreOverride,
-      teraColor: pokemon ? getTypeRgb(pokemon.getTeraType()) : undefined,
-      isTerastallized: pokemon ? pokemon.isTerastallized : false,
-    });
+    sprite
+      .setRenderNodeRole("Submitter", this.spriteSubmitter, {
+        hasShadow,
+        ignoreOverride,
+        teraColor: pokemon ? getTypeRgb(pokemon.getTeraType()) : undefined,
+        isTerastallized: pokemon ? pokemon.isTerastallized : false,
+      })
+      .setRenderNodeRole("BatchHandler", this.spriteBatchHandler);
+
     this.spriteTeraSparkleHandler.add(sprite);
     return sprite;
   }
@@ -2189,7 +2217,7 @@ export class BattleScene extends SceneBase {
     for (const label of labels) {
       label.setAlpha(0);
     }
-    const luckValue = getPartyLuckValue(this.getPlayerParty());
+    const luckValue = getPartyLuckValue();
     this.luckText.setText(getLuckString(luckValue));
     if (luckValue < 14) {
       this.luckText.setTint(getLuckTextTint(luckValue));
@@ -2258,7 +2286,9 @@ export class BattleScene extends SceneBase {
       * (enemy.level / this.getMaxExpLevel())
       * ((enemy.ivs.reduce((iv: number, total: number) => (total += iv), 0) / 93) * 0.2 + 0.8);
 
-    scoreIncrease *= enemy.getHeldItems().reduce((multi, item) => multi * allHeldItems[item].getScoreMultiplier(), 1);
+    scoreIncrease *= enemy.heldItemManager
+      .getItems()
+      .reduce((multi, item) => multi * allHeldItems[item].getScoreMultiplier(), 1);
 
     if (enemy.isBoss()) {
       scoreIncrease *= Math.sqrt(enemy.bossSegments);
@@ -2290,7 +2320,7 @@ export class BattleScene extends SceneBase {
     filterAllEvolutions = false,
   ): PokemonSpecies {
     if (fromArenaPool) {
-      return this.arena.randomSpecies(waveIndex, level, 0, getPartyLuckValue(this.party));
+      return this.arena.randomSpecies(waveIndex, level, 0, getPartyLuckValue());
     }
 
     // TODO: simplify this?
@@ -2341,11 +2371,7 @@ export class BattleScene extends SceneBase {
   }
 
   toggleInvert(invert: boolean): void {
-    if (invert) {
-      this.cameras.main.setPostPipeline(InvertPostFX);
-    } else {
-      this.cameras.main.removePostPipeline("InvertPostFX");
-    }
+    this.invertFilter?.setActive(invert);
   }
 
   addMoney(amount: number): void {
@@ -2368,122 +2394,13 @@ export class BattleScene extends SceneBase {
     applyTrainerItems(effect, this.trainerItems, params);
   }
 
-  // TODO: Move this outside of here?
-  applyReward<T extends Reward>(reward: T, params: Exact<Parameters<T["apply"]>[0]>, playSound?: boolean): boolean {
-    const { soundName } = reward;
-
-    if (playSound) {
-      audioManager.playSound(soundName);
-    }
-
-    if (!reward.shouldApply(params)) {
-      return false;
-    }
-
-    reward.apply(params);
-    return true;
-  }
-
-  /**
-   * Try to transfer a held item from source to target.
-   * If the recepient already has the maximum amount allowed for this item, the transfer is cancelled.
-   * The quantity to transfer is automatically capped at how much the recepient can take before reaching the maximum stack size for the item.
-   * A transfer that moves a quantity smaller than what is specified in the transferQuantity parameter is still considered successful.
-   * @param heldItemId {@linkcode HeldItemId} item to transfer
-   * @param source {@linkcode Pokemon} giver in this transfer
-   * @param target {@linkcode Pokemon} recepient in this transfer
-   * @param playSound `true` to play a sound when transferring the item
-   * @param transferQuantity How many items of the stack to transfer. Optional, defaults to `1`
-   * @param ignoreUpdate If `true`, doesn't update the item bars as part of this transfer. Optional, defaults to `false`
-   * @param itemLost If `true`, treat the item's current holder as losing the item (for now, this simply enables Unburden). Default is `true`.
-   * @returns `true` if the transfer was successful
-   */
-  tryTransferHeldItem(
-    heldItemId: HeldItemId,
-    source: Pokemon,
-    target: Pokemon,
-    playSound: boolean,
-    transferQuantity = 1,
-    ignoreUpdate?: boolean,
-    itemLost = true,
-  ): boolean {
-    const cancelled = new ValueHolder(false);
-
-    if (source && source.isPlayer() !== target.isPlayer()) {
-      applyAbAttrs("BlockItemTheftAbAttr", { pokemon: source, cancelled });
-    }
-
-    if (cancelled.value) {
-      return false;
-    }
-
-    const itemStack = source.heldItemManager.getStack(heldItemId);
-    const matchingItemStack = target.heldItemManager.getStack(heldItemId);
-
-    const maxStackCount = allHeldItems[heldItemId].getMaxStackCount();
-    if (matchingItemStack >= maxStackCount) {
-      return false;
-    }
-    const countTaken = Math.min(transferQuantity, itemStack, maxStackCount - matchingItemStack);
-    if (countTaken <= 0) {
-      return false;
-    }
-
-    if (source.heldItemManager.getItemSpecs(heldItemId) == null) {
-      return false;
-    }
-
-    source.heldItemManager.remove(heldItemId, countTaken);
-    target.heldItemManager.add(heldItemId, countTaken);
-
-    if (source.heldItemManager.getStack(heldItemId) === 0 && itemLost) {
-      applyAbAttrs("PostItemLostAbAttr", { pokemon: source });
-    }
-
-    if (source.isPlayer() !== target.isPlayer() && !ignoreUpdate) {
-      this.updateItems(source.isPlayer());
-    }
-
-    // TODO: held items don't have sounds
-    const soundName = allHeldItems[heldItemId].soundName;
-    if (playSound) {
-      audioManager.playSound(soundName);
-    }
-
-    return true;
-  }
-
-  canTransferHeldItem(heldItemId: HeldItemId, source: Pokemon, target: Pokemon, transferQuantity = 1): boolean {
-    const cancelled = new BooleanHolder(false);
-
-    if (source && source.isPlayer() !== target.isPlayer()) {
-      applyAbAttrs("BlockItemTheftAbAttr", { pokemon: source, cancelled });
-    }
-
-    if (cancelled.value) {
-      return false;
-    }
-
-    const itemStack = source.heldItemManager.getStack(heldItemId);
-    const matchingItemStack = target.heldItemManager.getStack(heldItemId);
-
-    const maxStackCount = allHeldItems[heldItemId].getMaxStackCount();
-    if (matchingItemStack >= maxStackCount) {
-      return false;
-    }
-    const countTaken = Math.min(transferQuantity, itemStack, maxStackCount - matchingItemStack);
-
-    return countTaken > 0;
-  }
-
   assignTrainerItemsFromConfiguration(config: TrainerItemConfiguration, isPlayer: boolean) {
     const manager = isPlayer ? this.trainerItems : this.enemyTrainerItems;
     config.forEach(item => {
       const { entry, count } = item;
-      const actualCount = typeof count === "function" ? count() : count;
 
       if (typeof entry === "number") {
-        manager.add(entry, actualCount);
+        manager.add(entry, count);
       }
 
       if (isTrainerItemSpecs(entry)) {
@@ -2491,7 +2408,7 @@ export class BattleScene extends SceneBase {
       }
 
       if (isTrainerItemPool(entry)) {
-        for (let i = 1; i <= (actualCount ?? 1); i++) {
+        for (let i = 1; i <= (count ?? 1); i++) {
           const newItem = getNewTrainerItemFromPool(entry, manager);
           if (newItem) {
             manager.add(newItem);
@@ -2499,6 +2416,7 @@ export class BattleScene extends SceneBase {
         }
       }
     });
+    globalScene.updateItemBar(isPlayer);
   }
 
   assignTrainerItemsFromSaveData(saveData: TrainerItemSaveData, isPlayer: boolean) {
@@ -2508,12 +2426,26 @@ export class BattleScene extends SceneBase {
     }
   }
 
-  generateEnemyItems(heldItemConfigs?: HeldItemConfiguration[]): void {
+  /**
+   * Generate and assign held/trainer for the current battle's enemy party.
+   *
+   * Each enemy Pokemon without a pre-specified configuration rolls a number of "chances"
+   * (`ceil(difficultyWaveIndex / 10)`, multiplied by 2.5 on the final boss wave) to receive an item.
+   * Each chance succeeds with probability `1 / enemyItemChance` (which depends on the game mode and whether the
+   * Pokemon is a boss), so the total item count follows a binomial distribution. Bosses are guaranteed at least
+   * `floor(chances / 2)` items.
+   *
+   * Each generated item has a `1 / upgradeChanceDivisor` chance of being upgraded in rarity.
+   * The divisor starts at 32, is halved for bosses, and divided by a further 8 on the final boss wave.
+   * Endless X000 waves additionally grant the first enemy a Mini Black Hole.
+   *
+   * @param heldItemConfigs - Optional per-Pokemon held item configurations that override random generation
+   */
+  public generateEnemyItems(heldItemConfigs?: HeldItemConfiguration[]): void {
     if (this.currentBattle.isClassicFinalBoss) {
       return;
     }
 
-    // TODO: Explain this logic and math
     const difficultyWaveIndex = this.gameMode.getWaveForDifficulty(this.currentBattle.waveIndex);
     const isFinalBoss = this.gameMode.isWaveFinal(this.currentBattle.waveIndex);
     let chances = Math.ceil(difficultyWaveIndex / 10);
@@ -2529,7 +2461,7 @@ export class BattleScene extends SceneBase {
     }
 
     for (const [i, enemyPokemon] of party.entries()) {
-      if (heldItemConfigs && heldItemConfigs[i]) {
+      if (heldItemConfigs?.[i]) {
         assignItemsFromConfiguration(heldItemConfigs[i], enemyPokemon);
         continue;
       }
@@ -2544,26 +2476,22 @@ export class BattleScene extends SceneBase {
       if (isFinalBoss) {
         upgradeChance /= 8;
       }
-      let count = 0;
-      // TODO: Move this to some utility function - this is just a stock binomial distribution
-      const enemyItemChance = this.gameMode.getEnemyItemChance(isBoss);
-      for (let c = 0; c < chances; c++) {
-        if (!randSeedInt(enemyItemChance)) {
-          count++;
-        }
-      }
+      let count = randSeedBinomial(chances, 1 / this.gameMode.getEnemyItemChance(isBoss));
       if (isBoss) {
         count = Math.max(count, Math.floor(chances / 2));
       }
-      assignEnemyHeldItemsForWave(
-        difficultyWaveIndex,
+      generateEnemyPokemonHeldItems(
         count,
         enemyPokemon,
         this.currentBattle.battleType === BattleType.TRAINER ? HeldItemPoolType.TRAINER : HeldItemPoolType.WILD,
         upgradeChance,
       );
     }
-    this.updateItems(false);
+    // gives Eternatus the MBH item on Endless X000 waves
+    if (!(difficultyWaveIndex % 1000)) {
+      party[0].heldItemManager.add(HeldItemId.MINI_BLACK_HOLE);
+    }
+    this.updateItemBar(false);
   }
 
   /**
@@ -2574,7 +2502,7 @@ export class BattleScene extends SceneBase {
     for (const p of this.getEnemyParty()) {
       p.heldItemManager.clearItems();
     }
-    this.updateItems(false);
+    this.updateItemBar(false);
     this.updateUIPositions();
   }
 
@@ -2587,7 +2515,7 @@ export class BattleScene extends SceneBase {
     for (const p of this.getEnemyParty()) {
       p.heldItemManager.clearItems();
     }
-    this.updateItems(false);
+    this.updateItemBar(false);
     this.updateUIPositions();
   }
 
@@ -2595,20 +2523,24 @@ export class BattleScene extends SceneBase {
     [this.itemBar, this.enemyItemBar].map(m => m.setVisible(visible));
   }
 
-  // TODO: Document this
-  updateItems(player = true, showHeldItems = true): void {
+  /**
+   * Update the item bar for the given side.
+   * @param player - (Default `true`) Whether to use the player or enemy side
+   * @param showHeldItems - (Default `true`) Whether to include the held items of the first Pokemon in the party
+   */
+  public updateItemBar(player = true, showHeldItems = true): void {
     const trainerItems = player ? this.trainerItems : this.enemyTrainerItems;
 
-    this.updateParty(player ? this.getPlayerParty() : this.getEnemyParty(), true);
+    const party = player ? this.getPlayerParty() : this.getEnemyParty();
+    this.updateParty(party, true);
+    const pokemonA = party[0];
 
-    const pokemonA = player ? this.getPlayerParty()[0] : this.getEnemyParty()[0];
-
-    const bar = player ? this.itemBar : this.enemyItemBar;
+    const itemBar = player ? this.itemBar : this.enemyItemBar;
 
     if (showHeldItems) {
-      bar.updateItems(trainerItems, pokemonA);
+      itemBar.updateItems(trainerItems, pokemonA);
     } else {
-      bar.updateItems(trainerItems);
+      itemBar.updateItems(trainerItems);
     }
 
     if (!player) {
@@ -2627,29 +2559,14 @@ export class BattleScene extends SceneBase {
     });
   }
 
-  // TODO: This is extraordinarily scuffed
   applyShuffledStatusTokens(pokemon: Pokemon) {
-    let tokens = [
+    const tokens = [
       TrainerItemId.ENEMY_ATTACK_BURN_CHANCE,
       TrainerItemId.ENEMY_ATTACK_PARALYZE_CHANCE,
       TrainerItemId.ENEMY_ATTACK_POISON_CHANCE,
     ].filter(t => this.enemyTrainerItems.hasItem(t));
 
-    this.executeWithSeedOffset(
-      // TODO: Fix this
-      () => {
-        const shuffleTokens = toks => {
-          if (toks.length === 0) {
-            return toks;
-          }
-          const rand = randSeedInt(toks.length);
-          return [toks[rand], ...shuffleTokens(toks.filter((_, i) => i !== rand))];
-        };
-        tokens = shuffleTokens(tokens);
-      },
-      this.currentBattle.turn << 4, // TODO: I HATE RANDOM SEED OFFSETS LIKE THIS
-      this.waveSeed,
-    );
+    this.executeWithSeedOffset(() => randSeedShuffle(tokens), this.currentBattle.turn << 4, this.waveSeed);
 
     for (const t of tokens) {
       const item = allTrainerItems[t] satisfies TrainerItem<EnemyAttackStatusEffectChanceTrainerItemAttr>;
@@ -2657,6 +2574,20 @@ export class BattleScene extends SceneBase {
     }
   }
 
+  /**
+   * Apply any non-silent form changes for the given pokemon and trigger.
+   * @param pokemon - The pokemon to check
+   * @param formChangeTriggerType - The type of form change to evaluate
+   * @param delayed - (Default `false`) Whether to push the form change phase to the end of the queue
+   * instead of unshifting it (ignored if `modal` applies)
+   * @param modal - (Default `false`) Whether to override the current phase and display the form
+   * change as a UI overlay for non-quiet player form changes
+   * @returns `true` if a matching form change was found, `false` otherwise
+   *
+   * @remarks
+   * Unlike {@linkcode triggerSilentFormChange}, this method queues a {@linkcode Phase} rather than
+   * applying the form change immediately via a promise.
+   */
   triggerPokemonFormChange(
     pokemon: Pokemon,
     formChangeTriggerType: Constructor<SpeciesFormChangeTrigger>,
@@ -2685,7 +2616,7 @@ export class BattleScene extends SceneBase {
 
       if (matchingFormChange) {
         let phase: Phase;
-        if (pokemon.isPlayer() && !matchingFormChange.quiet) {
+        if (pokemon.isPlayer() && !matchingFormChange.quiet && !matchingFormChange.silent) {
           phase = this.phaseManager.create("FormChangePhase", pokemon, matchingFormChange, modal);
         } else {
           phase = this.phaseManager.create("QuietFormChangePhase", pokemon, matchingFormChange);
@@ -2702,6 +2633,37 @@ export class BattleScene extends SceneBase {
     }
 
     return false;
+  }
+
+  /**
+   * Apply any silent form changes for the given pokemon and trigger.
+   * @param pokemon - The pokemon to check
+   * @param triggerType - The type of form change to evaluate
+   * @returns A promise resolving either immediately to `undefined` or when the form change completes
+   *
+   * @remarks
+   * The main difference between this and {@linkcode triggerPokemonFormChange} is that this change
+   * happens immediately via a promise, where the latter instead queues a Phase. Silent form
+   * changes are used for forms like Xerneas Neutral/Active which have no visible animation.
+   */
+  public async triggerSilentFormChange(
+    pokemon: Pokemon,
+    triggerType: Constructor<SpeciesFormChangeTrigger>,
+  ): Promise<void> {
+    if (!speciesDataRegistry.hasFormChanges(pokemon.species.speciesId)) {
+      return undefined;
+    }
+
+    const matchingFormChanges = speciesDataRegistry
+      .getFormChanges(pokemon.species.speciesId)
+      .filter(fc => fc.silent && fc.findTrigger(triggerType) && fc.canChange(pokemon));
+    if (matchingFormChanges.length === 0) {
+      return undefined;
+    }
+
+    for (const fc of matchingFormChanges) {
+      await pokemon.changeForm(fc);
+    }
   }
 
   triggerPokemonBattleAnim(
@@ -2864,7 +2826,7 @@ export class BattleScene extends SceneBase {
       gameMode: this.currentBattle ? this.gameMode.getName() : "Title",
       biome: this.currentBattle ? getBiomeName(this.arena.biomeId) : "",
       wave: this.currentBattle?.waveIndex ?? 0,
-      luck: this.currentBattle ? getPartyLuckValue(this.party) : -1,
+      luck: this.currentBattle ? getPartyLuckValue() : -1,
       party:
         this.party?.map(
           p =>
@@ -2939,29 +2901,6 @@ export class BattleScene extends SceneBase {
   }
 
   /**
-   * This function retrieves the sprite and audio keys for active Pokemon.
-   * Active Pokemon include both enemy and player Pokemon of the current wave.
-   * Note: Questions on garbage collection go to `@frutescens`
-   * @returns a string array of active sprite and audio keys that should not be deleted
-   */
-  getActiveKeys(): string[] {
-    const keys: string[] = [];
-    let activePokemon: (PlayerPokemon | EnemyPokemon)[] = this.getPlayerParty();
-    activePokemon = activePokemon.concat(this.getEnemyParty());
-    for (const p of activePokemon) {
-      keys.push(p.getSpriteKey(true));
-      if (p.isPlayer()) {
-        keys.push(p.getBattleSpriteKey(true, true));
-      }
-      keys.push(p.species.getCryKey(p.formIndex));
-      if (p.fusionSpecies) {
-        keys.push(p.fusionSpecies.getCryKey(p.fusionFormIndex));
-      }
-    }
-    return keys;
-  }
-
-  /**
    * Initialized the 2nd phase of the final boss (e.g. form-change for Eternatus)
    * @param pokemon The (enemy) pokemon
    */
@@ -2972,7 +2911,7 @@ export class BattleScene extends SceneBase {
     }
 
     audioManager.fadeOutBgm(2000, true);
-    this.ui.showDialogue(classicFinalBossDialogue.firstStageWin, pokemon.species.name, undefined, () => {
+    this.ui.showDialogue(classicFinalBossDialogue.firstStageWin, pokemon.species.name, () => {
       pokemon.heldItemManager.add(HeldItemId.MINI_BLACK_HOLE);
       pokemon.generateAndPopulateMoveset(false, 1);
       this.setFieldScale(0.75);
@@ -3007,9 +2946,9 @@ export class BattleScene extends SceneBase {
   ): void {
     // TODO: make this code actually not insane
     const party = this.getPlayerParty();
-    const expShareStack = this.trainerItems.getStack(TrainerItemId.EXP_SHARE);
-    const expBalanceStack = this.trainerItems.getStack(TrainerItemId.EXP_BALANCE);
-    const ovalCharmStack = this.trainerItems.getStack(TrainerItemId.OVAL_CHARM);
+    const expShareStack = this.trainerItems.getStackCount(TrainerItemId.EXP_SHARE);
+    const expBalanceStack = this.trainerItems.getStackCount(TrainerItemId.EXP_BALANCE);
+    const ovalCharmStack = this.trainerItems.getStackCount(TrainerItemId.OVAL_CHARM);
     const nonFaintedPartyMembers = party.filter(p => p.hp);
     const expPartyMembers = nonFaintedPartyMembers.filter(p => p.level < this.getMaxExpLevel());
     const partyMemberExp: number[] = [];
@@ -3035,7 +2974,7 @@ export class BattleScene extends SceneBase {
           const hasMachoBrace = partyMember.heldItemManager.hasItem(HeldItemId.MACHO_BRACE);
           if (hasMachoBrace) {
             partyMember.heldItemManager.add(HeldItemId.MACHO_BRACE);
-            this.updateItems(true);
+            this.updateItemBar(true);
             partyMember.updateInfo();
           }
         }
@@ -3236,7 +3175,6 @@ export class BattleScene extends SceneBase {
     ];
 
     // Adjust tier weights by previously encountered events to lower odds of only Common/Great in run
-    // biome-ignore format: biome sucks at formatting this line
     for (const seenEncounterData of this.mysteryEncounterSaveData.encounteredEvents) {
       if (seenEncounterData.tier === MysteryEncounterTier.COMMON) {
         tierWeights[0] -= 6;
@@ -3271,14 +3209,12 @@ export class BattleScene extends SceneBase {
     // If no valid encounters exist at tier, checks next tier down, continuing until there are some encounters available
     while (availableEncounters.length === 0 && tier !== null) {
       availableEncounters = biomeMysteryEncounters
-        .filter(encounterType => {
-          const encounterCandidate = allMysteryEncounters[encounterType];
+        .filter(eType => {
+          const encounterCandidate = allMysteryEncounters[eType];
           if (!encounterCandidate) {
             return false;
           }
-          if (
-            timedEventManager.getMysteryEncounterTierForEvent(encounterType, encounterCandidate.encounterTier) !== tier
-          ) {
+          if (timedEventManager.getMysteryEncounterTierForEvent(eType, encounterCandidate.encounterTier) !== tier) {
             return false;
           }
           const disallowedGameModes = encounterCandidate.disallowedGameModes;
@@ -3295,14 +3231,14 @@ export class BattleScene extends SceneBase {
           if (!encounterCandidate.meetsRequirements()) {
             return false;
           }
-          if (previousEncounter !== null && encounterType === previousEncounter) {
+          if (previousEncounter !== null && eType === previousEncounter) {
             return false;
           }
           return !(
             this.mysteryEncounterSaveData.encounteredEvents.length > 0
             && encounterCandidate.maxAllowedEncounters
             && encounterCandidate.maxAllowedEncounters > 0
-            && this.mysteryEncounterSaveData.encounteredEvents.filter(e => e.type === encounterType).length
+            && this.mysteryEncounterSaveData.encounteredEvents.filter(e => e.type === eType).length
               >= encounterCandidate.maxAllowedEncounters
           );
         })
@@ -3330,5 +3266,18 @@ export class BattleScene extends SceneBase {
     encounter = new MysteryEncounter(encounter);
     encounter.populateDialogueTokensFromRequirements();
     return encounter;
+  }
+
+  /**
+   * Determines whether an item is unlocked based on game mode
+   * @param unlockable - The {@linkcode Unlockables | unlock} to check
+   * @param ignoreDaily - (Default `true`) Whether Daily Mode runs should treat it as unlocked
+   * @returns Whether it's considered unlocked according to current game mode and challenges
+   */
+  public getUnlockStatus(unlockable: Unlockables, ignoreDaily = true): boolean {
+    return (
+      (this.gameMode.isDaily && ignoreDaily)
+      || (!this.gameMode.isFreshStartChallenge() && this.gameData.isUnlocked(unlockable))
+    );
   }
 }

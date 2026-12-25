@@ -1,7 +1,6 @@
 import { PostTurnRestoreBerryAbAttr } from "#abilities/ab-attrs";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerIndex } from "#enums/battler-index";
-import { BerryType } from "#enums/berry-type";
 import { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
@@ -10,7 +9,7 @@ import { TrainerItemId } from "#enums/trainer-item-id";
 import { WeatherType } from "#enums/weather-type";
 import { getPartyItemsInCategory } from "#items/item-utility";
 import { GameManager } from "#test/framework/game-manager";
-import type { PokemonItemMap } from "#types/held-item-data-types";
+import type { PokemonItemMap } from "#types/held-item-types";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,9 +17,15 @@ describe("Abilities - Harvest", () => {
   let phaserGame: Phaser.Game;
   let game: GameManager;
 
-  /** Check whether the player's Modifiers contains the specified berries and nothing else. */
+  /** Check whether the player party's items contains the specified berries and nothing else. */
   function expectBerriesContaining(berries: PokemonItemMap[]): void {
     const actualBerries = getPartyItemsInCategory(HeldItemCategoryId.BERRY);
+    for (const berry of berries) {
+      berry.item.tempStack ??= 0;
+    }
+    for (const berry of actualBerries) {
+      berry.item.tempStack ??= 0;
+    }
     expect(actualBerries).toEqual(berries);
   }
 
@@ -57,9 +62,7 @@ describe("Abilities - Harvest", () => {
     expect(game.field.getPlayerPokemon().battleData.berriesEaten).toHaveLength(1);
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expectBerriesContaining([
-      { item: { id: HeldItemId.LUM_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
-    ]);
+    expectBerriesContaining([{ item: { id: HeldItemId.LUM_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() }]);
     expect(game.field.getPlayerPokemon().battleData.berriesEaten).toEqual([]);
   });
 
@@ -75,14 +78,12 @@ describe("Abilities - Harvest", () => {
     await game.classicMode.startBattle(SpeciesId.MILOTIC);
 
     const milotic = game.field.getPlayerPokemon();
-    expect(milotic).toBeDefined();
-
     // Chug a few berries without harvest (should get tracked)
     game.move.select(MoveId.SPLASH);
     await game.move.selectEnemyMove(MoveId.NUZZLE);
     await game.toNextTurn();
 
-    expect(milotic.battleData.berriesEaten).toEqualUnsorted([BerryType.ENIGMA, BerryType.LUM]);
+    expect(milotic.battleData.berriesEaten).toEqualUnsorted([HeldItemId.ENIGMA_BERRY, HeldItemId.LUM_BERRY]);
     expect(getPartyItemsInCategory(HeldItemCategoryId.BERRY)).toHaveLength(2);
 
     // Give ourselves harvest and disable enemy neut gas,
@@ -95,10 +96,10 @@ describe("Abilities - Harvest", () => {
     await game.toNextTurn();
 
     expect(milotic.battleData.berriesEaten).toEqualUnsorted([
-      BerryType.ENIGMA,
-      BerryType.LUM,
-      BerryType.ENIGMA,
-      BerryType.LUM,
+      HeldItemId.ENIGMA_BERRY,
+      HeldItemId.LUM_BERRY,
+      HeldItemId.ENIGMA_BERRY,
+      HeldItemId.LUM_BERRY,
     ]);
     expect(getPartyItemsInCategory(HeldItemCategoryId.BERRY)).toHaveLength(0);
 
@@ -125,15 +126,15 @@ describe("Abilities - Harvest", () => {
     await game.phaseInterceptor.to("TurnEndPhase");
 
     // ate 1 berry without recovering (no harvest)
-    expect(regieleki.battleData.berriesEaten).toEqual([BerryType.PETAYA]);
-    expectBerriesContaining([{ item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemonId: regieleki.id }]);
-    expect(regieleki.getStatStage(Stat.SPATK)).toBe(1);
+    expect(regieleki.battleData.berriesEaten).toEqual([HeldItemId.PETAYA_BERRY]);
+    expectBerriesContaining([{ item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemon: regieleki }]);
+    expect(regieleki).toHaveStatStage(Stat.SPATK, 1);
 
     await game.toNextWave();
 
-    expect(regieleki.battleData.berriesEaten).toEqual([BerryType.PETAYA]);
-    expectBerriesContaining([{ item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemonId: regieleki.id }]);
-    expect(regieleki.getStatStage(Stat.SPATK)).toBe(1);
+    expect(regieleki.battleData.berriesEaten).toEqual([HeldItemId.PETAYA_BERRY]);
+    expectBerriesContaining([{ item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemon: regieleki }]);
+    expect(regieleki).toHaveStatStage(Stat.SPATK, 1);
   });
 
   it("keeps harvested berries across reloads", async () => {
@@ -149,13 +150,13 @@ describe("Abilities - Harvest", () => {
 
     game.move.select(MoveId.SPLASH);
     await game.move.selectEnemyMove(MoveId.SUPER_FANG);
-    await game.setTurnOrder([BattlerIndex.ENEMY, BattlerIndex.PLAYER]);
+    game.setTurnOrder([BattlerIndex.ENEMY, BattlerIndex.PLAYER]);
     await game.toNextTurn();
 
     // ate 1 berry and recovered it
     expect(regieleki.battleData.berriesEaten).toEqual([]);
     expectBerriesContaining([
-      { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
+      { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() },
     ]);
     expect(game.field.getPlayerPokemon()).toHaveStatStage(Stat.SPATK, 1);
 
@@ -165,7 +166,7 @@ describe("Abilities - Harvest", () => {
     await game.toNextWave();
 
     expectBerriesContaining([
-      { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
+      { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() },
     ]);
     expect(game.field.getPlayerPokemon()).toHaveStatStage(Stat.SPATK, 1);
 
@@ -173,7 +174,7 @@ describe("Abilities - Harvest", () => {
 
     expect(regieleki.battleData.berriesEaten).toEqual([]);
     expectBerriesContaining([
-      { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
+      { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() },
     ]);
     expect(game.field.getPlayerPokemon()).toHaveStatStage(Stat.SPATK, 1);
   });
@@ -186,7 +187,7 @@ describe("Abilities - Harvest", () => {
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const feebas = game.field.getPlayerPokemon();
-    feebas.battleData.berriesEaten = [BerryType.LUM, BerryType.STARF];
+    feebas.battleData.berriesEaten = [HeldItemId.LUM_BERRY, HeldItemId.STARF_BERRY];
 
     game.move.select(MoveId.SPLASH);
     await game.move.selectEnemyMove(MoveId.SPLASH);
@@ -200,8 +201,8 @@ describe("Abilities - Harvest", () => {
 
     // recovered a starf
     expectBerriesContaining([
-      { item: { id: HeldItemId.LUM_BERRY, stack: 2 }, pokemonId: feebas.id },
-      { item: { id: HeldItemId.STARF_BERRY, stack: 3 }, pokemonId: feebas.id },
+      { item: { id: HeldItemId.LUM_BERRY, stack: 2 }, pokemon: feebas },
+      { item: { id: HeldItemId.STARF_BERRY, stack: 3 }, pokemon: feebas },
     ]);
   });
 
@@ -214,15 +215,15 @@ describe("Abilities - Harvest", () => {
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const player = game.field.getPlayerPokemon();
-    player.battleData.berriesEaten = [BerryType.LUM, BerryType.STARF];
+    player.battleData.berriesEaten = [HeldItemId.LUM_BERRY, HeldItemId.STARF_BERRY];
 
     game.move.select(MoveId.SPLASH);
     await game.move.selectEnemyMove(MoveId.SPLASH);
     await game.phaseInterceptor.to("TurnEndPhase");
 
     expectBerriesContaining([
-      { item: { id: HeldItemId.LUM_BERRY, stack: 2 }, pokemonId: player.id },
-      { item: { id: HeldItemId.STARF_BERRY, stack: 3 }, pokemonId: player.id },
+      { item: { id: HeldItemId.LUM_BERRY, stack: 2 }, pokemon: player },
+      { item: { id: HeldItemId.STARF_BERRY, stack: 3 }, pokemon: player },
     ]);
   });
 
@@ -259,7 +260,7 @@ describe("Abilities - Harvest", () => {
 
       expect(game.field.getPlayerPokemon().battleData.berriesEaten).toEqual([]);
       expectBerriesContaining([
-        { item: { id: HeldItemId.STARF_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
+        { item: { id: HeldItemId.STARF_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() },
       ]);
     });
 
@@ -292,7 +293,7 @@ describe("Abilities - Harvest", () => {
       // won't trigger harvest since we didn't lose the berry (it just doesn't ever add it to the array)
       expect(game.field.getPlayerPokemon().battleData.berriesEaten).toEqual([]);
       expectBerriesContaining([
-        { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
+        { item: { id: HeldItemId.PETAYA_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() },
       ]);
     });
 
@@ -309,13 +310,13 @@ describe("Abilities - Harvest", () => {
       game.move.select(MoveId.FALSE_SWIPE);
       await game.move.selectEnemyMove(MoveId.SPLASH);
       await game.phaseInterceptor.to("BerryPhase");
-      expect(player.battleData.berriesEaten).toEqual([BerryType.SITRUS]);
+      expect(player.battleData.berriesEaten).toEqual([HeldItemId.SITRUS_BERRY]);
 
       await game.phaseInterceptor.to("TurnEndPhase");
 
       expect(player.battleData.berriesEaten).toEqual([]);
       expectBerriesContaining([
-        { item: { id: HeldItemId.SITRUS_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
+        { item: { id: HeldItemId.SITRUS_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() },
       ]);
     });
 
@@ -341,7 +342,7 @@ describe("Abilities - Harvest", () => {
 
       expect(game.field.getPlayerPokemon().battleData.berriesEaten).toHaveLength(0);
       expectBerriesContaining([
-        { item: { id: HeldItemId.STARF_BERRY, stack: 1 }, pokemonId: game.field.getPlayerPokemon().id },
+        { item: { id: HeldItemId.STARF_BERRY, stack: 1 }, pokemon: game.field.getPlayerPokemon() },
       ]);
     });
   });

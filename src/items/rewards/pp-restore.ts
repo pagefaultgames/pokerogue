@@ -13,27 +13,13 @@ import i18next from "i18next";
 export class PokemonPpRestoreReward extends PokemonMoveReward {
   protected restorePoints: number;
 
-  constructor(localeKey: string, iconImage: string, id: RewardId, restorePoints: number) {
-    super(
-      localeKey,
-      iconImage,
-      id,
-      (_pokemon: PlayerPokemon) => {
-        return null;
-      },
-      (pokemonMove: PokemonMove) => {
-        if (!pokemonMove.ppUsed) {
-          return PartyUiHandler.NoEffectMessage;
-        }
-        return null;
-      },
-      "ether",
-    );
+  constructor(id: RewardId, localeKey: string, iconImage: string, restorePoints: number) {
+    super(id, { localeKey, iconName: iconImage });
 
     this.restorePoints = restorePoints;
   }
 
-  get description(): string {
+  override get description(): string {
     return this.restorePoints > -1
       ? i18next.t("reward:pokemonPpRestore.description", {
           restorePoints: this.restorePoints,
@@ -41,43 +27,33 @@ export class PokemonPpRestoreReward extends PokemonMoveReward {
       : i18next.t("reward:pokemonPpRestore.extra.fully");
   }
 
+  protected override getMoveIneligibilityMessage(pokemonMove: PokemonMove): string | null {
+    return pokemonMove.ppUsed ? null : PartyUiHandler.NoEffectMessage;
+  }
+
   /**
    * Applies {@linkcode PokemonPpRestoreConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should get move pp restored
-   * @returns always `true`
    */
-  apply({ pokemon, moveIndex }: PokemonMoveRewardParams): boolean {
+  apply({ pokemon, moveIndex }: PokemonMoveRewardParams): void {
     const move = pokemon.getMoveset()[moveIndex];
 
     if (move) {
       move.ppUsed = this.restorePoints > -1 ? Math.max(move.ppUsed - this.restorePoints, 0) : 0;
     }
-
-    return true;
   }
 }
 
-export class PokemonAllMovePpRestoreReward extends PokemonReward {
+export class PokemonAllMovePpRestoreReward extends PokemonReward<RewardId> {
   protected restorePoints: number;
 
-  constructor(localeKey: string, iconImage: string, id: RewardId, restorePoints: number) {
-    super(
-      localeKey,
-      iconImage,
-      (pokemon: PlayerPokemon) => {
-        if (pokemon.getMoveset().filter(m => m.ppUsed).length === 0) {
-          return PartyUiHandler.NoEffectMessage;
-        }
-        return null;
-      },
-      "elixir",
-    );
+  constructor(id: RewardId, localeKey: string, iconImage: string, restorePoints: number) {
+    super(id, { localeKey, iconName: iconImage });
 
     this.restorePoints = restorePoints;
-    this.id = id;
   }
 
-  get description(): string {
+  override get description(): string {
     return this.restorePoints > -1
       ? i18next.t("reward:pokemonAllMovePpRestore.description", {
           restorePoints: this.restorePoints,
@@ -85,18 +61,19 @@ export class PokemonAllMovePpRestoreReward extends PokemonReward {
       : i18next.t("reward:pokemonAllMovePpRestore.extra.fully");
   }
 
+  protected override getIneligibilityMessage(pokemon: PlayerPokemon): string | null {
+    return pokemon.getMoveset().some(m => m.ppUsed) ? null : PartyUiHandler.NoEffectMessage;
+  }
+
   /**
    * Applies {@linkcode PokemonAllMovePpRestoreConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should get all move pp restored
-   * @returns always `true`
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     for (const move of pokemon.getMoveset()) {
       if (move) {
         move.ppUsed = this.restorePoints > -1 ? Math.max(move.ppUsed - this.restorePoints, 0) : 0;
       }
     }
-
-    return true;
   }
 }

@@ -29,7 +29,6 @@ import {
   TrappedTag,
   TypeBoostTag,
 } from "#data/battler-tags";
-import { getBerryEffectFunc } from "#data/berry";
 import { allAbilities, allHeldItems, allMoves } from "#data/data-lists";
 import { SpeciesFormChangeRevertWeatherFormTrigger } from "#data/form-change-triggers";
 import { DelayedAttackTag } from "#data/positional-tags/positional-tag";
@@ -48,7 +47,7 @@ import { ChallengeType } from "#enums/challenge-type";
 import { Command } from "#enums/command";
 import { FieldPosition } from "#enums/field-position";
 import { HeldItemEffect } from "#enums/held-item-effect";
-import { HeldItemCategoryId, HeldItemId, isItemInCategory } from "#enums/held-item-id";
+import { type BerryItemId, HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { HitResult } from "#enums/hit-result";
 import { ChargeAnim } from "#enums/move-anims-common";
 import { MoveCategory, type MoveDamageCategory } from "#enums/move-category";
@@ -72,8 +71,7 @@ import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { WeatherType } from "#enums/weather-type";
 import { MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
-import type { BerryItemId } from "#items/all-held-items";
-import { type BerryHeldItemAttr, berryTypeToHeldItem } from "#items/berry";
+import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import type { MultiHitCountHeldItemAttr } from "#items/multi-hit";
 import { applyMoveAttrs } from "#moves/apply-attrs";
 import {
@@ -101,6 +99,7 @@ import {
   lastResortCondition,
   MoveCondition,
   MoveRestriction,
+  RequireTypeCondition,
   targetSleptOrComatoseCondition,
   upperHandCondition,
   userSleptOrComatoseCondition,
@@ -119,8 +118,10 @@ import type {
   MoveMessageFunc,
 } from "#types/move-types";
 import type { GetEffectiveStatParams } from "#types/pokemon-common";
+import type { StatStageChangePhaseOptions } from "#types/stat-change";
 import type { TurnMove } from "#types/turn-move";
-import type { AbstractConstructor, Mutable } from "#types/type-helpers";
+import type { AbstractConstructor } from "#types/type-helpers";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { coerceArray } from "#utils/array";
 import { applyChallenges } from "#utils/challenge-utils";
 import {
@@ -134,13 +135,15 @@ import {
 } from "#utils/common";
 import { getEnumValues } from "#utils/enums";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
-import { applyHeldItems } from "#utils/item-utils";
+import { getHeldItemCategory, isItemInCategory } from "#utils/item-utils";
 import { areAllies, canSpeciesTera, willTerastallize } from "#utils/pokemon-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { groupStatChange } from "#utils/stat-change";
 import { toCamelCase, toTitleCase } from "#utils/strings";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
+import Phaser from "phaser";
+import type { Writable } from "type-fest";
 
 // TODO: Make these (and all condition functions actually)
 // take interfaces instead of plain parameters
@@ -153,7 +156,7 @@ type GetRemoveArenaTagSideFunc = (user: Pokemon, target: Pokemon) => ArenaTagSid
  * A function used to conditionally determine execution of a given {@linkcode MoveAttr}.
  * Conventionally returns `true` for success and `false` for failure.
  */
-export type MoveConditionFunc = (user: Pokemon, target: Pokemon, move: Move) => boolean;
+export type MoveConditionFunc = (user: Pokemon, target: Pokemon, move: Move, simulated?: boolean) => boolean;
 export type UserMoveConditionFunc = (user: Pokemon, move: Move) => boolean;
 
 export abstract class Move implements Localizable {
@@ -491,6 +494,7 @@ export abstract class Move implements Localizable {
     const bypassed = new BooleanHolder(false);
     // TODO: Allow this to be simulated
     applyAbAttrs("InfiltratorAbAttr", { pokemon: user, bypassed });
+    applyAbAttrs("BypassSubstituteAbAttr", { pokemon: user, bypassed });
 
     return !bypassed.value && !this.hasFlag(MoveFlags.SOUND_BASED) && !this.hasFlag(MoveFlags.IGNORE_SUBSTITUTE);
   }
@@ -524,10 +528,15 @@ export abstract class Move implements Localizable {
 
   /**
    * Check whether the move has the specified condition in any of its condition arrays.
-   * @param condition - The {@linkcode MoveCondition}, must be the same instance.
+   * @param condition - Either a {@linkcode MoveCondition} instance or a function that takes a {@linkcode MoveCondition} and returns a boolean.
    * @returns Whether the move has the specified condition
    */
-  public hasCondition(condition: MoveCondition): boolean {
+  public hasCondition(condition: MoveCondition | ((condition: MoveCondition) => boolean)): boolean {
+    if (typeof condition === "function") {
+      return (
+        this.conditions.some(condition) || this.conditionsSeq2.some(condition) || this.conditionsSeq3.some(condition)
+      );
+    }
     return (
       this.conditions.includes(condition)
       || this.conditionsSeq2.includes(condition)
@@ -574,7 +583,7 @@ export abstract class Move implements Localizable {
   public restriction<T extends UserMoveConditionFunc | MoveRestriction>(
     restriction: T,
     i18nkey?: string,
-    alsoCondition: typeof restriction extends MoveRestriction ? false : boolean = false,
+    alsoCondition: T extends MoveRestriction ? false : boolean = false,
     conditionSeq = 4,
   ): this {
     if (typeof restriction === "function") {
@@ -632,7 +641,7 @@ export abstract class Move implements Localizable {
    */
   unimplemented(): this {
     this.nameAppend += " (N)";
-    (this as Mutable<this>).isUnimplemented = true;
+    (this as Writable<Move>).isUnimplemented = true;
     return this;
   }
 
@@ -791,12 +800,12 @@ export abstract class Move implements Localizable {
   }
 
   /**
-   * Sets the {@linkcode MoveFlags.TRIAGE_MOVE} flag for the calling Move
+   * Sets the {@linkcode MoveFlags.HEALING_MOVE} flag for the calling Move
    * @see {@linkcode MoveId.ABSORB}
    * @returns The {@linkcode Move} that called this function
    */
-  triageMove(): this {
-    this.setFlag(MoveFlags.TRIAGE_MOVE, true);
+  healingMove(): this {
+    this.setFlag(MoveFlags.HEALING_MOVE, true);
     return this;
   }
 
@@ -938,11 +947,12 @@ export abstract class Move implements Localizable {
    * @param user - The {@linkcode Pokemon} using this move
    * @param target - The {@linkcode Pokemon} targeted by this move
    * @param sequence - (Default `4`) The sequence number where the condition check occurs, or `-1` to check all
+   * @param simulated - (Default `false`) Whether the check is only a prediction
    * @returns Whether all conditions passed
    * @remarks
    * Only applies conditions intrinsic to the particular move being used.
    */
-  public applyConditions(user: Pokemon, target: Pokemon, sequence: -1 | 2 | 3 | 4 = 4): boolean {
+  public applyConditions(user: Pokemon, target: Pokemon, sequence: -1 | 2 | 3 | 4 = 4, simulated = false): boolean {
     let conditionsArray: MoveCondition[];
     switch (sequence) {
       case -1:
@@ -958,7 +968,7 @@ export abstract class Move implements Localizable {
       default:
         conditionsArray = this.conditions;
     }
-    return conditionsArray.every(cond => cond.apply(user, target, this));
+    return conditionsArray.every(cond => cond.apply(user, target, this, simulated));
   }
 
   /**
@@ -1071,7 +1081,7 @@ export abstract class Move implements Localizable {
       applyHeldItems(HeldItemEffect.ACCURACY_BOOSTER, { pokemon: user, moveAccuracy });
     }
 
-    if (globalScene.arena.weather?.weatherType === WeatherType.FOG) {
+    if (getEffectiveWeatherForMove(user) === WeatherType.FOG) {
       /**
        *  The 0.9 multiplier is PokeRogue-only implementation, Bulbapedia uses 3/5
        *  See Fog {@link https://bulbapedia.bulbagarden.net/wiki/Fog}
@@ -1165,11 +1175,13 @@ export abstract class Move implements Localizable {
 
     if (!this.hasAttr("TypelessAttr")) {
       globalScene.arena.applyTags(WeakenMoveTypeTag, typeChangeHolder.value, power);
-      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, {
+      const attackTypeBoostParams = {
         pokemon: source,
         moveType: typeChangeHolder.value,
-        movePower: power,
-      });
+        movePower: power.value,
+      };
+      applyHeldItems(HeldItemEffect.ATTACK_TYPE_BOOST, attackTypeBoostParams);
+      power.value = attackTypeBoostParams.movePower;
     }
 
     if (source.getTag(HelpingHandTag)) {
@@ -1382,7 +1394,7 @@ export class AttackMove extends Move {
    * This field does not exist at runtime and must not be used.
    * Its sole purpose is to ensure that typescript is able to properly narrow when the `is` method is called.
    */
-  private declare _: never;
+  declare private _: never;
 
   // biome-ignore lint/complexity/useMaxParams: moves have a lot of independent params
   constructor(
@@ -1448,7 +1460,7 @@ export class StatusMove extends Move {
   /** This field does not exist at runtime and must not be used.
    * Its sole purpose is to ensure that typescript is able to properly narrow when the `is` method is called.
    */
-  private declare _: never;
+  declare private _: never;
   constructor(
     id: MoveId,
     type: PokemonType,
@@ -1470,7 +1482,7 @@ export class SelfStatusMove extends Move {
   /** This field does not exist at runtime and must not be used.
    * Its sole purpose is to ensure that typescript is able to properly narrow when the `is` method is called.
    */
-  private declare _: never;
+  declare private _: never;
   constructor(
     id: MoveId,
     type: PokemonType,
@@ -1874,7 +1886,7 @@ export class PreMoveMessageAttr extends MoveAttr {
 
     // TODO: Consider changing if/when MoveAttr `apply` return values become significant
     if (message) {
-      globalScene.phaseManager.queueMessage(message, 500);
+      globalScene.phaseManager.queueMessage(message, { callbackDelay: 500 });
       return true;
     }
     return false;
@@ -2016,7 +2028,7 @@ export class TargetHalfHpDamageAttr extends FixedDamageAttr {
     const [dmg] = args;
 
     // first, determine if the hit is coming from multi lens or not
-    const lensCount = user.heldItemManager.getStack(HeldItemId.MULTI_LENS);
+    const lensCount = user.heldItemManager.getStackCount(HeldItemId.MULTI_LENS);
     if (lensCount <= 0) {
       // no multi lenses; we can just halve the target's hp and call it a day
       dmg.value = toDmgValue(target.hp / 2);
@@ -2100,7 +2112,7 @@ export class CounterDamageAttr extends FixedDamageAttr {
  * Attribute for counter-like moves to redirect the move to a different target
  */
 export class CounterRedirectAttr extends MoveAttr {
-  private declare moveFilter?: MoveDamageCategory;
+  declare private moveFilter?: MoveDamageCategory;
   constructor(moveFilter?: MoveDamageCategory) {
     super();
     if (moveFilter !== undefined) {
@@ -2193,7 +2205,7 @@ export class MessageAttr extends MoveEffectAttr {
 
     // TODO: Consider changing if/when MoveAttr `apply` return values become significant
     if (message) {
-      globalScene.phaseManager.queueMessage(message, 500);
+      globalScene.phaseManager.queueMessage(message, { callbackDelay: 500 });
       return true;
     }
     return false;
@@ -2201,10 +2213,12 @@ export class MessageAttr extends MoveEffectAttr {
 }
 
 export class RecoilAttr extends MoveEffectAttr {
+  /** Whether the recoil damage should be based on the user's maximum HP instead of the damage dealt. */
   private readonly useHp: boolean;
   private readonly damageRatio: number;
   private readonly unblockable: boolean;
 
+  // TODO: Make the parameter order more sensible - damage ratio required first, then the other 2 booleans
   constructor(useHp = false, damageRatio = 0.25, unblockable = false) {
     super(true, { lastHitOnly: true });
 
@@ -2218,15 +2232,21 @@ export class RecoilAttr extends MoveEffectAttr {
       return false;
     }
 
-    const cancelled = new BooleanHolder(false);
+    // don't do anything if a damaging recoil move didn't deal damage.
+    // Whether this goes before or after the ability check is unobservable in mainline for lack of a flyout,
+    // but putting it first avoids giving information to the enemy trainer AI that's ambiguous.
+    if (!this.useHp && user.turnData.totalDamageDealt === 0) {
+      return false;
+    }
+
     if (!this.unblockable) {
+      const cancelled = new ValueHolder(false);
       const abAttrParams: AbAttrParamsWithCancel = { pokemon: user, cancelled };
       applyAbAttrs("BlockRecoilDamageAttr", abAttrParams);
       applyAbAttrs("BlockNonDirectDamageAbAttr", abAttrParams);
-    }
-
-    if (cancelled.value) {
-      return false;
+      if (cancelled.value) {
+        return false;
+      }
     }
 
     // Chloroblast and Struggle should not deal recoil damage if the move was not successful
@@ -2237,16 +2257,7 @@ export class RecoilAttr extends MoveEffectAttr {
       return false;
     }
 
-    const damageValue = (this.useHp ? user.getMaxHp() : user.turnData.totalDamageDealt) * this.damageRatio;
-    const minValue = user.turnData.totalDamageDealt ? 1 : 0;
-    const recoilDamage = toDmgValue(damageValue, minValue);
-    if (!recoilDamage) {
-      return false;
-    }
-
-    if (cancelled.value) {
-      return false;
-    }
+    const recoilDamage = toDmgValue((this.useHp ? user.getMaxHp() : user.turnData.totalDamageDealt) * this.damageRatio);
 
     user.damageAndUpdate(recoilDamage, { result: HitResult.INDIRECT, ignoreSegments: true });
     globalScene.phaseManager.queueMessage(
@@ -2270,14 +2281,6 @@ export class SacrificialAttr extends MoveEffectAttr {
     super(true, { trigger: MoveEffectTrigger.POST_TARGET });
   }
 
-  /**
-   * Deals damage to the user equal to their current hp
-   * @param user {@linkcode Pokemon} that used the move
-   * @param target {@linkcode Pokemon} target of the move
-   * @param move {@linkcode Move} with this attribute
-   * @param args N/A
-   * @returns true if the function succeeds
-   */
   apply(user: Pokemon, _target: Pokemon, _move: Move, _args: any[]): boolean {
     user.damageAndUpdate(user.hp, { result: HitResult.INDIRECT, ignoreSegments: true });
     user.turnData.damageTaken += user.hp;
@@ -2445,38 +2448,62 @@ export class AddSubstituteAttr extends MoveEffectAttr {
 }
 
 /**
- * Heals the user or target by {@linkcode healRatio} depending on the value of {@linkcode selfTarget}
+ * Attribute to implement healing moves, such as Recover or Softboiled.
+ *
+ * Heals the user or target of the move by a fixed amount relative to their maximum HP.
  */
 export class HealAttr extends MoveEffectAttr {
-  /** The percentage of {@linkcode Stat.HP} to heal. */
-  private readonly healRatio: number;
-  /** Whether to display a healing animation when healing the target; default `false` */
+  /** The percentage of HP to heal, relative to the user/target's maximum. */
+  protected healRatio: number;
+  /**
+   * Whether to display a healing animation upon healing the target.
+   * @defaultValue `false`
+   */
   private readonly showAnim: boolean;
+  /**
+   * Whether the move should count as failed if the target is at full HP.
+   * @defaultValue `true`
+   */
+  // TODO: Remove post move failure rework -
+  // this solely exists to prevent Lunar Blessing and co. from failing
+  private readonly failOnFullHp: boolean;
 
-  constructor(healRatio: number, showAnim = false, selfTarget = true) {
+  constructor(healRatio: number, showAnim = false, selfTarget = true, failOnFullHp = true) {
     super(selfTarget);
 
     this.healRatio = healRatio;
     this.showAnim = showAnim;
+    this.failOnFullHp = failOnFullHp;
   }
 
-  override apply(user: Pokemon, target: Pokemon, _move: Move, _args: any[]): boolean {
-    this.addHealPhase(this.selfTarget ? user : target, this.healRatio);
+  override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+    if (!super.apply(user, target, move, args)) {
+      return false;
+    }
+
+    const healRatio = new ValueHolder(this.healRatio);
+    applyAbAttrs("MoveHealBoostAbAttr", { pokemon: user, opponent: target, move, healRatio });
+    this.addHealPhase(this.selfTarget ? user : target, healRatio.value);
     return true;
   }
 
   /**
-   * Creates a new {@linkcode PokemonHealPhase}.
-   * This heals the target and shows the appropriate message.
+   * Helper function to create a new {@linkcode PokemonHealPhase}.
+   * @param healedPokemon - The {@linkcode Pokemon} being healed
+   * @param healRatio - The percentage of HP to heal
    */
-  protected addHealPhase(target: Pokemon, healRatio: number) {
+  protected addHealPhase(healedPokemon: Pokemon, healRatio: number): void {
     globalScene.phaseManager.unshiftNew(
       "PokemonHealPhase",
-      target.getBattlerIndex(),
-      toDmgValue(target.getMaxHp() * healRatio),
-      i18next.t("moveTriggers:healHp", { pokemonName: getPokemonNameWithAffix(target) }),
-      true,
-      !this.showAnim,
+      healedPokemon.getBattlerIndex(),
+      // NB: Healing moves always round their base amounts half up
+      // (unlike most other sources of damage which round down).
+      Math.round(healedPokemon.getMaxHp() * healRatio),
+      {
+        message: i18next.t("moveTriggers:healHp", { pokemonName: getPokemonNameWithAffix(healedPokemon) }),
+        showFullHpMessage: true,
+        skipAnim: !this.showAnim,
+      },
     );
   }
 
@@ -2485,34 +2512,23 @@ export class HealAttr extends MoveEffectAttr {
     return Math.round(score / (1 - this.healRatio / 2));
   }
 
-  // TODO: Change to fail move
-  override canApply(user: Pokemon, target: Pokemon, _move: Move, _args?: any[]): boolean {
-    if (!super.canApply(user, target, _move, _args)) {
-      return false;
-    }
+  public override getCondition(): MoveConditionFunc {
+    return (user, target) => !(this.failOnFullHp && (this.selfTarget ? user : target).isFullHp());
+  }
 
+  public override getFailedText(user: Pokemon, target: Pokemon): string | undefined {
     const healedPokemon = this.selfTarget ? user : target;
     if (healedPokemon.isFullHp()) {
-      // Ensure the fail message isn't displayed when checking the move conditions outside of the move execution
-      // TOOD: Fix this in PR#6276
-      const phaseManager = globalScene.phaseManager;
-      if (phaseManager.getCurrentPhase().is("MovePhase")) {
-        phaseManager.queueMessage(
-          i18next.t("battle:hpIsFull", {
-            pokemonName: getPokemonNameWithAffix(healedPokemon),
-          }),
-        );
-      }
-      return false;
+      return i18next.t("battle:hpIsFull", { pokemonName: getPokemonNameWithAffix(healedPokemon) });
     }
-    return true;
   }
 }
 
 /**
  * Attribute to put the user to sleep for a fixed duration, fully heal them and cure their status.
- * Used for {@linkcode MoveId.REST}.
+ * Used by Rest.
  */
+// TODO: Move the status-based stuff to `addHealPhase` and remove `overrideStatus` parameters from status-related functions
 export class RestAttr extends HealAttr {
   private readonly duration: number;
 
@@ -2521,7 +2537,9 @@ export class RestAttr extends HealAttr {
     this.duration = duration;
   }
 
-  override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+  public override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+    // TODO: Revisit/review having Rest show its message on gaining its status vs being healed -
+    // I am not sure if it is correct (and results in somewhat more complex code)
     const wasSet = user.trySetStatus(
       StatusEffect.SLEEP,
       user,
@@ -2536,15 +2554,58 @@ export class RestAttr extends HealAttr {
     return wasSet && super.apply(user, target, move, args);
   }
 
-  override addHealPhase(user: Pokemon): void {
-    globalScene.phaseManager.unshiftNew("PokemonHealPhase", user.getBattlerIndex(), user.getMaxHp(), null);
+  protected override addHealPhase(user: Pokemon): void {
+    globalScene.phaseManager.unshiftNew("PokemonHealPhase", user.getBattlerIndex(), user.getMaxHp());
   }
 
-  // TODO: change after HealAttr is changed to fail move
-  override getCondition(): MoveConditionFunc {
+  public override getCondition(): MoveConditionFunc {
     return (user, target, move) =>
-      super.canApply(user, target, move, []) // Intentionally suppress messages here as we display generic fail msg // // TODO: This might have order-of-operation jank
+      super.getCondition()(user, target, move) // Intentionally suppress messages here as we display generic fail msg // TODO: This might have order-of-operation jank
       && user.canSetStatus(StatusEffect.SLEEP, true, true, user);
+  }
+}
+
+/**
+ * Attribute for moves with variable healing amounts.
+ *
+ * Heals the user/target by an amount depending on the return value of {@linkcode healFunc}.
+ *
+ * Used for moves such as Moonlight and variants.
+ */
+export class VariableHealAttr extends HealAttr {
+  /** A lambda function yielding the amount of HP to heal. */
+  private readonly healFunc: (user: Pokemon) => number;
+
+  constructor(healFunc: (user: Pokemon) => number, showAnim = false, selfTarget = true, failOnFullHp = true) {
+    super(1, showAnim, selfTarget, failOnFullHp);
+
+    this.healFunc = healFunc;
+  }
+
+  apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+    this.healRatio = this.healFunc(user);
+    return super.apply(user, target, move, args);
+  }
+}
+
+/**
+ * Heals the target only if it is an ally.
+ * Used for Pollen Puff.
+ */
+export class HealOnAllyAttr extends HealAttr {
+  public override canApply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+    return target === user.getAlly() && super.canApply(user, target, move, args);
+  }
+
+  public override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+    if (user.isOpponent(target)) {
+      return false;
+    }
+    return super.apply(user, target, move, args);
+  }
+
+  public override getCondition(): MoveConditionFunc {
+    return (user, target, _move) => user.isOpponent(target) || super.getCondition()(user, target, _move);
   }
 }
 
@@ -2736,109 +2797,6 @@ export class OverrideWeatherMultiplierAttr extends MoveAttr {
   }
 }
 
-export abstract class WeatherHealAttr extends HealAttr {
-  constructor() {
-    super(0.5);
-  }
-
-  apply(user: Pokemon, _target: Pokemon, _move: Move, _args: any[]): boolean {
-    const weatherType = getEffectiveWeatherForMove(user);
-    const healRatio = this.getWeatherHealRatio(weatherType);
-    this.addHealPhase(user, healRatio);
-    return true;
-  }
-
-  abstract getWeatherHealRatio(weatherType: WeatherType): number;
-}
-
-export class PlantHealAttr extends WeatherHealAttr {
-  getWeatherHealRatio(weatherType: WeatherType): number {
-    switch (weatherType) {
-      case WeatherType.SUNNY:
-      case WeatherType.HARSH_SUN:
-        return 2 / 3;
-      case WeatherType.RAIN:
-      case WeatherType.SANDSTORM:
-      case WeatherType.HAIL:
-      case WeatherType.SNOW:
-      case WeatherType.FOG:
-      case WeatherType.HEAVY_RAIN:
-        return 0.25;
-      default:
-        return 0.5;
-    }
-  }
-}
-
-export class SandHealAttr extends WeatherHealAttr {
-  getWeatherHealRatio(weatherType: WeatherType): number {
-    switch (weatherType) {
-      case WeatherType.SANDSTORM:
-        return 2 / 3;
-      default:
-        return 0.5;
-    }
-  }
-}
-
-/**
- * Heals the target or the user by either {@linkcode normalHealRatio} or {@linkcode boostedHealRatio}
- * depending on the evaluation of {@linkcode condition}
- */
-export class BoostHealAttr extends HealAttr {
-  /** Healing received when {@linkcode condition} is false */
-  private readonly normalHealRatio: number;
-  /** Healing received when {@linkcode condition} is true */
-  private readonly boostedHealRatio: number;
-  /** The lambda expression to check against when boosting the healing value */
-  private readonly condition?: MoveConditionFunc | undefined;
-
-  constructor(
-    normalHealRatio = 0.5,
-    boostedHealRatio: number = 2 / 3,
-    showAnim?: boolean,
-    selfTarget?: boolean,
-    condition?: MoveConditionFunc,
-  ) {
-    super(normalHealRatio, showAnim, selfTarget);
-    this.normalHealRatio = normalHealRatio;
-    this.boostedHealRatio = boostedHealRatio;
-    this.condition = condition;
-  }
-
-  /**
-   * @param user {@linkcode Pokemon} using the move
-   * @param target {@linkcode Pokemon} target of the move
-   * @param move {@linkcode Move} with this attribute
-   * @param args N/A
-   * @returns true if the move was successful
-   */
-  apply(user: Pokemon, target: Pokemon, move: Move, _args: any[]): boolean {
-    const healRatio: number = (this.condition ? this.condition(user, target, move) : false)
-      ? this.boostedHealRatio
-      : this.normalHealRatio;
-    this.addHealPhase(target, healRatio);
-    return true;
-  }
-}
-
-/**
- * Heals the target only if it is the ally
- */
-export class HealOnAllyAttr extends HealAttr {
-  override canApply(user: Pokemon, target: Pokemon, _move: Move, _args?: any[]): boolean {
-    // Don't trigger if not targeting an ally
-    return target === user.getAlly() && super.canApply(user, target, _move, _args);
-  }
-
-  override apply(user: Pokemon, target: Pokemon, _move: Move, _args: any[]): boolean {
-    if (user.isOpponent(target)) {
-      return false;
-    }
-    return super.apply(user, target, _move, _args);
-  }
-}
-
 /**
  * Heals user as a side effect of a move that hits a target.
  * Healing is based on {@linkcode healRatio} * the amount of damage dealt or a stat of the target.
@@ -2870,14 +2828,19 @@ export class HitHealAttr extends MoveEffectAttr {
     }
 
     const healAmount = this.getHealAmount(user, target);
-    let message = "";
+    let message: string;
     if (this.healStat === null) {
       message = i18next.t("battle:regainHealth", { pokemonName: getPokemonNameWithAffix(user) });
     } else {
       message = i18next.t("battle:drainMessage", { pokemonName: getPokemonNameWithAffix(target) });
     }
 
-    globalScene.phaseManager.unshiftNew("PokemonHealPhase", user.getBattlerIndex(), healAmount, message, false, true);
+    globalScene.phaseManager.unshiftNew(
+      "PokemonHealPhase", //
+      user.getBattlerIndex(),
+      healAmount,
+      { message, showFullHpMessage: false, skipAnim: true },
+    );
     return true;
   }
 
@@ -3186,14 +3149,14 @@ export class PsychoShiftEffectAttr extends MoveEffectAttr {
   }
 
   getCondition(): MoveConditionFunc {
-    return (user, target) => {
+    return (user, target, _move, simulated) => {
       if (target.status?.effect) {
         return false;
       }
 
       const statusToApply =
         user.status?.effect ?? (user.hasAbility(AbilityId.COMATOSE) ? StatusEffect.SLEEP : StatusEffect.NONE);
-      return !!statusToApply && target.canSetStatus(statusToApply, false, false, user);
+      return !!statusToApply && target.canSetStatus(statusToApply, simulated, false, user);
     };
   }
 
@@ -3224,14 +3187,17 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
       return false;
     }
 
-    const heldItems = target.heldItemManager.getTransferableHeldItems();
+    const heldItems = target.heldItemManager
+      .getTransferableItems()
+      .filter(id => canSteal(id, target, user))
+      .toArray();
     if (heldItems.length === 0) {
       return false;
     }
 
     const stolenItem = heldItems[user.randBattleSeedInt(heldItems.length)];
 
-    if (!globalScene.tryTransferHeldItem(stolenItem, target, user, false)) {
+    if (!tryStealHeldItem(stolenItem, target, user)) {
       return false;
     }
 
@@ -3246,36 +3212,42 @@ export class StealHeldItemChanceAttr extends MoveEffectAttr {
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.heldItemManager.getTransferableHeldItems();
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.heldItemManager.getTransferableHeldItems();
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getTransferableItems().some(() => true) ? -5 : 0;
   }
 }
 
 /**
- * Removes a random held item (or berry) from target.
- * Used for Incinerate and Knock Off.
+ * Abstract base class for effects that permanently remove a random held item from the target.
  * Not Implemented Cases: (Same applies for Thief)
  * "If the user faints due to the target's Ability (Rough Skin or Iron Barbs) or held Rocky Helmet, it cannot remove the target's held item."
  * "If the Pokémon is knocked out by the attack, Sticky Hold does not protect the held item."
  */
-// TODO: Split up into a separate abstract class for Incinerate vs Knock Off,
-// rather than using a single class for both
-export class RemoveHeldItemAttr extends MoveEffectAttr {
-  /** Optional restriction for item pool to berries only; i.e. Incinerate */
-  private readonly berriesOnly: boolean;
-
-  constructor(berriesOnly = false) {
+export abstract class RemoveHeldItemAttr extends MoveEffectAttr {
+  constructor() {
     super(false);
-    this.berriesOnly = berriesOnly;
   }
 
   /**
-   * Attempt to permanently remove a held
+   * Get the items that this effect may remove from the target.
+   * @param target - The {@linkcode Pokemon} targeted by the move
+   * @returns An iterator over the removable {@linkcode HeldItemId}s
+   */
+  protected abstract getRemovableItems(target: Pokemon): IteratorObject<HeldItemId>;
+
+  /**
+   * Get the message to display after an item has been removed.
+   * @param user - The {@linkcode Pokemon} that used the move
+   * @param target - The {@linkcode Pokemon} targeted by the move
+   * @param removedItem - The {@linkcode HeldItemId} that was removed
+   */
+  protected abstract getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string;
+
+  /**
+   * Attempt to permanently remove a held item
    * @param user - The {@linkcode Pokemon} that used the move
    * @param target - The {@linkcode Pokemon} targeted by the move
    * @param move - N/A
@@ -3283,27 +3255,16 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
    * @returns `true` if an item was able to be removed
    */
   apply(user: Pokemon, target: Pokemon, _move: Move, _args: any[]): boolean {
-    if (!this.berriesOnly && target.isPlayer()) {
-      // "Wild Pokemon cannot knock off Player Pokemon's held items" (See Bulbapedia)
-      return false;
-    }
-
     // Check for abilities that block item theft
     // TODO: This should not trigger if the target would faint beforehand
-    const cancelled = new BooleanHolder(false);
-    applyAbAttrs("BlockItemTheftAbAttr", { pokemon: target, cancelled });
+    const blockRemoval = new ValueHolder(false);
+    applyAbAttrs("BlockItemTheftAbAttr", { pokemon: target, cancelled: blockRemoval });
 
-    if (cancelled.value) {
+    if (blockRemoval.value) {
       return false;
     }
 
-    // Considers entire transferrable item pool by default (Knock Off).
-    // Otherwise only consider berries (Incinerate).
-    let heldItems = target.heldItemManager.getTransferableHeldItems();
-
-    if (this.berriesOnly) {
-      heldItems = heldItems.filter(m => m in Object.values(berryTypeToHeldItem));
-    }
+    const heldItems = this.getRemovableItems(target).toArray();
 
     if (heldItems.length === 0) {
       return false;
@@ -3313,37 +3274,57 @@ export class RemoveHeldItemAttr extends MoveEffectAttr {
 
     // Decrease item amount and update icon
     target.loseHeldItem(removedItem);
-    globalScene.updateItems(target.isPlayer());
+    globalScene.updateItemBar(target.isPlayer());
 
-    if (this.berriesOnly) {
-      globalScene.phaseManager.queueMessage(
-        i18next.t("moveTriggers:incineratedItem", {
-          pokemonName: getPokemonNameWithAffix(user),
-          targetName: getPokemonNameWithAffix(target),
-          itemName: allHeldItems[removedItem].name,
-        }),
-      );
-    } else {
-      globalScene.phaseManager.queueMessage(
-        i18next.t("moveTriggers:knockedOffItem", {
-          pokemonName: getPokemonNameWithAffix(user),
-          targetName: getPokemonNameWithAffix(target),
-          itemName: allHeldItems[removedItem].name,
-        }),
-      );
-    }
+    globalScene.phaseManager.queueMessage(this.getRemovalMessage(user, target, removedItem));
 
     return true;
   }
 
   getUserBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? 5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? 5 : 0;
   }
 
   getTargetBenefitScore(_user: Pokemon, target: Pokemon, _move: Move): number {
-    const heldItems = target.getHeldItems();
-    return heldItems.length > 0 ? -5 : 0;
+    return target.heldItemManager.getItems().some(() => true) ? -5 : 0;
+  }
+}
+
+/**
+ * Removes a random transferable held item from the target.
+ * Used for Knock Off and Corrosive Gas.
+ */
+export class RemoveRandomHeldItemAttr extends RemoveHeldItemAttr {
+  protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
+    return target.heldItemManager.getTransferableItems();
+  }
+
+  protected override getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string {
+    return i18next.t("moveTriggers:knockedOffItem", {
+      pokemonName: getPokemonNameWithAffix(user),
+      targetName: getPokemonNameWithAffix(target),
+      itemName: allHeldItems[removedItem].name,
+    });
+  }
+}
+
+/**
+ * Removes a random transferable berry from the target.
+ * Used for Incinerate.
+ */
+export class RemoveRandomBerryAttr extends RemoveHeldItemAttr {
+  protected override getRemovableItems(target: Pokemon): IteratorObject<HeldItemId> {
+    return target.heldItemManager
+      .getTransferableItems()
+      .filter(m => getHeldItemCategory(m) === HeldItemCategoryId.BERRY);
+  }
+
+  protected override getRemovalMessage(user: Pokemon, target: Pokemon, removedItem: HeldItemId): string {
+    return i18next.t("moveTriggers:incineratedItem", {
+      pokemonName: getPokemonNameWithAffix(user),
+      targetName: getPokemonNameWithAffix(target),
+      itemName: allHeldItems[removedItem].name,
+    });
   }
 }
 
@@ -3389,12 +3370,15 @@ export class EatBerryAttr extends MoveEffectAttr {
   }
 
   protected reduceBerryItem(target: Pokemon) {
-    target.loseHeldItem(this.chosenBerry);
-    globalScene.updateItems(target.isPlayer());
+    // Berries eaten in this way are lost permanently
+    target.loseHeldItem(this.chosenBerry, false);
+    globalScene.updateItemBar(target.isPlayer());
   }
 
   protected getTargetHeldBerries(target: Pokemon): BerryItemId[] {
-    return target.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)) as BerryItemId[];
+    return target.heldItemManager
+      .getFilteredItems((m): m is BerryItemId => isItemInCategory(m, HeldItemCategoryId.BERRY))
+      .toArray();
   }
 
   /**
@@ -3407,13 +3391,10 @@ export class EatBerryAttr extends MoveEffectAttr {
    */
   protected eatBerry(consumer: Pokemon, berryOwner: Pokemon = consumer, updateHarvest = consumer === berryOwner) {
     // consumer eats berry, owner triggers unburden and similar effects
-    // TODO: This would ideally be accomplished by applying the berry with a parameter to customize its consumption procedure
-    // (rather than breaking encapsulation and doing it manually)
-    const { berryType } = allHeldItems[this.chosenBerry].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr;
-    getBerryEffectFunc(berryType)(consumer);
-    applyAbAttrs("PostItemLostAbAttr", { pokemon: berryOwner });
-    applyAbAttrs("HealFromBerryUseAbAttr", { pokemon: consumer });
-    consumer.recordEatenBerry(berryType, updateHarvest);
+    allHeldItems[this.chosenBerry].apply(HeldItemEffect.BERRY, {
+      pokemon: consumer,
+      forced: { owner: berryOwner, updateHarvest },
+    });
   }
 }
 
@@ -3651,9 +3632,9 @@ export class OneHitKOAttr extends MoveAttr {
   }
 
   getCondition(): MoveConditionFunc {
-    return (user, target, _move) => {
+    return (user, target, _move, simulated) => {
       const cancelled = new BooleanHolder(false);
-      applyAbAttrs("BlockOneHitKOAbAttr", { pokemon: target, cancelled });
+      applyAbAttrs("BlockOneHitKOAbAttr", { pokemon: target, cancelled, simulated });
       return !cancelled.value && user.level >= target.level;
     };
   }
@@ -3661,7 +3642,8 @@ export class OneHitKOAttr extends MoveAttr {
 
 /**
  * Attribute that allows charge moves to resolve in 1 turn under a given condition.
- * Should only be used for {@linkcode ChargingMove | ChargingMoves} as a `chargeAttr`.
+ * @remarks
+ * Should only be used for {@linkcode ChargingMove}s as a `chargeAttr`.
  */
 export class InstantChargeAttr extends MoveAttr {
   /** The condition in which the move with this attribute instantly charges */
@@ -3672,18 +3654,10 @@ export class InstantChargeAttr extends MoveAttr {
     this.condition = condition;
   }
 
-  /**
-   * Flags the move with this attribute as instantly charged if this attribute's condition is met.
-   * @param user the {@linkcode Pokemon} using the move
-   * @param target n/a
-   * @param move the {@linkcode Move} associated with this attribute
-   * @param args
-   *  - `[0]` a {@linkcode BooleanHolder | BooleanHolder} for the "instant charge" flag
-   * @returns `true` if the instant charge condition is met; `false` otherwise.
-   */
-  override apply(user: Pokemon, _target: Pokemon | null, move: Move, args: any[]): boolean {
+  override apply(user: Pokemon, _target: Pokemon | null, move: Move, args: [ValueHolder<boolean>, ...any[]]): boolean {
     const instantCharge = args[0];
-    if (!(instantCharge instanceof BooleanHolder)) {
+    if (!("value" in instantCharge)) {
+      console.warn("Invalid param passed to `InstantChargeAttr#apply`!");
       return false;
     }
 
@@ -3721,7 +3695,7 @@ abstract class OverrideMoveEffectAttr extends MoveAttr {
   /** This field does not exist at runtime and must not be used.
    * Its sole purpose is to ensure that typescript is able to properly narrow when the `is` method is called.
    */
-  private declare _: never;
+  declare private _: never;
   /**
    * Apply the move attribute to override other effects of this move.
    * @param user - The {@linkcode Pokemon} using the move
@@ -3895,18 +3869,13 @@ export class AwaitCombinedPledgeAttr extends OverrideMoveEffectAttr {
  * Set of optional parameters that may be applied to stat stage changing effects
  * @see {@linkcode StatStageChangeAttr}
  */
-interface StatStageChangeAttrOptions extends MoveEffectAttrOptions {
-  /** If defined, needs to be met in order for the stat change to apply */
-  condition?: MoveConditionFunc;
+interface StatStageChangeAttrOptions extends MoveEffectAttrOptions, Pick<StatStageChangePhaseOptions, "message"> {
+  /** The condition that needs to be met in order for the stat change to apply */
+  condition: MoveConditionFunc;
 }
 
 /**
  * Attribute used for moves that change stat stages
- *
- * @param stats {@linkcode BattleStat} Array of stat(s) to change
- * @param stages How many stages to change the stat(s) by, [-6, 6]
- * @param selfTarget `true` if the move is self-targetting
- * @param options {@linkcode StatStageChangeAttrOptions} Container for any optional parameters for this attribute.
  */
 export class StatStageChangeAttr extends MoveEffectAttr {
   public stats: BattleStat[];
@@ -3915,21 +3884,21 @@ export class StatStageChangeAttr extends MoveEffectAttr {
    * Container for optional parameters to this attribute.
    * @see {@linkcode StatStageChangeAttrOptions} for available optional params
    */
-  protected override options?: StatStageChangeAttrOptions | undefined;
+  protected override options: StatStageChangeAttrOptions;
 
-  constructor(stats: BattleStat[], stages: number, selfTarget?: boolean, options?: StatStageChangeAttrOptions) {
+  constructor(
+    stats: BattleStat[],
+    stages: number,
+    selfTarget?: boolean,
+    options: Partial<StatStageChangeAttrOptions> = {},
+  ) {
     super(selfTarget, options);
     this.stats = stats;
     this.stages = stages;
-    this.options = options;
-  }
-
-  /**
-   * The condition required for the stat stage change to apply.
-   * Defaults to `null` (i.e. no condition required).
-   */
-  private get condition() {
-    return this.options?.condition ?? null;
+    this.options = {
+      ...options,
+      condition: options?.condition ?? (() => true),
+    };
   }
 
   /**
@@ -3941,7 +3910,7 @@ export class StatStageChangeAttr extends MoveEffectAttr {
    * @returns whether stat stages were changed
    */
   apply(user: Pokemon, target: Pokemon, move: Move, args?: any[]): boolean {
-    if (!super.apply(user, target, move, args) || (this.condition && !this.condition(user, target, move))) {
+    if (!super.apply(user, target, move, args) || !this.options.condition(user, target, move)) {
       return false;
     }
 
@@ -3952,6 +3921,7 @@ export class StatStageChangeAttr extends MoveEffectAttr {
         battlerIndex: (this.selfTarget ? user : target).getBattlerIndex(),
         changes: groupStatChange(this.stats, stages),
         sourcePokemon: user,
+        message: this.options.message,
       });
 
       return true;
@@ -3960,6 +3930,8 @@ export class StatStageChangeAttr extends MoveEffectAttr {
     return false;
   }
 
+  // TODO: This should arguably be a lambda function set on construction (if we need the custom behavior)
+  // instead of requiring 1 subclass per type
   getLevels(_user: Pokemon): number {
     return this.stages;
   }
@@ -4327,32 +4299,35 @@ export class GrowthStatStageChangeAttr extends StatStageChangeAttr {
 }
 
 export class CutHpStatStageBoostAttr extends StatStageChangeAttr {
+  /**
+   * A divisor for the user's maximum HP to be lost.
+   * The move will fail if less than this amount is available.
+   */
+  // TODO: Change to a % ratio so the name matches the functionality
   private readonly cutRatio: number;
+  /**
+   * An optional callback function to be called after the HP loss is applied, allowing for custom messages or effects to be triggered.
+   */
+  // TODO: If this is supposed to display a message, the type should encode that information (return string instead of void)
   private readonly messageCallback: ((user: Pokemon) => void) | undefined;
 
-  constructor(
-    stat: BattleStat[],
-    levels: number,
-    cutRatio: number,
-    messageCallback?: ((user: Pokemon) => void) | undefined,
-  ) {
-    super(stat, levels, true);
+  constructor(stat: BattleStat[], levels: number, cutRatio: number, options: Partial<StatStageChangeAttrOptions> = {}) {
+    super(stat, levels, true, options);
 
     this.cutRatio = cutRatio;
-    this.messageCallback = messageCallback;
   }
+
   override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     user.damageAndUpdate(toDmgValue(user.getMaxHp() / this.cutRatio), { result: HitResult.INDIRECT });
-    user.updateInfo();
+    user.updateInfo(); // TODO: Floating promise!!!
     const ret = super.apply(user, target, move, args);
-    if (this.messageCallback) {
-      this.messageCallback(user);
-    }
+    this.messageCallback?.(user);
     return ret;
   }
 
   getCondition(): MoveConditionFunc {
-    return user => user.getHpRatio() > 1 / this.cutRatio && this.stats.some(s => user.getStatStage(s) < 6);
+    // TODO: This may not be accurate for contrary on some moves (needs confirmation)
+    return user => user.hp > user.getMaxHp() / this.cutRatio && this.stats.some(s => user.getStatStage(s) < 6);
   }
 }
 
@@ -5131,7 +5106,8 @@ export class PunishmentPowerAttr extends VariablePowerAttr {
 }
 
 export class PresentPowerAttr extends VariablePowerAttr {
-  apply(user: Pokemon, target: Pokemon, _move: Move, args: any[]): boolean {
+  apply(user: Pokemon, target: Pokemon, _move: Move, args: [NumberHolder]): boolean {
+    const power = args[0];
     /**
      * If this move is multi-hit, and this attribute is applied to any hit
      * other than the first, this move cannot result in a heal.
@@ -5140,21 +5116,20 @@ export class PresentPowerAttr extends VariablePowerAttr {
 
     const powerSeed = randSeedInt(firstHit ? 100 : 80);
     if (powerSeed <= 40) {
-      (args[0] as NumberHolder).value = 40;
-    } else if (40 < powerSeed && powerSeed <= 70) {
-      (args[0] as NumberHolder).value = 80;
-    } else if (70 < powerSeed && powerSeed <= 80) {
-      (args[0] as NumberHolder).value = 120;
-    } else if (80 < powerSeed && powerSeed <= 100) {
-      // If this move is multi-hit, disable all other hits
+      power.value = 40;
+    } else if (powerSeed <= 70) {
+      power.value = 80;
+    } else if (powerSeed <= 80) {
+      power.value = 120;
+    } else if (powerSeed <= 100) {
+      // Disable all other hits and heal the target for 25% max HP
       user.turnData.hitCount = 1;
       user.turnData.hitsLeft = 1;
       globalScene.phaseManager.unshiftNew(
         "PokemonHealPhase",
         target.getBattlerIndex(),
         toDmgValue(target.getMaxHp() / 4),
-        i18next.t("moveTriggers:regainedHealth", { pokemonName: getPokemonNameWithAffix(target) }),
-        true,
+        { message: i18next.t("moveTriggers:regainedHealth", { pokemonName: getPokemonNameWithAffix(target) }) },
       );
     }
 
@@ -5191,41 +5166,6 @@ export class SpitUpPowerAttr extends VariablePowerAttr {
       const power = args[0] as NumberHolder;
       power.value = this.multiplier * stockpilingTag.stockpiledCount;
       return true;
-    }
-
-    return false;
-  }
-}
-
-/**
- * Attribute used to apply Swallow's healing, which scales with Stockpile stacks.
- * Does NOT remove stockpiled stacks.
- */
-export class SwallowHealAttr extends HealAttr {
-  constructor() {
-    super(1);
-  }
-
-  apply(user: Pokemon, _target: Pokemon, _move: Move, _args: any[]): boolean {
-    const stockpilingTag = user.getTag(StockpilingTag);
-
-    if (stockpilingTag && stockpilingTag.stockpiledCount > 0) {
-      const stockpiled = stockpilingTag.stockpiledCount;
-      let healRatio: number;
-
-      if (stockpiled === 1) {
-        healRatio = 0.25;
-      } else if (stockpiled === 2) {
-        healRatio = 0.5;
-      } else {
-        // stockpiled >= 3
-        healRatio = 1.0;
-      }
-
-      if (healRatio) {
-        this.addHealPhase(user, healRatio);
-        return true;
-      }
     }
 
     return false;
@@ -5300,6 +5240,9 @@ export class LastMoveDoublePowerAttr extends VariablePowerAttr {
   apply(_user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
     const power = args[0] as NumberHolder;
     for (const p of globalScene.phaseManager.dynamicQueueManager.getLastTurnOrder().slice(0, -1).reverse()) {
+      if (!p.isOnField()) {
+        break;
+      }
       const [lastMove] = p.getLastXMoves(1);
       if (lastMove.result !== MoveResult.FAIL) {
         if (lastMove.result === MoveResult.SUCCESS && lastMove.move === this.move) {
@@ -5319,9 +5262,10 @@ export class LastMoveDoublePowerAttr extends VariablePowerAttr {
  * move from an ally.
  */
 export class CombinedPledgePowerAttr extends VariablePowerAttr {
-  override apply(user: Pokemon, _target: Pokemon, move: Move, args: any[]): boolean {
+  override apply(user: Pokemon, _target: Pokemon, move: Move, args: [ValueHolder<number>, ...any[]]): boolean {
     const power = args[0];
-    if (!(power instanceof NumberHolder)) {
+    if (!("value" in power)) {
+      console.warn("Invalid param passed to `CombinedPledgePowerAttr#apply`");
       return false;
     }
     const combinedPledgeMove = user.turnData.combiningPledge;
@@ -5338,9 +5282,10 @@ export class CombinedPledgePowerAttr extends VariablePowerAttr {
  * Applies STAB to the given Pledge move if the move is part of a combined attack.
  */
 export class CombinedPledgeStabBoostAttr extends MoveAttr {
-  override apply(user: Pokemon, _target: Pokemon, move: Move, args: any[]): boolean {
+  override apply(user: Pokemon, _target: Pokemon, move: Move, args: [ValueHolder<number>, ...any[]]): boolean {
     const stabMultiplier = args[0];
-    if (!(stabMultiplier instanceof NumberHolder)) {
+    if (!("value" in stabMultiplier)) {
+      console.warn("Invalid param passed to `CombinedPledgeStabBoostAttr#apply`");
       return false;
     }
     const combinedPledgeMove = user.turnData.combiningPledge;
@@ -5746,23 +5691,20 @@ export class VariableMoveTypeAttr extends MoveAttr {
 }
 
 export class FormChangeItemIdTypeAttr extends VariableMoveTypeAttr {
-  apply(user: Pokemon, _target: Pokemon, move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `FormChangeItemTypeAttr#apply`!");
       return false;
     }
 
-    // TODO: this needs to be cleaned up
-    if (
-      [user.species.speciesId, user.fusionSpecies?.speciesId].includes(SpeciesId.ARCEUS)
-      || [user.species.speciesId, user.fusionSpecies?.speciesId].includes(SpeciesId.SILVALLY)
-    ) {
+    if (user.hasSpecies(SpeciesId.ARCEUS) || user.hasSpecies(SpeciesId.SILVALLY)) {
       const form =
         user.species.speciesId === SpeciesId.ARCEUS || user.species.speciesId === SpeciesId.SILVALLY
           ? user.formIndex
           : user.fusionSpecies!.formIndex;
       if (form >= 0 && form <= MAX_POKEMON_TYPE && form !== PokemonType.STELLAR) {
-        moveType.value = form as PokemonType;
+        moveType.value = form;
         return true;
       }
       return true;
@@ -5790,9 +5732,10 @@ export class FormChangeItemIdTypeAttr extends VariableMoveTypeAttr {
 }
 
 export class TechnoBlastTypeAttr extends VariableMoveTypeAttr {
-  apply(user: Pokemon, _target: Pokemon, _move: Move, args: [NumberHolder, ...any[]]): boolean {
+  apply(user: Pokemon, _target: Pokemon, _move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `TechnoBlastTypeAttr#apply`!");
       return false;
     }
 
@@ -5834,9 +5777,10 @@ export class TechnoBlastTypeAttr extends VariableMoveTypeAttr {
 }
 
 export class AuraWheelTypeAttr extends VariableMoveTypeAttr {
-  apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, _move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `AuraWheelTypeAttr#apply`!");
       return false;
     }
 
@@ -5868,9 +5812,10 @@ export class AuraWheelTypeAttr extends VariableMoveTypeAttr {
 }
 
 export class RagingBullTypeAttr extends VariableMoveTypeAttr {
-  apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, _move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `RagingBullTypeAttr#apply`!");
       return false;
     }
 
@@ -5906,9 +5851,10 @@ export class RagingBullTypeAttr extends VariableMoveTypeAttr {
 }
 
 export class IvyCudgelTypeAttr extends VariableMoveTypeAttr {
-  apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, _move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `IvyCudgelTypeAttr#apply`!");
       return false;
     }
 
@@ -5951,9 +5897,10 @@ export class IvyCudgelTypeAttr extends VariableMoveTypeAttr {
 }
 
 export class WeatherBallTypeAttr extends VariableMoveTypeAttr {
-  apply(user: Pokemon, _target: Pokemon, move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof ValueHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `WeatherBallTypeAttr#apply`!");
       return false;
     }
 
@@ -6009,16 +5956,10 @@ export class WeatherBallTypeAttr extends VariableMoveTypeAttr {
  * Has no effect if the user is not grounded.
  */
 export class TerrainPulseTypeAttr extends VariableMoveTypeAttr {
-  /**
-   * @param user {@linkcode Pokemon} using this move
-   * @param target N/A
-   * @param move N/A
-   * @param args [0] {@linkcode NumberHolder} The move's type to be modified
-   * @returns true if the function succeeds
-   */
-  apply(user: Pokemon, _target: Pokemon, move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `TerrainPulseTypeAttr#apply`!");
       return false;
     }
 
@@ -6056,9 +5997,10 @@ export class TerrainPulseTypeAttr extends VariableMoveTypeAttr {
  * Changes type based on the user's IVs
  */
 export class HiddenPowerTypeAttr extends VariableMoveTypeAttr {
-  apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, _move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `HiddenPowerTypeAttr#apply`!");
       return false;
     }
 
@@ -6110,16 +6052,10 @@ export class HiddenPowerTypeAttr extends VariableMoveTypeAttr {
  * Changes the type of Tera Blast to match the user's tera type
  */
 export class TeraBlastTypeAttr extends VariableMoveTypeAttr {
-  /**
-   * @param user {@linkcode Pokemon} the user of the move
-   * @param target {@linkcode Pokemon} N/A
-   * @param move {@linkcode Move} the move with this attribute
-   * @param args `[0]` the move's type to be modified
-   * @returns `true` if the move's type was modified; `false` otherwise
-   */
-  apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
+  apply(user: Pokemon, _target: Pokemon, _move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `TeraBlastTypeAttr#apply`!");
       return false;
     }
 
@@ -6224,9 +6160,10 @@ export class MatchUserTypeAttr extends VariableMoveTypeAttr {
  * Changes the type of a Pledge move based on the Pledge move combined with it.
  */
 export class CombinedPledgeTypeAttr extends VariableMoveTypeAttr {
-  override apply(user: Pokemon, _target: Pokemon, move: Move, args: any[]): boolean {
+  override apply(user: Pokemon, _target: Pokemon, move: Move, args: [ValueHolder<PokemonType>, ...any[]]): boolean {
     const moveType = args[0];
-    if (!(moveType instanceof NumberHolder)) {
+    if (!("value" in moveType)) {
+      console.warn("Invalid param passed to `CombinedPledgeTypeAttr#apply`!");
       return false;
     }
 
@@ -6674,6 +6611,16 @@ export class LeechSeedAttr extends AddBattlerTagAttr {
 }
 
 /**
+ * Adds a tag to prevent the user from using held items.
+ * Used by {@link https://bulbapedia.bulbagarden.net/wiki/Embargo_(move) | Embargo}.
+ */
+export class EmbargoAttr extends AddBattlerTagAttr {
+  constructor() {
+    super(BattlerTagType.EMBARGO);
+  }
+}
+
+/**
  * Attribute to add the `IGNORE_FLYING` BattlerTag to the target.
  *
  * Does nothing if the target was not already ungrounded.
@@ -6769,7 +6716,7 @@ export class JawLockAttr extends AddBattlerTagAttr {
 
     const moveChance = this.getMoveChance(user, target, move, this.selfTarget);
     if (moveChance < 0 || moveChance === 100 || user.randBattleSeedInt(100) < moveChance) {
-      /**
+      /*
        * Add the tag to both the user and the target.
        * The target's tag source is considered to be the user and vice versa
        */
@@ -6783,15 +6730,17 @@ export class JawLockAttr extends AddBattlerTagAttr {
   }
 }
 
+// TODO: Use composition once `StatStageChangeAttr` is refactored to accept a grouped stats object
 export class CurseAttr extends MoveEffectAttr {
   apply(user: Pokemon, target: Pokemon, move: Move, _args: any[]): boolean {
-    if (user.getTypes().includes(PokemonType.GHOST)) {
+    if (user.isOfType(PokemonType.GHOST, { returnOriginalTypesIfStellar: true })) {
       if (target.getTag(BattlerTagType.CURSED)) {
         globalScene.phaseManager.queueMessage(i18next.t("battle:attackFailed"));
         return false;
       }
-      const curseRecoilDamage = Math.max(1, Math.floor(user.getMaxHp() / 2));
+      const curseRecoilDamage = toDmgValue(user.getMaxHp() / 2);
       user.damageAndUpdate(curseRecoilDamage, { result: HitResult.INDIRECT, ignoreSegments: true });
+
       globalScene.phaseManager.queueMessage(
         i18next.t("battlerTags:cursedOnAdd", {
           pokemonNameWithAffix: getPokemonNameWithAffix(user),
@@ -7237,8 +7186,7 @@ export class RevivalBlessingAttr extends MoveEffectAttr {
       pokemon.heal(Math.min(toDmgValue(0.5 * pokemon.getMaxHp()), pokemon.getMaxHp()));
       globalScene.phaseManager.queueMessage(
         i18next.t("moveTriggers:revivalBlessing", { pokemonName: getPokemonNameWithAffix(pokemon) }),
-        0,
-        true,
+        { callbackDelay: 0, prompt: true },
       );
       const allyPokemon = user.getAlly();
       if (
@@ -7385,9 +7333,7 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
         switchOutTarget.leaveField(false);
         globalScene.phaseManager.queueMessage(
           i18next.t("moveTriggers:fled", { pokemonName: getPokemonNameWithAffix(switchOutTarget) }),
-          null,
-          true,
-          500,
+          { prompt: true, promptDelay: 500 },
         );
 
         // in double battles redirect potential moves off fled pokemon
@@ -7454,20 +7400,21 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
   }
 
   getCondition(): MoveConditionFunc {
-    return (user, target, move) =>
-      move.category !== MoveCategory.STATUS || this.getSwitchOutCondition()(user, target, move);
+    return (user, target, move, simulated) =>
+      move.category !== MoveCategory.STATUS || this.getSwitchOutCondition()(user, target, move, simulated);
   }
 
   getFailedText(_user: Pokemon, target: Pokemon, _move: Move): string | undefined {
     const cancelled = new BooleanHolder(false);
-    applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled });
+    // simulated, as the move's condition has already shown the ability's flyout
+    applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled, simulated: true });
     if (cancelled.value) {
       return i18next.t("moveTriggers:cannotBeSwitchedOut", { pokemonName: getPokemonNameWithAffix(target) });
     }
   }
 
   getSwitchOutCondition(): MoveConditionFunc {
-    return (user, target, move) => {
+    return (user, target, move, simulated) => {
       const switchOutTarget = this.selfSwitch ? user : target;
       const player = switchOutTarget.isPlayer();
       const forceSwitchAttr = move
@@ -7505,7 +7452,7 @@ export class ForceSwitchOutAttr extends MoveEffectAttr {
         }
 
         const blockedByAbility = new BooleanHolder(false);
-        applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled: blockedByAbility });
+        applyAbAttrs("ForceSwitchOutImmunityAbAttr", { pokemon: target, cancelled: blockedByAbility, simulated });
         if (blockedByAbility.value) {
           return false;
         }
@@ -7573,8 +7520,9 @@ export class ChillyReceptionAttr extends ForceSwitchOutAttr {
 
   getCondition(): MoveConditionFunc {
     // chilly reception move will go through if the weather is change-able to snow, or the user can switch out, else move will fail
-    return (user, target, move) =>
-      globalScene.arena.weather?.weatherType !== WeatherType.SNOW || super.getSwitchOutCondition()(user, target, move);
+    return (user, target, move, simulated) =>
+      globalScene.arena.weather?.weatherType !== WeatherType.SNOW
+      || super.getSwitchOutCondition()(user, target, move, simulated);
   }
 }
 
@@ -8511,7 +8459,8 @@ export class SketchAttr extends MoveEffectAttr {
 
       const targetMove = target.getLastNonVirtualMove();
       return (
-        targetMove != null
+        !user.isTransformed()
+        && targetMove != null
         && !invalidSketchMoves.has(targetMove.move)
         && user.getMoveset().every(m => m.moveId !== targetMove.move)
       );
@@ -8520,42 +8469,38 @@ export class SketchAttr extends MoveEffectAttr {
 }
 
 export class AbilityChangeAttr extends MoveEffectAttr {
-  public ability: AbilityId;
+  public abilityId: AbilityId;
 
   constructor(ability: AbilityId, selfTarget?: boolean) {
     super(selfTarget);
 
-    this.ability = ability;
+    this.abilityId = ability;
   }
 
-  apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+  public override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     if (!super.apply(user, target, move, args)) {
       return false;
     }
 
     const moveTarget = this.selfTarget ? user : target;
+    const pokemonName = getPokemonNameWithAffix(moveTarget);
 
     globalScene.triggerPokemonFormChange(moveTarget, SpeciesFormChangeRevertWeatherFormTrigger);
     if (moveTarget.breakIllusion()) {
-      globalScene.phaseManager.queueMessage(
-        i18next.t("abilityTriggers:illusionBreak", { pokemonName: getPokemonNameWithAffix(moveTarget) }),
-      );
+      globalScene.phaseManager.queueMessage(i18next.t("abilityTriggers:illusionBreak", { pokemonName }));
     }
     globalScene.phaseManager.queueMessage(
-      i18next.t("moveTriggers:acquiredAbility", {
-        pokemonName: getPokemonNameWithAffix(moveTarget),
-        abilityName: allAbilities[this.ability].name,
-      }),
+      i18next.t("moveTriggers:acquiredAbility", { pokemonName, abilityName: allAbilities[this.abilityId].name }),
     );
-    moveTarget.setTempAbility(allAbilities[this.ability]);
+    moveTarget.setTempAbility(this.abilityId);
     globalScene.triggerPokemonFormChange(moveTarget, SpeciesFormChangeRevertWeatherFormTrigger);
     return true;
   }
 
-  getCondition(): MoveConditionFunc {
+  public override getCondition(): MoveConditionFunc {
     return (user, target, _move) =>
       (this.selfTarget ? user : target).getAbility().replaceable
-      && (this.selfTarget ? user : target).getAbility().id !== this.ability;
+      && (this.selfTarget ? user : target).getAbility().id !== this.abilityId;
   }
 }
 
@@ -8568,38 +8513,41 @@ export class AbilityCopyAttr extends MoveEffectAttr {
     this.copyToPartner = copyToPartner;
   }
 
-  apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+  public override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     if (!super.apply(user, target, move, args)) {
       return false;
     }
+
+    const abilityId = target.getAbility().id;
+    const abilityName = allAbilities[abilityId].name;
 
     globalScene.phaseManager.queueMessage(
       i18next.t("moveTriggers:copiedTargetAbility", {
         pokemonName: getPokemonNameWithAffix(user),
         targetName: getPokemonNameWithAffix(target),
-        abilityName: allAbilities[target.getAbility().id].name,
+        abilityName,
       }),
     );
 
-    user.setTempAbility(target.getAbility());
+    user.setTempAbility(abilityId);
     const ally = user.getAlly();
 
-    if (this.copyToPartner && globalScene.currentBattle?.double && ally != null && ally.hp) {
-      // TODO is this the best way to check that the ally is active?
+    // TODO: is this the best way to check that the ally is active?
+    if (this.copyToPartner && globalScene.currentBattle?.double && ally?.hp) {
       globalScene.phaseManager.queueMessage(
         i18next.t("moveTriggers:copiedTargetAbility", {
           pokemonName: getPokemonNameWithAffix(ally),
           targetName: getPokemonNameWithAffix(target),
-          abilityName: allAbilities[target.getAbility().id].name,
+          abilityName,
         }),
       );
-      ally.setTempAbility(target.getAbility());
+      ally.setTempAbility(abilityId);
     }
 
     return true;
   }
 
-  getCondition(): MoveConditionFunc {
+  public override getCondition(): MoveConditionFunc {
     return (user, target, _move) => {
       const ally = user.getAlly();
       let ret = target.getAbility().copiable && user.getAbility().replaceable;
@@ -8620,50 +8568,54 @@ export class AbilityGiveAttr extends MoveEffectAttr {
     super(false);
   }
 
-  apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+  public override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     if (!super.apply(user, target, move, args)) {
       return false;
     }
 
+    const abilityId = user.getAbility().id;
+
     globalScene.phaseManager.queueMessage(
       i18next.t("moveTriggers:acquiredAbility", {
         pokemonName: getPokemonNameWithAffix(target),
-        abilityName: allAbilities[user.getAbility().id].name,
+        abilityName: allAbilities[abilityId].name,
       }),
     );
 
-    target.setTempAbility(user.getAbility());
+    target.setTempAbility(abilityId);
 
     return true;
   }
 
-  getCondition(): MoveConditionFunc {
+  public override getCondition(): MoveConditionFunc {
     return (user, target, _move) =>
       user.getAbility().copiable && target.getAbility().replaceable && user.getAbility().id !== target.getAbility().id;
   }
 }
 
 export class SwitchAbilitiesAttr extends MoveEffectAttr {
-  apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
+  public override apply(user: Pokemon, target: Pokemon, move: Move, args: any[]): boolean {
     if (!super.apply(user, target, move, args)) {
       return false;
     }
-
-    const tempAbility = user.getAbility();
 
     globalScene.phaseManager.queueMessage(
       i18next.t("moveTriggers:swappedAbilitiesWithTarget", { pokemonName: getPokemonNameWithAffix(user) }),
     );
 
-    user.setTempAbility(target.getAbility());
-    target.setTempAbility(tempAbility);
+    // abilities intentionally buffered before swapping
+    const userAbilityId = user.getAbility().id;
+    const targetAbilityId = target.getAbility().id;
+
+    user.setTempAbility(targetAbilityId);
+    target.setTempAbility(userAbilityId);
     // Swaps Forecast/Flower Gift from Castform/Cherrim
     globalScene.arena.triggerWeatherBasedFormChangesToNormal();
 
     return true;
   }
 
-  getCondition(): MoveConditionFunc {
+  public override getCondition(): MoveConditionFunc {
     return (user, target, _move) => [user, target].every(pkmn => pkmn.getAbility().swappable);
   }
 }
@@ -9053,7 +9005,7 @@ const failIfLastInPartyCondition: MoveConditionFunc = user => {
 const failIfGhostTypeCondition: MoveConditionFunc = (_user, target) => !target.isOfType(PokemonType.GHOST);
 
 const failIfNoTargetHeldItemsCondition: MoveConditionFunc = (_user, target) =>
-  target.heldItemManager.getTransferableHeldItems().length > 0;
+  target.heldItemManager.getTransferableItems().some(() => true);
 
 // #endregion Condition functions
 
@@ -9062,13 +9014,53 @@ const attackedByItemMessageFunc: MoveMessageFunc = (_user, target) => {
     // Fix bug when used against targets that have both fainted
     return "";
   }
-  const heldItems = target.heldItemManager.getTransferableHeldItems();
-  if (heldItems.length === 0) {
+  const firstItem = target.heldItemManager.getTransferableItems().next().value;
+  if (firstItem === undefined) {
     return "";
   }
-  const itemName = allHeldItems[heldItems[0]].name ?? "item";
+  const itemName = allHeldItems[firstItem].name ?? "item";
   const message = i18next.t("moveTriggers:attackedByItem", { pokemonName: getPokemonNameWithAffix(target), itemName });
   return message;
+};
+
+const sunnyHealRatioFunc = (user: Pokemon): number => {
+  const weatherType = getEffectiveWeatherForMove(user);
+  switch (weatherType) {
+    case WeatherType.SUNNY:
+    case WeatherType.HARSH_SUN:
+      return 2 / 3;
+    case WeatherType.RAIN:
+    case WeatherType.SANDSTORM:
+    case WeatherType.HAIL:
+    case WeatherType.SNOW:
+    case WeatherType.HEAVY_RAIN:
+    case WeatherType.FOG:
+      return 1 / 4;
+    case WeatherType.STRONG_WINDS:
+    case WeatherType.NONE:
+      return 1 / 2;
+  }
+};
+
+const shoreUpHealRatioFunc = (user: Pokemon): number => {
+  return getEffectiveWeatherForMove(user) === WeatherType.SANDSTORM ? 2 / 3 : 1 / 2;
+};
+
+const swallowHealFunc = (user: Pokemon): number => {
+  const tag = user.getTag(BattlerTagType.STOCKPILING);
+  if (!tag || tag.stockpiledCount <= 0) {
+    return 0;
+  }
+
+  switch (tag.stockpiledCount) {
+    case 1:
+      return 0.25;
+    case 2:
+      return 0.5;
+    case 3:
+    default: // in case we ever get more stacks
+      return 1;
+  }
 };
 
 /**
@@ -9235,17 +9227,15 @@ const MoveAttrs = Object.freeze({
   SacrificialAttrOnHit,
   HalfSacrificialAttr,
   AddSubstituteAttr,
-  HealAttr,
   PartyStatusCureAttr,
   FlameBurstAttr,
   SacrificialFullRestoreAttr,
+  HealAttr,
+  VariableHealAttr,
   OverrideWeatherMultiplierAttr,
-  WeatherHealAttr,
-  PlantHealAttr,
-  SandHealAttr,
-  BoostHealAttr,
   HealOnAllyAttr,
   HitHealAttr,
+  RestAttr,
   IncrementMovePriorityAttr,
   MultiHitAttr,
   ChangeMultiHitTypeAttr,
@@ -9254,7 +9244,8 @@ const MoveAttrs = Object.freeze({
   MultiStatusEffectAttr,
   PsychoShiftEffectAttr,
   StealHeldItemChanceAttr,
-  RemoveHeldItemAttr,
+  RemoveRandomHeldItemAttr,
+  RemoveRandomBerryAttr,
   EatBerryAttr,
   StealEatBerryAttr,
   HealStatusEffectAttr,
@@ -9307,7 +9298,6 @@ const MoveAttrs = Object.freeze({
   PresentPowerAttr,
   WaterShurikenPowerAttr,
   SpitUpPowerAttr,
-  SwallowHealAttr,
   MultiHitPowerIncrementAttr,
   LastMoveDoublePowerAttr,
   CombinedPledgePowerAttr,
@@ -9622,10 +9612,10 @@ export function initMoves() {
     new AttackMove(MoveId.STRENGTH, PokemonType.NORMAL, MoveCategory.PHYSICAL, 80, 100, 15, -1, 0, 1),
     new AttackMove(MoveId.ABSORB, PokemonType.GRASS, MoveCategory.SPECIAL, 20, 100, 25, -1, 0, 1)
       .attr(HitHealAttr)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.MEGA_DRAIN, PokemonType.GRASS, MoveCategory.SPECIAL, 40, 100, 15, -1, 0, 1)
       .attr(HitHealAttr)
-      .triageMove(),
+      .healingMove(),
     new StatusMove(MoveId.LEECH_SEED, PokemonType.GRASS, 90, 10, -1, 0, 1)
       .attr(LeechSeedAttr)
       .condition((_user, target, _move) => !target.getTag(BattlerTagType.SEEDED) && !target.isOfType(PokemonType.GRASS))
@@ -9722,7 +9712,7 @@ export function initMoves() {
     new StatusMove(MoveId.MIMIC, PokemonType.NORMAL, -1, 10, -1, 0, 1) //
       .attr(MovesetCopyMoveAttr)
       .ignoresSubstitute(),
-    new StatusMove(MoveId.SCREECH, PokemonType.NORMAL, 85, 40, -1, 0, 1) //
+    new StatusMove(MoveId.SCREECH, PokemonType.NORMAL, 100, 40, -1, 0, 1) //
       .attr(StatStageChangeAttr, [Stat.DEF], -2)
       .soundBased()
       .reflectable(),
@@ -9730,7 +9720,7 @@ export function initMoves() {
       .attr(StatStageChangeAttr, [Stat.EVA], 1, true),
     new SelfStatusMove(MoveId.RECOVER, PokemonType.NORMAL, -1, 5, -1, 0, 1) //
       .attr(HealAttr, 0.5)
-      .triageMove(),
+      .healingMove(),
     new SelfStatusMove(MoveId.HARDEN, PokemonType.NORMAL, -1, 30, -1, 0, 1) //
       .attr(StatStageChangeAttr, [Stat.DEF], 1, true),
     new SelfStatusMove(MoveId.MINIMIZE, PokemonType.NORMAL, -1, 10, -1, 0, 1)
@@ -9808,7 +9798,7 @@ export function initMoves() {
       .reflectable(),
     new SelfStatusMove(MoveId.SOFT_BOILED, PokemonType.NORMAL, -1, 5, -1, 0, 1) //
       .attr(HealAttr, 0.5)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.HIGH_JUMP_KICK, PokemonType.FIGHTING, MoveCategory.PHYSICAL, 130, 90, 10, -1, 0, 1)
       .attr(MissEffectAttr, crashDamageFunc)
       .attr(NoEffectAttr, crashDamageFunc)
@@ -9820,7 +9810,7 @@ export function initMoves() {
     new AttackMove(MoveId.DREAM_EATER, PokemonType.PSYCHIC, MoveCategory.SPECIAL, 100, 100, 15, -1, 0, 1)
       .attr(HitHealAttr)
       .condition(targetSleptOrComatoseCondition)
-      .triageMove(),
+      .healingMove(),
     new StatusMove(MoveId.POISON_GAS, PokemonType.POISON, 90, 40, -1, 0, 1)
       .attr(StatusEffectAttr, StatusEffect.POISON)
       .target(MoveTarget.ALL_NEAR_ENEMIES)
@@ -9831,7 +9821,7 @@ export function initMoves() {
       .ballBombMove(),
     new AttackMove(MoveId.LEECH_LIFE, PokemonType.BUG, MoveCategory.PHYSICAL, 80, 100, 10, -1, 0, 1)
       .attr(HitHealAttr)
-      .triageMove(),
+      .healingMove(),
     new StatusMove(MoveId.LOVELY_KISS, PokemonType.NORMAL, 75, 10, -1, 0, 1)
       .attr(StatusEffectAttr, StatusEffect.SLEEP)
       .reflectable(),
@@ -9883,8 +9873,8 @@ export function initMoves() {
       .makesContact(false),
     new SelfStatusMove(MoveId.REST, PokemonType.PSYCHIC, -1, 5, -1, 0, 1) //
       .attr(RestAttr, 3)
-      .triageMove(),
-    new AttackMove(MoveId.ROCK_SLIDE, PokemonType.ROCK, MoveCategory.PHYSICAL, 75, 90, 10, 30, 0, 1)
+      .healingMove(),
+    new AttackMove(MoveId.ROCK_SLIDE, PokemonType.ROCK, MoveCategory.PHYSICAL, 75, 95, 10, 20, 0, 1)
       .attr(FlinchAttr)
       .makesContact(false)
       .target(MoveTarget.ALL_NEAR_ENEMIES),
@@ -9899,7 +9889,7 @@ export function initMoves() {
       .attr(MultiStatusEffectAttr, [StatusEffect.BURN, StatusEffect.FREEZE, StatusEffect.PARALYSIS]),
     new AttackMove(MoveId.SUPER_FANG, PokemonType.NORMAL, MoveCategory.PHYSICAL, -1, 90, 10, -1, 0, 1) //
       .attr(TargetHalfHpDamageAttr),
-    new AttackMove(MoveId.SLASH, PokemonType.NORMAL, MoveCategory.PHYSICAL, 70, 100, 20, -1, 0, 1)
+    new AttackMove(MoveId.SLASH, PokemonType.NORMAL, MoveCategory.PHYSICAL, 80, 100, 20, -1, 0, 1)
       .attr(HighCritAttr)
       .slicingMove(),
     new SelfStatusMove(MoveId.SUBSTITUTE, PokemonType.NORMAL, -1, 10, -1, 0, 1) //
@@ -9987,13 +9977,12 @@ export function initMoves() {
       .attr(ConfuseAttr)
       .reflectable(),
     new SelfStatusMove(MoveId.BELLY_DRUM, PokemonType.NORMAL, -1, 10, -1, 0, 2) //
-      .attr(CutHpStatStageBoostAttr, [Stat.ATK], 12, 2, user => {
-        globalScene.phaseManager.queueMessage(
+      .attr(CutHpStatStageBoostAttr, [Stat.ATK], 12, 2, {
+        message: user =>
           i18next.t("moveTriggers:cutOwnHpAndMaximizedStat", {
             pokemonName: getPokemonNameWithAffix(user),
             statName: i18next.t(getStatKey(Stat.ATK)),
           }),
-        );
       }),
     new AttackMove(MoveId.SLUDGE_BOMB, PokemonType.POISON, MoveCategory.SPECIAL, 90, 100, 10, 30, 0, 2)
       .attr(StatusEffectAttr, StatusEffect.POISON)
@@ -10058,7 +10047,7 @@ export function initMoves() {
       .target(MoveTarget.BOTH_SIDES),
     new AttackMove(MoveId.GIGA_DRAIN, PokemonType.GRASS, MoveCategory.SPECIAL, 75, 100, 10, -1, 0, 2)
       .attr(HitHealAttr)
-      .triageMove(),
+      .healingMove(),
     new SelfStatusMove(MoveId.ENDURE, PokemonType.NORMAL, -1, 10, -1, 4, 2)
       .attr(ProtectAttr, BattlerTagType.ENDURING)
       .condition(failIfLastCondition, 3),
@@ -10074,15 +10063,16 @@ export function initMoves() {
       .attr(StatStageChangeAttr, [Stat.ATK], 2)
       .attr(ConfuseAttr)
       .reflectable(),
-    new SelfStatusMove(MoveId.MILK_DRINK, PokemonType.NORMAL, -1, 5, -1, 0, 2) //
-      .attr(HealAttr, 0.5)
-      .triageMove(),
+    new StatusMove(MoveId.MILK_DRINK, PokemonType.NORMAL, -1, 5, -1, 0, 2) //
+      .attr(HealAttr, 0.5, undefined, false)
+      .healingMove()
+      .target(MoveTarget.USER_OR_NEAR_ALLY),
     new AttackMove(MoveId.SPARK, PokemonType.ELECTRIC, MoveCategory.PHYSICAL, 65, 100, 20, 30, 0, 2) //
       .attr(StatusEffectAttr, StatusEffect.PARALYSIS),
     new AttackMove(MoveId.FURY_CUTTER, PokemonType.BUG, MoveCategory.PHYSICAL, 40, 95, 20, -1, 0, 2)
       .attr(ConsecutiveUseDoublePowerAttr, 3, true)
       .slicingMove(),
-    new AttackMove(MoveId.STEEL_WING, PokemonType.STEEL, MoveCategory.PHYSICAL, 70, 90, 25, 10, 0, 2) //
+    new AttackMove(MoveId.STEEL_WING, PokemonType.STEEL, MoveCategory.PHYSICAL, 70, 100, 25, 10, 0, 2) //
       .attr(StatStageChangeAttr, [Stat.DEF], 1, true),
     new StatusMove(MoveId.MEAN_LOOK, PokemonType.NORMAL, -1, 5, -1, 0, 2)
       .condition(failIfGhostTypeCondition)
@@ -10178,14 +10168,14 @@ export function initMoves() {
       .slicingMove(),
     new AttackMove(MoveId.VITAL_THROW, PokemonType.FIGHTING, MoveCategory.PHYSICAL, 70, -1, 10, -1, -1, 2),
     new SelfStatusMove(MoveId.MORNING_SUN, PokemonType.NORMAL, -1, 5, -1, 0, 2) //
-      .attr(PlantHealAttr)
-      .triageMove(),
+      .attr(VariableHealAttr, sunnyHealRatioFunc)
+      .healingMove(),
     new SelfStatusMove(MoveId.SYNTHESIS, PokemonType.GRASS, -1, 5, -1, 0, 2) //
-      .attr(PlantHealAttr)
-      .triageMove(),
+      .attr(VariableHealAttr, sunnyHealRatioFunc)
+      .healingMove(),
     new SelfStatusMove(MoveId.MOONLIGHT, PokemonType.FAIRY, -1, 5, -1, 0, 2) //
-      .attr(PlantHealAttr)
-      .triageMove(),
+      .attr(VariableHealAttr, sunnyHealRatioFunc)
+      .healingMove(),
     new AttackMove(MoveId.HIDDEN_POWER, PokemonType.NORMAL, MoveCategory.SPECIAL, 60, 100, 15, -1, 0, 2) //
       .attr(HiddenPowerTypeAttr),
     new AttackMove(MoveId.CROSS_CHOP, PokemonType.FIGHTING, MoveCategory.PHYSICAL, 100, 80, 5, -1, 0, 2) //
@@ -10242,17 +10232,17 @@ export function initMoves() {
       // Likely can make use of a MoveLockTag and an ArenaTag
       .partial(),
     new SelfStatusMove(MoveId.STOCKPILE, PokemonType.NORMAL, -1, 20, -1, 0, 3)
-      .condition(user => (user.getTag(StockpilingTag)?.stockpiledCount ?? 0) < 3, 3)
-      .attr(AddBattlerTagAttr, BattlerTagType.STOCKPILING, true),
+      .attr(AddBattlerTagAttr, BattlerTagType.STOCKPILING, true)
+      .condition(user => (user.getTag(BattlerTagType.STOCKPILING)?.stockpiledCount ?? 0) < 3, 3),
     new AttackMove(MoveId.SPIT_UP, PokemonType.NORMAL, MoveCategory.SPECIAL, -1, 100, 10, -1, 0, 3)
-      .condition(hasStockpileStacksCondition, 3)
       .attr(SpitUpPowerAttr, 100)
-      .attr(RemoveBattlerTagAttr, [BattlerTagType.STOCKPILING], true),
-    new SelfStatusMove(MoveId.SWALLOW, PokemonType.NORMAL, -1, 10, -1, 0, 3)
-      .condition(hasStockpileStacksCondition, 3)
-      .attr(SwallowHealAttr)
       .attr(RemoveBattlerTagAttr, [BattlerTagType.STOCKPILING], true)
-      .triageMove()
+      .condition(hasStockpileStacksCondition, 3),
+    new SelfStatusMove(MoveId.SWALLOW, PokemonType.NORMAL, -1, 10, -1, 0, 3)
+      .attr(VariableHealAttr, swallowHealFunc, false, true, false)
+      .condition(hasStockpileStacksCondition, 3)
+      .attr(RemoveBattlerTagAttr, [BattlerTagType.STOCKPILING], true)
+      .healingMove()
       // TODO: Verify if using Swallow at full HP still consumes stacks or not
       .edgeCase(),
     new AttackMove(MoveId.HEAT_WAVE, PokemonType.FIRE, MoveCategory.SPECIAL, 95, 90, 10, 10, 0, 3)
@@ -10330,9 +10320,9 @@ export function initMoves() {
       // TODO: Enable / remove once balance reaches a consensus on ability overrides during boss fights
       // .condition(failAgainstFinalBossCondition, 3)
       .attr(AbilityCopyAttr),
-    new SelfStatusMove(MoveId.WISH, PokemonType.NORMAL, -1, 10, -1, 0, 3) //
+    new SelfStatusMove(MoveId.WISH, PokemonType.NORMAL, -1, 5, -1, 0, 3) //
       .attr(WishAttr)
-      .triageMove(),
+      .healingMove(),
     new SelfStatusMove(MoveId.ASSIST, PokemonType.NORMAL, -1, 20, -1, 0, 3) //
       .attr(RandomMovesetMoveAttr, invalidAssistMoves, true),
     new SelfStatusMove(MoveId.INGRAIN, PokemonType.GRASS, -1, 20, -1, 0, 3) //
@@ -10361,9 +10351,9 @@ export function initMoves() {
       .edgeCase(),
     new AttackMove(MoveId.KNOCK_OFF, PokemonType.DARK, MoveCategory.PHYSICAL, 65, 100, 20, -1, 0, 3)
       .attr(MovePowerMultiplierAttr, (_user, target) =>
-        target.heldItemManager.getTransferableHeldItems().length > 0 ? 1.5 : 1,
+        target.heldItemManager.getTransferableItems().some(() => true) ? 1.5 : 1,
       )
-      .attr(RemoveHeldItemAttr, false)
+      .attr(RemoveRandomHeldItemAttr)
       // Should not be able to remove held item if user faints due to Rough Skin, Iron Barbs, etc.
       // Should be able to remove items from pokemon with Sticky Hold if the damage causes them to faint
       .edgeCase(),
@@ -10443,7 +10433,7 @@ export function initMoves() {
       .attr(FlinchAttr),
     new SelfStatusMove(MoveId.SLACK_OFF, PokemonType.NORMAL, -1, 5, -1, 0, 3) //
       .attr(HealAttr, 0.5)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.HYPER_VOICE, PokemonType.NORMAL, MoveCategory.SPECIAL, 90, 100, 10, -1, 0, 3)
       .soundBased()
       .target(MoveTarget.ALL_NEAR_ENEMIES),
@@ -10493,7 +10483,7 @@ export function initMoves() {
     new AttackMove(MoveId.SILVER_WIND, PokemonType.BUG, MoveCategory.SPECIAL, 60, 100, 5, 10, 0, 3)
       .attr(StatStageChangeAttr, [Stat.ATK, Stat.DEF, Stat.SPATK, Stat.SPDEF, Stat.SPD], 1, true)
       .windMove(),
-    new StatusMove(MoveId.METAL_SOUND, PokemonType.STEEL, 85, 40, -1, 0, 3)
+    new StatusMove(MoveId.METAL_SOUND, PokemonType.STEEL, 100, 40, -1, 0, 3)
       .attr(StatStageChangeAttr, [Stat.SPDEF], -2)
       .soundBased()
       .reflectable(),
@@ -10603,7 +10593,7 @@ export function initMoves() {
     new SelfStatusMove(MoveId.ROOST, PokemonType.FLYING, -1, 5, -1, 0, 4)
       .attr(HealAttr, 0.5)
       .attr(AddBattlerTagAttr, BattlerTagType.ROOSTED, true, false)
-      .triageMove(),
+      .healingMove(),
     new StatusMove(MoveId.GRAVITY, PokemonType.PSYCHIC, -1, 5, -1, 0, 4)
       .attr(AddArenaTagAttr, ArenaTagType.GRAVITY, 5, true)
       .target(MoveTarget.BOTH_SIDES)
@@ -10625,7 +10615,7 @@ export function initMoves() {
       .ballBombMove(),
     new SelfStatusMove(MoveId.HEALING_WISH, PokemonType.PSYCHIC, -1, 10, -1, 0, 4)
       .attr(SacrificialFullRestoreAttr, false, "moveTriggers:sacrificialFullRestore")
-      .triageMove()
+      .healingMove()
       .condition(failIfLastInPartyCondition),
     new AttackMove(MoveId.BRINE, PokemonType.WATER, MoveCategory.SPECIAL, 65, 100, 10, -1, 0, 4) //
       .attr(MovePowerMultiplierAttr, (_user, target, _move) => (target.getHpRatio() < 0.5 ? 2 : 1)),
@@ -10676,8 +10666,8 @@ export function initMoves() {
     new AttackMove(MoveId.ASSURANCE, PokemonType.DARK, MoveCategory.PHYSICAL, 60, 100, 10, -1, 0, 4) //
       .attr(MovePowerMultiplierAttr, (_user, target, _move) => (target.turnData.damageTaken > 0 ? 2 : 1)),
     new StatusMove(MoveId.EMBARGO, PokemonType.DARK, 100, 15, -1, 0, 4) //
-      .reflectable()
-      .unimplemented(),
+      .attr(EmbargoAttr)
+      .reflectable(),
     new AttackMove(MoveId.FLING, PokemonType.DARK, MoveCategory.PHYSICAL, -1, 100, 10, -1, 0, 4)
       .makesContact(false)
       .unimplemented(),
@@ -10783,7 +10773,7 @@ export function initMoves() {
     new AttackMove(MoveId.DRAIN_PUNCH, PokemonType.FIGHTING, MoveCategory.PHYSICAL, 75, 100, 10, -1, 0, 4)
       .attr(HitHealAttr)
       .punchingMove()
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.VACUUM_WAVE, PokemonType.FIGHTING, MoveCategory.SPECIAL, 40, 100, 30, -1, 1, 4),
     new AttackMove(MoveId.FOCUS_BLAST, PokemonType.FIGHTING, MoveCategory.SPECIAL, 120, 70, 5, 10, 0, 4)
       .attr(StatStageChangeAttr, [Stat.SPDEF], -1)
@@ -10884,8 +10874,10 @@ export function initMoves() {
       .attr(HighCritAttr)
       .makesContact(false),
     new StatusMove(MoveId.CAPTIVATE, PokemonType.NORMAL, 100, 20, -1, 0, 4)
-      .attr(StatStageChangeAttr, [Stat.SPATK], -2)
-      .condition((user, target, _move) => target.isOppositeGender(user))
+      .attr(StatStageChangeAttr, [Stat.SPATK], -2, false, {
+        condition: (user, target, _move) => target.isOppositeGender(user),
+      })
+      .condition((user, _target, _move) => user.getOpponents().some(opp => opp.isOppositeGender(user)))
       .target(MoveTarget.ALL_NEAR_ENEMIES)
       .reflectable(),
     new StatusMove(MoveId.STEALTH_ROCK, PokemonType.ROCK, -1, 20, -1, 0, 4)
@@ -10915,7 +10907,7 @@ export function initMoves() {
       .attr(StatStageChangeAttr, [Stat.DEF, Stat.SPDEF], 1, true),
     new SelfStatusMove(MoveId.HEAL_ORDER, PokemonType.BUG, -1, 5, -1, 0, 4) //
       .attr(HealAttr, 0.5)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.HEAD_SMASH, PokemonType.ROCK, MoveCategory.PHYSICAL, 150, 80, 5, -1, 0, 4)
       .attr(RecoilAttr, false, 0.5)
       .recklessMove(),
@@ -10928,7 +10920,7 @@ export function initMoves() {
     new SelfStatusMove(MoveId.LUNAR_DANCE, PokemonType.PSYCHIC, -1, 10, -1, 0, 4)
       .attr(SacrificialFullRestoreAttr, true, "moveTriggers:lunarDanceRestore")
       .danceMove()
-      .triageMove()
+      .healingMove()
       .condition(failIfLastInPartyCondition),
     new AttackMove(MoveId.CRUSH_GRIP, PokemonType.NORMAL, MoveCategory.PHYSICAL, -1, 100, 5, -1, 0, 4) //
       .attr(OpponentHighHpPowerAttr, 120),
@@ -10998,9 +10990,9 @@ export function initMoves() {
       .affectedByGravity()
       .reflectable(),
     new StatusMove(MoveId.MAGIC_ROOM, PokemonType.PSYCHIC, -1, 10, -1, 0, 5)
+      .attr(AddArenaTagAttr, ArenaTagType.MAGIC_ROOM, 5)
       .ignoresProtect()
-      .target(MoveTarget.BOTH_SIDES)
-      .unimplemented(),
+      .target(MoveTarget.BOTH_SIDES),
     new AttackMove(MoveId.SMACK_DOWN, PokemonType.ROCK, MoveCategory.PHYSICAL, 50, 100, 15, -1, 0, 5)
       .attr(FallDownAttr)
       .attr(HitsTagAttr, BattlerTagType.FLYING)
@@ -11088,7 +11080,7 @@ export function initMoves() {
       .attr(HealAttr, 0.5, false, false)
       .targetsAllyDefault()
       .pulseMove()
-      .triageMove()
+      .healingMove()
       .reflectable(),
     new AttackMove(MoveId.HEX, PokemonType.GHOST, MoveCategory.SPECIAL, 65, 100, 10, -1, 0, 5) //
       .attr(MovePowerMultiplierAttr, (_user, target, _move) =>
@@ -11115,7 +11107,7 @@ export function initMoves() {
       .hidesTarget(),
     new AttackMove(MoveId.INCINERATE, PokemonType.FIRE, MoveCategory.SPECIAL, 60, 100, 15, -1, 0, 5)
       .target(MoveTarget.ALL_NEAR_ENEMIES)
-      .attr(RemoveHeldItemAttr, true)
+      .attr(RemoveRandomBerryAttr)
       // Should be able to remove items from pokemon with Sticky Hold if the damage causes them to faint
       .edgeCase(),
     new StatusMove(MoveId.QUASH, PokemonType.DARK, 100, 15, -1, 0, 5)
@@ -11127,8 +11119,8 @@ export function initMoves() {
         // Scale linearly from 2x-1x power with 0-5+ held items
         const { heldItemManager } = user;
         const stackCounts = heldItemManager
-          .getTransferableHeldItems()
-          .reduce((acc, id) => acc + heldItemManager.getStack(id), 0);
+          .getTransferableItems()
+          .reduce((acc, id) => acc + heldItemManager.getStackCount(id), 0);
         return Math.max(1, 2 - 0.2 * stackCounts);
       }),
     new StatusMove(MoveId.REFLECT_TYPE, PokemonType.NORMAL, -1, 15, -1, 0, 5) //
@@ -11189,7 +11181,7 @@ export function initMoves() {
       )
       .makesContact(false)
       .target(MoveTarget.ALL_NEAR_OTHERS),
-    new AttackMove(MoveId.FROST_BREATH, PokemonType.ICE, MoveCategory.SPECIAL, 60, 90, 10, -1, 0, 5) //
+    new AttackMove(MoveId.FROST_BREATH, PokemonType.ICE, MoveCategory.SPECIAL, 60, 100, 10, -1, 0, 5) //
       .attr(CritOnlyAttr),
     new AttackMove(MoveId.DRAGON_TAIL, PokemonType.DRAGON, MoveCategory.PHYSICAL, 60, 90, 10, -1, -6, 5)
       .attr(ForceSwitchOutAttr, false, SwitchType.FORCE_SWITCH)
@@ -11205,12 +11197,13 @@ export function initMoves() {
     new AttackMove(MoveId.DRILL_RUN, PokemonType.GROUND, MoveCategory.PHYSICAL, 80, 95, 10, -1, 0, 5) //
       .attr(HighCritAttr),
     new AttackMove(MoveId.DUAL_CHOP, PokemonType.DRAGON, MoveCategory.PHYSICAL, 40, 90, 15, -1, 0, 5) //
-      .attr(MultiHitAttr, MultiHitType.TWO),
+      .attr(MultiHitAttr, MultiHitType.TWO)
+      .slicingMove(),
     new AttackMove(MoveId.HEART_STAMP, PokemonType.PSYCHIC, MoveCategory.PHYSICAL, 60, 100, 25, 30, 0, 5) //
       .attr(FlinchAttr),
     new AttackMove(MoveId.HORN_LEECH, PokemonType.GRASS, MoveCategory.PHYSICAL, 75, 100, 10, -1, 0, 5)
       .attr(HitHealAttr)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.SACRED_SWORD, PokemonType.FIGHTING, MoveCategory.PHYSICAL, 90, 100, 15, -1, 0, 5)
       .attr(IgnoreOpponentStatStagesAttr)
       .slicingMove(),
@@ -11336,7 +11329,7 @@ export function initMoves() {
     new AttackMove(MoveId.PARABOLIC_CHARGE, PokemonType.ELECTRIC, MoveCategory.SPECIAL, 65, 100, 20, -1, 0, 6)
       .attr(HitHealAttr)
       .target(MoveTarget.ALL_NEAR_OTHERS)
-      .triageMove(),
+      .healingMove(),
     new StatusMove(MoveId.FORESTS_CURSE, PokemonType.GRASS, 100, 20, -1, 0, 6)
       .attr(AddTypeAttr, PokemonType.GRASS)
       .reflectable(),
@@ -11359,7 +11352,7 @@ export function initMoves() {
     new AttackMove(MoveId.DRAINING_KISS, PokemonType.FAIRY, MoveCategory.SPECIAL, 50, 100, 10, -1, 0, 6)
       .attr(HitHealAttr, 0.75)
       .makesContact()
-      .triageMove(),
+      .healingMove(),
     new StatusMove(MoveId.CRAFTY_SHIELD, PokemonType.FAIRY, -1, 10, -1, 3, 6)
       .target(MoveTarget.USER_SIDE)
       .attr(AddArenaTagAttr, ArenaTagType.CRAFTY_SHIELD, 1, true, true)
@@ -11501,7 +11494,7 @@ export function initMoves() {
       .punchingMove(),
     new AttackMove(MoveId.OBLIVION_WING, PokemonType.FLYING, MoveCategory.SPECIAL, 80, 100, 10, -1, 0, 6)
       .attr(HitHealAttr, 0.75)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.THOUSAND_ARROWS, PokemonType.GROUND, MoveCategory.PHYSICAL, 90, 100, 10, -1, 0, 6)
       .attr(NeutralDamageAgainstFlyingTypeAttr)
       .attr(FallDownAttr)
@@ -11610,8 +11603,8 @@ export function initMoves() {
       .unimplemented(),
     /* End Unused */
     new SelfStatusMove(MoveId.SHORE_UP, PokemonType.GROUND, -1, 5, -1, 0, 7) //
-      .attr(SandHealAttr)
-      .triageMove(),
+      .attr(VariableHealAttr, shoreUpHealRatioFunc)
+      .healingMove(),
     new AttackMove(MoveId.FIRST_IMPRESSION, PokemonType.BUG, MoveCategory.PHYSICAL, 100, 100, 10, -1, 2, 7) //
       .condition(new FirstMoveCondition(), 3),
     new SelfStatusMove(MoveId.BANEFUL_BUNKER, PokemonType.POISON, -1, 5, -1, 4, 7) //
@@ -11630,22 +11623,15 @@ export function initMoves() {
       .attr(StatStageChangeAttr, [Stat.SPD], -1, true)
       .punchingMove(),
     new StatusMove(MoveId.FLORAL_HEALING, PokemonType.FAIRY, -1, 10, -1, 0, 7)
-      .attr(
-        BoostHealAttr,
-        0.5,
-        2 / 3,
-        true,
-        false,
-        (_user, _target, _move) => globalScene.arena.terrain?.terrainType === TerrainType.GRASSY,
-      )
-      .triageMove()
+      .attr(VariableHealAttr, () => (globalScene.arena.terrainType === TerrainType.GRASSY ? 2 / 3 : 1 / 2), true, false)
+      .healingMove()
       .reflectable(),
     new AttackMove(MoveId.HIGH_HORSEPOWER, PokemonType.GROUND, MoveCategory.PHYSICAL, 95, 95, 10, -1, 0, 7),
-    new StatusMove(MoveId.STRENGTH_SAP, PokemonType.GRASS, 100, 10, -1, 0, 7)
+    new StatusMove(MoveId.STRENGTH_SAP, PokemonType.GRASS, 100, 5, -1, 0, 7)
       .attr(HitHealAttr, null, Stat.ATK)
       .attr(StatStageChangeAttr, [Stat.ATK], -1)
-      .condition((_user, target, _move) => target.getStatStage(Stat.ATK) > -6)
-      .triageMove()
+      .condition((_user, target) => target.getStatStage(Stat.ATK) > -6)
+      .healingMove()
       .reflectable(),
     new ChargingAttackMove(MoveId.SOLAR_BLADE, PokemonType.GRASS, MoveCategory.PHYSICAL, 125, 100, 10, -1, 0, 7)
       .chargeText(i18next.t("moveTriggers:isGlowing", { pokemonName: "{USER}" }))
@@ -11686,6 +11672,7 @@ export function initMoves() {
     new AttackMove(MoveId.POLLEN_PUFF, PokemonType.BUG, MoveCategory.SPECIAL, 90, 100, 15, -1, 0, 7)
       .attr(HealOnAllyAttr, 0.5, true, false)
       .ballBombMove()
+      .healingMove()
       // Fail if used against an ally that is affected by heal block, during the second failure check
       // TODO: Make into a target-based move restriction
       .condition(
@@ -11705,7 +11692,7 @@ export function initMoves() {
       .attr(PositiveStatStagePowerAttr),
     new AttackMove(MoveId.BURN_UP, PokemonType.FIRE, MoveCategory.SPECIAL, 130, 100, 5, -1, 0, 7)
       // fail if the user is not currently Fire-type (including being Terastallized to Stellar)
-      .condition(user => user.isOfType(PokemonType.FIRE, { returnOriginalTypesIfStellar: true }), 2)
+      .condition(new RequireTypeCondition(PokemonType.FIRE), 2)
       .attr(HealStatusEffectAttr, true, StatusEffect.FREEZE)
       .attr(AddBattlerTagAttr, BattlerTagType.BURNED_UP, true, false)
       .attr(RemoveTypeAttr, PokemonType.FIRE, user => {
@@ -11730,7 +11717,7 @@ export function initMoves() {
       })
       .attr(HealAttr, 0.5)
       .attr(HealStatusEffectAttr, false, getNonVolatileStatusEffects())
-      .triageMove()
+      .healingMove()
       .reflectable(),
     new AttackMove(MoveId.REVELATION_DANCE, PokemonType.NORMAL, MoveCategory.SPECIAL, 100, 100, 15, -1, 0, 7)
       .danceMove()
@@ -11899,7 +11886,7 @@ export function initMoves() {
       .attr(FriendshipPowerAttr),
     new AttackMove(MoveId.BOUNCY_BUBBLE, PokemonType.WATER, MoveCategory.SPECIAL, 60, 100, 20, -1, 0, 7)
       .attr(HitHealAttr, 1)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.BUZZY_BUZZ, PokemonType.ELECTRIC, MoveCategory.SPECIAL, 60, 100, 20, 100, 0, 7) //
       .attr(StatusEffectAttr, StatusEffect.PARALYSIS),
     new AttackMove(MoveId.SIZZLY_SLIDE, PokemonType.FIRE, MoveCategory.PHYSICAL, 60, 100, 20, 100, 0, 7) //
@@ -11951,7 +11938,7 @@ export function initMoves() {
       .attr(EatBerryAttr, true)
       .attr(StatStageChangeAttr, [Stat.DEF], 2, true)
       .restriction(
-        user => user.getHeldItems().filter(m => isItemInCategory(m, HeldItemCategoryId.BERRY)).length === 0,
+        user => !user.heldItemManager.hasItem(HeldItemCategoryId.BERRY),
         "battle:moveDisabledNoBerry",
         true,
         3,
@@ -11959,8 +11946,10 @@ export function initMoves() {
     new SelfStatusMove(MoveId.NO_RETREAT, PokemonType.FIGHTING, -1, 5, -1, 0, 8)
       .attr(StatStageChangeAttr, [Stat.ATK, Stat.DEF, Stat.SPATK, Stat.SPDEF, Stat.SPD], 1, true)
       .attr(AddBattlerTagAttr, BattlerTagType.NO_RETREAT, true, true /* NOT ADDED if already trapped */)
-      // fails if the user is currently trapped specifically from no retreat
-      .condition(user => user.getTag(TrappedTag)?.tagType !== BattlerTagType.NO_RETREAT, 2),
+      .condition(
+        user => !user.getLastXMoves(-1).some(m => m.move === MoveId.NO_RETREAT && m.result === MoveResult.SUCCESS),
+        2,
+      ),
     new StatusMove(MoveId.TAR_SHOT, PokemonType.ROCK, 100, 15, -1, 0, 8)
       .attr(StatStageChangeAttr, [Stat.SPD], -1)
       .attr(AddBattlerTagAttr, BattlerTagType.TAR_SHOT, false)
@@ -12102,16 +12091,19 @@ export function initMoves() {
     new AttackMove(MoveId.STRANGE_STEAM, PokemonType.FAIRY, MoveCategory.SPECIAL, 90, 95, 10, 20, 0, 8) //
       .attr(ConfuseAttr),
     new StatusMove(MoveId.LIFE_DEW, PokemonType.WATER, -1, 10, -1, 0, 8)
-      .attr(HealAttr, 0.25, true, false)
+      .attr(HealAttr, 0.25, true, false, false)
       .target(MoveTarget.USER_AND_ALLIES)
       .ignoresProtect()
       .ignoresSubstitute()
-      .triageMove(),
+      .healingMove()
+      // Should count as failed when both targets are unaffected;
+      // will need more thorough move failure state tracking
+      .edgeCase(),
     new SelfStatusMove(MoveId.OBSTRUCT, PokemonType.DARK, 100, 5, -1, 4, 8)
       .attr(ProtectAttr, BattlerTagType.OBSTRUCT)
       .condition(failIfLastCondition, 3),
     new AttackMove(MoveId.FALSE_SURRENDER, PokemonType.DARK, MoveCategory.PHYSICAL, 80, -1, 10, -1, 0, 8),
-    new AttackMove(MoveId.METEOR_ASSAULT, PokemonType.FIGHTING, MoveCategory.PHYSICAL, 150, 100, 5, -1, 0, 8)
+    new AttackMove(MoveId.METEOR_ASSAULT, PokemonType.FIGHTING, MoveCategory.PHYSICAL, 170, 100, 5, -1, 0, 8)
       .attr(RechargeAttr)
       .makesContact(false),
     new AttackMove(MoveId.ETERNABEAM, PokemonType.DRAGON, MoveCategory.SPECIAL, 160, 90, 5, -1, 0, 8) //
@@ -12177,9 +12169,9 @@ export function initMoves() {
       .attr(PreMoveMessageAttr, attackedByItemMessageFunc)
       .makesContact(false),
     new StatusMove(MoveId.CORROSIVE_GAS, PokemonType.POISON, 100, 40, -1, 0, 8)
+      .attr(RemoveRandomHeldItemAttr)
       .target(MoveTarget.ALL_NEAR_OTHERS)
-      .reflectable()
-      .unimplemented(),
+      .reflectable(),
     new StatusMove(MoveId.COACHING, PokemonType.FIGHTING, -1, 10, -1, 0, 8)
       .attr(StatStageChangeAttr, [Stat.ATK, Stat.DEF], 1)
       .target(MoveTarget.NEAR_ALLY)
@@ -12197,10 +12189,11 @@ export function initMoves() {
       .attr(HealStatusEffectAttr, false, StatusEffect.FREEZE)
       .attr(StatusEffectAttr, StatusEffect.BURN),
     new StatusMove(MoveId.JUNGLE_HEALING, PokemonType.GRASS, -1, 10, -1, 0, 8)
-      .attr(HealAttr, 0.25, true, false)
+      .attr(HealAttr, 0.25, true, false, false)
       .attr(HealStatusEffectAttr, false, getNonVolatileStatusEffects())
       .target(MoveTarget.USER_AND_ALLIES)
-      .triageMove(),
+      .healingMove()
+      .edgeCase(), // TODO: Review if jungle healing fails if HP cannot be restored and status cannot be cured
     new AttackMove(MoveId.WICKED_BLOW, PokemonType.DARK, MoveCategory.PHYSICAL, 75, 100, 5, -1, 0, 8)
       .attr(CritOnlyAttr)
       .punchingMove(),
@@ -12305,10 +12298,11 @@ export function initMoves() {
       .windMove()
       .target(MoveTarget.ALL_NEAR_ENEMIES),
     new StatusMove(MoveId.LUNAR_BLESSING, PokemonType.PSYCHIC, -1, 5, -1, 0, 8)
-      .attr(HealAttr, 0.25, true, false)
+      .attr(HealAttr, 0.25, true, false, false)
       .attr(HealStatusEffectAttr, false, getNonVolatileStatusEffects())
       .target(MoveTarget.USER_AND_ALLIES)
-      .triageMove(),
+      .healingMove()
+      .edgeCase(), // TODO: Review if lunar blessing fails if HP cannot be restored and status cannot be cured
     new SelfStatusMove(MoveId.TAKE_HEART, PokemonType.PSYCHIC, -1, 10, -1, 0, 8)
       .attr(StatStageChangeAttr, [Stat.SPATK, Stat.SPDEF], 1, true)
       .attr(HealStatusEffectAttr, true, [
@@ -12463,7 +12457,7 @@ export function initMoves() {
       .attr(AddBattlerTagAttr, BattlerTagType.ALWAYS_GET_HIT, true, false, 0, 0, true)
       .attr(AddBattlerTagAttr, BattlerTagType.RECEIVE_DOUBLE_DAMAGE, true, false, 0, 0, true),
     new StatusMove(MoveId.REVIVAL_BLESSING, PokemonType.NORMAL, -1, 1, -1, 0, 9)
-      .triageMove()
+      .healingMove()
       .attr(RevivalBlessingAttr)
       .target(MoveTarget.USER),
     new AttackMove(MoveId.SALT_CURE, PokemonType.ROCK, MoveCategory.PHYSICAL, 40, 100, 15, 100, 0, 9)
@@ -12570,16 +12564,17 @@ export function initMoves() {
     new AttackMove(MoveId.BITTER_BLADE, PokemonType.FIRE, MoveCategory.PHYSICAL, 90, 100, 10, -1, 0, 9)
       .attr(HitHealAttr)
       .slicingMove()
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.DOUBLE_SHOCK, PokemonType.ELECTRIC, MoveCategory.PHYSICAL, 120, 100, 5, -1, 0, 9)
       // Pass `true` to `isOfType` to fail if the user is terastallized to a type other than ELECTRIC
-      .condition(user => user.isOfType(PokemonType.ELECTRIC, { returnOriginalTypesIfStellar: true }), 2)
+      .condition(new RequireTypeCondition(PokemonType.ELECTRIC), 2)
       .attr(AddBattlerTagAttr, BattlerTagType.DOUBLE_SHOCKED, true, false)
       .attr(RemoveTypeAttr, PokemonType.ELECTRIC, user => {
         globalScene.phaseManager.queueMessage(
           i18next.t("moveTriggers:usedUpAllElectricity", { pokemonName: getPokemonNameWithAffix(user) }),
         );
-      }),
+      })
+      .punchingMove(),
     new AttackMove(MoveId.GIGATON_HAMMER, PokemonType.STEEL, MoveCategory.PHYSICAL, 160, 100, 5, -1, 0, 9)
       .makesContact(false)
       .restriction(consecutiveUseRestriction),
@@ -12615,7 +12610,7 @@ export function initMoves() {
       .attr(HealStatusEffectAttr, false, StatusEffect.FREEZE)
       .attr(StatusEffectAttr, StatusEffect.BURN)
       .target(MoveTarget.ALL_NEAR_ENEMIES)
-      .triageMove(),
+      .healingMove(),
     new AttackMove(MoveId.SYRUP_BOMB, PokemonType.GRASS, MoveCategory.SPECIAL, 60, 90, 10, 100, 0, 9)
       .attr(AddBattlerTagAttr, BattlerTagType.SYRUP_BOMB, false, false, 3)
       .ballBombMove(),

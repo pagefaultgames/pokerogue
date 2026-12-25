@@ -1,13 +1,17 @@
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { activeOverrides } from "#app/overrides";
+import { allHeldItems } from "#data/data-lists";
+import type { EvolutionItemId } from "#enums/evolution-item";
+import type { FormChangeItemId } from "#enums/form-change-item-id";
 import type { MoveId } from "#enums/move-id";
 import { PartyUiMode } from "#enums/party-ui-mode";
-import { RewardPoolType } from "#enums/reward-pool-type";
-import type { RarityTier } from "#enums/reward-tier";
+import { type PoolRarityTier, RarityTier } from "#enums/rarity-tier";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { UiMode } from "#enums/ui-mode";
 import { FusePokemonReward } from "#items/fuse";
+import { tryTransferHeldItem } from "#items/item-utility";
+import { isPoolRarityTier } from "#items/rarity-tier-utils";
 import { RememberMoveReward } from "#items/remember-move";
 import {
   type PokemonMoveRecallRewardParams,
@@ -18,15 +22,20 @@ import {
   type Reward,
   type RewardOption,
 } from "#items/reward";
+import { generatePlayerRewardOptions } from "#items/reward-pool-utils";
 import {
-  type CustomRewardSettings,
-  generatePlayerRewardOptions,
-  generateRewardPoolWeights,
-  getRewardPoolForType,
-} from "#items/reward-pool-utils";
-import { getPlayerShopRewardOptionsForWave, isMoveReward, isRememberMoveReward, isTmReward } from "#items/reward-utils";
+  applyReward,
+  getPlayerShopRewardOptionsForWave,
+  isEvolutionItemReward,
+  isFormChangeItemReward,
+  isMoveReward,
+  isRememberMoveReward,
+  isTmReward,
+} from "#items/reward-utils";
 import { TmReward } from "#items/tm";
 import { BattlePhase } from "#phases/battle-phase";
+import type { CustomRewardSettings } from "#types/rewards";
+import type { ConfirmModeConfig } from "#types/ui-types";
 import { PartyOption, PartyUiHandler, type PokemonMoveSelectFilter } from "#ui/party-ui-handler";
 import { type RewardSelectUiHandler, SHOP_OPTIONS_ROW_LIMIT } from "#ui/reward-select-ui-handler";
 import { NumberHolder } from "#utils/common";
@@ -34,18 +43,32 @@ import i18next from "i18next";
 
 export type RewardSelectCallback = (rowCursor: number, cursor: number) => boolean;
 
+/**
+ * Per-option contribution to the reroll cost while rarity tiers are locked.
+ * `LUXURY` options (only reachable via guaranteed options) are priced like `MASTER`.
+ */
+const LOCKED_REROLL_TIER_COSTS = {
+  [RarityTier.COMMON]: 50,
+  [RarityTier.GREAT]: 125,
+  [RarityTier.ULTRA]: 300,
+  [RarityTier.ROGUE]: 750,
+  [RarityTier.MASTER]: 2000,
+  [RarityTier.LUXURY]: 2000,
+} as const satisfies Record<RarityTier, number>;
+
 export class SelectRewardPhase extends BattlePhase {
   public readonly phaseName = "SelectRewardPhase";
-  private rerollCount: number;
-  private rarityTiers?: RarityTier[] | undefined;
-  private customRewardSettings?: CustomRewardSettings | undefined;
-  private isCopy: boolean;
+  private readonly rerollCount: number;
+  /** Per-slot tiers to reroll into when tiers are locked; `undefined` slots are rolled randomly. */
+  private readonly rarityTiers?: readonly (PoolRarityTier | undefined)[] | undefined;
+  private readonly customRewardSettings?: CustomRewardSettings | undefined;
+  private readonly isCopy: boolean;
 
   private typeOptions: RewardOption[];
 
   constructor(
     rerollCount = 0,
-    rarityTiers?: RarityTier[],
+    rarityTiers?: readonly (PoolRarityTier | undefined)[],
     customRewardSettings?: CustomRewardSettings,
     isCopy = false,
   ) {
@@ -64,34 +87,37 @@ export class SelectRewardPhase extends BattlePhase {
       return false;
     }
 
+    // Reset all temporary stacks
+    for (const p of globalScene.getPlayerParty()) {
+      p.heldItemManager.clearTempStacks();
+    }
+    globalScene.trainerItems.clearTempStacks();
+    globalScene.updateItemBar();
+
     if (!this.rerollCount && !this.isCopy) {
       this.updateSeed();
     } else if (this.rerollCount) {
       globalScene.reroll = false;
     }
 
-    const party = globalScene.getPlayerParty();
-    if (!this.isCopy) {
-      generateRewardPoolWeights(getRewardPoolForType(this.getPoolType()), party, this.rerollCount);
-    }
     const rewardCount = this.getRewardCount();
 
     this.typeOptions = this.getRewardOptions(rewardCount);
 
     const rewardSelectCallback = (rowCursor: number, cursor: number) => {
       if (rowCursor < 0 || cursor < 0) {
-        // Attempt to skip the item pickup
-        globalScene.ui.showText(i18next.t("battle:skipItemQuestion"), null, () => {
-          globalScene.ui.setOverlayMode(
-            UiMode.CONFIRM,
-            () => {
-              globalScene.ui.revertMode();
-              globalScene.ui.setMode(UiMode.MESSAGE);
-              super.end();
-            },
-            () => this.resetRewardSelect(rewardSelectCallback),
-          );
-        });
+        const skipRewardConfirmOptions: ConfirmModeConfig = {
+          yesHandler: () => {
+            globalScene.ui.revertMode();
+            globalScene.ui.setMode(UiMode.MESSAGE);
+            super.end();
+          },
+          noHandler: () => this.resetRewardSelect(rewardSelectCallback),
+        };
+        globalScene.ui.showText(
+          i18next.t("battle:skipItemQuestion"), //
+          { callback: () => globalScene.ui.setOverlayMode(UiMode.CONFIRM, skipRewardConfirmOptions) },
+        );
         return false;
       }
 
@@ -135,7 +161,7 @@ export class SelectRewardPhase extends BattlePhase {
       super.end();
       return true;
     }
-    const reward = this.typeOptions[cursor].type;
+    const { reward } = this.typeOptions[cursor];
     return this.applyReward(reward, -1, rewardSelectCallback);
   }
 
@@ -149,7 +175,7 @@ export class SelectRewardPhase extends BattlePhase {
       shopOptions[
         rowCursor > 2 || shopOptions.length <= SHOP_OPTIONS_ROW_LIMIT ? cursor : cursor + SHOP_OPTIONS_ROW_LIMIT
       ];
-    const reward = shopOption.type;
+    const { reward } = shopOption;
     // Apply Black Sludge to healing item cost
     const healingItemCost = new NumberHolder(shopOption.cost);
     globalScene.applyPlayerItems(TrainerItemEffect.HEAL_SHOP_COST, { numberHolder: healingItemCost });
@@ -172,8 +198,8 @@ export class SelectRewardPhase extends BattlePhase {
         this.openPokemonRewardMenu(reward, cost, rewardSelectCallback);
       }
     } else {
-      globalScene.applyReward(reward, {}, true);
-      globalScene.updateItems(true);
+      applyReward(reward, {}, true);
+      globalScene.updateItemBar(true);
       globalScene.ui.clearText();
       globalScene.ui.setMode(UiMode.MESSAGE);
       super.end();
@@ -191,7 +217,8 @@ export class SelectRewardPhase extends BattlePhase {
     globalScene.phaseManager.unshiftNew(
       "SelectRewardPhase",
       this.rerollCount + 1,
-      this.typeOptions.map(o => o.type?.tier).filter(t => t !== undefined) as RarityTier[],
+      // Keep slot positions aligned; non-pool tiers (i.e. LUXURY) are rerolled randomly
+      this.typeOptions.map(o => (isPoolRarityTier(o.tier) ? o.tier : undefined)),
     );
     globalScene.ui.clearText();
     globalScene.ui.setMode(UiMode.MESSAGE).then(() => super.end());
@@ -219,17 +246,12 @@ export class SelectRewardPhase extends BattlePhase {
           && fromSlotIndex !== toSlotIndex
           && itemIndex > -1
         ) {
-          const items = party[fromSlotIndex].heldItemManager.getTransferableHeldItems();
+          const items = party[fromSlotIndex].heldItemManager.getTransferableItems().toArray();
           const item = items[itemIndex];
-          globalScene.tryTransferHeldItem(
-            item,
-            party[fromSlotIndex],
-            party[toSlotIndex],
-            true,
-            itemQuantity,
-            undefined,
-            false,
-          );
+          if (tryTransferHeldItem(item, party[fromSlotIndex], party[toSlotIndex], itemQuantity)) {
+            audioManager.playSound(allHeldItems[item].soundName);
+            globalScene.updateItemBar(true);
+          }
         } else {
           this.resetRewardSelect(rewardSelectCallback);
         }
@@ -289,10 +311,12 @@ export class SelectRewardPhase extends BattlePhase {
     let moveSelectFilter: PokemonMoveSelectFilter | undefined;
     let tmMoveId: MoveId | undefined;
     let isMove = false;
+    let itemId: EvolutionItemId | FormChangeItemId | undefined;
     let getParams = (slotIndex: number, _option: PartyOption) => {
       return { pokemon: party[slotIndex] } as PokemonRewardParams;
     };
 
+    console.log(reward);
     if (isMoveReward(reward)) {
       partyUiMode = PartyUiMode.MOVE_REWARD;
       moveSelectFilter = (reward as PokemonMoveReward).moveSelectFilter;
@@ -311,7 +335,16 @@ export class SelectRewardPhase extends BattlePhase {
       partyUiMode = PartyUiMode.TM_REWARD;
       tmMoveId = reward.moveId;
     }
+    if (isEvolutionItemReward(reward)) {
+      partyUiMode = PartyUiMode.EVOLUTION_ITEM_REWARD;
+      itemId = reward.evolutionItemId;
+    }
+    if (isFormChangeItemReward(reward)) {
+      partyUiMode = PartyUiMode.EVOLUTION_ITEM_REWARD;
+      itemId = reward.formChangeItemId;
+    }
 
+    console.log(partyUiMode);
     globalScene.ui.setModeWithoutClear(
       UiMode.PARTY,
       partyUiMode,
@@ -320,7 +353,7 @@ export class SelectRewardPhase extends BattlePhase {
         if (slotIndex < 6) {
           globalScene.ui.setMode(UiMode.REWARD_SELECT, this.isPlayer()).then(() => {
             const params = getParams(slotIndex, option);
-            const result = globalScene.applyReward(reward, params, true);
+            const result = applyReward(reward, params, true);
             this.postApplyPokemonReward(reward, result, cost);
           });
         } else {
@@ -331,6 +364,7 @@ export class SelectRewardPhase extends BattlePhase {
       moveSelectFilter,
       tmMoveId,
       isMove,
+      itemId,
     );
   }
 
@@ -378,7 +412,7 @@ export class SelectRewardPhase extends BattlePhase {
       const newItemCount =
         (this.customRewardSettings.guaranteedRarityTiers?.length ?? 0)
         + (this.customRewardSettings.guaranteedRewardOptions?.length ?? 0)
-        + (this.customRewardSettings.guaranteedRewardSpecs?.length ?? 0);
+        + (this.customRewardSettings.guaranteedRewardConfigs?.length ?? 0);
       if (this.customRewardSettings.fillRemaining) {
         const originalCount = rewardCountHolder.value;
         rewardCountHolder.value = originalCount > newItemCount ? originalCount : newItemCount;
@@ -416,9 +450,8 @@ export class SelectRewardPhase extends BattlePhase {
       return baseValue;
     }
     if (lockRarities) {
-      const tierValues = [50, 125, 300, 750, 2000];
       for (const opt of this.typeOptions) {
-        baseValue += tierValues[opt.type.tier ?? 0];
+        baseValue += LOCKED_REROLL_TIER_COSTS[opt.tier];
       }
     } else {
       baseValue = 250;
@@ -446,17 +479,12 @@ export class SelectRewardPhase extends BattlePhase {
     return modifiedRerollCost.value;
   }
 
-  getPoolType(): RewardPoolType {
-    return RewardPoolType.PLAYER;
-  }
-
   getRewardOptions(rewardCount: number): RewardOption[] {
-    return generatePlayerRewardOptions(
-      rewardCount,
-      globalScene.getPlayerParty(),
-      globalScene.lockRarityTiers ? this.rarityTiers : undefined,
-      this.customRewardSettings,
-    );
+    return generatePlayerRewardOptions(rewardCount, {
+      rerollCount: this.rerollCount,
+      lockedTiers: globalScene.lockRarityTiers ? this.rarityTiers : undefined,
+      customSettings: this.customRewardSettings,
+    });
   }
 
   copy(): SelectRewardPhase {

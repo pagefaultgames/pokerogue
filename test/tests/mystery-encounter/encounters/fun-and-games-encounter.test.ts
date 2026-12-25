@@ -1,6 +1,7 @@
 import type { BattleScene } from "#app/battle-scene";
 import { BiomeId } from "#enums/biome-id";
 import { Command } from "#enums/command";
+import { HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { MoveUseMode } from "#enums/move-use-mode";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
@@ -20,6 +21,7 @@ import { GameManager } from "#test/framework/game-manager";
 import { runMysteryEncounterToEnd, runSelectMysteryEncounterOption } from "#test/utils/encounter-test-utils";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/funAndGames";
@@ -179,7 +181,7 @@ describe("Fun And Games! - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
@@ -208,12 +210,12 @@ describe("Fun And Games! - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual("WIDE_LENS");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(HeldItemId.WIDE_LENS);
     });
 
     it("should have Scope Lens item in allRewards if Wubboffet is at 3-15% HP remaining", async () => {
@@ -238,12 +240,12 @@ describe("Fun And Games! - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual("SCOPE_LENS");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(HeldItemId.SCOPE_LENS);
     });
 
     it("should have Multi Lens item in allRewards if Wubboffet is at <3% HP remaining", async () => {
@@ -268,12 +270,12 @@ describe("Fun And Games! - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual("MULTI_LENS");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(HeldItemId.MULTI_LENS);
     });
   });
 

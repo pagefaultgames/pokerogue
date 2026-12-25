@@ -8,6 +8,7 @@ import { UiMode } from "#enums/ui-mode";
 import { GameManager } from "#test/framework/game-manager";
 import type { MockClock } from "#test/mocks/mock-clock";
 import type { OptionSelectUiHandler } from "#ui/option-select-ui-handler";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("Reload", () => {
@@ -62,7 +63,7 @@ describe("Reload", () => {
       (game.scene.time as MockClock).overrideDelay = 1;
     });
     await game.toNextWave();
-    expect(game.phaseInterceptor.log).toContain("NewBiomeEncounterPhase");
+    expect(game.phaseInterceptor.phaseLog).toContain("NewBiomeEncounterPhase");
 
     const preReloadRngState = Phaser.Math.RND.state();
 
@@ -89,7 +90,7 @@ describe("Reload", () => {
     game.move.select(MoveId.SPLASH);
     await game.doKillOpponents();
     await game.toNextWave();
-    expect(game.phaseInterceptor.log).toContain("NewBiomeEncounterPhase");
+    expect(game.phaseInterceptor.phaseLog).toContain("NewBiomeEncounterPhase");
 
     const preReloadWeather = game.scene.arena.weather;
 

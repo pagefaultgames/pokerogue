@@ -1,50 +1,25 @@
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { FusionSpeciesFormEvolution } from "#balance/pokemon-evolutions";
-import { EvolutionItem } from "#enums/evolution-item";
-import { SpeciesFormKey } from "#enums/species-form-key";
+import { EvolutionItemId, RARE_EVOLUTION_ITEM_START } from "#enums/evolution-item";
+import { RewardId } from "#enums/reward-id";
 import { SpeciesId } from "#enums/species-id";
 import type { PlayerPokemon } from "#field/pokemon";
-import { PokemonReward, type PokemonRewardParams, RewardGenerator } from "#items/reward";
+import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator } from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
-import { randSeedItem } from "#utils/common";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 
-export class EvolutionItemReward extends PokemonReward {
-  public evolutionItem: EvolutionItem;
+export class EvolutionItemReward extends PokemonReward<RewardId> {
+  public readonly evolutionItemId: EvolutionItemId;
 
-  constructor(evolutionItem: EvolutionItem) {
-    super("", EvolutionItem[evolutionItem].toLowerCase(), (pokemon: PlayerPokemon) => {
-      if (
-        speciesDataRegistry.hasEvolutions(pokemon.species.speciesId)
-        && speciesDataRegistry
-          .getEvolutions(pokemon.species.speciesId)
-          .filter(e => e.validate(pokemon, false, this.evolutionItem)).length > 0
-        && pokemon.getFormKey() !== SpeciesFormKey.GIGANTAMAX
-      ) {
-        return null;
-      }
-      if (
-        pokemon.isFusion()
-        && pokemon.fusionSpecies
-        && speciesDataRegistry.hasEvolutions(pokemon.fusionSpecies.speciesId)
-        && speciesDataRegistry
-          .getEvolutions(pokemon.fusionSpecies.speciesId)
-          .filter(e => e.validate(pokemon, true, this.evolutionItem)).length > 0
-        && pokemon.getFusionFormKey() !== SpeciesFormKey.GIGANTAMAX
-      ) {
-        return null;
-      }
-
-      return PartyUiHandler.NoEffectMessage;
-    });
-
-    this.evolutionItem = evolutionItem;
+  constructor(id: RewardId, evolutionItemId: EvolutionItemId) {
+    super(id);
+    this.evolutionItemId = evolutionItemId;
   }
 
   get name(): string {
-    return i18next.t(`item:${toCamelCase(EvolutionItem[this.evolutionItem])}.name`);
+    return i18next.t(`item:${toCamelCase(EvolutionItemId[this.evolutionItemId])}.name`);
   }
 
   get description(): string {
@@ -54,22 +29,33 @@ export class EvolutionItemReward extends PokemonReward {
     ]);
   }
 
+  get iconName(): string {
+    return EvolutionItemId[this.evolutionItemId].toLowerCase();
+  }
+
+  protected override getIneligibilityMessage(pokemon: PlayerPokemon): string | null {
+    return pokemon.isEvolutionItemCompatible(this.evolutionItemId) ? null : PartyUiHandler.NoEffectMessage;
+  }
+
+  public override equals(other: Reward): boolean {
+    return other instanceof EvolutionItemReward && this.evolutionItemId === other.evolutionItemId;
+  }
+
   /**
    * Applies {@linkcode EvolutionItemConsumable}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should evolve via item
-   * @returns `true` if the evolution was successful
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     let matchingEvolution = speciesDataRegistry.hasEvolutions(pokemon.species.speciesId)
       ? speciesDataRegistry
           .getEvolutions(pokemon.species.speciesId)
-          .find(e => e.evoItem === this.evolutionItem && e.validate(pokemon, false, e.item!))
+          .find(e => e.item === this.evolutionItemId && e.validate(pokemon, false, e.item!))
       : null;
 
     if (!matchingEvolution && pokemon.isFusion()) {
       matchingEvolution = speciesDataRegistry
         .getEvolutions(pokemon.fusionSpecies!.speciesId)
-        .find(e => e.evoItem === this.evolutionItem && e.validate(pokemon, true, e.item!));
+        .find(e => e.item === this.evolutionItemId && e.validate(pokemon, true, e.item!));
       if (matchingEvolution) {
         matchingEvolution = new FusionSpeciesFormEvolution(pokemon.species.speciesId, matchingEvolution);
       }
@@ -77,28 +63,20 @@ export class EvolutionItemReward extends PokemonReward {
 
     if (matchingEvolution) {
       globalScene.phaseManager.unshiftNew("EvolutionPhase", pokemon, matchingEvolution, pokemon.level - 1);
-      return true;
     }
-
-    return false;
   }
 }
 
-export class EvolutionItemRewardGenerator extends RewardGenerator {
-  private rare: boolean;
+export class EvolutionItemRewardGenerator extends RewardGenerator<EvolutionItemId> {
+  private readonly rare: boolean;
   constructor(rare: boolean) {
     super();
     this.rare = rare;
   }
 
-  override generateReward(pregenArgs?: EvolutionItem) {
-    if (pregenArgs !== undefined) {
-      return new EvolutionItemReward(pregenArgs);
-    }
-
+  public override getAllAvailableItems(): EvolutionItemId[] {
     const party = globalScene.getPlayerParty();
 
-    // TODO: refactor once species code isn't a horrible burning mess
     const evolutionItemPool = [
       party
         .filter(
@@ -132,13 +110,22 @@ export class EvolutionItemRewardGenerator extends RewardGenerator {
         }),
     ]
       .flat()
-      .flatMap(e => e.evoItem)
-      .filter(i => !!i && i > 50 === this.rare);
+      .flatMap(e => e.item)
+      .filter((i): i is EvolutionItemId => !!i && i >= RARE_EVOLUTION_ITEM_START === this.rare);
 
-    if (evolutionItemPool.length === 0) {
-      return null;
-    }
-
-    return new EvolutionItemReward(randSeedItem(evolutionItemPool));
+    return [...new Set(evolutionItemPool)];
   }
+
+  override generateReward(evolutionItemId: EvolutionItemId): EvolutionItemReward {
+    return createEvolutionItemReward(evolutionItemId);
+  }
+}
+
+/**
+ * Create an evolution item reward for a specific evolution item.
+ * @param evolutionItemId - The evolution item to grant
+ */
+export function createEvolutionItemReward(evolutionItemId: EvolutionItemId): EvolutionItemReward {
+  const id = evolutionItemId >= RARE_EVOLUTION_ITEM_START ? RewardId.RARE_EVOLUTION_ITEM : RewardId.EVOLUTION_ITEM;
+  return new EvolutionItemReward(id, evolutionItemId);
 }

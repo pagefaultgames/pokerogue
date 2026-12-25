@@ -1,3 +1,4 @@
+import { seAsset } from "#app/asset-requests";
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
@@ -10,9 +11,10 @@ import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { PokeballType } from "#enums/pokeball";
+import type { BattleStat } from "#enums/stat";
 import { Stat } from "#enums/stat";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
-import { getPartyBerries } from "#items/item-utility";
+import { getPartyItemsInCategory } from "#items/item-utility";
 import { PokemonMove } from "#moves/pokemon-move";
 import { queueEncounterMessage } from "#mystery-encounters/encounter-dialogue-utils";
 import type { EnemyPartyConfig } from "#mystery-encounters/encounter-phase-utils";
@@ -34,8 +36,9 @@ import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encou
 import { HeldItemRequirement, MoveRequirement } from "#mystery-encounters/mystery-encounter-requirements";
 import { CHARMING_MOVES } from "#mystery-encounters/requirement-groups";
 import { PokemonData } from "#system/pokemon-data";
-import type { PokemonItemMap } from "#types/held-item-data-types";
-import { pickWeightedIndex, randSeedInt } from "#utils/common";
+import type { PokemonItemMap } from "#types/held-item-types";
+import { randSeedInt, randSeedItem } from "#utils/common";
+import { weightedPick } from "#utils/random";
 import { groupStatChange } from "#utils/stat-change";
 import type { NonEmptyTuple } from "type-fest";
 
@@ -56,6 +59,7 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
   .withHideWildIntroMessage(true)
   .withFleeAllowed(false)
   .withIntroSpriteConfigs([]) // Set in onInit()
+  .withAssets(seAsset("PRSFX- Spotlight2", "battle_anims", "PRSFX- Spotlight2.wav"))
   .withIntroDialogue([
     {
       text: `${namespace}:intro`,
@@ -74,11 +78,10 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
       eventHiddenRerolls: 1,
     });
 
-    // Pokemon will always have one of its egg moves in its moveset
+    // Pokemon will always have one of its egg moves as the last move in its moveset
     const eggMoves = pokemon.getEggMoves();
     if (eggMoves) {
-      const eggMoveIndex = randSeedInt(4);
-      const randomEggMove: MoveId = eggMoves[eggMoveIndex];
+      const randomEggMove: MoveId = randSeedItem(eggMoves);
       encounter.misc = {
         eggMove: randomEggMove,
         pokemon,
@@ -86,17 +89,15 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
       if (pokemon.moveset.length < 4) {
         pokemon.moveset.push(new PokemonMove(randomEggMove));
       } else {
-        pokemon.moveset[0] = new PokemonMove(randomEggMove);
+        pokemon.moveset[3] = new PokemonMove(randomEggMove);
       }
     } else {
       encounter.misc.pokemon = pokemon;
     }
 
-    // Defense/Spd buffs below wave 50, +1 to all stats otherwise
-    const statChangesForBattle: (Stat.ATK | Stat.DEF | Stat.SPATK | Stat.SPDEF | Stat.SPD | Stat.ACC | Stat.EVA)[] =
-      globalScene.currentBattle.waveIndex < 50
-        ? [Stat.DEF, Stat.SPDEF, Stat.SPD]
-        : [Stat.ATK, Stat.DEF, Stat.SPATK, Stat.SPDEF, Stat.SPD];
+    // Defense buffs below wave 150, speed afterwards
+    const statChangesForBattle: BattleStat[] =
+      globalScene.currentBattle.waveIndex < 150 ? [Stat.DEF, Stat.SPDEF] : [Stat.DEF, Stat.SPDEF, Stat.SPD];
 
     const config: EnemyPartyConfig = {
       pokemonConfigs: [
@@ -134,7 +135,6 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
     ];
 
     encounter.setDialogueToken("enemyPokemon", pokemon.getNameToRender());
-    globalScene.loadSe("PRSFX- Spotlight2", "battle_anims", "PRSFX- Spotlight2.wav");
     return true;
   })
   .withOnVisualsStart(() => {
@@ -210,16 +210,18 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
         // Give it some food
 
         // Remove 4 random berries from player's party
-        const berryMap = getPartyBerries() as unknown as NonEmptyTuple<PokemonItemMap>;
+        const berries = getPartyItemsInCategory(HeldItemCategoryId.BERRY) as unknown as NonEmptyTuple<PokemonItemMap>;
 
         for (let i = 0; i < 4; i++) {
-          const berryWeights = berryMap.map(b => b.item.stack);
-          const index = pickWeightedIndex(berryWeights);
-          const randBerry = berryMap[index];
-          globalScene.getPokemonById(randBerry.pokemonId)?.heldItemManager.remove(randBerry.item.id as HeldItemId);
+          const berryMap = new Map<PokemonItemMap, number>();
+          for (const b of berries) {
+            berryMap.set(b, b.item.stack);
+          }
+          const randBerry = weightedPick(berryMap);
+          randBerry.pokemon?.heldItemManager.remove(randBerry.item.id as HeldItemId);
           randBerry.item.stack -= 1;
         }
-        await globalScene.updateItems(true);
+        globalScene.updateItemBar(true);
 
         // Pokemon joins the team, with 2 egg moves
         const encounter = globalScene.currentBattle.mysteryEncounter!;
@@ -258,8 +260,7 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
 
         // Roll IVs a second time
         pokemon.ivs = pokemon.ivs.map(iv => {
-          const newValue = randSeedInt(31);
-          return newValue > iv ? newValue : iv;
+          return Math.max(randSeedInt(31), iv);
         });
 
         await catchPokemon(pokemon, null, PokeballType.POKEBALL, false);
@@ -274,16 +275,14 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
   .build();
 
 function givePokemonExtraEggMove(pokemon: EnemyPokemon, previousEggMove: MoveId) {
-  const eggMoves = pokemon.getEggMoves();
+  const eggMoves = pokemon.getEggMoves()?.filter(e => e !== previousEggMove);
   if (eggMoves) {
-    let randomEggMove: MoveId = eggMoves[randSeedInt(4)];
-    while (randomEggMove === previousEggMove) {
-      randomEggMove = eggMoves[randSeedInt(4)];
-    }
+    // Choose a random egg move that isn't the previously chosen one
+    const randomEggMove = randSeedItem(eggMoves);
     if (pokemon.moveset.length < 4) {
       pokemon.moveset.push(new PokemonMove(randomEggMove));
     } else {
-      pokemon.moveset[1] = new PokemonMove(randomEggMove);
+      pokemon.moveset[2] = new PokemonMove(randomEggMove);
     }
   }
 }

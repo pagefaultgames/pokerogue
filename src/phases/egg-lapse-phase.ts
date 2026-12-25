@@ -9,7 +9,10 @@ import { EggSkipPreference } from "#enums/egg-skip-preference";
 import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon } from "#field/pokemon";
 import { achvs } from "#system/achv";
+import type { ConfirmModeConfig } from "#types/ui-types";
 import i18next from "i18next";
+
+const MIN_EGGS_TO_SKIP = 2;
 
 /**
  * Phase that handles updating eggs, and hatching any ready eggs
@@ -19,14 +22,14 @@ export class EggLapsePhase extends Phase {
   public readonly phaseName = "EggLapsePhase";
 
   private eggHatchData: EggHatchData[] = [];
-  private readonly minEggsToSkip: number = 2;
 
-  start() {
+  public override start(): void {
     super.start();
 
-    const eggsToHatch: Egg[] = globalScene.gameData.eggs.filter((egg: Egg) => {
-      return activeOverrides.EGG_IMMEDIATE_HATCH_OVERRIDE ? true : --egg.hatchWaves < 1;
-    });
+    const { gameData, phaseManager, ui } = globalScene;
+    const { eggs } = gameData;
+
+    const eggsToHatch = eggs.filter(egg => activeOverrides.EGG_IMMEDIATE_HATCH_OVERRIDE || --egg.hatchWaves < 1);
     this.eggHatchData = [];
 
     if (eggsToHatch.length === 0) {
@@ -34,48 +37,43 @@ export class EggLapsePhase extends Phase {
       return;
     }
 
-    if (eggsToHatch.length >= this.minEggsToSkip) {
+    if (eggsToHatch.length >= MIN_EGGS_TO_SKIP) {
       switch (settings.general.eggSkipPreference) {
         case EggSkipPreference.ASK:
-          globalScene.ui.showText(
-            i18next.t("battle:eggHatching"),
-            0,
-            () => {
-              // show prompt for skip, blocking inputs for 1 second
-              globalScene.ui.showText(i18next.t("battle:eggSkipPrompt", { eggsToHatch: eggsToHatch.length }), 0);
-              globalScene.ui.setModeWithoutClear(
-                UiMode.CONFIRM,
-                () => {
+          ui.showText(i18next.t("battle:eggHatching"), {
+            delay: 0,
+            callback: () => {
+              const options: ConfirmModeConfig = {
+                yesHandler: () => {
                   this.hatchEggsSkipped(eggsToHatch);
                   this.showSummary();
                 },
-                () => {
+                noHandler: () => {
                   this.hatchEggsRegular(eggsToHatch);
                   this.end();
                 },
-                null,
-                null,
-                null,
-                1000,
-                true,
+                inputDelay: 1000,
+              };
+              ui.showText(
+                i18next.t("battle:eggSkipPrompt", { count: eggsToHatch.length, eggsToHatch: eggsToHatch.length }),
+                { delay: 0 },
               );
+              ui.setModeWithoutClear(UiMode.CONFIRM, options);
             },
-            100,
-            true,
-          );
-          break;
+            callbackDelay: 100,
+            prompt: true,
+          });
+          return;
         case EggSkipPreference.ALWAYS:
-          globalScene.phaseManager.queueMessage(i18next.t("battle:eggHatching"));
+          phaseManager.queueMessage(i18next.t("battle:eggHatching"));
           this.hatchEggsSkipped(eggsToHatch);
           this.showSummary();
-          break;
+          return;
       }
-
-      return;
     }
 
-    // regular hatches, no summary
-    globalScene.phaseManager.queueMessage(i18next.t("battle:eggHatching"));
+    // `EggSkipPreference.NEVER` or fewer than `minEggsToSkip` eggs: regular hatches, no summary
+    phaseManager.queueMessage(i18next.t("battle:eggHatching"));
     this.hatchEggsRegular(eggsToHatch);
     this.end();
   }

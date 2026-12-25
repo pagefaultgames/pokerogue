@@ -6,13 +6,19 @@ import { allAbilities } from "#data/data-lists";
 import { getNatureName } from "#data/nature";
 import { AbilityAttr } from "#enums/ability-attr";
 import { BattlerTagType } from "#enums/battler-tag-type";
+import { Challenges } from "#enums/challenges";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { Nature } from "#enums/nature";
 import { getStatKey } from "#enums/stat";
-import type { PlayerPokemon, Pokemon } from "#field/pokemon";
-import { queueEncounterMessage, showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
+import { TextStyle } from "#enums/text-style";
+import type { PlayerPokemon } from "#field/pokemon";
+import {
+  getEncounterText,
+  queueEncounterMessage,
+  showEncounterText,
+} from "#mystery-encounters/encounter-dialogue-utils";
 import type { EnemyPartyConfig } from "#mystery-encounters/encounter-phase-utils";
 import {
   initBattleWithEnemyConfig,
@@ -24,6 +30,7 @@ import { isPokemonValidForEncounterOptionSelection } from "#mystery-encounters/e
 import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
+import { PartyRequirement } from "#mystery-encounters/mystery-encounter-requirements";
 import { PokemonData } from "#system/pokemon-data";
 import type { OptionSelectItem } from "#types/ui-types";
 import { randSeedShuffle } from "#utils/common";
@@ -42,8 +49,10 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
   MysteryEncounterType.TRAINING_SESSION,
 )
   .withEncounterTier(MysteryEncounterTier.ULTRA)
+  .withDisallowedChallenges(Challenges.ABILITY_RANDOMIZER)
   .withSceneWaveRangeRequirement(...CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES)
   .withScenePartySizeRequirement(2)
+  .withSceneRequirement(new PartyRequirement(pokemon => !pokemon.isFusion(), 1))
   .withFleeAllowed(false)
   .withHideWildIntroMessage(true)
   .withPreventGameStatsUpdates(true) // Do not count the Pokemon as seen or defeated since it is ours
@@ -86,12 +95,7 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
           };
         };
 
-        // Only Pokemon that are not KOed/legal can be trained
-        const selectableFilter = (pokemon: Pokemon) => {
-          return isPokemonValidForEncounterOptionSelection(pokemon, `${namespace}:invalidSelection`);
-        };
-
-        return selectPokemonForOption(onPokemonSelected, undefined, selectableFilter);
+        return selectPokemonForOption(onPokemonSelected, undefined, validatePokemonSelection);
       })
       .withOptionPhase(async () => {
         const encounter = globalScene.currentBattle.mysteryEncounter!;
@@ -150,7 +154,7 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
           }
 
           // Make held items show up again
-          globalScene.updateItems(true);
+          globalScene.updateItemBar(true);
           queueEncounterMessage(`${namespace}:option.1.finished`);
         };
 
@@ -179,8 +183,11 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
         const onPokemonSelected = (pokemon: PlayerPokemon) => {
           // Return the options for nature selection
           return getEnumValues(Nature).map((nature: Nature) => {
+            const newNature = !globalScene.gameData.checkSpeciesNatureUnlocked(pokemon.species, nature);
+            const naturePrefix = newNature ? "(+) " : "";
             const option: OptionSelectItem = {
-              label: getNatureName(nature, true, true, true),
+              label: naturePrefix + getNatureName(nature, true, true, true),
+              color: newNature ? TextStyle.ME_OPTION_SPECIAL : TextStyle.WINDOW,
               handler: () => {
                 // Pokemon and second option selected
                 encounter.setDialogueToken("nature", getNatureName(nature));
@@ -195,12 +202,7 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
           });
         };
 
-        // Only Pokemon that are not KOed/legal can be trained
-        const selectableFilter = (pokemon: Pokemon) => {
-          return isPokemonValidForEncounterOptionSelection(pokemon, `${namespace}:invalidSelection`);
-        };
-
-        return selectPokemonForOption(onPokemonSelected, undefined, selectableFilter);
+        return selectPokemonForOption(onPokemonSelected, undefined, validatePokemonSelection);
       })
       .withOptionPhase(async () => {
         const encounter = globalScene.currentBattle.mysteryEncounter!;
@@ -219,7 +221,7 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
           globalScene.gameData.unlockSpeciesNature(playerPokemon.species, encounter.misc.chosenNature);
 
           // Make held items show up again
-          globalScene.updateItems(true);
+          globalScene.updateItemBar(true);
         };
 
         setEncounterRewards({ fillRemaining: true }, undefined, onBeforeRewardsPhase);
@@ -257,8 +259,10 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
           const optionSelectItems: OptionSelectItem[] = [];
           abilities.forEach((ability: Ability, index) => {
             if (!optionSelectItems.some(o => o.label === ability.name)) {
+              const newAbility = !globalScene.gameData.checkStarterAbilityIndexUnlocked(pokemon.species, index);
               const option: OptionSelectItem = {
-                label: ability.name,
+                label: newAbility ? "(+) " + ability.name : ability.name,
+                color: newAbility ? TextStyle.ME_OPTION_SPECIAL : TextStyle.WINDOW,
                 handler: () => {
                   // Pokemon and ability selected
                   encounter.setDialogueToken("ability", ability.name);
@@ -269,7 +273,7 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
                   return true;
                 },
                 onHover: () => {
-                  showEncounterText(ability.description, 0, 0, false);
+                  showEncounterText(ability.description, { delay: 0, prompt: false });
                 },
               };
               optionSelectItems.push(option);
@@ -279,12 +283,7 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
           return optionSelectItems;
         };
 
-        // Only Pokemon that are not KOed/legal can be trained
-        const selectableFilter = (pokemon: Pokemon) => {
-          return isPokemonValidForEncounterOptionSelection(pokemon, `${namespace}:invalidSelection`);
-        };
-
-        return selectPokemonForOption(onPokemonSelected, undefined, selectableFilter);
+        return selectPokemonForOption(onPokemonSelected, undefined, validatePokemonSelection);
       })
       .withOptionPhase(async () => {
         const encounter = globalScene.currentBattle.mysteryEncounter!;
@@ -326,7 +325,7 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
           globalScene.gameData.setPokemonCaught(playerPokemon, false);
 
           // Make held items show up again
-          globalScene.updateItems(true);
+          globalScene.updateItemBar(true);
         };
 
         setEncounterRewards({ fillRemaining: true }, undefined, onBeforeRewardsPhase);
@@ -356,11 +355,11 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
 function getEnemyConfig(playerPokemon: PlayerPokemon, segments: number): EnemyPartyConfig {
   playerPokemon.resetSummonData();
 
-  // TODO: fix various things, like make enemy items untransferable, make sure form change items can come back
-  const config = playerPokemon.heldItemManager.generateItemConfiguration();
+  const config = playerPokemon.heldItemManager.getAllItemSpecs();
 
   const data = new PokemonData(playerPokemon);
   return {
+    untransferableHeldItems: true,
     pokemonConfigs: [
       {
         species: playerPokemon.species,
@@ -373,4 +372,11 @@ function getEnemyConfig(playerPokemon: PlayerPokemon, segments: number): EnemyPa
       },
     ],
   };
+}
+
+function validatePokemonSelection(pokemon: PlayerPokemon): string | null {
+  if (pokemon.isFusion()) {
+    return getEncounterText(`${namespace}:noFusion`);
+  }
+  return isPokemonValidForEncounterOptionSelection(pokemon, `${namespace}:invalidSelection`);
 }

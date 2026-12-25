@@ -11,7 +11,6 @@ import { ShopCursorTarget } from "#enums/shop-cursor-target";
 import { TextStyle } from "#enums/text-style";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { TrainerItemId } from "#enums/trainer-item-id";
-import { UiMode } from "#enums/ui-mode";
 import type { RewardOption } from "#items/reward";
 import { getPlayerShopRewardOptionsForWave, isTmReward } from "#items/reward-utils";
 import type { RewardSelectCallback } from "#phases/select-reward-phase";
@@ -38,7 +37,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
   private lockRarityButtonText: Phaser.GameObjects.Text;
   private moveInfoOverlay: MoveInfoOverlay;
   private moveInfoOverlayActive = false;
-  protected declare onActionInput: RewardSelectCallback | null;
+  declare protected onActionInput: RewardSelectCallback | null;
 
   private rowCursor = 0;
   private player: boolean;
@@ -50,17 +49,10 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
   private transferButtonWidth: number;
   private checkButtonWidth: number;
 
-  public options: ModifierOption[];
-  public shopOptionsRows: ModifierOption[][];
+  public options: RewardSelectOption[] = [];
+  public shopOptionsRows: RewardSelectOption[][] = [];
 
   private cursorObj: Phaser.GameObjects.Image | null;
-
-  constructor() {
-    super(UiMode.CONFIRM);
-
-    this.options = [];
-    this.shopOptionsRows = [];
-  }
 
   setup() {
     const ui = this.getUi();
@@ -180,11 +172,9 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
 
     this.player = args[0];
 
-    const partyHasHeldItem =
-      globalScene
-        .getPlayerParty()
-        .map(p => p.heldItemManager.getTransferableHeldItems().length)
-        .reduce((tot, i) => tot + i, 0) > 0;
+    const partyHasHeldItem = globalScene
+      .getPlayerParty()
+      .some(p => p.heldItemManager.getTransferableItems().some(() => true));
     const canLockRarities = !!globalScene.trainerItems.hasItem(TrainerItemId.LOCK_CAPSULE);
 
     this.transferButtonContainer.setVisible(false);
@@ -220,7 +210,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
 
     for (let m = 0; m < typeOptions.length; m++) {
       const sliceWidth = globalScene.scaledCanvas.width / (typeOptions.length + 2);
-      const option = new ModifierOption(
+      const option = new RewardSelectOption(
         sliceWidth * (m + 1) + sliceWidth * 0.5,
         -globalScene.scaledCanvas.height / 2 + optionsYOffset,
         typeOptions[m],
@@ -244,7 +234,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
         row ? undefined : SHOP_OPTIONS_ROW_LIMIT,
       );
       const sliceWidth = globalScene.scaledCanvas.width / (rowOptions.length + 2);
-      const option = new ModifierOption(
+      const option = new RewardSelectOption(
         sliceWidth * (col + 1) + sliceWidth * 0.5,
         -globalScene.scaledCanvas.height / 2 - globalScene.game.canvas.height / 32 - (42 - (28 * row - 1)),
         shopTypeOptions[m],
@@ -264,7 +254,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
       .reduce((max, current) => Math.max(current, max), 0);
 
     /* Force updateItems without pokemon held items */
-    globalScene.updateItems(true, false);
+    globalScene.updateItemBar(true, false);
 
     globalScene.showShopOverlay(fixedInt(750));
     globalScene.updateAndShowText(750);
@@ -300,7 +290,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
         // The bang here is safe, as `getValue()` only returns null if the tween has been destroyed (which obviously isn't the case inside onUpdate)
         const value = t.getValue()!;
         const index = Math.floor(value * typeOptions.length);
-        if (index > i && index <= typeOptions.length) {
+        while (index > i && index <= typeOptions.length) {
           const option = this.options[i];
           if (option) {
             rewardAnimPromises.push(
@@ -555,7 +545,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
 
     this.cursorObj.setScale(this.rowCursor === 1 ? 2 : this.rowCursor >= 2 ? 1.5 : 1);
 
-    // the modifier selection has been updated, always hide the overlay
+    // the reward selection has been updated, always hide the overlay
     this.moveInfoOverlay.clear();
     if (this.rowCursor) {
       if (this.rowCursor === 1 && options.length === 0) {
@@ -588,21 +578,20 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
         );
       }
 
-      const reward = options[this.cursor].rewardOption.type;
+      const reward = options[this.cursor].rewardOption.reward;
       if (reward) {
         const messageHandler = ui.getMessageHandler();
         ui.showText(reward.description);
 
         const cost = options[this.cursor].rewardOption.cost;
-        const type = options[this.cursor].rewardOption.type;
         if (cost > 0) {
           const formattedMoney = formatMoney(settings.display.moneyFormat, cost);
           const costStyleName = cost <= globalScene.money ? "MONEY" : "PARTY_RED";
-          const costText = i18next.t("modifierSelectUiHandler:itemCost", { formattedMoney });
-          const nameWithCost = `${type.name}\u00A0\u00A0\u00A0@[${costStyleName}]{${costText}}`;
-          messageHandler.showNameText(getTextWithColors(nameWithCost, TextStyle.MESSAGE, true), type.iconName);
+          const costText = i18next.t("RewardSelectUiHandler:itemCost", { formattedMoney });
+          const nameWithCost = `${reward.name}\u00A0\u00A0\u00A0@[${costStyleName}]{${costText}}`;
+          messageHandler.showNameText(getTextWithColors(nameWithCost, TextStyle.MESSAGE, true), reward.iconName);
         } else {
-          messageHandler.showNameText(type.name, type.iconName);
+          messageHandler.showNameText(reward.name, reward.iconName);
         }
 
         if (isTmReward(reward)) {
@@ -730,6 +719,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
     this.awaitingActionInput = false;
     this.onActionInput = null;
     this.getUi().clearText();
+    this.getUi().getMessageHandler().hideNameText();
     this.eraseCursor();
 
     // Reset cursor positions
@@ -740,7 +730,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
     globalScene.hideLuckText(250);
 
     /* Normally already called just after the shop, but not sure if it happens in 100% of cases */
-    globalScene.updateItems(true);
+    globalScene.updateItemBar(true);
 
     const options = this.options.concat(this.shopOptionsRows.flat());
     this.options.splice(0, this.options.length);
@@ -791,8 +781,7 @@ export class RewardSelectUiHandler extends AwaitableUiHandler {
   }
 }
 
-// TODO: Rename
-class ModifierOption extends Phaser.GameObjects.Container {
+class RewardSelectOption extends Phaser.GameObjects.Container {
   public rewardOption: RewardOption;
   private pb: Phaser.GameObjects.Sprite;
   private pbTint: Phaser.GameObjects.Sprite;
@@ -832,7 +821,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
     this.add(this.itemContainer);
 
     const getItem = () => {
-      const item = globalScene.add.sprite(0, 0, "items", this.rewardOption.type.iconName);
+      const item = globalScene.add.sprite(0, 0, "items", this.rewardOption.reward.iconName);
       return item;
     };
 
@@ -840,17 +829,16 @@ class ModifierOption extends Phaser.GameObjects.Container {
     this.itemContainer.add(this.item);
 
     if (!this.rewardOption.cost) {
-      this.itemTint = getItem();
-      this.itemTint.setTintFill(Phaser.Display.Color.GetColor(255, 192, 255));
+      this.itemTint = getItem()
+        .setTint(Phaser.Display.Color.GetColor(255, 192, 255))
+        .setTintMode(Phaser.TintModes.FILL);
       this.itemContainer.add(this.itemTint);
     }
 
-    this.itemText = addTextObject(0, 35, this.rewardOption.type?.name!, TextStyle.PARTY, { align: "center" }); // TODO: is this bang correct?
+    this.itemText = addTextObject(0, 35, this.rewardOption.reward.name, TextStyle.PARTY, { align: "center" });
     this.itemText.setOrigin(0.5, 0);
     this.itemText.setAlpha(0);
-    this.itemText.setTint(
-      this.rewardOption.type?.tier ? getRarityTierTextTint(this.rewardOption.type?.tier) : undefined,
-    );
+    this.itemText.setTint(this.rewardOption.tier ? getRarityTierTextTint(this.rewardOption.tier) : undefined);
     this.add(this.itemText);
 
     if (this.rewardOption.cost) {
@@ -865,8 +853,6 @@ class ModifierOption extends Phaser.GameObjects.Container {
       this.updateCostText();
     }
   }
-
-  // TODO @SirzBenjie: Review to make sure I didn't bork the method
 
   /**
    * Start the tweens responsible for animating the option's appearance
@@ -947,7 +933,12 @@ class ModifierOption extends Phaser.GameObjects.Container {
                 audioManager.playSound("se/upgrade", {
                   rate: 1 + 0.25 * u,
                 });
-                this.pbTint.setPosition(this.pb.x, this.pb.y).setTintFill(0xffffff).setVisible(true).setAlpha(0);
+                this.pbTint
+                  .setPosition(this.pb.x, this.pb.y)
+                  .setTint(0xffffff)
+                  .setTintMode(Phaser.TintModes.FILL)
+                  .setVisible(true)
+                  .setAlpha(0);
               },
               targets: this.pbTint,
               alpha: 1,
@@ -1054,13 +1045,14 @@ class ModifierOption extends Phaser.GameObjects.Container {
       }
     });
     // The `.then` suppresses the return type for the Promise.allSettled so that it returns void.
+    // TODO `finalPromises` is empty when it's spread here, so it isn't respected
     promiseHolder.push(Promise.allSettled([...animPromises, ...finalPromises]).then());
 
     await Promise.allSettled(animPromises);
   }
 
   getPbAtlasKey(tierOffset = 0) {
-    return getPokeballAtlasKey((this.rewardOption.type?.tier! + tierOffset) as number as PokeballType); // TODO: is this bang correct?
+    return getPokeballAtlasKey((this.rewardOption.tier + tierOffset) as number as PokeballType);
   }
 
   updateCostText(): void {

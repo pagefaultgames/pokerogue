@@ -1,44 +1,63 @@
 import { globalScene } from "#app/global-scene";
 import { allTrainerItems } from "#data/data-lists";
 import { Stat, TEMP_BATTLE_STATS, type TempBattleStat } from "#enums/stat";
-import type { TrainerItemId } from "#enums/trainer-item-id";
+import { TrainerItemId } from "#enums/trainer-item-id";
 import { Reward, RewardGenerator } from "#items/reward";
 import { tempStatToTrainerItem } from "#items/x-items";
-import { randSeedItem } from "#utils/common";
 
-export class TrainerItemReward extends Reward {
-  // TODO: This should not be public
-  public itemId: TrainerItemId;
-  constructor(itemId: TrainerItemId, group?: string) {
-    super("", "", group, "se/restore");
-    this.itemId = itemId;
+/**
+ * Trainer items that lapse over battles; rewarding one grants a full stack (i.e. its full duration).
+ */
+const LAPSING_TRAINER_ITEMS: ReadonlySet<TrainerItemId> = new Set<TrainerItemId>([
+  TrainerItemId.LURE,
+  TrainerItemId.SUPER_LURE,
+  TrainerItemId.MAX_LURE,
+  TrainerItemId.X_ATTACK,
+  TrainerItemId.X_DEFENSE,
+  TrainerItemId.X_SP_ATK,
+  TrainerItemId.X_SP_DEF,
+  TrainerItemId.X_SPEED,
+  TrainerItemId.X_ACCURACY,
+  TrainerItemId.DIRE_HIT,
+]);
+
+/** A reward granting a trainer item to the player. */
+export class TrainerItemReward extends Reward<TrainerItemId> {
+  constructor(itemId: TrainerItemId) {
+    super(itemId);
   }
 
-  get name(): string {
-    return allTrainerItems[this.itemId].name;
+  /**
+   * The {@linkcode TrainerItemId} granted by this reward.
+   * @deprecated Alias of {@linkcode id}, kept until external callsites are migrated.
+   */
+  public get itemId(): TrainerItemId {
+    return this.id;
+  }
+  override get name(): string {
+    return allTrainerItems[this.id].name;
   }
 
-  get description(): string {
-    return allTrainerItems[this.itemId].description;
+  override get description(): string {
+    return allTrainerItems[this.id].description;
   }
 
-  get iconName(): string {
-    return allTrainerItems[this.itemId].iconName;
+  override get iconName(): string {
+    return allTrainerItems[this.id].iconName;
   }
 
-  apply(): boolean {
-    return globalScene.trainerItems.add(this.itemId);
+  public override equals(other: Reward): boolean {
+    return other instanceof TrainerItemReward && this.id === other.id;
+  }
+
+  /** Lapsing items are granted as a full stack (i.e. full duration); all others add a single stack. */
+  apply(): void {
+    const count = LAPSING_TRAINER_ITEMS.has(this.id) ? allTrainerItems[this.id].maxStackCount : 1;
+    globalScene.trainerItems.add(this.id, count);
   }
 }
 
-// TODO: This probably shouldn't need to be its own class...
-export class LapsingTrainerItemReward extends TrainerItemReward {
-  apply(): boolean {
-    return globalScene.trainerItems.add(this.itemId, allTrainerItems[this.itemId].getMaxStackCount());
-  }
-}
-
-export class TempStatStageBoosterRewardGenerator extends RewardGenerator {
+export class TempStatStageBoosterRewardGenerator extends RewardGenerator<TempBattleStat> {
   public static readonly items: Record<TempBattleStat, string> = {
     [Stat.ATK]: "x_attack",
     [Stat.DEF]: "x_defense",
@@ -48,7 +67,14 @@ export class TempStatStageBoosterRewardGenerator extends RewardGenerator {
     [Stat.ACC]: "x_accuracy",
   };
 
-  override generateReward(pregenArgs?: TempBattleStat) {
-    return new LapsingTrainerItemReward(tempStatToTrainerItem[pregenArgs ?? randSeedItem(TEMP_BATTLE_STATS)]);
+  public override getAllAvailableItems(): TempBattleStat[] {
+    return TEMP_BATTLE_STATS.filter(stat => {
+      const item = tempStatToTrainerItem[stat];
+      return !globalScene.trainerItems.isMaxStack(item);
+    });
+  }
+
+  override generateReward(stat: TempBattleStat): TrainerItemReward {
+    return new TrainerItemReward(tempStatToTrainerItem[stat]);
   }
 }

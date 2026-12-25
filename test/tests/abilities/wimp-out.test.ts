@@ -42,24 +42,24 @@ describe("Abilities - Wimp Out", () => {
   function confirmSwitch(): void {
     const [pokemon1, pokemon2] = game.scene.getPlayerParty();
 
-    expect(game.phaseInterceptor.log).toContain("SwitchSummonPhase");
+    expect(game.phaseInterceptor.phaseLog).toContain("SwitchSummonPhase");
 
     expect(pokemon1.species.speciesId).not.toBe(SpeciesId.WIMPOD);
 
     expect(pokemon2.species.speciesId).toBe(SpeciesId.WIMPOD);
-    expect(pokemon2.isFainted()).toBe(false);
+    expect(pokemon2).not.toHaveFainted();
     expect(pokemon2.getHpRatio()).toBeLessThan(0.5);
   }
 
   function confirmNoSwitch(): void {
     const [pokemon1, pokemon2] = game.scene.getPlayerParty();
 
-    expect(game.phaseInterceptor.log).not.toContain("SwitchSummonPhase");
+    expect(game.phaseInterceptor.phaseLog).not.toContain("SwitchSummonPhase");
 
     expect(pokemon2.species.speciesId).not.toBe(SpeciesId.WIMPOD);
 
     expect(pokemon1.species.speciesId).toBe(SpeciesId.WIMPOD);
-    expect(pokemon1.isFainted()).toBe(false);
+    expect(pokemon1).not.toHaveFainted();
     expect(pokemon1.getHpRatio()).toBeLessThan(0.5);
   }
 
@@ -73,7 +73,7 @@ describe("Abilities - Wimp Out", () => {
     game.doSelectPartyPokemon(1);
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expect(wimpod.hp).toEqual(Math.floor(wimpod.getMaxHp() * 0.33 + 1));
+    expect(wimpod).toHaveHp(wimpod.getMaxHp() * 0.33 + 1);
     confirmSwitch();
   });
 
@@ -100,7 +100,7 @@ describe("Abilities - Wimp Out", () => {
     game.move.select(MoveId.SPLASH);
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expect(wimpod.hp).toEqual(1);
+    expect(wimpod).toHaveHp(1);
     confirmNoSwitch();
   });
 
@@ -113,9 +113,9 @@ describe("Abilities - Wimp Out", () => {
 
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expect(game.phaseInterceptor.log).toContain("SwitchSummonPhase");
-    expect(game.field.getPlayerPokemon().getTag(BattlerTagType.TRAPPED)).toBeUndefined();
-    expect(game.scene.getPlayerParty()[1].getTag(BattlerTagType.TRAPPED)).toBeUndefined();
+    expect(game.phaseInterceptor.phaseLog).toContain("SwitchSummonPhase");
+    expect(game.field.getPlayerPokemon()).not.toHaveBattlerTag(BattlerTagType.TRAPPED);
+    expect(game.scene.getPlayerParty()[1]).not.toHaveBattlerTag(BattlerTagType.TRAPPED);
     confirmSwitch();
   });
 
@@ -152,7 +152,7 @@ describe("Abilities - Wimp Out", () => {
     game.doSelectPartyPokemon(1);
     await game.phaseInterceptor.to("SwitchSummonPhase", false);
 
-    expect(wimpod.waveData.abilitiesApplied).not.toContain(AbilityId.WIMP_OUT);
+    expect(wimpod).not.toHaveAbilityApplied(AbilityId.WIMP_OUT);
 
     await game.phaseInterceptor.to("TurnEndPhase");
 
@@ -194,7 +194,7 @@ describe("Abilities - Wimp Out", () => {
   });
 
   // TODO: Enable when this behavior is fixed (currently Shell Bell won't activate if Wimp Out activates because
-  // the pokemon is removed from the field before the Shell Bell modifier is applied, so it can't see the
+  // the pokemon is removed from the field before the Shell Bell item is applied, so it can't see the
   // damage dealt and doesn't heal the pokemon)
   it.todo("If it falls below half and recovers back above half from a Shell Bell, Wimp Out will activate even after the Shell Bell recovery", async () => {
     game.override
@@ -213,7 +213,7 @@ describe("Abilities - Wimp Out", () => {
 
     expect(game.scene.getPlayerParty()[1]).toBe(wimpod);
     expect(wimpod.hp).toBeGreaterThan(toDmgValue(wimpod.getMaxHp() / 2));
-    expect(game.phaseInterceptor.log).toContain("SwitchSummonPhase");
+    expect(game.phaseInterceptor.phaseLog).toContain("SwitchSummonPhase");
     expect(game.field.getPlayerPokemon().species.speciesId).toBe(SpeciesId.TYRUNT);
   });
 
@@ -331,7 +331,7 @@ describe("Abilities - Wimp Out", () => {
     await game.phaseInterceptor.to("TurnEndPhase");
 
     expect(game.field.getPlayerPokemon().getHpRatio()).toEqual(0.51);
-    expect(game.phaseInterceptor.log).not.toContain("SwitchSummonPhase");
+    expect(game.phaseInterceptor.phaseLog).not.toContain("SwitchSummonPhase");
     expect(game.field.getPlayerPokemon().species.speciesId).toBe(SpeciesId.WIMPOD);
   });
 
@@ -350,8 +350,8 @@ describe("Abilities - Wimp Out", () => {
     const isVisibleSec = enemySecPokemon.visible;
     const hasFledSec = enemySecPokemon.switchOutStatus;
     expect(!isVisibleLead && hasFledLead && isVisibleSec && !hasFledSec).toBe(true);
-    expect(enemyLeadPokemon.hp).toBeLessThan(enemyLeadPokemon.getMaxHp());
-    expect(enemySecPokemon.hp).toEqual(enemySecPokemon.getMaxHp());
+    expect(enemyLeadPokemon).not.toHaveFullHp();
+    expect(enemySecPokemon).toHaveFullHp();
   });
 
   it("Wimp Out will activate due to aftermath", async () => {
@@ -375,10 +375,11 @@ describe("Abilities - Wimp Out", () => {
     game.scene.arena.addTag(ArenaTagType.STEALTH_ROCK, 1, MoveId.STEALTH_ROCK, 0, ArenaTagSide.ENEMY);
     game.scene.arena.addTag(ArenaTagType.SPIKES, 1, MoveId.SPIKES, 0, ArenaTagSide.ENEMY);
     game.override.enemySpecies(SpeciesId.CENTISKORCH).enemyAbility(AbilityId.WIMP_OUT).startingWave(4);
-    await game.classicMode.startBattle(SpeciesId.TYRUNT);
+    await game.classicMode.runToSummon(SpeciesId.TYRUNT);
+    await game.phaseInterceptor.to("BattleEndPhase");
 
-    expect(game.phaseInterceptor.log).not.toContain("MovePhase");
-    expect(game.phaseInterceptor.log).toContain("BattleEndPhase");
+    expect(game.phaseInterceptor.phaseLog).not.toContain("MovePhase");
+    expect(game.phaseInterceptor.phaseLog).toContain("BattleEndPhase");
   });
 
   it("Wimp Out will activate due to Nightmare", async () => {
@@ -402,7 +403,7 @@ describe("Abilities - Wimp Out", () => {
     game.doSelectPartyPokemon(1);
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expect(game.scene.getPlayerParty()[1].status?.effect).toEqual(StatusEffect.POISON);
+    expect(game.scene.getPlayerParty()[1]).toHaveStatusEffect(StatusEffect.POISON);
     confirmSwitch();
   });
 
@@ -508,13 +509,13 @@ describe("Abilities - Wimp Out", () => {
 
     game.move.select(MoveId.FALSE_SWIPE, 0, BattlerIndex.ENEMY);
     game.move.select(MoveId.MATCHA_GOTCHA, 1);
-    await game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.PLAYER_2, BattlerIndex.ENEMY, BattlerIndex.ENEMY_2]);
+    game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.PLAYER_2, BattlerIndex.ENEMY, BattlerIndex.ENEMY_2]);
     await game.phaseInterceptor.to("TurnEndPhase");
 
     expect(wimpod0.hp).toBeGreaterThan(0);
     expect(wimpod0.switchOutStatus).toBe(true);
-    expect(wimpod0.isFainted()).toBe(false);
-    expect(wimpod1.isFainted()).toBe(true);
+    expect(wimpod0).not.toHaveFainted();
+    expect(wimpod1).toHaveFainted();
 
     await game.toNextWave();
     expect(game.scene.currentBattle.waveIndex).toBe(wave + 1);

@@ -5,26 +5,22 @@ import { AbilityId } from "#enums/ability-id";
 import { Button } from "#enums/buttons";
 import { HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { ShopCursorTarget } from "#enums/shop-cursor-target";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import { UiMode } from "#enums/ui-mode";
-import { PlayerPokemon } from "#field/pokemon";
 import type { HeldItemReward } from "#items/held-item-reward";
-import type { CustomRewardSettings } from "#items/reward-pool-utils";
 import type { TrainerItemReward } from "#items/trainer-item-reward";
 import { SelectRewardPhase } from "#phases/select-reward-phase";
 import { GameManager } from "#test/framework/game-manager";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
-import type { RewardSpecs } from "#types/rewards";
+import type { CustomRewardSettings, RewardConfiguration } from "#types/rewards";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
-import { shiftCharCodes } from "#utils/common";
 import Phaser from "phaser";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-// TODO: Clean up these tests, some of these are geuninely abhorrent
 describe("SelectRewardPhase", () => {
   let phaserGame: Phaser.Game;
   let game: GameManager;
@@ -48,21 +44,21 @@ describe("SelectRewardPhase", () => {
       .battleStyle("single");
   });
 
-  it("should start a select modifier phase", async () => {
+  it("should start a select reward phase", async () => {
     initSceneWithoutEncounterPhase(scene, [SpeciesId.ABRA, SpeciesId.VOLCARONA]);
     const selectRewardPhase = new SelectRewardPhase();
     scene.phaseManager.unshiftPhase(selectRewardPhase);
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
   });
 
-  it("should generate random modifiers", async () => {
+  it("should generate random rewards", async () => {
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     game.move.select(MoveId.FISSURE);
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     const rewardSelectHandler = scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
@@ -71,13 +67,13 @@ describe("SelectRewardPhase", () => {
 
   it("should modify reroll cost", async () => {
     initSceneWithoutEncounterPhase(scene, [SpeciesId.ABRA, SpeciesId.VOLCARONA]);
-    const specs: RewardSpecs[] = [RewardId.POTION, RewardId.ETHER, RewardId.REVIVE];
+    const configs: RewardConfiguration[] = [RewardId.POTION, RewardId.ETHER, RewardId.REVIVE];
 
     const selectRewardPhase1 = new SelectRewardPhase(0, undefined, {
-      guaranteedRewardSpecs: specs,
+      guaranteedRewardConfigs: configs,
     });
     const selectRewardPhase2 = new SelectRewardPhase(0, undefined, {
-      guaranteedRewardSpecs: specs,
+      guaranteedRewardConfigs: configs,
       rerollMultiplier: 2,
     });
 
@@ -86,7 +82,7 @@ describe("SelectRewardPhase", () => {
     expect(cost2).toEqual(cost1 * 2);
   });
 
-  it.todo("should generate random modifiers from reroll", async () => {
+  it.todo("should generate random rewards from reroll", async () => {
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     scene.money = 1000000;
     settings.update("display", "shopCursorTarget", ShopCursorTarget.REROLL);
@@ -96,7 +92,7 @@ describe("SelectRewardPhase", () => {
 
     // TODO: nagivate the ui to reroll somehow
     //const smphase = scene.phaseManager.getCurrentPhase() as SelectRewardPhase;
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     const rewardSelectHandler = scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
@@ -105,26 +101,21 @@ describe("SelectRewardPhase", () => {
     rewardSelectHandler.processInput(Button.ACTION);
 
     expect(scene.money).toBe(1000000 - 250);
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     expect(rewardSelectHandler.options.length).toEqual(3);
   });
 
-  it.todo("should generate random modifiers of same tier for reroll with reroll lock", async () => {
+  it.todo("should generate random rewards of same tier for reroll with reroll lock", async () => {
     game.override.startingTrainerItems([{ entry: TrainerItemId.LOCK_CAPSULE }]);
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     scene.money = 1000000;
     // Just use fully random seed for this test
-    // TODO: make a helper for this ffs
-    vi.spyOn(scene, "resetSeed").mockImplementation(() => {
-      scene.waveSeed = shiftCharCodes(scene.seed, 5);
-      Phaser.Math.RND.sow([scene.waveSeed]);
-      console.log("Wave Seed:", scene.waveSeed, 5);
-    });
+    game.rng.fixWaveSeedShift();
 
     game.move.select(MoveId.FISSURE);
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     const rewardSelectHandler = scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
@@ -133,7 +124,7 @@ describe("SelectRewardPhase", () => {
 
     // TODO: nagivate ui to reroll with lock capsule enabled
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     expect(rewardSelectHandler.options.length).toEqual(3);
     // Reroll with lock can still upgrade
     expect(
@@ -147,11 +138,11 @@ describe("SelectRewardPhase", () => {
     ).toEqual(firstRollTiers[2]);
   });
 
-  it("should generate custom modifiers", async () => {
+  it("should generate custom rewards", async () => {
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     scene.money = 1000000;
     const customRewards: CustomRewardSettings = {
-      guaranteedRewardSpecs: [
+      guaranteedRewardConfigs: [
         RewardId.MEMORY_MUSHROOM,
         RewardId.TM_ULTRA,
         HeldItemId.LEFTOVERS,
@@ -164,23 +155,23 @@ describe("SelectRewardPhase", () => {
     game.move.select(MoveId.SPLASH);
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     const rewardSelectHandler = scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
     expect(rewardSelectHandler.options.length).toEqual(5);
-    expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual(RewardId.MEMORY_MUSHROOM);
-    expect(rewardSelectHandler.options[1].rewardOption.type.id).toEqual(RewardId.TM_ULTRA);
-    expect((rewardSelectHandler.options[2].rewardOption.type as HeldItemReward).itemId).toEqual(HeldItemId.LEFTOVERS);
-    expect((rewardSelectHandler.options[3].rewardOption.type as TrainerItemReward).itemId).toEqual(
+    expect(rewardSelectHandler.options[0].rewardOption.reward.id).toEqual(RewardId.MEMORY_MUSHROOM);
+    expect(rewardSelectHandler.options[1].rewardOption.reward.id).toEqual(RewardId.TM_ULTRA);
+    expect((rewardSelectHandler.options[2].rewardOption.reward as HeldItemReward).itemId).toEqual(HeldItemId.LEFTOVERS);
+    expect((rewardSelectHandler.options[3].rewardOption.reward as TrainerItemReward).itemId).toEqual(
       TrainerItemId.AMULET_COIN,
     );
-    expect((rewardSelectHandler.options[4].rewardOption.type as HeldItemReward).itemId).toEqual(
+    expect((rewardSelectHandler.options[4].rewardOption.reward as HeldItemReward).itemId).toEqual(
       HeldItemId.GOLDEN_PUNCH,
     );
   });
 
-  it("should generate custom modifier tiers that can upgrade from luck", async () => {
+  it("should generate custom reward tiers that can upgrade from luck", async () => {
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     scene.money = 1000000;
     const customRewards: CustomRewardSettings = {
@@ -192,7 +183,7 @@ describe("SelectRewardPhase", () => {
         RarityTier.MASTER,
       ],
     };
-    const pokemon = new PlayerPokemon(
+    const pokemon = scene.addPlayerPokemon(
       speciesDataRegistry.getSpecies(SpeciesId.BULBASAUR),
       10,
       undefined,
@@ -213,7 +204,7 @@ describe("SelectRewardPhase", () => {
     game.move.select(MoveId.SPLASH);
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     const rewardSelectHandler = scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
@@ -235,11 +226,11 @@ describe("SelectRewardPhase", () => {
     ).toEqual(RarityTier.MASTER);
   });
 
-  it("should generate custom modifiers and modifier tiers together", async () => {
+  it("should generate custom rewards and reward tiers together", async () => {
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     scene.money = 1000000;
     const customRewards: CustomRewardSettings = {
-      guaranteedRewardSpecs: [RewardId.MEMORY_MUSHROOM, RewardId.TM_COMMON],
+      guaranteedRewardConfigs: [RewardId.MEMORY_MUSHROOM, RewardId.TM_COMMON],
       guaranteedRarityTiers: [RarityTier.MASTER, RarityTier.MASTER],
     };
     const selectRewardPhase = new SelectRewardPhase(0, undefined, customRewards);
@@ -247,22 +238,22 @@ describe("SelectRewardPhase", () => {
     game.move.select(MoveId.SPLASH);
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     const rewardSelectHandler = scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
     expect(rewardSelectHandler.options.length).toEqual(4);
-    expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual(RewardId.MEMORY_MUSHROOM);
-    expect(rewardSelectHandler.options[1].rewardOption.type.id).toEqual(RewardId.TM_COMMON);
+    expect(rewardSelectHandler.options[0].rewardOption.reward.id).toEqual(RewardId.MEMORY_MUSHROOM);
+    expect(rewardSelectHandler.options[1].rewardOption.reward.id).toEqual(RewardId.TM_COMMON);
     expect(rewardSelectHandler.options[2].rewardOption.tier).toEqual(RarityTier.MASTER);
     expect(rewardSelectHandler.options[3].rewardOption.tier).toEqual(RarityTier.MASTER);
   });
 
-  it("should fill remaining modifiers if fillRemaining is true with custom modifiers", async () => {
+  it("should fill remaining rewards if fillRemaining is true with custom rewards", async () => {
     await game.classicMode.startBattle(SpeciesId.ABRA, SpeciesId.VOLCARONA);
     scene.money = 1000000;
     const customRewards: CustomRewardSettings = {
-      guaranteedRewardSpecs: [RewardId.MEMORY_MUSHROOM],
+      guaranteedRewardConfigs: [RewardId.MEMORY_MUSHROOM],
       guaranteedRarityTiers: [RarityTier.MASTER],
       fillRemaining: true,
     };
@@ -271,12 +262,12 @@ describe("SelectRewardPhase", () => {
     game.move.select(MoveId.SPLASH);
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+    expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
     const rewardSelectHandler = scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
     expect(rewardSelectHandler.options.length).toEqual(3);
-    expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual(RewardId.MEMORY_MUSHROOM);
+    expect(rewardSelectHandler.options[0].rewardOption.reward.id).toEqual(RewardId.MEMORY_MUSHROOM);
     expect(rewardSelectHandler.options[1].rewardOption.tier).toEqual(RarityTier.MASTER);
   });
 });

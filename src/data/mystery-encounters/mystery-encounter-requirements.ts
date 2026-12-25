@@ -1,10 +1,9 @@
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { allAbilities, allHeldItems } from "#data/data-lists";
-import { SpeciesFormChangeItemTrigger } from "#data/form-change-triggers";
 import type { AbilityId } from "#enums/ability-id";
 import type { FormChangeItemId } from "#enums/form-change-item-id";
-import { getHeldItemCategory, type HeldItemCategoryId, type HeldItemId } from "#enums/held-item-id";
+import type { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import type { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { Nature } from "#enums/nature";
@@ -15,6 +14,7 @@ import { TimeOfDay } from "#enums/time-of-day";
 import { WeatherType } from "#enums/weather-type";
 import type { PlayerPokemon } from "#field/pokemon";
 import { coerceArray } from "#utils/array";
+import { getHeldItemCategory } from "#utils/item-utils";
 
 export interface EncounterRequirement {
   meetsRequirement(): boolean; // Boolean to see if a requirement is met
@@ -107,6 +107,32 @@ export abstract class EncounterPokemonRequirement implements EncounterRequiremen
    * @param pokemon
    */
   abstract getDialogueToken(pokemon?: PlayerPokemon): [string, string];
+}
+
+/**
+ * A Generic requirement that checks for the presence of a minimum number of party Pokémon satisfying a given condition.
+ */
+export class PartyRequirement extends EncounterPokemonRequirement {
+  private readonly callback: (pokemon: PlayerPokemon) => boolean;
+
+  constructor(callback: (pokemon: PlayerPokemon) => boolean, minNumberOfPokemon = 1) {
+    super();
+    this.callback = callback;
+    this.minNumberOfPokemon = minNumberOfPokemon;
+    this.invertQuery = false;
+  }
+
+  override queryParty(partyPokemon: PlayerPokemon[]): PlayerPokemon[] {
+    return partyPokemon.filter(pokemon => this.callback(pokemon));
+  }
+
+  override meetsRequirement(): boolean {
+    return this.queryParty(globalScene.getPlayerParty()).length >= this.minNumberOfPokemon;
+  }
+
+  override getDialogueToken(_pokemon?: PlayerPokemon): [string, string] {
+    return ["partyRequirement", this.queryParty(globalScene.getPlayerParty()).length.toString()];
+  }
 }
 
 /**
@@ -738,13 +764,7 @@ export class CanFormChangeWithItemRequirement extends EncounterPokemonRequiremen
   filterByForm(pokemon, formChangeItem) {
     return (
       speciesDataRegistry.hasFormChanges(pokemon.species.speciesId) // Get all form changes for this species with an item trigger, including any compound triggers
-      && speciesDataRegistry
-        .getFormChanges(pokemon.species.speciesId)
-        .filter(fc => fc.trigger.hasTriggerType(SpeciesFormChangeItemTrigger))
-        // Returns true if any form changes match this item
-        .flatMap(fc => fc.findTrigger(SpeciesFormChangeItemTrigger) as SpeciesFormChangeItemTrigger)
-        .flatMap(fc => fc.item)
-        .includes(formChangeItem)
+      && pokemon.isFormChangeItemCompatible(formChangeItem)
     );
   }
 
@@ -813,24 +833,24 @@ export class HoldingItemRequirement extends EncounterPokemonRequirement {
     // for an inverted query, we only want to get the pokemon that have any held items that are NOT in requiredHeldItemModifiers
     // E.g. functions as a blacklist
     return partyPokemon.filter(pokemon =>
-      pokemon.getHeldItems().some(item => {
+      pokemon.heldItemManager.getItems().some(item => {
         return (
           !this.requiredHeldItems.some(heldItem => item === heldItem || getHeldItemCategory(item) === heldItem)
-          && (!this.requireTransferable || allHeldItems[item].isTransferable)
+          && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))
         );
       }),
     );
   }
 
   override getDialogueToken(pokemon?: PlayerPokemon): [string, string] {
-    const requiredItems = pokemon?.getHeldItems().filter(item => {
+    const requiredItem = pokemon?.heldItemManager.getItems().find(item => {
       return (
         this.requiredHeldItems.some(heldItem => item === heldItem)
-        && (!this.requireTransferable || allHeldItems[item].isTransferable)
+        && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))
       );
     });
-    if (requiredItems && requiredItems.length > 0) {
-      return ["heldItem", allHeldItems[requiredItems[0]].name];
+    if (requiredItem !== undefined) {
+      return ["heldItem", allHeldItems[requiredItem].name];
     }
     return ["heldItem", ""];
   }
@@ -867,13 +887,13 @@ export class HeldItemRequirement extends EncounterSceneRequirement {
   queryPartyForItems(partyPokemon: PlayerPokemon[]): number {
     let count = 0;
     for (const pokemon of partyPokemon) {
-      for (const item of pokemon.getHeldItems()) {
+      for (const item of pokemon.heldItemManager.getItems()) {
         const itemInList = this.requiredHeldItems.some(
           heldItem => item === heldItem || getHeldItemCategory(item) === heldItem,
         );
         const requiredItem = this.invertQuery ? !itemInList : itemInList;
-        if (requiredItem && (!this.requireTransferable || allHeldItems[item].isTransferable)) {
-          count += pokemon.heldItemManager.getStack(item);
+        if (requiredItem && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))) {
+          count += pokemon.heldItemManager.getStackCount(item);
         }
       }
     }
@@ -881,14 +901,14 @@ export class HeldItemRequirement extends EncounterSceneRequirement {
   }
 
   override getDialogueToken(pokemon?: PlayerPokemon): [string, string] {
-    const requiredItems = pokemon?.getHeldItems().filter(item => {
+    const requiredItem = pokemon?.heldItemManager.getItems().find(item => {
       return (
         this.requiredHeldItems.some(heldItem => item === heldItem)
-        && (!this.requireTransferable || allHeldItems[item].isTransferable)
+        && (!this.requireTransferable || pokemon.heldItemManager.isTransferable(item))
       );
     });
-    if (requiredItems && requiredItems.length > 0) {
-      return ["heldItem", allHeldItems[requiredItems[0]].name];
+    if (requiredItem !== undefined) {
+      return ["heldItem", allHeldItems[requiredItem].name];
     }
     return ["heldItem", ""];
   }

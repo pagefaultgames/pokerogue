@@ -1,11 +1,12 @@
+import type { getNewHeldItemFromCategory } from "#items/held-item-pool";
+import { getHeldItemCategory } from "#utils/item-utils";
 import { toCamelCase } from "#utils/strings";
 import type { ValueOf } from "type-fest";
 import { FormChangeItemId } from "./form-change-item-id";
 
-// TODO: make category the lower 2 bytes - makes it easier to add more items (and/or change category to first nibble)
-// TODO: Create subsets of HeldItemId for different types of items
-export const HeldItemId = {
-  // Berries
+// #region Category-grouped IDs
+
+const BERRY_IDS = {
   SITRUS_BERRY: 0x0101,
   LUM_BERRY: 0x0102,
   ENIGMA_BERRY: 0x0103,
@@ -17,12 +18,9 @@ export const HeldItemId = {
   LANSAT_BERRY: 0x0109,
   STARF_BERRY: 0x010a,
   LEPPA_BERRY: 0x010b,
+} as const;
 
-  // Other items that are consumed
-  REVIVER_SEED: 0x0201,
-  WHITE_HERB: 0x0202,
-
-  // Type Boosters
+const TYPE_ATTACK_BOOSTER_IDS = {
   SILK_SCARF: 0x0301,
   BLACK_BELT: 0x0302,
   SHARP_BEAK: 0x0303,
@@ -41,6 +39,35 @@ export const HeldItemId = {
   DRAGON_FANG: 0x0310,
   BLACK_GLASSES: 0x0311,
   FAIRY_FEATHER: 0x0312,
+} as const;
+
+const VITAMIN_IDS = {
+  HP_UP: 0x0801,
+  PROTEIN: 0x0802,
+  IRON: 0x0803,
+  CALCIUM: 0x0804,
+  ZINC: 0x0805,
+  CARBOS: 0x0806,
+} as const;
+
+// #endregion Category-grouped IDs
+
+/**
+ * Map of all held item names to their IDs.
+ *
+ * @remarks
+ * Entries are formatted 0xXXYY, where XX is the category and YY is the item offset within the category.
+ */
+export const HeldItemId = {
+  // Berries
+  ...BERRY_IDS,
+
+  // Other items that are consumed
+  REVIVER_SEED: 0x0201,
+  WHITE_HERB: 0x0202,
+
+  // Type Boosters
+  ...TYPE_ATTACK_BOOSTER_IDS,
 
   // Species Stat Boosters
   LIGHT_BALL: 0x0401,
@@ -78,12 +105,7 @@ export const HeldItemId = {
   EVIOLITE: 0x0710,
 
   // Vitamins
-  HP_UP: 0x0801,
-  PROTEIN: 0x0802,
-  IRON: 0x0803,
-  CALCIUM: 0x0804,
-  ZINC: 0x0805,
-  CARBOS: 0x0806,
+  ...VITAMIN_IDS,
 
   // Other stat boosting items
   SHUCKLE_JUICE_GOOD: 0x0901,
@@ -98,6 +120,7 @@ export const HeldItemId = {
   ...FormChangeItemId,
 } as const;
 
+/** Union type of all held item IDs. */
 export type HeldItemId = ValueOf<typeof HeldItemId>;
 
 type HeldItemNameMap = {
@@ -118,6 +141,7 @@ export const HeldItemNames = Object.freeze(
   ),
 ) as HeldItemNameMap;
 
+/** Union type of all held item category IDs. */
 export const HeldItemCategoryId = {
   NONE: 0x0000,
   BERRY: 0x0100,
@@ -125,8 +149,7 @@ export const HeldItemCategoryId = {
   TYPE_ATTACK_BOOSTER: 0x0300,
   SPECIES_STAT_BOOSTER: 0x0400,
   CRIT_BOOSTER: 0x0500,
-  // TODO: improve naming or generalize
-  GAIN_INCREASE: 0x0600,
+  GAIN_BOOSTER: 0x0600,
   UNIQUE: 0x0700,
   VITAMIN: 0x0800,
   BASE_STAT_BOOST: 0x0900,
@@ -153,24 +176,52 @@ export const HeldItemCategoryNames = Object.freeze(
   ),
 ) as HeldItemCategoryNameMap;
 
-const ITEM_CATEGORY_MASK = 0xff00;
+/**
+ * Runtime list of every item in each generatable category.
+ */
+export const generatableCategoryItems = {
+  [HeldItemCategoryId.BERRY]: Object.freeze(Object.values(BERRY_IDS)),
+  [HeldItemCategoryId.VITAMIN]: Object.freeze(Object.values(VITAMIN_IDS)),
+  [HeldItemCategoryId.TYPE_ATTACK_BOOSTER]: Object.freeze(Object.values(TYPE_ATTACK_BOOSTER_IDS)),
+} satisfies Partial<Record<HeldItemCategoryId, readonly HeldItemId[]>>;
 
-export function getHeldItemCategory(itemId: HeldItemId): HeldItemCategoryId {
-  return (itemId & ITEM_CATEGORY_MASK) as HeldItemCategoryId;
-}
+/** The subset of {@linkcode HeldItemCategoryId}s that {@linkcode getNewHeldItemFromCategory} can roll. */
+export type GeneratableHeldItemCategoryId = keyof typeof generatableCategoryItems;
 
-export function isCategoryId(id: number): id is HeldItemCategoryId {
-  return Object.values<number>(HeldItemCategoryId).includes(id);
-}
+/** Union of all {@linkcode HeldItemId}s belonging to the given generatable category. */
+export type HeldItemIdInCategory<C extends GeneratableHeldItemCategoryId> =
+  (typeof generatableCategoryItems)[C][HeldItemId];
 
-// TODO: Can we make this a type predicate?
-export function isItemInCategory(itemId: HeldItemId, category: HeldItemCategoryId): boolean {
-  return getHeldItemCategory(itemId) === category;
-}
+/** Bitmask extracting the category (high byte) from a held item ID. */
+export const ITEM_CATEGORY_MASK = 0xff00;
 
-export function isItemInRequested(itemId: HeldItemId, requestedItems: (HeldItemCategoryId | HeldItemId)[]): boolean {
-  return requestedItems.some(entry => itemId === entry || (itemId & ITEM_CATEGORY_MASK) === entry);
-}
+export type BaseStatItemId = ValueOf<typeof VITAMIN_IDS>;
+
+export type TypeBoostItemId = ValueOf<typeof TYPE_ATTACK_BOOSTER_IDS>;
+
+export type SpeciesStatBoosterItemId =
+  | typeof HeldItemId.LIGHT_BALL
+  | typeof HeldItemId.THICK_CLUB
+  | typeof HeldItemId.METAL_POWDER
+  | typeof HeldItemId.QUICK_POWDER
+  | typeof HeldItemId.DEEP_SEA_SCALE
+  | typeof HeldItemId.DEEP_SEA_TOOTH;
+
+export const berryItemIds = [
+  HeldItemId.SITRUS_BERRY,
+  HeldItemId.LUM_BERRY,
+  HeldItemId.ENIGMA_BERRY,
+  HeldItemId.LIECHI_BERRY,
+  HeldItemId.GANLON_BERRY,
+  HeldItemId.PETAYA_BERRY,
+  HeldItemId.APICOT_BERRY,
+  HeldItemId.SALAC_BERRY,
+  HeldItemId.LANSAT_BERRY,
+  HeldItemId.STARF_BERRY,
+  HeldItemId.LEPPA_BERRY,
+] as const;
+
+export type BerryItemId = (typeof berryItemIds)[number];
 
 /**
  * Compute the locales key of the category of the provided held item.

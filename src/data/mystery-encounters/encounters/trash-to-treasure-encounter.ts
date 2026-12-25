@@ -1,3 +1,4 @@
+import { seAsset } from "#app/asset-requests";
 import { CLASSIC_MODE_MYSTERY_ENCOUNTER_WAVES } from "#app/constants";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
@@ -10,7 +11,7 @@ import { MoveUseMode } from "#enums/move-use-mode";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import { assignItemToFirstFreePokemon } from "#items/item-utility";
@@ -72,6 +73,10 @@ export const TrashToTreasureEncounter: MysteryEncounter = MysteryEncounterBuilde
   .withTitle(`${namespace}:title`)
   .withDescription(`${namespace}:description`)
   .withQuery(`${namespace}:query`)
+  .withAssets(
+    seAsset("PRSFX- Dig2", "battle_anims", "PRSFX- Dig2.wav"),
+    seAsset("PRSFX- Venom Drench", "battle_anims", "PRSFX- Venom Drench.wav"),
+  )
   .withOnInit(() => {
     const encounter = globalScene.currentBattle.mysteryEncounter!;
 
@@ -86,7 +91,7 @@ export const TrashToTreasureEncounter: MysteryEncounter = MysteryEncounterBuilde
       moveSet: [MoveId.GUNK_SHOT, MoveId.STOMPING_TANTRUM, MoveId.HAMMER_ARM, MoveId.PAYBACK],
       heldItemConfig: [
         { entry: HeldItemCategoryId.BERRY, count: 4 },
-        { entry: HeldItemCategoryId.BASE_STAT_BOOST, count: 2 },
+        { entry: HeldItemCategoryId.VITAMIN, count: 2 },
         { entry: HeldItemId.TOXIC_ORB, count: randSeedInt(2, 0) },
         { entry: HeldItemId.SOOTHE_BELL, count: randSeedInt(2, 1) },
         { entry: HeldItemId.LUCKY_EGG, count: randSeedInt(3, 1) },
@@ -102,10 +107,6 @@ export const TrashToTreasureEncounter: MysteryEncounter = MysteryEncounterBuilde
 
     // Load animations/sfx for Garbodor fight start moves
     loadCustomMovesForEncounter([MoveId.TOXIC, MoveId.STOCKPILE]);
-
-    globalScene
-      .loadSe("PRSFX- Dig2", "battle_anims", "PRSFX- Dig2.wav")
-      .loadSe("PRSFX- Venom Drench", "battle_anims", "PRSFX- Venom Drench.wav");
 
     encounter.setDialogueToken("costMultiplier", SHOP_ITEM_COST_MULTIPLIER.toString());
 
@@ -131,7 +132,7 @@ export const TrashToTreasureEncounter: MysteryEncounter = MysteryEncounterBuilde
         const encounter = globalScene.currentBattle.mysteryEncounter!;
 
         setEncounterRewards({
-          guaranteedRewardSpecs: [HeldItemId.LEFTOVERS],
+          guaranteedRewardConfigs: [HeldItemId.LEFTOVERS],
           guaranteedRarityTiers: [RarityTier.ROGUE, RarityTier.ULTRA, RarityTier.GREAT],
           fillRemaining: true,
         });
@@ -179,12 +180,7 @@ export const TrashToTreasureEncounter: MysteryEncounter = MysteryEncounterBuilde
             volume: 2,
           });
           await showEncounterText(
-            i18next.t("battle:rewardGain", {
-              modifierName: allTrainerItems[TrainerItemId.BLACK_SLUDGE].name,
-            }),
-            null,
-            undefined,
-            true,
+            i18next.t("battle:rewardGain", { modifierName: allTrainerItems[TrainerItemId.BLACK_SLUDGE].name }),
           );
         }
 
@@ -197,35 +193,18 @@ export const TrashToTreasureEncounter: MysteryEncounter = MysteryEncounterBuilde
 async function tryApplyDigRewardItems() {
   const party = globalScene.getPlayerParty();
 
-  // First leftovers
-  assignItemToFirstFreePokemon(HeldItemId.LEFTOVERS, party);
-
-  // Second leftovers
   assignItemToFirstFreePokemon(HeldItemId.LEFTOVERS, party);
 
   audioManager.playSound("se/item_fanfare");
   await showEncounterText(
-    i18next.t("battle:rewardGainCount", {
-      modifierName: allHeldItems[HeldItemId.LEFTOVERS].name,
-      count: 1,
-    }),
-    null,
-    undefined,
-    true,
+    i18next.t("battle:rewardGainCount", { modifierName: allHeldItems[HeldItemId.LEFTOVERS].name, count: 1 }),
   );
 
-  // Only Shell bell
   assignItemToFirstFreePokemon(HeldItemId.SHELL_BELL, party);
 
   audioManager.playSound("se/item_fanfare");
   await showEncounterText(
-    i18next.t("battle:rewardGainCount", {
-      modifierName: allHeldItems[HeldItemId.SHELL_BELL].name,
-      count: 1,
-    }),
-    null,
-    undefined,
-    true,
+    i18next.t("battle:rewardGainCount", { modifierName: allHeldItems[HeldItemId.SHELL_BELL].name, count: 1 }),
   );
 }
 

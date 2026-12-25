@@ -5,29 +5,18 @@ import { allMoves } from "#data/data-lists";
 import { LearnMoveType } from "#enums/learn-move-type";
 import type { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
-import type { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
+import { RewardId } from "#enums/reward-id";
 import type { PlayerPokemon } from "#field/pokemon";
-import { PokemonReward, type PokemonRewardParams, RewardGenerator } from "#items/reward";
+import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator } from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
-import { randSeedItem } from "#utils/common";
 import i18next from "i18next";
 
-export class TmReward extends PokemonReward {
-  public moveId: MoveId;
+export class TmReward extends PokemonReward<RewardId> {
+  public readonly moveId: MoveId;
 
-  constructor(moveId: MoveId) {
-    super(
-      "",
-      `tm_${PokemonType[allMoves[moveId].type].toLowerCase()}`,
-      (pokemon: PlayerPokemon) => {
-        if (!pokemon.isTmCompatible(moveId, true)) {
-          return PartyUiHandler.NoEffectMessage;
-        }
-        return null;
-      },
-      "tm",
-    );
-
+  constructor(id: RewardId, moveId: MoveId) {
+    super(id);
     this.moveId = moveId;
   }
 
@@ -44,47 +33,65 @@ export class TmReward extends PokemonReward {
     });
   }
 
+  get iconName(): string {
+    return `tm_${PokemonType[allMoves[this.moveId].type].toLowerCase()}`;
+  }
+
+  protected override getIneligibilityMessage(pokemon: PlayerPokemon): string | null {
+    return pokemon.isTmCompatible(this.moveId, true) ? null : PartyUiHandler.NoEffectMessage;
+  }
+
+  public override equals(other: Reward): boolean {
+    return other instanceof TmReward && this.moveId === other.moveId;
+  }
+
   /**
    * Apply this reward, queueing a `LearnMovePhase` for the target.
    * @param pokemon - The {@linkcode PlayerPokemon} that should learn the TM
-   * @returns always `true`
    */
-  apply({ pokemon }: PokemonRewardParams): boolean {
+  apply({ pokemon }: PokemonRewardParams): void {
     globalScene.phaseManager.unshiftNew(
       "LearnMovePhase",
       globalScene.getPlayerParty().indexOf(pokemon),
       this.moveId,
       LearnMoveType.TM,
     );
-
-    return true;
   }
 }
 
-export class TmRewardGenerator extends RewardGenerator {
-  private tier: RarityTier;
+export class TmRewardGenerator extends RewardGenerator<MoveId> {
+  private readonly tier: RarityTier;
   constructor(tier: RarityTier) {
     super();
     this.tier = tier;
   }
 
-  override generateReward(pregenArgs?: MoveId) {
-    if (pregenArgs !== undefined) {
-      return new TmReward(pregenArgs);
-    }
-
+  public override getAllAvailableItems(): MoveId[] {
     const party = globalScene.getPlayerParty();
     const partyMemberCompatibleTms = party.map(p => p.getCompatibleTms(true, true, true));
-    const tierUniqueCompatibleTms = partyMemberCompatibleTms
+    return partyMemberCompatibleTms
       .flat()
       .filter(tm => tmPoolTiers[tm] === this.tier)
       .filter(tm => !allMoves[tm].isUnimplemented)
       .filter((tm, i, array) => array.indexOf(tm) === i);
-    if (tierUniqueCompatibleTms.length === 0) {
-      return null;
-    }
-
-    const randTmIndex = randSeedItem(tierUniqueCompatibleTms);
-    return new TmReward(randTmIndex);
   }
+
+  override generateReward(moveId: MoveId): TmReward {
+    return createTmReward(moveId);
+  }
+}
+
+/**
+ * Create a TM reward for a specific move, resolving the appropriate rarity tier.
+ * @param moveId - The move to grant
+ */
+export function createTmReward(moveId: MoveId): TmReward {
+  const tier = tmPoolTiers[moveId] ?? RarityTier.COMMON;
+  let rewardId: RewardId = RewardId.TM_COMMON;
+  if (tier === RarityTier.GREAT) {
+    rewardId = RewardId.TM_GREAT;
+  } else if (tier === RarityTier.ULTRA) {
+    rewardId = RewardId.TM_ULTRA;
+  }
+  return new TmReward(rewardId, moveId);
 }

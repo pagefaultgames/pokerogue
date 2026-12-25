@@ -16,10 +16,11 @@
   // so it's safe to use glob syntax like this as files in `.github/scripts/` won't be grabbed
   // unless `.github/` is specifically added.
   "include": ["../**/*.ts"],
-  "exclude": ["../node_modules", "../dist", "**/*.boilerplate.ts"],
+  "exclude": ["../assets", "../locales", "../node_modules", "../dist", "**/*.boilerplate.ts"],
   "compilerOptions": {
     // Note: make sure more specific paths appear before less specific paths
     "paths": {
+      "#grammar": ["../locales/_grammar/index.ts"],
       // all the main repo paths (tsc doesn't copy them over)
       "#abilities/*": ["../src/data/abilities/*.ts"],
       "#ai/*": ["../src/ai/*.ts"],
@@ -33,7 +34,12 @@
       "#field/*": ["../src/field/*.ts"],
       "#init/*": ["../src/init/*.ts"],
       "#inputs/*": ["../src/configs/inputs/*.ts"],
-      "#modifiers/*": ["../src/modifier/*.ts"],
+      "#items/*": [
+        "../src/items/held-items/*.ts",
+        "../src/items/trainer-items/*.ts",
+        "../src/items/rewards/*.ts",
+        "../src/items/*.ts"
+      ],
       "#moves/*": ["../src/data/moves/*.ts"],
       "#mystery-encounters/*": [
         "../src/data/mystery-encounters/utils/*.ts",
@@ -63,13 +69,9 @@
         "../src/ui/utils/*.ts",
         "../src/ui/*.ts"
       ],
-      "#data/*": [
-        "../src/data/daily-seed/*.ts",
-        "../src/data/pokemon-forms/*.ts",
-        "../src/data/pokemon/*.ts",
-        "../src/data/*.ts"
-      ],
+      "#data/*": ["../src/data/daily-seed/*.ts", "../src/data/*.ts"],
       "#utils/*": ["../src/utils/*.ts"],
+      "#grammar/*": ["../locales/_grammar/*.ts"],
 
       // new subpath imports for script folders
       "#script-utils/*": ["./utils/*.ts"],

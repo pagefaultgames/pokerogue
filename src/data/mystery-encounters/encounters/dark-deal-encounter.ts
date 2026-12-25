@@ -14,7 +14,7 @@ import { getRandomPlayerPokemon, getRandomSpeciesByStarterCost } from "#mystery-
 import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
-import type { HeldItemConfiguration } from "#types/held-item-data-types";
+import type { HeldItemSpecs } from "#types/held-item-types";
 import { randSeedInt } from "#utils/common";
 
 /** i18n namespace for encounter */
@@ -153,15 +153,16 @@ export const DarkDealEncounter: MysteryEncounter = MysteryEncounterBuilder.withE
         const removedPokemon = getRandomPlayerPokemon(true, false, true);
 
         // Get all the pokemon's held items
-        const itemConfig = removedPokemon.heldItemManager.generateItemConfiguration();
+        const itemConfig = removedPokemon.heldItemManager.getAllItemSpecs();
         globalScene.removePokemonFromPlayerParty(removedPokemon);
 
         const encounter = globalScene.currentBattle.mysteryEncounter!;
         encounter.setDialogueToken("pokeName", removedPokemon.getNameToRender());
 
-        // Store removed pokemon types
+        // Store removed pokemon types and species
         encounter.misc = {
           removedTypes: removedPokemon.getTypes(),
+          removedSpeciesId: removedPokemon.species.speciesId,
           itemConfig,
         };
       })
@@ -180,12 +181,15 @@ export const DarkDealEncounter: MysteryEncounter = MysteryEncounterBuilder.withE
           bossTypes = singleTypeChallenges.map(c => (c.value - 1) as PokemonType);
         }
 
-        const bossItemConfig: HeldItemConfiguration = encounter.misc.itemConfig;
+        const bossItemConfig: HeldItemSpecs[] = encounter.misc.itemConfig;
         // Starter egg tier, 35/50/10/5 %odds for tiers 6/7/8/9+
         const roll = randSeedInt(100);
         const starterTier: number | [number, number] = roll >= 65 ? 6 : roll >= 15 ? 7 : roll >= 5 ? 8 : [9, 10];
         const bossSpecies = speciesDataRegistry.getSpecies(
-          getRandomSpeciesByStarterCost(starterTier, excludedBosses, bossTypes),
+          // Never give back the same species as the one that was traded away (consistent with Weird Dream).
+          // The boss can still be from the same species line, e.g. a traded Charizard can give back a Charmander,
+          // since only the exact species is excluded. In practice this is rare: bosses are 6+ cost starters.
+          getRandomSpeciesByStarterCost(starterTier, [...excludedBosses, encounter.misc.removedSpeciesId], bossTypes),
         );
         const pokemonConfig: EnemyPokemonConfig = {
           species: bossSpecies,

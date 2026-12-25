@@ -4,7 +4,7 @@ import { HeldItemId } from "#enums/held-item-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { UiMode } from "#enums/ui-mode";
 import * as EncounterPhaseUtils from "#mystery-encounters/encounter-phase-utils";
@@ -15,6 +15,7 @@ import { GameManager } from "#test/framework/game-manager";
 import { runMysteryEncounterToEnd } from "#test/utils/encounter-test-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
 import * as Utils from "#utils/common";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/globalTradeSystem";
@@ -212,19 +213,19 @@ describe("Global Trade System - Mystery Encounter", () => {
 
       // Set 2 Soul Dew on party lead
       game.field.getPlayerPokemon().heldItemManager.add(HeldItemId.SOUL_DEW, 2);
-      await scene.updateItems(true);
+      await scene.updateItemBar(true);
 
       await runMysteryEncounterToEnd(game, 3, { pokemonNo: 1, optionNo: 1 });
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(rewardSelectHandler.options[0].rewardOption.type.tier).toBe(RarityTier.MASTER);
-      const soulDewAfter = scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SOUL_DEW);
+      expect(rewardSelectHandler.options[0].rewardOption.tier).toBe(RarityTier.MASTER);
+      const soulDewAfter = scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SOUL_DEW);
       expect(soulDewAfter).toBe(1);
     });
 
@@ -235,7 +236,7 @@ describe("Global Trade System - Mystery Encounter", () => {
 
       // Set 1 Soul Dew on party lead
       game.field.getPlayerPokemon().heldItemManager.add(HeldItemId.SOUL_DEW, 1);
-      await scene.updateItems(true);
+      await scene.updateItemBar(true);
 
       await runMysteryEncounterToEnd(game, 3, { pokemonNo: 1, optionNo: 1 });
 

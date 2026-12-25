@@ -1,7 +1,7 @@
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { getPokemonNameWithAffix } from "#app/messages";
-import { BerryType } from "#enums/berry-type";
+import { HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { TextStyle } from "#enums/text-style";
 import type { BerryUsedEvent, MoveUsedEvent } from "#events/battle-scene";
@@ -10,6 +10,7 @@ import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import type { Move } from "#moves/move";
 import { addTextObject } from "#ui/text";
 import { fixedInt } from "#utils/common";
+import Phaser from "phaser";
 
 /** Container for info about a {@linkcode Move} */
 interface MoveInfo {
@@ -179,7 +180,7 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
     if (
       !berryUsedEvent
       || berryUsedEvent.pokemon.id !== this.pokemon?.id
-      || berryUsedEvent.berryType !== BerryType.LEPPA
+      || berryUsedEvent.berryType !== HeldItemId.LEPPA_BERRY
     ) {
       // We only care about Leppa berries
       return;

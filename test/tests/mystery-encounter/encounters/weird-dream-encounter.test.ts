@@ -1,9 +1,11 @@
 import type { BattleScene } from "#app/battle-scene";
 import { BiomeId } from "#enums/biome-id";
+import { HeldItemId } from "#enums/held-item-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
+import { RewardId } from "#enums/reward-id";
 import { SpeciesId } from "#enums/species-id";
 import { UiMode } from "#enums/ui-mode";
 import * as EncounterPhaseUtils from "#mystery-encounters/encounter-phase-utils";
@@ -14,6 +16,7 @@ import { GameManager } from "#test/framework/game-manager";
 import { runMysteryEncounterToEnd, skipBattleRunMysteryEncounterRewardsPhase } from "#test/utils/encounter-test-utils";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/weirdDream";
@@ -132,17 +135,17 @@ describe("Weird Dream - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(6);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual("MEMORY_MUSHROOM");
-      expect(rewardSelectHandler.options[1].rewardOption.type.id).toEqual("ROGUE_BALL");
-      expect(rewardSelectHandler.options[2].rewardOption.type.id).toEqual("MINT");
-      expect(rewardSelectHandler.options[3].rewardOption.type.id).toEqual("MINT");
-      expect(rewardSelectHandler.options[4].rewardOption.type.id).toEqual("MINT");
-      expect(rewardSelectHandler.options[5].rewardOption.type.id).toEqual("MINT");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toEqual(RewardId.MEMORY_MUSHROOM);
+      expect(rewardSelectHandler.options[1].rewardOption.reward.id).toEqual(RewardId.ROGUE_BALL);
+      expect(rewardSelectHandler.options[2].rewardOption.reward.id).toEqual(RewardId.MINT);
+      expect(rewardSelectHandler.options[3].rewardOption.reward.id).toEqual(RewardId.MINT);
+      expect(rewardSelectHandler.options[4].rewardOption.reward.id).toEqual(RewardId.MINT);
+      expect(rewardSelectHandler.options[5].rewardOption.reward.id).toEqual(RewardId.MINT);
     });
 
     it("should leave encounter without battle", async () => {
@@ -181,6 +184,20 @@ describe("Weird Dream - Mystery Encounter", () => {
       expect(scene.getEnemyParty().length).toBe(scene.getPlayerParty().length);
     });
 
+    it("should make the copied held items of the transformation team untransferable", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.WEIRD_DREAM, defaultParty);
+      // Give every transformation a held item to be copied over to its enemy counterpart
+      for (const transformation of scene.currentBattle.mysteryEncounter!.misc.teamTransformations) {
+        transformation.heldItems = [{ id: HeldItemId.LEFTOVERS, stack: 1 }];
+      }
+      await runMysteryEncounterToEnd(game, 2, undefined, true);
+
+      for (const enemy of scene.getEnemyParty()) {
+        expect(enemy).toHaveHeldItem(HeldItemId.LEFTOVERS);
+        expect(enemy.heldItemManager.getTransferableItems().toArray()).toEqual([]);
+      }
+    });
+
     it("should have 2 Rogue/2 Ultra/2 Great items in allRewards", async () => {
       await game.runToMysteryEncounter(MysteryEncounterType.WEIRD_DREAM, defaultParty);
       await runMysteryEncounterToEnd(game, 2, undefined, true);
@@ -189,34 +206,28 @@ describe("Weird Dream - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(6);
       expect(
-        rewardSelectHandler.options[0].rewardOption.type.tier
-          - rewardSelectHandler.options[0].rewardOption.upgradeCount,
+        rewardSelectHandler.options[0].rewardOption.tier - rewardSelectHandler.options[0].rewardOption.upgradeCount,
       ).toEqual(RarityTier.ROGUE);
       expect(
-        rewardSelectHandler.options[1].rewardOption.type.tier
-          - rewardSelectHandler.options[1].rewardOption.upgradeCount,
+        rewardSelectHandler.options[1].rewardOption.tier - rewardSelectHandler.options[1].rewardOption.upgradeCount,
       ).toEqual(RarityTier.ROGUE);
       expect(
-        rewardSelectHandler.options[2].rewardOption.type.tier
-          - rewardSelectHandler.options[2].rewardOption.upgradeCount,
+        rewardSelectHandler.options[2].rewardOption.tier - rewardSelectHandler.options[2].rewardOption.upgradeCount,
       ).toEqual(RarityTier.ULTRA);
       expect(
-        rewardSelectHandler.options[3].rewardOption.type.tier
-          - rewardSelectHandler.options[3].rewardOption.upgradeCount,
+        rewardSelectHandler.options[3].rewardOption.tier - rewardSelectHandler.options[3].rewardOption.upgradeCount,
       ).toEqual(RarityTier.ULTRA);
       expect(
-        rewardSelectHandler.options[4].rewardOption.type.tier
-          - rewardSelectHandler.options[4].rewardOption.upgradeCount,
+        rewardSelectHandler.options[4].rewardOption.tier - rewardSelectHandler.options[4].rewardOption.upgradeCount,
       ).toEqual(RarityTier.GREAT);
       expect(
-        rewardSelectHandler.options[5].rewardOption.type.tier
-          - rewardSelectHandler.options[5].rewardOption.upgradeCount,
+        rewardSelectHandler.options[5].rewardOption.tier - rewardSelectHandler.options[5].rewardOption.upgradeCount,
       ).toEqual(RarityTier.GREAT);
     });
   });

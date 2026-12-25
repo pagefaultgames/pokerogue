@@ -1,22 +1,43 @@
 import { globalScene } from "#app/global-scene";
-import { allTrainerItems } from "#data/data-lists";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { TrainerItemManager } from "#items/trainer-item-manager";
-import type { TrainerItemPool, TrainerItemTieredPool } from "#types/trainer-item-data-types";
-import { pickWeightedIndex } from "#utils/common";
+import type { TrainerItemPool, TrainerItemPoolEntry, TrainerItemTieredPool } from "#types/trainer-item-data-types";
+import { weightedPick } from "#utils/random";
 import type { NonEmptyTuple } from "type-fest";
 
 export const enemyBuffTokenPool: TrainerItemTieredPool = {};
 
-export function getNewTrainerItemFromPool(pool: TrainerItemPool, manager: TrainerItemManager): TrainerItemId | null {
-  const weights = getPoolWeights(pool, manager);
+/**
+ * Pick a random trainer item from a pool, according to the weights of its entries.
+ * Entries that cannot take at least `requiredSpace` more stacks are never picked.
+ * @param pool - The {@linkcode TrainerItemPool} to pick from
+ * @param manager - The {@linkcode TrainerItemManager} that the item would be added to
+ * @param requiredSpace - (Default `1`) The number of stacks that an item must have room for to be picked
+ * @returns The picked item
+ */
+export function getNewTrainerItemFromPool(
+  pool: TrainerItemPool,
+  manager: TrainerItemManager,
+  requiredSpace = 1,
+): TrainerItemId | null {
+  const weights = getPoolWeights(pool, manager, requiredSpace);
 
-  const pickedIndex = pickWeightedIndex(weights);
-  return pool[pickedIndex].entry;
+  const poolMap = new Map<TrainerItemPoolEntry, number>();
+  for (const [index, entry] of pool.entries()) {
+    poolMap.set(entry, weights[index]);
+  }
+  const pickedPoolEntry = weightedPick(poolMap);
+  return pickedPoolEntry.entry;
 }
-function getPoolWeights(pool: TrainerItemPool, manager: TrainerItemManager): NonEmptyTuple<number> {
-  return pool.map(({ entry, weight }) => (manager.isMaxStack(entry) ? 0 : weight));
+
+/** Get the weights of a pool's entries, with entries lacking room for `requiredSpace` stacks given a weight of 0. */
+function getPoolWeights(
+  pool: TrainerItemPool,
+  manager: TrainerItemManager,
+  requiredSpace: number,
+): NonEmptyTuple<number> {
+  return pool.map(({ entry, weight }) => (manager.hasRoomFor(entry, requiredSpace) ? weight : 0));
 }
 
 export function assignEnemyBuffTokenForWave(tier: RarityTier) {
@@ -33,26 +54,25 @@ export function assignEnemyBuffTokenForWave(tier: RarityTier) {
       break;
   }
 
-  if (!enemyBuffTokenPool[tier]) {
+  const pool = enemyBuffTokenPool[tier];
+  if (!pool) {
     return;
   }
 
-  // TODO: Consider filtering the pool instead of retrying 50 times in a row?
-  const retryCount = 50;
-  let candidate = getNewTrainerItemFromPool(enemyBuffTokenPool[tier], globalScene.enemyTrainerItems);
-  let r = 0;
-  while (
-    candidate !== null
-    && ++r < retryCount
-    && allTrainerItems[candidate].getMaxStackCount()
-      < globalScene.enemyTrainerItems.getStack(candidate) + (r < 10 ? tierStackCount : 1)
-  ) {
-    candidate = getNewTrainerItemFromPool(enemyBuffTokenPool[tier], globalScene.enemyTrainerItems);
-  }
+  const manager = globalScene.enemyTrainerItems;
 
-  if (candidate === null) {
+  // Prefer a token that has room for the whole stack, otherwise settle for one that has room for at least one more
+  const requiredSpace = [tierStackCount, 1].find(space =>
+    pool.some(({ entry, weight }) => weight > 0 && manager.hasRoomFor(entry, space)),
+  );
+  if (requiredSpace == null) {
     return;
   }
 
-  globalScene.enemyTrainerItems.add(candidate, tierStackCount);
+  const candidate = getNewTrainerItemFromPool(pool, manager, requiredSpace);
+  if (candidate == null) {
+    return;
+  }
+
+  manager.add(candidate, tierStackCount);
 }

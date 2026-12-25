@@ -6,6 +6,7 @@ import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { GameManager } from "#test/framework/game-manager";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 const FinalWave = {
@@ -81,12 +82,12 @@ describe("Final Boss", () => {
 
     // Eternatus phase 2: changed form, healed fully and restored its shields
     expect(eternatus.species.speciesId).toBe(SpeciesId.ETERNATUS);
-    expect(eternatus.hp).toBe(eternatus.getMaxHp());
+    expect(eternatus).toHaveFullHp();
     expect(eternatus.getMaxHp()).toBeGreaterThan(phase1Hp);
     expect(eternatus.formIndex).toBe(1);
     expect(eternatus.bossSegments).toBe(5);
     expect(eternatus.bossSegmentIndex).toBe(4);
-    expect(eternatus.heldItemManager.getStack(HeldItemId.MINI_BLACK_HOLE)).toBe(1);
+    expect(eternatus.heldItemManager.getStackCount(HeldItemId.MINI_BLACK_HOLE)).toBe(1);
   });
 
   it("should change form on status damage down to last boss fragment", async () => {
@@ -116,11 +117,11 @@ describe("Final Boss", () => {
 
     // Eternatus phase 2: changed form, healed and restored its shields
     expect(eternatus.hp).toBeGreaterThan(phase1Hp);
-    expect(eternatus.hp).toBe(eternatus.getMaxHp());
-    expect(eternatus.status?.effect).toBeUndefined();
+    expect(eternatus).toHaveFullHp();
+    expect(eternatus).toHaveStatusEffect(StatusEffect.NONE);
     expect(eternatus.formIndex).toBe(1);
     expect(eternatus.bossSegments).toBe(5);
     expect(eternatus.bossSegmentIndex).toBe(4);
-    expect(eternatus.heldItemManager.getStack(HeldItemId.MINI_BLACK_HOLE)).toBe(1);
+    expect(eternatus.heldItemManager.getStackCount(HeldItemId.MINI_BLACK_HOLE)).toBe(1);
   });
 });

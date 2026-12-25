@@ -1,11 +1,12 @@
 import { getPokemonNameWithAffix } from "#app/messages";
-import { HeldItemCategoryId, HeldItemId, isCategoryId, isItemInCategory } from "#enums/held-item-id";
+import { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
 import type { OneOther } from "#test/@types/test-helpers";
 import { getEnumStr, getOnelineDiffStr, stringifyEnumArray } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
-import type { HeldItemSpecs } from "#types/held-item-data-types";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { HeldItemSpecs } from "#types/held-item-types";
+import { isCategoryId, isItemInCategory } from "#utils/item-utils";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Options type for {@linkcode toHaveHeldItem}.
@@ -25,7 +26,7 @@ export function toHaveHeldItem(
   received: unknown,
   expectedItem: HeldItemId | HeldItemCategoryId | ExpectedHeldItemType,
   count = 1,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,
@@ -39,7 +40,7 @@ export function toHaveHeldItem(
 
   // fast track for lacking item at all
   if (!received.heldItemManager.hasItem(id)) {
-    const actualStr = stringifyEnumArray(HeldItemId, received.heldItemManager.getItems(), { base: 16 });
+    const actualStr = stringifyEnumArray(HeldItemId, received.heldItemManager.getItems().toArray(), { base: 16 });
     const expectedStr = itemIdToString(id);
 
     return {
@@ -51,7 +52,7 @@ export function toHaveHeldItem(
     };
   }
 
-  const items = received.heldItemManager.generateSaveData();
+  const items = received.heldItemManager.getAllItemSpecs();
   const itemsReadable = items.map(specs => ({
     ...specs,
     id: getEnumStr(HeldItemId, specs.id),

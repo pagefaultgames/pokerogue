@@ -13,15 +13,19 @@ import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { Nature } from "#enums/nature";
 import { PartyMemberStrength } from "#enums/party-member-strength";
 import { MAX_POKEMON_TYPE } from "#enums/pokemon-type";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
 import { TrainerType } from "#enums/trainer-type";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
 import { PokemonMove } from "#moves/pokemon-move";
-import { showEncounterText } from "#mystery-encounters/encounter-dialogue-utils";
+import {
+  getEncounterText,
+  showEncounterDialogue,
+  showEncounterText,
+} from "#mystery-encounters/encounter-dialogue-utils";
 import type { EnemyPartyConfig, EnemyPokemonConfig } from "#mystery-encounters/encounter-phase-utils";
 import {
   initBattleWithEnemyConfig,
@@ -39,13 +43,19 @@ import { achvs } from "#system/achv";
 import { PokemonData } from "#system/pokemon-data";
 import { trainerConfigs } from "#trainers/trainer-config";
 import { TrainerPartyTemplate } from "#trainers/trainer-party-template";
-import type { HeldItemConfiguration } from "#types/held-item-data-types";
+import type { HeldItemSpecs } from "#types/held-item-types";
 import { NumberHolder, randSeedInt, randSeedShuffle } from "#utils/common";
 import { getRandomRegularPokemonType } from "#utils/pokemon-utils";
 import i18next from "i18next";
 
 /** i18n namespace for encounter */
 const namespace = "mysteryEncounters/weirdDream";
+
+function setPassiveUnlockDialogueTokens(pokemon: PlayerPokemon): void {
+  const encounter = globalScene.currentBattle.mysteryEncounter!;
+  encounter.setDialogueToken("pokemonName", pokemon.getNameToRender());
+  encounter.setDialogueToken("passiveName", pokemon.getPassiveAbility().name);
+}
 
 /** Exclude Ultra Beasts, Paradox, Eternatus, and all legendary/mythical/trio pokemon that are below 570 BST */
 const EXCLUDED_TRANSFORMATION_SPECIES = [
@@ -222,7 +232,7 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         await doNewTeamPostProcess(transformations);
         globalScene.phaseManager.unshiftNew("PartyHealPhase", true);
         setEncounterRewards({
-          guaranteedRewardSpecs: [
+          guaranteedRewardConfigs: [
             RewardId.MEMORY_MUSHROOM,
             RewardId.ROGUE_BALL,
             RewardId.MINT,
@@ -263,14 +273,13 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         dataSource.player = false;
 
         // Copy held items to new pokemon
-        // TODO: Make items untransferable
         const newPokemonHeldItemConfig = transformation.heldItems;
 
         // Any pokemon that is below 570 BST gets +20 permanent BST to 3 stats
         if (shouldGetOldGateau(newPokemon)) {
           newPokemonHeldItemConfig.push({
-            entry: HeldItemId.OLD_GATEAU,
-            count: 1,
+            id: HeldItemId.OLD_GATEAU,
+            stack: 1,
           });
         }
 
@@ -289,7 +298,12 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
       const trainerConfig =
         trainerConfigs[female ? TrainerType.PLAYER_F_ALTERNATE : TrainerType.PLAYER_M_ALTERNATE].clone();
       trainerConfig.setPartyTemplates(new TrainerPartyTemplate(transformations.length, PartyMemberStrength.STRONG));
-      const enemyPartyConfig: EnemyPartyConfig = { trainerConfig, pokemonConfigs: enemyPokemonConfigs, female };
+      const enemyPartyConfig: EnemyPartyConfig = {
+        trainerConfig,
+        pokemonConfigs: enemyPokemonConfigs,
+        female,
+        untransferableHeldItems: true,
+      };
 
       const onBeforeRewards = () => {
         // Before battle RewardId, unlock the passive on a pokemon in the player's team for the rest of the run (not permanently)
@@ -300,6 +314,18 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
           const enablePassiveMon = passiveDisabledPokemon[randSeedInt(passiveDisabledPokemon.length)];
           enablePassiveMon.passive = true;
           enablePassiveMon.updateInfo(true);
+
+          setPassiveUnlockDialogueTokens(enablePassiveMon);
+          globalScene.phaseManager.unshiftNew(
+            "MessagePhase", //
+            getEncounterText(`${namespace}:passiveUnlockNpc`),
+            { prompt: true, speaker: getEncounterText(`${namespace}:speaker`) },
+          );
+          globalScene.phaseManager.unshiftNew(
+            "MessagePhase", //
+            getEncounterText(`${namespace}:passiveUnlockSystem`),
+            { prompt: true },
+          );
         }
       };
 
@@ -319,7 +345,7 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         onBeforeRewards,
       );
 
-      await showEncounterText(`${namespace}:option.2.selected2`, null, undefined, true);
+      await showEncounterText(`${namespace}:option.2.selected2`);
       await initBattleWithEnemyConfig(enemyPartyConfig);
     },
   )
@@ -354,7 +380,7 @@ interface PokemonTransformation {
   previousPokemon: PlayerPokemon;
   newSpecies: PokemonSpecies;
   newPokemon: PlayerPokemon;
-  heldItems: HeldItemConfiguration;
+  heldItems: HeldItemSpecs[];
 }
 
 function getTeamTransformations(): PokemonTransformation[] {
@@ -379,7 +405,7 @@ function getTeamTransformations(): PokemonTransformation[] {
   for (let i = 0; i < numPokemon; i++) {
     const removed = removedPokemon[i];
     const index = pokemonTransformations.findIndex(p => p.previousPokemon.id === removed.id);
-    pokemonTransformations[index].heldItems = removed.heldItemManager.generateItemConfiguration();
+    pokemonTransformations[index].heldItems = removed.heldItemManager.getAllItemSpecs();
 
     const bst = removed.getSpeciesForm().getBaseStatTotal();
     let newBstRange: [number, number];
@@ -439,14 +465,13 @@ async function doNewTeamPostProcess(transformations: PokemonTransformation[]) {
     }
 
     // Copy old items to new pokemon
-    const heldItemConfiguration = transformation.heldItems;
+    for (const specs of transformation.heldItems) {
+      newPokemon.heldItemManager.add(specs);
+    }
 
     // Any pokemon that is below 570 BST gets +20 permanent BST to 3 stats
     if (shouldGetOldGateau(newPokemon)) {
-      heldItemConfiguration.push({
-        entry: HeldItemId.OLD_GATEAU,
-        count: 1,
-      });
+      newPokemon.heldItemManager.add(HeldItemId.OLD_GATEAU, 1);
     }
 
     newPokemon.calculateStats();
@@ -473,6 +498,10 @@ async function doNewTeamPostProcess(transformations: PokemonTransformation[]) {
     const enablePassiveMon = passiveDisabledPokemon[randSeedInt(passiveDisabledPokemon.length)];
     enablePassiveMon.passive = true;
     await enablePassiveMon.updateInfo(true);
+
+    setPassiveUnlockDialogueTokens(enablePassiveMon);
+    await showEncounterDialogue(`${namespace}:passiveUnlockNpc`, `${namespace}:speaker`);
+    await showEncounterText(`${namespace}:passiveUnlockSystem`);
   }
 
   // If at least one new starter was unlocked, play 1 fanfare

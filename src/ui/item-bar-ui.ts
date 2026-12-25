@@ -4,11 +4,12 @@ import type { HeldItemId } from "#enums/held-item-id";
 import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { Pokemon } from "#field/pokemon";
 import type { TrainerItemManager } from "#items/trainer-item-manager";
+import Phaser from "phaser";
 
 const iconOverflowIndex = 24;
 
 export class ItemBar extends Phaser.GameObjects.Container {
-  private player: boolean;
+  private readonly player: boolean;
   private itemCache: (HeldItemId | TrainerItemId)[];
   public totalVisibleLength = 0;
 
@@ -20,23 +21,39 @@ export class ItemBar extends Phaser.GameObjects.Container {
   }
 
   /**
-   * Method to update content displayed in {@linkcode ItemBar}
-   * @param {PersistentItem[]} items - The list of items to be displayed in the {@linkcode ItemBar}
-   * @param {boolean} hideHeldItems - If set to "true", only items not assigned to a Pokémon are displayed
+   * Update the bar to include the provided trainer items and the items from each
+   * provided Pokemon.
+   * @param trainerItems - The {@linkcode TrainerItemManager} for the trainer to use
+   * @param pokemonA - (Optional) The first Pokemon whose items should be drawn to the bar
+   * @param pokemonB - (Optional) The second Pokemon whose items should be drawn to the bar
    */
-  updateItems(trainerItems: TrainerItemManager, pokemonA?: Pokemon, pokemonB?: Pokemon) {
+  public updateItems(trainerItems: TrainerItemManager, pokemonA?: Pokemon, pokemonB?: Pokemon) {
     this.removeAll(true);
 
-    const sortedTrainerItems = trainerItems.getItems().sort((a, b) => a - b);
+    const sortedTrainerItems = trainerItems
+      .getItems()
+      .toArray()
+      .sort((a, b) => a - b);
 
-    const heldItemsA = pokemonA ? pokemonA.getHeldItems().sort((a, b) => a - b) : [];
-    const heldItemsB = pokemonB ? pokemonB.getHeldItems().sort((a, b) => a - b) : [];
+    // Display all items, including those that are temporarily disabled
+    const heldItemsA = pokemonA
+      ? pokemonA.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b)
+      : [];
+    const heldItemsB = pokemonB
+      ? pokemonB.heldItemManager
+          .getItems(true)
+          .toArray()
+          .sort((a, b) => a - b)
+      : [];
 
     this.totalVisibleLength = sortedTrainerItems.length + heldItemsA.length + heldItemsB.length;
 
     let iconCount = 0;
     sortedTrainerItems.forEach(item => {
-      const icon = allTrainerItems[item].createIcon(trainerItems.getStack(item));
+      const icon = allTrainerItems[item].createIcon(trainerItems.getStackCount(item));
       iconCount += 1;
       this.addIcon(icon, iconCount, allTrainerItems[item].name, allTrainerItems[item].description);
     });
@@ -44,6 +61,10 @@ export class ItemBar extends Phaser.GameObjects.Container {
     if (pokemonA) {
       heldItemsA.forEach(item => {
         const icon = allHeldItems[item].createPokemonIcon(pokemonA);
+        // If stack is currently 0, apply transparency
+        if (pokemonA.heldItemManager.getStackCount(item) === 0) {
+          icon.alpha = 0.3;
+        }
         iconCount += 1;
         this.addIcon(icon, iconCount, allHeldItems[item].name, allHeldItems[item].description);
       });
@@ -52,6 +73,9 @@ export class ItemBar extends Phaser.GameObjects.Container {
     if (pokemonB) {
       heldItemsB.forEach(item => {
         const icon = allHeldItems[item].createPokemonIcon(pokemonB);
+        if (pokemonB.heldItemManager.getStackCount(item) === 0) {
+          icon.alpha = 0.3;
+        }
         iconCount += 1;
         this.addIcon(icon, iconCount, allHeldItems[item].name, allHeldItems[item].description);
       });
@@ -61,10 +85,7 @@ export class ItemBar extends Phaser.GameObjects.Container {
       this.sendToBack(icon);
     }
 
-    this.itemCache = ([] as (TrainerItemId | HeldItemId)[])
-      .concat(sortedTrainerItems)
-      .concat(heldItemsA)
-      .concat(heldItemsB);
+    this.itemCache = [...sortedTrainerItems, ...heldItemsA, ...heldItemsB];
   }
 
   addIcon(icon: Phaser.GameObjects.Container, i: number, name: string, description: string) {

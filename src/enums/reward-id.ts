@@ -1,8 +1,18 @@
+import type { HeldItemId } from "#enums/held-item-id";
+import type { TrainerItemId } from "#enums/trainer-item-id";
+import type { RewardPoolId } from "#types/rewards";
 import type { ValueOf } from "type-fest";
 
+/**
+ * Map of all reward names to their IDs.
+ *
+ * @remarks
+ * Entries are formatted `0xXXYY`, where `XX` is the {@linkcode RewardCategoryId | category} and `YY` is the
+ * reward's offset within that category.
+ *
+ * Rewards granting a single specific held or trainer item use that item's ID directly and have no `RewardId`.
+ */
 export const RewardId = {
-  NONE: 0x0000,
-
   POKEBALL: 0x2001,
   GREAT_BALL: 0x2002,
   ULTRA_BALL: 0x2003,
@@ -52,17 +62,15 @@ export const RewardId = {
   MEMORY_MUSHROOM: 0x2b03,
   DNA_SPLICERS: 0x2b04,
 
+  // Held item generators
   SPECIES_STAT_BOOSTER: 0x2c01,
   RARE_SPECIES_STAT_BOOSTER: 0x2c02,
   VITAMIN: 0x2c03,
   ATTACK_TYPE_BOOSTER: 0x2c04,
   BERRY: 0x2c05,
 
+  // Trainer item generators
   TEMP_STAT_STAGE_BOOSTER: 0x2d01,
-  DIRE_HIT: 0x2d02,
-  LURE: 0x2d03,
-  SUPER_LURE: 0x2d04,
-  MAX_LURE: 0x2d05,
 
   FORM_CHANGE_ITEM: 0x2e01,
   RARE_FORM_CHANGE_ITEM: 0x2e02,
@@ -70,30 +78,70 @@ export const RewardId = {
 
 export type RewardId = ValueOf<typeof RewardId>;
 
-// TODO: These are incorrect and do not match up with the actual reward IDs...
 export const RewardCategoryId = {
-  NONE: 0x0000,
-  POKEBALL: 0x0100,
-  VOUCHER: 0x0200,
-  MONEY: 0x0300,
-  CANDY: 0x0400,
-  EVOLUTION_ITEM: 0x0500,
-  HEALING: 0x0600,
-  REVIVE: 0x0700,
-  ETHER: 0x0800,
-  ELIXIR: 0x0900,
-  PP_UP: 0x0a00,
-  TM: 0x0b00,
-  OTHER: 0x0c00,
-  HELD_ITEM: 0x0d00,
-  TRAINER_ITEM: 0x0e00,
-  FORM_CHANGE_ITEM: 0x0f00,
+  POKEBALL: 0x2000,
+  VOUCHER: 0x2100,
+  MONEY: 0x2200,
+  CANDY: 0x2300,
+  EVOLUTION_ITEM: 0x2400,
+  HEALING: 0x2500,
+  REVIVE: 0x2600,
+  ETHER: 0x2700,
+  ELIXIR: 0x2800,
+  PP_UP: 0x2900,
+  TM: 0x2a00,
+  OTHER: 0x2b00,
+  HELD_ITEM: 0x2c00,
+  TRAINER_ITEM: 0x2d00,
+  FORM_CHANGE_ITEM: 0x2e00,
 } as const;
 
 export type RewardCategoryId = ValueOf<typeof RewardCategoryId>;
 
-const ITEM_CATEGORY_MASK = 0xff00;
+/** Bitmask extracting the category (high byte) from a reward ID. */
+const REWARD_CATEGORY_MASK = 0xff00;
 
-export function getRewardCategory(itemId: RewardId): RewardCategoryId {
-  return (itemId & ITEM_CATEGORY_MASK) as RewardCategoryId;
+const TRAINER_ITEM_ID_START = 0x1000;
+const REWARD_ID_START = 0x2000;
+
+// #region Pool ID guards
+
+/**
+ * Guard for whether a pool ID refers to a held item.
+ * @param id - The {@linkcode RewardPoolId} to check
+ */
+export function isHeldItemId(id: RewardPoolId): id is HeldItemId {
+  return id < TRAINER_ITEM_ID_START;
+}
+
+/**
+ * Guard for whether a pool ID refers to a trainer item.
+ * @param id - The {@linkcode RewardPoolId} to check
+ */
+export function isTrainerItemId(id: RewardPoolId): id is TrainerItemId {
+  return id >= TRAINER_ITEM_ID_START && id < REWARD_ID_START;
+}
+
+/**
+ * Guard for whether a pool ID refers to a standalone reward (i.e. an entry of `allRewards`).
+ * @param id - The {@linkcode RewardPoolId} to check
+ */
+export function isRewardId(id: RewardPoolId): id is RewardId {
+  return id >= REWARD_ID_START;
+}
+
+// #endregion Pool ID guards
+
+/**
+ * Get the {@linkcode RewardCategoryId} of a pool ID.
+ * @param id - The {@linkcode RewardPoolId} to classify
+ */
+export function getRewardCategory(id: RewardPoolId): RewardCategoryId {
+  if (isHeldItemId(id)) {
+    return RewardCategoryId.HELD_ITEM;
+  }
+  if (isTrainerItemId(id)) {
+    return RewardCategoryId.TRAINER_ITEM;
+  }
+  return (id & REWARD_CATEGORY_MASK) as RewardCategoryId;
 }

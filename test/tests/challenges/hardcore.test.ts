@@ -4,7 +4,7 @@ import { AbilityId } from "#enums/ability-id";
 import { Button } from "#enums/buttons";
 import { Challenges } from "#enums/challenges";
 import { MoveId } from "#enums/move-id";
-import { RewardId } from "#enums/reward-id";
+import { getRewardCategory, RewardCategoryId, RewardId } from "#enums/reward-id";
 import { ShopCursorTarget } from "#enums/shop-cursor-target";
 import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
@@ -78,11 +78,17 @@ describe("Challenges - Hardcore", () => {
     await game.doKillOpponents();
 
     await game.phaseInterceptor.to("SelectRewardPhase");
-    expect(game.scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
-    const modifierSelectHandler = game.scene.ui.handlers.find(h => h instanceof RewardSelectUiHandler)!;
-    expect(modifierSelectHandler.options.find(reward => reward.rewardOption.type.group === "revive")).toBeUndefined();
+    expect(game.scene.ui.mode).toBe(UiMode.REWARD_SELECT);
+    const rewardSelectHandler = game.scene.ui.handlers.find(h => h instanceof RewardSelectUiHandler)!;
     expect(
-      modifierSelectHandler.shopOptionsRows.find(row => row.find(item => item.rewardOption.type.group === "revive")),
+      rewardSelectHandler.options.find(
+        reward => getRewardCategory(reward.rewardOption.reward.id) === RewardCategoryId.REVIVE,
+      ),
+    ).toBeUndefined();
+    expect(
+      rewardSelectHandler.shopOptionsRows.find(row =>
+        row.find(item => getRewardCategory(item.rewardOption.reward.id) === RewardCategoryId.REVIVE),
+      ),
     ).toBeUndefined();
   });
 
@@ -93,14 +99,14 @@ describe("Challenges - Hardcore", () => {
     const faintedPokemon = game.scene.getPlayerParty()[1];
     faintedPokemon.hp = 0;
     faintedPokemon.status = new Status(StatusEffect.FAINT);
-    expect(faintedPokemon.isFainted()).toBe(true);
+    expect(faintedPokemon).toHaveFainted();
 
     game.move.select(MoveId.SPLASH);
     await game.doKillOpponents();
 
     await game.toNextWave();
 
-    expect(faintedPokemon.isFainted()).toBe(true);
+    expect(faintedPokemon).toHaveFainted();
   });
 
   // TODO: Couldn't figure out how to select party Pokémon
@@ -111,7 +117,7 @@ describe("Challenges - Hardcore", () => {
     const faintedPokemon = game.scene.getPlayerParty()[1];
     faintedPokemon.hp = 0;
     faintedPokemon.status = new Status(StatusEffect.FAINT);
-    expect(faintedPokemon.isFainted()).toBe(true);
+    expect(faintedPokemon).toHaveFainted();
 
     game.move.select(MoveId.RAZOR_LEAF);
     await game.doKillOpponents();
@@ -122,7 +128,7 @@ describe("Challenges - Hardcore", () => {
       UiMode.REWARD_SELECT,
       () => {
         const handler = game.scene.ui.getHandler<RewardSelectUiHandler>();
-        // Traverse to and select first modifier
+        // Traverse to and select first reward
         handler.setCursor(0);
         handler.setRowCursor(ShopCursorTarget.REWARDS);
         handler.processInput(Button.ACTION);
@@ -148,7 +154,7 @@ describe("Challenges - Hardcore", () => {
     const faintedPokemon = game.scene.getPlayerParty()[1];
     faintedPokemon.hp = 0;
     faintedPokemon.status = new Status(StatusEffect.FAINT);
-    expect(faintedPokemon.isFainted()).toBe(true);
+    expect(faintedPokemon).toHaveFainted();
 
     game.move.select(MoveId.RAZOR_LEAF);
     await game.doKillOpponents();
@@ -159,7 +165,7 @@ describe("Challenges - Hardcore", () => {
       UiMode.REWARD_SELECT,
       () => {
         const handler = game.scene.ui.getHandler<RewardSelectUiHandler>();
-        // Traverse to and select first modifier
+        // Traverse to and select first reward
         handler.setCursor(0);
         handler.setRowCursor(ShopCursorTarget.REWARDS);
         handler.processInput(Button.ACTION);
@@ -170,7 +176,7 @@ describe("Challenges - Hardcore", () => {
         handler.processInput(Button.ACTION);
         handler.processInput(Button.ACTION);
 
-        expect(faintedPokemon.isFainted()).toBe(true);
+        expect(faintedPokemon).toHaveFainted();
       },
       () => game.isCurrentPhase("CommandPhase") || game.isCurrentPhase("NewBattlePhase"),
       true,

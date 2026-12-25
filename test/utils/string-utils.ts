@@ -2,8 +2,8 @@ import { getStatKey, type Stat } from "#enums/stat";
 import type { EnumOrObject, NormalEnum } from "#types/enum-types";
 import { enumValueToKey } from "#utils/enums";
 import { toTitleCase } from "#utils/strings";
-import type { MatcherState } from "@vitest/expect";
 import i18next from "i18next";
+import type { MatcherState } from "vitest";
 
 type Casing = "Preserve" | "Title";
 
@@ -69,6 +69,7 @@ type GetEnumStrOptions<Val extends string | number = string | number, X extends 
  * getEnumStr(fakeEnum, fakeEnum.TWO, {casing: "Title", prefix: "fakeEnum.", suffix: "!!!"}); // Output: "fakeEnum.TWO!!! (=2)"
  * ```
  */
+// TODO: Make this not crash and correctly stringify a Vitest asymmetric matcher
 export function getEnumStr<E extends EnumOrObject, V extends E[keyof E], X extends boolean>(
   obj: E,
   val: V,

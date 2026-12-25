@@ -1,11 +1,20 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Pagefault Games
+ * SPDX-FileContributor: Bertie690
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
 import { AbilityId } from "#enums/ability-id";
-import { getHeldItemCategory, HeldItemCategoryId } from "#enums/held-item-id";
+import { HeldItemCategoryId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { RewardId } from "#enums/reward-id";
 import { SpeciesId } from "#enums/species-id";
 import { HeldItemReward } from "#items/held-item-reward";
+import { applyReward } from "#items/reward-utils";
 import { GameManager } from "#test/framework/game-manager";
 import { generateRewardForTest } from "#test/utils/reward-test-utils";
+import { getHeldItemCategory } from "#utils/item-utils";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -37,10 +46,10 @@ describe("{{description}}", () => {
 
     const feebas = game.field.getPlayerPokemon();
 
-    const reward = generateRewardForTest(RewardId.BERRY)!;
+    const reward = generateRewardForTest(RewardId.BERRY);
     expect(reward).toBeInstanceOf(HeldItemReward); // Replace with actual reward instance
     expect(getHeldItemCategory(reward["itemId"])).toBe(HeldItemCategoryId.BERRY);
-    game.scene.applyReward(reward, { pokemon: feebas });
+    applyReward(reward, { pokemon: feebas });
 
     expect(feebas).toHaveHeldItem(HeldItemCategoryId.BERRY);
   });

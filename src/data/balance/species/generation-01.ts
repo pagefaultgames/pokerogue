@@ -6,7 +6,7 @@ import { SpeciesFormChange } from "#data/pokemon-forms";
 import { PokemonForm, PokemonSpecies } from "#data/pokemon-species";
 import { AbilityId } from "#enums/ability-id";
 import { EggTier } from "#enums/egg-type";
-import { EvolutionItem } from "#enums/evolution-item";
+import { EvolutionItemId } from "#enums/evolution-item";
 import { FormChangeItemId } from "#enums/form-change-item-id";
 import { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
@@ -972,9 +972,9 @@ export function initGenerationOne(): SpeciesDataMapConfig {
           abilityHidden: AbilityId.SHELL_ARMOR,
           baseTotal: 630,
           baseHp: 119,
-          baseAtk: 108,
+          baseAtk: 105,
           baseDef: 125,
-          baseSpatk: 105,
+          baseSpatk: 108,
           baseSpdef: 110,
           baseSpd: 63,
           catchRate: 45,
@@ -1539,6 +1539,10 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.BUG_BUZZ,
+      MoveId.CROSS_POISON,
+      MoveId.POLLEN_PUFF,
+      MoveId.SKITTER_SMACK,
     ],
   };
   generationOneSpeciesData[SpeciesId.PIDGEY] = {
@@ -2555,7 +2559,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.SHINY_STONE,
+        item: EvolutionItemId.SHINY_STONE,
         evoDelay: [30, 35, 40],
       }),
       new SpeciesFormEvolution({
@@ -2563,7 +2567,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "partner",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.SHINY_STONE,
+        item: EvolutionItemId.SHINY_STONE,
         evoDelay: [30, 35, 40],
       }),
       new SpeciesFormEvolution({
@@ -2571,7 +2575,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.THUNDER_STONE,
+        item: EvolutionItemId.THUNDER_STONE,
         evoDelay: [30, 35, 40],
       }),
       new SpeciesFormEvolution({
@@ -2579,7 +2583,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "partner",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.THUNDER_STONE,
+        item: EvolutionItemId.THUNDER_STONE,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -2603,7 +2607,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       0: AbilityId.TRANSISTOR,
       1: AbilityId.STURDY,
       2: AbilityId.COSTAR,
-      3: AbilityId.IRON_FIST,
+      3: AbilityId.STEELY_SPIRIT,
       4: AbilityId.QUEENLY_MAJESTY,
       5: AbilityId.MISTY_SURGE,
       6: AbilityId.TINTED_LENS,
@@ -2979,6 +2983,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.STEEL_ROLLER,
       MoveId.SCORCHING_SANDS,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationOneSpeciesData[SpeciesId.SANDSLASH] = {
@@ -3178,7 +3183,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.NIDOQUEEN,
         level: 1,
-        item: EvolutionItem.MOON_STONE,
+        item: EvolutionItemId.MOON_STONE,
         evoDelay: [32, 36, 42],
       }),
     ],
@@ -3444,7 +3449,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.NIDOKING,
         level: 1,
-        item: EvolutionItem.MOON_STONE,
+        item: EvolutionItemId.MOON_STONE,
         evoDelay: [32, 36, 42],
       }),
     ],
@@ -3604,7 +3609,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.CLEFABLE,
         level: 1,
-        item: EvolutionItem.MOON_STONE,
+        item: EvolutionItemId.MOON_STONE,
         evoDelay: [32, 32, 36],
       }),
     ],
@@ -3761,7 +3766,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       1: AbilityId.UNAWARE,
     },
     levelMoves: [
-      [EVOLVE_MOVE, MoveId.DISARMING_VOICE],
+      [1, MoveId.DISARMING_VOICE],
       [1, MoveId.POUND],
       [1, MoveId.GROWL],
       [1, MoveId.SPOTLIGHT],
@@ -3823,7 +3828,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.NINETALES,
         level: 1,
-        item: EvolutionItem.FIRE_STONE,
+        item: EvolutionItemId.FIRE_STONE,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -4019,7 +4024,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.WIGGLYTUFF,
         level: 1,
-        item: EvolutionItem.MOON_STONE,
+        item: EvolutionItemId.MOON_STONE,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -4452,13 +4457,13 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.VILEPLUME,
         level: 1,
-        item: EvolutionItem.LEAF_STONE,
+        item: EvolutionItemId.LEAF_STONE,
         evoDelay: [30, 35, 40],
       }),
       new SpeciesEvolution({
         speciesId: SpeciesId.BELLOSSOM,
         level: 1,
-        item: EvolutionItem.SUN_STONE,
+        item: EvolutionItemId.SUN_STONE,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -4918,8 +4923,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       [14, MoveId.MAGNITUDE],
       [18, MoveId.BULLDOZE],
       [20, MoveId.SUCKER_PUNCH],
-      [23, MoveId.SLASH],
-      [25, MoveId.MUD_BOMB],
+      [23, MoveId.MUD_BOMB],
+      [25, MoveId.SLASH],
       [28, MoveId.SANDSTORM],
       [31, MoveId.DIG],
       [35, MoveId.EARTH_POWER],
@@ -5033,15 +5038,22 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       [14, MoveId.MAGNITUDE],
       [18, MoveId.BULLDOZE],
       [20, MoveId.SUCKER_PUNCH],
-      [23, MoveId.SLASH],
-      [25, MoveId.MUD_BOMB],
+      [23, MoveId.MUD_BOMB],
+      [25, MoveId.SLASH],
       [30, MoveId.SANDSTORM],
       [35, MoveId.DIG],
       [41, MoveId.EARTH_POWER],
       [47, MoveId.EARTHQUAKE],
       [53, MoveId.FISSURE],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.TRI_ATTACK, MoveId.GIGA_IMPACT, MoveId.SLUDGE_WAVE, MoveId.HIGH_HORSEPOWER],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.TRI_ATTACK,
+      MoveId.GIGA_IMPACT,
+      MoveId.SLUDGE_WAVE,
+      MoveId.HIGH_HORSEPOWER,
+      MoveId.NIGHT_SLASH,
+    ],
   };
   generationOneSpeciesData[SpeciesId.MEOWTH] = {
     species: new PokemonSpecies({
@@ -5118,7 +5130,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       ],
     }),
     starter: SpeciesId.MEOWTH,
-    starterCost: 3,
+    starterCost: 2,
     evolutions: [
       new SpeciesFormEvolution({
         speciesId: SpeciesId.PERSIAN,
@@ -5239,6 +5251,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
       MoveId.CHILLING_WATER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationOneSpeciesData[SpeciesId.PERSIAN] = {
@@ -5643,6 +5656,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.STOMPING_TANTRUM,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationOneSpeciesData[SpeciesId.PRIMEAPE] = {
@@ -5743,7 +5757,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ARCANINE,
         level: 1,
-        item: EvolutionItem.FIRE_STONE,
+        item: EvolutionItemId.FIRE_STONE,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -6037,13 +6051,13 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.POLIWRATH,
         level: 1,
-        item: EvolutionItem.WATER_STONE,
+        item: EvolutionItemId.WATER_STONE,
         evoDelay: [30, 35, 40],
       }),
       new SpeciesEvolution({
         speciesId: SpeciesId.POLITOED,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -6307,7 +6321,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ALAKAZAM,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         evoDelay: [40, 45, 50],
       }),
     ],
@@ -6592,6 +6606,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.COACHING,
       MoveId.TERA_BLAST,
+      MoveId.BRUTAL_SWING,
     ],
   };
   generationOneSpeciesData[SpeciesId.MACHOKE] = {
@@ -6625,7 +6640,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.MACHAMP,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         evoDelay: [38, 46, 54],
       }),
     ],
@@ -6813,21 +6828,21 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     passives: AbilityId.FLOWER_GIFT,
     levelMoves: [
       [1, MoveId.VINE_WHIP],
-      [7, MoveId.GROWTH],
-      [11, MoveId.WRAP],
+      [1, MoveId.GROWTH],
+      [7, MoveId.WRAP],
+      [11, MoveId.ACID], // LGPE Level Up
       [13, MoveId.SLEEP_POWDER],
       [15, MoveId.POISON_POWDER],
       [17, MoveId.STUN_SPORE],
-      [23, MoveId.ACID],
-      [27, MoveId.KNOCK_OFF],
-      [29, MoveId.SWEET_SCENT],
+      [19, MoveId.RAZOR_LEAF],
+      [23, MoveId.KNOCK_OFF],
+      [27, MoveId.SWEET_SCENT],
+      [29, MoveId.POISON_JAB],
       [35, MoveId.GASTRO_ACID],
-      [39, MoveId.RAZOR_LEAF],
-      [41, MoveId.POISON_JAB],
-      [47, MoveId.SLAM],
-      [50, MoveId.WRING_OUT],
-      [54, MoveId.SLUDGE_WAVE],
-      [58, MoveId.POWER_WHIP],
+      [39, MoveId.SLUDGE_WAVE], // ZA Level Up
+      [41, MoveId.SLAM],
+      [44, MoveId.WRING_OUT], // USUM Level Up
+      [47, MoveId.POWER_WHIP],
     ],
     tms: [
       MoveId.SWORDS_DANCE,
@@ -6916,28 +6931,29 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.VICTREEBEL,
         level: 1,
-        item: EvolutionItem.LEAF_STONE,
+        item: EvolutionItemId.LEAF_STONE,
         evoDelay: [31, 36, 41],
       }),
     ],
     passives: AbilityId.FLOWER_GIFT,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.TOXIC_SPIKES],
       [1, MoveId.VINE_WHIP],
-      [7, MoveId.GROWTH],
-      [11, MoveId.WRAP],
+      [1, MoveId.GROWTH],
+      [7, MoveId.WRAP],
+      [11, MoveId.ACID], // LGPE Level Up
       [13, MoveId.SLEEP_POWDER],
       [15, MoveId.POISON_POWDER],
       [17, MoveId.STUN_SPORE],
-      [24, MoveId.ACID],
-      [29, MoveId.KNOCK_OFF],
-      [32, MoveId.SWEET_SCENT],
+      [19, MoveId.RAZOR_LEAF],
+      [24, MoveId.KNOCK_OFF],
+      [29, MoveId.SWEET_SCENT],
+      [32, MoveId.POISON_JAB],
       [39, MoveId.GASTRO_ACID],
-      [44, MoveId.RAZOR_LEAF],
-      [47, MoveId.POISON_JAB],
-      [50, MoveId.WRING_OUT],
-      [54, MoveId.SLAM],
-      [58, MoveId.SLUDGE_WAVE],
-      [64, MoveId.POWER_WHIP],
+      [41, MoveId.SLUDGE_WAVE], // ZA Level Up
+      [44, MoveId.SLAM],
+      [47, MoveId.WRING_OUT], // USUM Level Up
+      [54, MoveId.POWER_WHIP],
     ],
     tms: [MoveId.BODY_SLAM, MoveId.SWIFT, MoveId.BUG_BITE],
   };
@@ -7032,28 +7048,28 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     levelMoves: [
       [RELEARN_MOVE, MoveId.SWORDS_DANCE],
       [RELEARN_MOVE, MoveId.TOXIC_SPIKES],
+      [RELEARN_MOVE, MoveId.STOCKPILE],
+      [RELEARN_MOVE, MoveId.SPIT_UP],
+      [RELEARN_MOVE, MoveId.SWALLOW],
       [EVOLVE_MOVE, MoveId.LEAF_TORNADO],
+      [1, MoveId.SLAM],
       [1, MoveId.VINE_WHIP],
-      [1, MoveId.RAZOR_LEAF],
-      [1, MoveId.SWEET_SCENT],
-      [7, MoveId.GROWTH],
-      [11, MoveId.WRAP],
+      [1, MoveId.GROWTH],
+      [7, MoveId.WRAP],
+      [11, MoveId.ACID], // LGPE Level Up
       [13, MoveId.SLEEP_POWDER],
       [15, MoveId.POISON_POWDER],
       [17, MoveId.STUN_SPORE],
-      [24, MoveId.ACID],
-      [29, MoveId.KNOCK_OFF],
-      [32, MoveId.LEAF_STORM],
-      [36, MoveId.STOCKPILE],
-      [36, MoveId.SPIT_UP],
-      [36, MoveId.SWALLOW],
+      [19, MoveId.RAZOR_LEAF],
+      [24, MoveId.KNOCK_OFF],
+      [29, MoveId.SWEET_SCENT],
+      [32, MoveId.POISON_JAB],
       [39, MoveId.GASTRO_ACID],
+      [41, MoveId.SLUDGE_WAVE], // ZA Level Up
       [44, MoveId.LEAF_BLADE],
-      [47, MoveId.POISON_JAB],
-      [50, MoveId.WRING_OUT],
-      [54, MoveId.SLAM],
-      [58, MoveId.SLUDGE_WAVE],
-      [64, MoveId.POWER_WHIP],
+      [47, MoveId.WRING_OUT], // USUM Level Up
+      [54, MoveId.POWER_WHIP],
+      [58, MoveId.LEAF_STORM],
     ],
     tms: [MoveId.HYPER_BEAM, MoveId.SCARY_FACE, MoveId.LEAF_BLADE, MoveId.GIGA_IMPACT],
   };
@@ -7386,7 +7402,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.GOLEM,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         evoDelay: [35, 45, 55],
       }),
     ],
@@ -7668,7 +7684,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.SLOWKING,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         evoDelay: [37, 37, 37],
       }),
     ],
@@ -8059,7 +8075,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.MAGNEZONE,
         level: 1,
-        item: EvolutionItem.THUNDER_STONE,
+        item: EvolutionItemId.THUNDER_STONE,
         evoDelay: [50, 55, 60],
       }),
     ],
@@ -8211,6 +8227,9 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.BRUTAL_SWING,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.TRAILBLAZE,
+      MoveId.NIGHT_SLASH,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationOneSpeciesData[SpeciesId.DODUO] = {
@@ -8784,7 +8803,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.CLOYSTER,
         level: 1,
-        item: EvolutionItem.WATER_STONE,
+        item: EvolutionItemId.WATER_STONE,
         evoDelay: [36, 40, 44],
       }),
     ],
@@ -8892,7 +8911,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.SHELLDER,
     evolutions: [],
-    passives: AbilityId.ICE_SCALES,
+    passives: AbilityId.STURDY,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.SPIKE_CANNON],
       [1, MoveId.TACKLE],
@@ -9088,7 +9107,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.GENGAR,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         evoDelay: [40, 45, 50],
       }),
     ],
@@ -9316,7 +9335,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.STEELIX,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         condition: { key: EvoCondKey.MOVE_TYPE, pkmnType: PokemonType.STEEL },
         evoDelay: [35, 40, 45],
       }),
@@ -9726,6 +9745,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.CONFIDE,
       MoveId.LIQUIDATION,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationOneSpeciesData[SpeciesId.KINGLER] = {
@@ -9790,12 +9810,12 @@ export function initGenerationOne(): SpeciesDataMapConfig {
           ability2: AbilityId.TOUGH_CLAWS,
           abilityHidden: AbilityId.TOUGH_CLAWS,
           baseTotal: 575,
-          baseHp: 92,
+          baseHp: 90,
           baseAtk: 145,
           baseDef: 140,
           baseSpatk: 60,
-          baseSpdef: 65,
-          baseSpd: 73,
+          baseSpdef: 70,
+          baseSpd: 70,
           catchRate: 60,
           baseFriendship: 50,
           baseExp: 166,
@@ -10038,13 +10058,13 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ALOLA_EXEGGUTOR,
         level: 1,
-        item: EvolutionItem.SUN_STONE,
+        item: EvolutionItemId.SUN_STONE,
         evoDelay: [35, 40, 40],
       }),
       new SpeciesEvolution({
         speciesId: SpeciesId.EXEGGUTOR,
         level: 1,
-        item: EvolutionItem.LEAF_STONE,
+        item: EvolutionItemId.LEAF_STONE,
         evoDelay: [35, 40, 40],
       }),
     ],
@@ -11080,7 +11100,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.RHYPERIOR,
         level: 1,
-        item: EvolutionItem.PROTECTOR,
+        item: EvolutionItemId.PROTECTOR,
         evoDelay: [72, 82, 92],
       }),
     ],
@@ -11693,7 +11713,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.KINGDRA,
         level: 1,
-        item: EvolutionItem.DRAGON_SCALE,
+        item: EvolutionItemId.DRAGON_SCALE,
         evoDelay: [42, 52, 62],
       }),
     ],
@@ -11903,7 +11923,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.STARMIE,
         level: 1,
-        item: EvolutionItem.WATER_STONE,
+        item: EvolutionItemId.WATER_STONE,
         evoDelay: [20, 25, 30],
       }),
     ],
@@ -12130,6 +12150,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.EXPANDING_FORCE,
       MoveId.METEOR_BEAM,
       MoveId.CHILLING_WATER,
+      MoveId.ICE_SPINNER,
     ],
   };
   generationOneSpeciesData[SpeciesId.MR_MIME] = {
@@ -12254,14 +12275,14 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.SCIZOR,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         condition: { key: EvoCondKey.MOVE_TYPE, pkmnType: PokemonType.STEEL },
         evoDelay: [40, 50, 60],
       }),
       new SpeciesEvolution({
         speciesId: SpeciesId.KLEAVOR,
         level: 1,
-        item: EvolutionItem.BLACK_AUGURITE,
+        item: EvolutionItemId.BLACK_AUGURITE,
         evoDelay: [40, 50, 60],
       }),
     ],
@@ -12357,6 +12378,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
       MoveId.TRAILBLAZE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationOneSpeciesData[SpeciesId.JYNX] = {
@@ -12464,7 +12486,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ELECTIVIRE,
         level: 1,
-        item: EvolutionItem.ELECTIRIZER,
+        item: EvolutionItemId.ELECTIRIZER,
         evoDelay: [50, 60, 70],
       }),
     ],
@@ -12531,7 +12553,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.MAGMORTAR,
         level: 1,
-        item: EvolutionItem.MAGMARIZER,
+        item: EvolutionItemId.MAGMARIZER,
         evoDelay: [50, 60, 70],
       }),
     ],
@@ -12678,9 +12700,10 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       [36, MoveId.STRENGTH],
       [40, MoveId.SWORDS_DANCE],
       [43, MoveId.STORM_THROW],
-      [47, MoveId.THRASH],
-      [50, MoveId.SUPERPOWER],
-      [54, MoveId.GUILLOTINE],
+      [46, MoveId.SLASH],
+      [49, MoveId.THRASH],
+      [52, MoveId.SUPERPOWER],
+      [55, MoveId.GUILLOTINE],
     ],
     tms: [
       MoveId.SWORDS_DANCE,
@@ -12743,6 +12766,9 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.THROAT_CHOP,
       MoveId.BRUTAL_SWING,
       MoveId.TERA_BLAST,
+      MoveId.HARD_PRESS,
+      MoveId.LUNGE,
+      MoveId.POUNCE,
     ],
   };
   generationOneSpeciesData[SpeciesId.TAUROS] = {
@@ -13516,7 +13542,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.WATER_STONE,
+        item: EvolutionItemId.WATER_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13524,7 +13550,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "partner",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.WATER_STONE,
+        item: EvolutionItemId.WATER_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13532,7 +13558,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.THUNDER_STONE,
+        item: EvolutionItemId.THUNDER_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13540,7 +13566,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "partner",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.THUNDER_STONE,
+        item: EvolutionItemId.THUNDER_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13548,7 +13574,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.FIRE_STONE,
+        item: EvolutionItemId.FIRE_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13556,7 +13582,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "partner",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.FIRE_STONE,
+        item: EvolutionItemId.FIRE_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13564,7 +13590,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.LEAF_STONE,
+        item: EvolutionItemId.LEAF_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13572,7 +13598,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "partner",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.LEAF_STONE,
+        item: EvolutionItemId.LEAF_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13580,7 +13606,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.ICE_STONE,
+        item: EvolutionItemId.ICE_STONE,
         evoDelay: [24, 28, 28],
       }),
       new SpeciesFormEvolution({
@@ -13588,7 +13614,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
         preFormKey: "partner",
         evoFormKey: "",
         level: 1,
-        item: EvolutionItem.ICE_STONE,
+        item: EvolutionItemId.ICE_STONE,
         evoDelay: [24, 28, 28],
       }),
     ],
@@ -13723,6 +13749,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.STORED_POWER,
       MoveId.RETALIATE,
       MoveId.WORK_UP,
+      MoveId.PLAY_ROUGH,
       MoveId.CONFIDE,
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
@@ -13991,13 +14018,14 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.PORYGON2,
         level: 1,
-        item: EvolutionItem.UPGRADE,
+        item: EvolutionItemId.UPGRADE,
         evoDelay: [32, 40, 48],
       }),
     ],
     eggTier: EggTier.RARE,
     passives: AbilityId.TRANSISTOR,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.SELF_DESTRUCT], // ZA / Champions
       [1, MoveId.TACKLE],
       [1, MoveId.CONVERSION],
       [4, MoveId.SHARPEN],
@@ -14034,6 +14062,8 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.PSYCHIC,
       MoveId.AGILITY,
       MoveId.DOUBLE_TEAM,
+      MoveId.CONFUSE_RAY,
+      MoveId.SELF_DESTRUCT,
       MoveId.SWIFT,
       MoveId.DREAM_EATER,
       MoveId.FLASH,
@@ -14077,6 +14107,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.FOUL_PLAY,
       MoveId.ROUND,
       MoveId.ALLY_SWITCH,
+      MoveId.VOLT_SWITCH,
       MoveId.ELECTROWEB,
       MoveId.CONFIDE,
       MoveId.EERIE_IMPULSE,
@@ -14369,6 +14400,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
       MoveId.LIQUIDATION,
       MoveId.METEOR_BEAM,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationOneSpeciesData[SpeciesId.KABUTOPS] = {
@@ -14701,11 +14733,11 @@ export function initGenerationOne(): SpeciesDataMapConfig {
           abilityHidden: AbilityId.HARVEST,
           baseTotal: 640,
           baseHp: 210,
-          baseAtk: 130,
+          baseAtk: 120,
           baseDef: 65,
-          baseSpatk: 85,
+          baseSpatk: 115,
           baseSpdef: 120,
-          baseSpd: 30,
+          baseSpd: 10,
           catchRate: 25,
           baseFriendship: 50,
           baseExp: 189,
@@ -14725,7 +14757,7 @@ export function initGenerationOne(): SpeciesDataMapConfig {
     ],
     passives: {
       0: AbilityId.CHEEK_POUCH,
-      1: AbilityId.RIPEN,
+      1: AbilityId.GLUTTONY,
     },
     levelMoves: [
       [RELEARN_MOVE, MoveId.STOCKPILE],

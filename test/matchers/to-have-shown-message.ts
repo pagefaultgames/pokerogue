@@ -1,11 +1,11 @@
 import type { GameManager } from "#test/framework/game-manager";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
 import { truncateString } from "#utils/common";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher to check if the {@linkcode GameManager} has shown the given message at least once.
- * @param received - The object to check. Should be the current {@linkcode GameManager}.
+ * @param received - The object to check. Should be the current {@linkcode GameManager}
  * @param expectedMessage - The expected message
  * @returns The result of the matching
  */
@@ -13,7 +13,7 @@ export function toHaveShownMessage(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedMessage: string,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,
@@ -34,8 +34,8 @@ export function toHaveShownMessage(
     pass,
     message: () =>
       pass
-        ? `Expected the GameManager to NOT have shown the message ${truncateString(expectedMessage, 30)}, but it did!`
-        : `Expected the GameManager to have shown the message ${truncateString(expectedMessage, 30)}, but it didn't!`,
+        ? `Expected the GameManager to NOT have shown the message "${truncateString(expectedMessage, 30)}", but it did!`
+        : `Expected the GameManager to have shown the message "${truncateString(expectedMessage, 30)}", but it didn't!`,
     expected: expectedMessage,
     actual: received.textInterceptor.logs,
   };

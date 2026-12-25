@@ -37,19 +37,20 @@ describe("Form Change Phase", () => {
     // Before the form change: Should be Hero form
     const zacian = game.field.getPlayerPokemon();
     expect(zacian.getFormKey()).toBe("hero-of-many-battles");
-    expect(zacian.getTypes()).toStrictEqual([PokemonType.FAIRY]);
+    expect(zacian).toHaveTypes([PokemonType.FAIRY]);
     expect(zacian.calculateBaseStats()).toStrictEqual([92, 120, 115, 80, 115, 138]);
 
     // Give Zacian a Rusted Sword
     zacian.heldItemManager.add(HeldItemId.RUSTED_SWORD);
+    zacian.toggleFormChangeItem(HeldItemId.RUSTED_SWORD);
 
     game.move.select(MoveId.SPLASH);
     await game.toNextTurn();
 
     // After the form change: Should be Crowned form
-    expect(game.phaseInterceptor.log.includes("FormChangePhase")).toBe(true);
+    expect(game.phaseInterceptor.phaseLog.includes("FormChangePhase")).toBe(true);
     expect(zacian.getFormKey()).toBe("crowned");
-    expect(zacian.getTypes()).toStrictEqual([PokemonType.FAIRY, PokemonType.STEEL]);
+    expect(zacian).toHaveTypes([PokemonType.FAIRY, PokemonType.STEEL]);
     expect(zacian.calculateBaseStats()).toStrictEqual([92, 150, 115, 80, 115, 148]);
   });
 
@@ -64,6 +65,7 @@ describe("Form Change Phase", () => {
 
     // Give Kyogre a Blue Orb to trigger Primal Reversion
     kyogre.heldItemManager.add(HeldItemId.BLUE_ORB);
+    kyogre.toggleFormChangeItem(HeldItemId.BLUE_ORB);
 
     game.move.select(MoveId.SPLASH);
     await game.toNextTurn();
@@ -84,6 +86,7 @@ describe("Form Change Phase", () => {
 
     // Give Gengar a Gengarite to trigger Mega Evolution
     gengar.heldItemManager.add(HeldItemId.GENGARITE);
+    gengar.toggleFormChangeItem(HeldItemId.GENGARITE);
 
     game.move.select(MoveId.SPLASH);
     await game.toNextTurn();
@@ -116,6 +119,7 @@ describe("Form Change Phase", () => {
 
     // Give Gengar a Gengarite to trigger Mega Evolution
     gengar.heldItemManager.add(HeldItemId.GENGARITE);
+    gengar.toggleFormChangeItem(HeldItemId.GENGARITE);
 
     game.move.select(MoveId.SPLASH);
     await game.toNextTurn();

@@ -10,7 +10,7 @@ import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { PokemonType } from "#enums/pokemon-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
@@ -23,8 +23,9 @@ import { MovePhase } from "#phases/move-phase";
 import { GameManager } from "#test/framework/game-manager";
 import { runMysteryEncounterToEnd, skipBattleRunMysteryEncounterRewardsPhase } from "#test/utils/encounter-test-utils";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
-import type { OptionSelectUiHandler } from "#ui/option-select-ui-handler";
+import type { ConfirmUiHandler } from "#ui/confirm-ui-handler";
 import type { PartyUiHandler } from "#ui/party-ui-handler";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/clowningAround";
@@ -101,7 +102,7 @@ describe("Clowning Around - Mystery Encounter", () => {
     expect(config.pokemonConfigs?.[0]).toEqual({
       species: speciesDataRegistry.getSpecies(SpeciesId.MR_MIME),
       isBoss: true,
-      moveSet: [MoveId.TEETER_DANCE, MoveId.ALLY_SWITCH, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
+      moveSet: [MoveId.TEETER_DANCE, MoveId.METRONOME, MoveId.DAZZLING_GLEAM, MoveId.PSYCHIC],
     });
     expect(config.pokemonConfigs?.[1]).toEqual({
       species: speciesDataRegistry.getSpecies(SpeciesId.BLACEPHALON),
@@ -112,20 +113,18 @@ describe("Clowning Around - Mystery Encounter", () => {
     expect(config.pokemonConfigs?.[1].customPokemonData?.types.length).toBe(2);
     expect([
       AbilityId.STURDY,
-      AbilityId.PICKUP,
       AbilityId.INTIMIDATE,
+      AbilityId.SERENE_GRACE,
       AbilityId.GUTS,
-      AbilityId.DROUGHT,
-      AbilityId.DRIZZLE,
-      AbilityId.SNOW_WARNING,
-      AbilityId.SAND_STREAM,
-      AbilityId.ELECTRIC_SURGE,
-      AbilityId.PSYCHIC_SURGE,
-      AbilityId.GRASSY_SURGE,
-      AbilityId.MISTY_SURGE,
-      AbilityId.MAGICIAN,
+      AbilityId.DOWNLOAD,
+      AbilityId.MAGIC_GUARD,
+      AbilityId.MOLD_BREAKER,
+      AbilityId.UNAWARE,
       AbilityId.SHEER_FORCE,
+      AbilityId.FLARE_BOOST,
+      AbilityId.REGENERATOR,
       AbilityId.PRANKSTER,
+      AbilityId.OPPORTUNIST,
     ]).toContain(config.pokemonConfigs?.[1].customPokemonData?.ability);
     expect(ClowningAroundEncounter.misc.ability).toBe(config.pokemonConfigs?.[1].customPokemonData?.ability);
     await vi.waitFor(() => expect(moveInitSpy).toHaveBeenCalled());
@@ -162,7 +161,7 @@ describe("Clowning Around - Mystery Encounter", () => {
       expect(enemyField[0].species.speciesId).toBe(SpeciesId.MR_MIME);
       expect(enemyField[0].moveset).toEqual([
         new PokemonMove(MoveId.TEETER_DANCE),
-        new PokemonMove(MoveId.ALLY_SWITCH),
+        new PokemonMove(MoveId.METRONOME),
         new PokemonMove(MoveId.DAZZLING_GLEAM),
         new PokemonMove(MoveId.PSYCHIC),
       ]);
@@ -192,8 +191,8 @@ describe("Clowning Around - Mystery Encounter", () => {
       });
 
       // Run to ability train option selection
-      const optionSelectUiHandler = game.scene.ui.handlers[UiMode.OPTION_SELECT] as OptionSelectUiHandler;
-      vi.spyOn(optionSelectUiHandler, "show");
+      const confirmUiHandler = game.scene.ui.handlers[UiMode.CONFIRM] as ConfirmUiHandler;
+      vi.spyOn(confirmUiHandler, "show");
       const partyUiHandler = game.scene.ui.handlers[UiMode.PARTY] as PartyUiHandler;
       vi.spyOn(partyUiHandler, "show");
       game.endPhase();
@@ -201,9 +200,9 @@ describe("Clowning Around - Mystery Encounter", () => {
       expect(game).toBeAtPhase("PostMysteryEncounterPhase");
 
       // Wait for Yes/No confirmation to appear
-      await vi.waitFor(() => expect(optionSelectUiHandler.show).toHaveBeenCalled());
+      await vi.waitFor(() => expect(confirmUiHandler.show).toHaveBeenCalled());
       // Select "Yes" on train ability
-      optionSelectUiHandler.processInput(Button.ACTION);
+      confirmUiHandler.processInput(Button.ACTION);
       // Select first pokemon in party to train
       await vi.waitFor(() => expect(partyUiHandler.show).toHaveBeenCalled());
       partyUiHandler.processInput(Button.ACTION);
@@ -261,19 +260,21 @@ describe("Clowning Around - Mystery Encounter", () => {
 
       await runMysteryEncounterToEnd(game, 2);
 
-      const leadItemsAfter = game.field.getPlayerPokemon().getHeldItems();
-      const ultraCountAfter = leadItemsAfter
+      const ultraCountAfter = game.field
+        .getPlayerPokemon()
+        .heldItemManager.getItems()
         .filter(m => getHeldItemTier(m) === RarityTier.ULTRA)
-        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStack(b), 0);
-      const rogueCountAfter = leadItemsAfter
+        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStackCount(b), 0);
+      const rogueCountAfter = game.field
+        .getPlayerPokemon()
+        .heldItemManager.getItems()
         .filter(m => getHeldItemTier(m) === RarityTier.ROGUE)
-        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStack(b), 0);
+        .reduce((a, b) => a + scene.getPlayerParty()[0].heldItemManager.getStackCount(b), 0);
       expect(ultraCountAfter).toBe(13);
       expect(rogueCountAfter).toBe(7);
 
-      const secondItemsAfter = scene.getPlayerParty()[1].getHeldItems();
-      expect(secondItemsAfter.length).toBe(1);
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SOUL_DEW)).toBe(5);
+      expect(scene.getPlayerParty()[1].heldItemManager.getItemCount()).toBe(1);
+      expect(scene.getPlayerParty()[1].heldItemManager.getStackCount(HeldItemId.SOUL_DEW)).toBe(5);
     });
 
     it("should leave encounter without battle", async () => {
@@ -313,28 +314,25 @@ describe("Clowning Around - Mystery Encounter", () => {
     it("should randomize the pokemon types of the party", async () => {
       await game.runToMysteryEncounter(MysteryEncounterType.CLOWNING_AROUND, defaultParty);
 
+      const [player1, player2, player3] = game.field.getPlayerParty();
       // Same type moves on lead
-      game.move.changeMoveset(game.field.getPlayerPokemon(), [MoveId.ICE_BEAM, MoveId.SURF]);
+      game.move.changeMoveset(player1, [MoveId.ICE_BEAM, MoveId.SURF]);
       // Different type moves on second
-      game.move.changeMoveset(scene.getPlayerParty()[1], [MoveId.GRASS_KNOT, MoveId.ELECTRO_BALL]);
+      game.move.changeMoveset(player2, [MoveId.GRASS_KNOT, MoveId.ELECTRO_BALL]);
       // No moves on third
-      scene.getPlayerParty()[2].moveset = [];
+      game.move.changeMoveset(player3, []);
       await runMysteryEncounterToEnd(game, 3);
 
-      const leadTypesAfter = game.field.getPlayerPokemon().getTypes();
-      const secondaryTypesAfter = scene.getPlayerParty()[1].getTypes();
-      const thirdTypesAfter = scene.getPlayerParty()[2].getTypes();
+      const leadTypesAfter = player1.getTypes();
+      const secondaryTypesAfter = player2.getTypes();
+      const thirdTypesAfter = player3.getTypes();
 
-      expect(leadTypesAfter.length).toBe(2);
-      expect(leadTypesAfter[0]).toBe(PokemonType.WATER);
-      expect([PokemonType.WATER, PokemonType.ICE].includes(leadTypesAfter[1])).toBeFalsy();
-      expect(secondaryTypesAfter.length).toBe(2);
-      expect(secondaryTypesAfter[0]).toBe(PokemonType.GHOST);
-      expect([PokemonType.GHOST, PokemonType.POISON].includes(secondaryTypesAfter[1])).toBeFalsy();
-      expect([PokemonType.GRASS, PokemonType.ELECTRIC].includes(secondaryTypesAfter[1])).toBeTruthy();
-      expect(thirdTypesAfter.length).toBe(2);
-      expect(thirdTypesAfter[0]).toBe(PokemonType.PSYCHIC);
-      expect(secondaryTypesAfter[1]).not.toBe(PokemonType.PSYCHIC);
+      expect(player1).toHaveTypes([PokemonType.WATER, leadTypesAfter[1]]);
+      expect(leadTypesAfter[1]).not.toBeOneOf([PokemonType.WATER, PokemonType.ICE]);
+      expect(player2).toHaveTypes([PokemonType.GHOST, secondaryTypesAfter[1]]);
+      expect(secondaryTypesAfter[1]).toBeOneOf([PokemonType.GRASS, PokemonType.ELECTRIC]);
+      expect(player3).toHaveTypes([PokemonType.PSYCHIC, thirdTypesAfter[1]]);
+      expect(thirdTypesAfter[1]).not.toBe(PokemonType.PSYCHIC);
     });
 
     it("should leave encounter without battle", async () => {

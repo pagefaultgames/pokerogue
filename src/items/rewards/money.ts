@@ -8,25 +8,24 @@ import { Reward } from "#items/reward";
 import { formatMoney, NumberHolder } from "#utils/common";
 import i18next from "i18next";
 
-export class AddMoneyReward extends Reward {
+export class AddMoneyReward extends Reward<RewardId> {
   private moneyMultiplier: number;
   private moneyMultiplierDescriptorKey: string;
 
   constructor(
+    id: RewardId,
     localeKey: string,
     iconImage: string,
     moneyMultiplier: number,
     moneyMultiplierDescriptorKey: string,
-    id: RewardId,
   ) {
-    super(localeKey, iconImage, "money", "se/buy");
+    super(id, { localeKey, iconName: iconImage, soundName: "se/buy" });
 
     this.moneyMultiplier = moneyMultiplier;
     this.moneyMultiplierDescriptorKey = moneyMultiplierDescriptorKey;
-    this.id = id;
   }
 
-  get description(): string {
+  override get description(): string {
     const moneyAmount = new NumberHolder(globalScene.getWaveMoneyAmount(this.moneyMultiplier));
     globalScene.applyPlayerItems(TrainerItemEffect.MONEY_MULTIPLIER, { numberHolder: moneyAmount });
     const formattedMoney = formatMoney(settings.display.moneyFormat, moneyAmount.value);
@@ -39,9 +38,8 @@ export class AddMoneyReward extends Reward {
 
   /**
    * Applies {@linkcode AddMoneyReward}
-   * @returns always `true`
    */
-  apply(): boolean {
+  apply(): void {
     const moneyAmount = new NumberHolder(globalScene.getWaveMoneyAmount(this.moneyMultiplier));
 
     globalScene.applyPlayerItems(TrainerItemEffect.MONEY_MULTIPLIER, { numberHolder: moneyAmount });
@@ -54,7 +52,5 @@ export class AddMoneyReward extends Reward {
         p.heldItemManager.add(HeldItemId.GIMMIGHOUL_EVO_TRACKER, factor);
       }
     }
-
-    return true;
   }
 }

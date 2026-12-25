@@ -11,8 +11,8 @@ import type { WeatherType } from "#enums/weather-type";
  */
 abstract class ArenaEvent extends Event {
   /** The {@linkcode ArenaEventType} being emitted. */
-  public declare abstract readonly type: ArenaEventType;
-  // biome-ignore lint/complexity/noUselessConstructor: changes the type of the type field
+  declare public abstract readonly type: ArenaEventType;
+
   constructor(type: ArenaEventType) {
     super(type);
   }
@@ -158,7 +158,7 @@ export interface ArenaEventMap {
 }
 
 /**
- * Dummy, type-only declaration to ensure that
+ * Dummy, TypeScript-only declaration to ensure that
  * {@linkcode ArenaEventMap} has an entry for all `ArenaEventType`s.
  *
  * If an event is missing from the map, TypeScript will throw an error on this statement.

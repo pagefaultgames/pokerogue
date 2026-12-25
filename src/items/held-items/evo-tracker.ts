@@ -14,7 +14,7 @@ abstract class EvoTrackerHeldItem extends CosmeticHeldItem {
   protected required: number;
 
   constructor(type: HeldItemId, maxStackCount: number, species: SpeciesId, required: number) {
-    super(type, maxStackCount);
+    super({ type, maxStackCount });
     this.species = species;
     this.required = required;
   }
@@ -27,10 +27,10 @@ export class GimmighoulEvoTrackerHeldItem extends EvoTrackerHeldItem {
 
   getStackCount(pokemon: Pokemon): number {
     const stackCount =
-      pokemon.heldItemManager.getStack(this.type)
-      + pokemon.heldItemManager.getStack(HeldItemId.GOLDEN_PUNCH)
-      + globalScene.trainerItems.getStack(TrainerItemId.AMULET_COIN)
-      + globalScene.trainerItems.getStack(TrainerItemId.GOLDEN_POKEBALL);
+      pokemon.heldItemManager.getStackCount(this.id)
+      + pokemon.heldItemManager.getStackCount(HeldItemId.GOLDEN_PUNCH)
+      + globalScene.trainerItems.getStackCount(TrainerItemId.AMULET_COIN)
+      + globalScene.trainerItems.getStackCount(TrainerItemId.GOLDEN_POKEBALL);
     return stackCount;
   }
 }

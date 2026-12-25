@@ -76,11 +76,12 @@ import type {
   SerializableArenaTagType,
 } from "#types/arena-tags";
 import type { StatChange } from "#types/stat-change";
-import type { Mutable } from "#types/type-helpers";
 import { BooleanHolder, type NumberHolder, toDmgValue } from "#utils/common";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
+import Phaser from "phaser";
+import type { Writable } from "type-fest";
 
 /** Interface containing the serializable fields of ArenaTagData. */
 interface BaseArenaTag {
@@ -231,7 +232,7 @@ export abstract class ArenaTag implements BaseArenaTag {
     return this.turnCount < 1 || --this.turnCount > 0;
   }
 
-  protected getMoveName(): string | null {
+  public getMoveName(): string | null {
     return this.sourceMove ? allMoves[this.sourceMove].name : null;
   }
 
@@ -778,7 +779,7 @@ export class IonDelugeTag extends ArenaTag {
  * Uniquely, adding a tag multiple times may stack multiple "layers" of the effect, increasing its severity.
  */
 export abstract class EntryHazardTag extends SerializableArenaTag {
-  public declare abstract readonly tagType: EntryHazardTagType;
+  declare public abstract readonly tagType: EntryHazardTagType;
   /**
    * The current number of layers this tag has. \
    * Starts at `1` and increases each time the trap is laid.
@@ -815,7 +816,7 @@ export abstract class EntryHazardTag extends SerializableArenaTag {
       return;
     }
 
-    (this as Mutable<this>).layers++;
+    (this as Writable<EntryHazardTag>).layers++;
     this.onAdd();
     globalScene.arena.eventTarget.dispatchEvent(
       new ArenaTagAddedEvent(this.tagType, this.side, 0, [this.layers, this.maxLayers]),
@@ -858,7 +859,7 @@ export abstract class EntryHazardTag extends SerializableArenaTag {
 
   public loadTag<T extends this>(source: BaseArenaTag & Pick<T, "tagType" | "layers">): void {
     super.loadTag(source);
-    (this as Mutable<this>).layers = source.layers;
+    (this as Writable<EntryHazardTag>).layers = source.layers;
   }
 }
 
@@ -1212,6 +1213,29 @@ export class TrickRoomTag extends RoomArenaTag {
 }
 
 /**
+ * Arena Tag class for {@link https://bulbapedia.bulbagarden.net/wiki/Magic_Room_(move) Magic Room}.
+ * Blocks held item usage by all Pokémon on the field as long as this arena tag is up.
+ */
+export class MagicRoomTag extends RoomArenaTag {
+  public readonly tagType = ArenaTagType.MAGIC_ROOM;
+  constructor(turnCount: number, sourceId?: number) {
+    super(turnCount, MoveId.MAGIC_ROOM, sourceId);
+  }
+
+  protected override get onAddMessageKey(): string {
+    return "arenaTag:magicRoomOnAdd";
+  }
+
+  protected override get onRemoveMessageKey(): string {
+    return "arenaTag:magicRoomOnRemove";
+  }
+
+  override apply(itemsSuppressed: ValueHolder<boolean>): void {
+    itemsSuppressed.value = true;
+  }
+}
+
+/**
  * Arena Tag class for {@link https://bulbapedia.bulbagarden.net/wiki/Gravity_(move) | Gravity}.
  *
  * Grounds all Pokémon on the field, including Flying-types and those with
@@ -1533,7 +1557,7 @@ export class SuppressAbilitiesTag extends SerializableArenaTag {
 
   public override loadTag(source: BaseArenaTag & Pick<SuppressAbilitiesTag, "tagType" | "sourceCount">): void {
     super.loadTag(source);
-    (this as Mutable<this>).sourceCount = source.sourceCount;
+    (this as Writable<SuppressAbilitiesTag>).sourceCount = source.sourceCount;
   }
 
   public override onAdd(): void {
@@ -1557,12 +1581,12 @@ export class SuppressAbilitiesTag extends SerializableArenaTag {
     if (source == null) {
       return;
     }
-    (this as Mutable<this>).sourceCount++;
+    (this as Writable<SuppressAbilitiesTag>).sourceCount++;
     this.playActivationMessage(source);
   }
 
   public onSourceLeave(arena: Arena): void {
-    (this as Mutable<this>).sourceCount--;
+    (this as Writable<SuppressAbilitiesTag>).sourceCount--;
     if (this.sourceCount <= 0) {
       arena.removeTag(ArenaTagType.NEUTRALIZING_GAS);
     } else if (this.sourceCount === 1) {
@@ -1691,7 +1715,6 @@ export class PendingHealTag extends SerializableArenaTag {
     }
 
     const healEffect = targetEffects.find(effect => this.canApply(effect, pokemon));
-
     if (healEffect == null) {
       return false;
     }
@@ -1709,19 +1732,13 @@ export class PendingHealTag extends SerializableArenaTag {
       return this.apply(simulated, pokemon);
     }
 
-    globalScene.phaseManager.unshiftNew(
-      "PokemonHealPhase",
-      targetIndex,
-      pokemon.getMaxHp(),
-      healMessage,
-      true,
-      false,
-      false,
-      true,
-      false,
-      restorePP,
-    );
-
+    globalScene.phaseManager.unshiftNew("PokemonHealPhase", targetIndex, pokemon.getMaxHp(), {
+      message: healMessage,
+      showFullHpMessage: false,
+      skipAnim: true,
+      healStatus: true,
+      fullRestorePP: restorePP,
+    });
     targetEffects.splice(targetEffects.indexOf(healEffect), 1);
 
     return true;
@@ -1744,7 +1761,7 @@ export class PendingHealTag extends SerializableArenaTag {
 
   override loadTag(source: BaseArenaTag & Pick<PendingHealTag, "tagType" | "pendingHeals">): void {
     super.loadTag(source);
-    (this as Mutable<this>).pendingHeals = source.pendingHeals;
+    (this as Writable<PendingHealTag>).pendingHeals = source.pendingHeals;
   }
 }
 
@@ -1785,6 +1802,8 @@ export function getArenaTag(
       return new StickyWebTag(sourceId, side);
     case ArenaTagType.TRICK_ROOM:
       return new TrickRoomTag(turnCount, sourceId);
+    case ArenaTagType.MAGIC_ROOM:
+      return new MagicRoomTag(turnCount, sourceId);
     case ArenaTagType.GRAVITY:
       return new GravityTag(turnCount, sourceId);
     case ArenaTagType.REFLECT:
@@ -1848,6 +1867,7 @@ export type ArenaTagTypeMap = {
   [ArenaTagType.STEALTH_ROCK]: StealthRockTag;
   [ArenaTagType.STICKY_WEB]: StickyWebTag;
   [ArenaTagType.TRICK_ROOM]: TrickRoomTag;
+  [ArenaTagType.MAGIC_ROOM]: MagicRoomTag;
   [ArenaTagType.GRAVITY]: GravityTag;
   [ArenaTagType.REFLECT]: ReflectTag;
   [ArenaTagType.LIGHT_SCREEN]: LightScreenTag;

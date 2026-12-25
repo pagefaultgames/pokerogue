@@ -5,30 +5,36 @@
  */
 import { getBerryDescriptionOptions } from "#data/berry";
 import { allHeldItems } from "#data/data-lists";
-import { BerryType } from "#enums/berry-type";
 import { FormChangeItemId } from "#enums/form-change-item-id";
-import { HeldItemId } from "#enums/held-item-id";
+import {
+  type BaseStatItemId,
+  type BerryItemId,
+  berryItemIds,
+  HeldItemId,
+  HeldItemNames,
+  type TypeBoostItemId,
+} from "#enums/held-item-id";
 import { PokemonType } from "#enums/pokemon-type";
 import { SpeciesId } from "#enums/species-id";
 import { PERMANENT_STATS, Stat } from "#enums/stat";
 import { StatusEffect } from "#enums/status-effect";
 import { AccuracyBoosterHeldItemAttr } from "#items/accuracy-booster";
 import { AttackTypeBoostHeldItemAttr, attackTypeToHeldItem } from "#items/attack-type-booster";
-import { OldGateauHeldItemAttr, ShuckleJuiceHeldItemAttr } from "#items/base-stat-add";
+import { BaseStatAddHeldItemAttr, createShuckleJuiceModifiers, getOldGateauModifiers } from "#items/base-stat-add";
 import { BaseStatMultiplyHeldItemAttr, permanentStatToHeldItem, statBoostItems } from "#items/base-stat-multiply";
-import { BatonHeldItemAttr } from "#items/baton";
-import { BerryHeldItemAttr, berryTypeToHeldItem } from "#items/berry";
+import { BerryHeldItemAttr } from "#items/berry";
 import { BypassSpeedChanceHeldItemAttr } from "#items/bypass-speed-chance";
 import { CritBoostHeldItemAttr, SpeciesCritBoostHeldItemAttr } from "#items/crit-booster";
 import { DamageMoneyRewardHeldItemAttr } from "#items/damage-money-reward";
+import { EndureChanceHeldItemAttr } from "#items/endure-chance";
 import { GimmighoulEvoTrackerHeldItem } from "#items/evo-tracker";
 import { ExpBoosterHeldItemAttr } from "#items/exp-booster";
-import { FieldEffectHeldItemAttr } from "#items/field-effect";
+import { FieldEffectExtendHeldItemAttr } from "#items/field-effect-extend";
 import { FlinchChanceHeldItemAttr } from "#items/flinch-chance";
 import { FormChangeHeldItem } from "#items/form-change-item";
 import { FriendshipBoosterHeldItemAttr } from "#items/friendship-booster";
 import type { CosmeticHeldItem, HeldItem } from "#items/held-item";
-import { HeldItemBuilder } from "#items/held-item-builder";
+import { CosmeticHeldItemBuilder, HeldItemBuilder } from "#items/held-item-builder";
 import { HitHealHeldItemAttr } from "#items/hit-heal";
 import { InstantReviveHeldItemAttr } from "#items/instant-revive";
 import { ContactItemStealChanceHeldItemAttr, TurnEndItemStealHeldItemAttr } from "#items/item-steal";
@@ -36,72 +42,27 @@ import { MachoBraceHeldItemAttr } from "#items/macho-brace";
 import { MultiHitCountHeldItemAttr, MultiHitDamageModifyHeldItemAttr } from "#items/multi-hit";
 import { NatureWeightBoosterHeldItemAttr } from "#items/nature-weight-booster";
 import { ResetNegativeStatStageHeldItemAttr } from "#items/reset-negative-stat-stage";
-import { EvolutionStatBoostHeldItemAttr, SpeciesStatBoostHeldItemAttr } from "#items/stat-boost";
-import { SurviveChanceHeldItemAttr } from "#items/survive-chance";
+import { EvolutionStatBoostHeldItemAttr, SpeciesStatBoostHeldItemAttr } from "#items/stat-multiply";
 import { TurnEndHealHeldItemAttr } from "#items/turn-end-heal";
 import { TurnEndStatusHeldItemAttr } from "#items/turn-end-status";
 import { getEnumValues } from "#utils/enums";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 
-// #region Types
-// TODO: Move these to wherever the "XYZ enum to held item id" utils are eventually placed
-// and convert the existing objects to functions for reduced memory footprint.
-// TODO: Export these as "subsets" of `HeldItemId` for use inside type declarations
-type BaseStatItemId =
-  | typeof HeldItemId.HP_UP
-  | typeof HeldItemId.PROTEIN
-  | typeof HeldItemId.IRON
-  | typeof HeldItemId.CALCIUM
-  | typeof HeldItemId.ZINC
-  | typeof HeldItemId.CARBOS;
-
-type TypeBoostItemId =
-  | typeof HeldItemId.SILK_SCARF
-  | typeof HeldItemId.BLACK_BELT
-  | typeof HeldItemId.SHARP_BEAK
-  | typeof HeldItemId.POISON_BARB
-  | typeof HeldItemId.SOFT_SAND
-  | typeof HeldItemId.HARD_STONE
-  | typeof HeldItemId.SILVER_POWDER
-  | typeof HeldItemId.SPELL_TAG
-  | typeof HeldItemId.METAL_COAT
-  | typeof HeldItemId.CHARCOAL
-  | typeof HeldItemId.MYSTIC_WATER
-  | typeof HeldItemId.MIRACLE_SEED
-  | typeof HeldItemId.MAGNET
-  | typeof HeldItemId.TWISTED_SPOON
-  | typeof HeldItemId.NEVER_MELT_ICE
-  | typeof HeldItemId.DRAGON_FANG
-  | typeof HeldItemId.BLACK_GLASSES
-  | typeof HeldItemId.FAIRY_FEATHER;
-
-export type BerryItemId =
-  | typeof HeldItemId.SITRUS_BERRY
-  | typeof HeldItemId.LUM_BERRY
-  | typeof HeldItemId.ENIGMA_BERRY
-  | typeof HeldItemId.LIECHI_BERRY
-  | typeof HeldItemId.GANLON_BERRY
-  | typeof HeldItemId.PETAYA_BERRY
-  | typeof HeldItemId.APICOT_BERRY
-  | typeof HeldItemId.SALAC_BERRY
-  | typeof HeldItemId.LANSAT_BERRY
-  | typeof HeldItemId.STARF_BERRY
-  | typeof HeldItemId.LEPPA_BERRY;
-
-//#endregion Types
-
 // #region Berries
-const twoStackBerryTypes: readonly BerryType[] = [BerryType.LUM, BerryType.LEPPA, BerryType.SITRUS, BerryType.ENIGMA];
-const berryItems = getEnumValues(BerryType).reduce(
+const twoStackBerryIds: readonly BerryItemId[] = [
+  HeldItemId.LUM_BERRY,
+  HeldItemId.LEPPA_BERRY,
+  HeldItemId.SITRUS_BERRY,
+  HeldItemId.ENIGMA_BERRY,
+];
+const berryItems = berryItemIds.reduce(
   (ret, berry) => {
-    const maxStackCount = twoStackBerryTypes.includes(berry) ? 2 : 3;
-    const berryId = berryTypeToHeldItem[berry];
-    berryId satisfies BerryItemId;
-    ret[berryId] = new HeldItemBuilder(berryId, maxStackCount) //
+    const maxStackCount = twoStackBerryIds.includes(berry) ? 2 : 3;
+    ret[berry] = new HeldItemBuilder(berry, maxStackCount) //
       .attr(BerryHeldItemAttr, berry)
       .description({ options: getBerryDescriptionOptions(berry) })
-      .iconName(`${BerryType[berry].toLowerCase()}_berry`)
+      .iconName(HeldItemNames[berry].toLowerCase())
       .build();
     return ret;
   },
@@ -123,9 +84,6 @@ const typeBoostHeldItems = (
           boostPercent: 20,
         },
       })
-      .unstealable()
-      .untransferable()
-      .unsuppressable()
       .build();
     return ret;
   },
@@ -159,10 +117,9 @@ const vitaminItems = PERMANENT_STATS.reduce(
 //#endregion Vitamins
 
 //#region Form change items
-// TODO: Do we want these in a separate object?
 const formChangeItems = Object.values(FormChangeItemId).reduce(
   (ret, id) => {
-    ret[id] = new FormChangeHeldItem(id, 1);
+    ret[id] = new FormChangeHeldItem(id);
     return ret;
   },
   {} as Record<FormChangeItemId, FormChangeHeldItem>,
@@ -176,7 +133,7 @@ const heldItems = {
   ...vitaminItems,
   ...formChangeItems,
   [HeldItemId.REVIVER_SEED]: new HeldItemBuilder(HeldItemId.REVIVER_SEED, 1) //
-    .attr(InstantReviveHeldItemAttr)
+    .attr(InstantReviveHeldItemAttr, 0.5)
     .build(),
   [HeldItemId.WHITE_HERB]: new HeldItemBuilder(HeldItemId.WHITE_HERB, 2) //
     .attr(ResetNegativeStatStageHeldItemAttr)
@@ -214,66 +171,68 @@ const heldItems = {
     .build(),
 
   [HeldItemId.LUCKY_EGG]: new HeldItemBuilder(HeldItemId.LUCKY_EGG, 99) //
-    .attr(ExpBoosterHeldItemAttr, 40)
+    .attr(ExpBoosterHeldItemAttr, 0.4)
     .description({ options: { boostPercent: 40 } })
     .build(),
   [HeldItemId.GOLDEN_EGG]: new HeldItemBuilder(HeldItemId.GOLDEN_EGG, 99) //
-    .attr(ExpBoosterHeldItemAttr, 100)
+    .attr(ExpBoosterHeldItemAttr, 1)
     .description({ options: { boostPercent: 100 } })
     .build(),
   [HeldItemId.SOOTHE_BELL]: new HeldItemBuilder(HeldItemId.SOOTHE_BELL, 3) //
-    .attr(FriendshipBoosterHeldItemAttr)
+    .attr(FriendshipBoosterHeldItemAttr, 0.5)
     .description({ options: { boostPercent: 50 } })
     .build(),
 
   [HeldItemId.LEFTOVERS]: new HeldItemBuilder(HeldItemId.LEFTOVERS, 4) //
-    .attr(TurnEndHealHeldItemAttr)
+    .attr(TurnEndHealHeldItemAttr, 0.0625)
     .description({ options: { healDenominator: 16 } })
     .build(),
   [HeldItemId.SHELL_BELL]: new HeldItemBuilder(HeldItemId.SHELL_BELL, 4) //
-    .attr(HitHealHeldItemAttr)
+    .attr(HitHealHeldItemAttr, 0.125)
     .description({ options: { healDenominator: 8 } })
     .iconName("shell_bell")
     .build(),
 
   [HeldItemId.FOCUS_BAND]: new HeldItemBuilder(HeldItemId.FOCUS_BAND, 5) //
-    .attr(SurviveChanceHeldItemAttr)
+    .attr(EndureChanceHeldItemAttr, 0.1)
     .description({ options: { chancePercent: 10, hp: 1 } })
     .build(),
   [HeldItemId.QUICK_CLAW]: new HeldItemBuilder(HeldItemId.QUICK_CLAW, 3) //
-    .attr(BypassSpeedChanceHeldItemAttr)
+    .attr(BypassSpeedChanceHeldItemAttr, 0.1)
     .description({ options: { chancePercent: 10 } })
     .build(),
   [HeldItemId.KINGS_ROCK]: new HeldItemBuilder(HeldItemId.KINGS_ROCK, 3) //
-    .attr(FlinchChanceHeldItemAttr, 10)
+    .attr(FlinchChanceHeldItemAttr, 0.1)
     .description({ options: { chancePercent: 10 } })
     .build(),
   [HeldItemId.MYSTICAL_ROCK]: new HeldItemBuilder(HeldItemId.MYSTICAL_ROCK, 2) //
-    .attr(FieldEffectHeldItemAttr)
+    .attr(FieldEffectExtendHeldItemAttr, 2)
     .description({ options: { turns: 2 } })
     .build(),
   [HeldItemId.SOUL_DEW]: new HeldItemBuilder(HeldItemId.SOUL_DEW, 10) //
-    .attr(NatureWeightBoosterHeldItemAttr)
+    .attr(NatureWeightBoosterHeldItemAttr, 0.1)
     .description({ options: { boostPercent: 10 } })
     .build(),
   [HeldItemId.WIDE_LENS]: new HeldItemBuilder(HeldItemId.WIDE_LENS, 3) //
-    .attr(AccuracyBoosterHeldItemAttr, 5)
+    .attr(AccuracyBoosterHeldItemAttr, 0.05)
     .description({ options: { accuracy: 5 } })
     .build(),
   [HeldItemId.MULTI_LENS]: new HeldItemBuilder(HeldItemId.MULTI_LENS, 2) //
     .attr(MultiHitCountHeldItemAttr)
-    .attr(MultiHitDamageModifyHeldItemAttr)
+    .attr(MultiHitDamageModifyHeldItemAttr, 0.25)
     .description({ options: { damagePercent: 25 } })
     .build(),
   [HeldItemId.GOLDEN_PUNCH]: new HeldItemBuilder(HeldItemId.GOLDEN_PUNCH, 5) //
-    .attr(DamageMoneyRewardHeldItemAttr)
+    .attr(DamageMoneyRewardHeldItemAttr, 0.5)
     .description({ options: { moneyPercent: 50 } })
     .build(),
-  [HeldItemId.BATON]: new HeldItemBuilder(HeldItemId.BATON, 1) //
-    .attr(BatonHeldItemAttr)
+  [HeldItemId.BATON]: new CosmeticHeldItemBuilder(HeldItemId.BATON) //
+    .transferable()
+    .stealable()
+    .suppressable()
     .build(),
   [HeldItemId.GRIP_CLAW]: new HeldItemBuilder(HeldItemId.GRIP_CLAW, 5) //
-    .attr(ContactItemStealChanceHeldItemAttr, 10)
+    .attr(ContactItemStealChanceHeldItemAttr, 0.1)
     .description({ options: { chancePercent: 10 } })
     .build(),
   [HeldItemId.MINI_BLACK_HOLE]: new HeldItemBuilder(HeldItemId.MINI_BLACK_HOLE, 1) //
@@ -290,27 +249,27 @@ const heldItems = {
     .build(),
 
   [HeldItemId.SHUCKLE_JUICE_GOOD]: new HeldItemBuilder(HeldItemId.SHUCKLE_JUICE_GOOD, 1) //
-    .attr(ShuckleJuiceHeldItemAttr, 10)
+    .attr(BaseStatAddHeldItemAttr, createShuckleJuiceModifiers(10))
     .unstealable()
     .untransferable()
     .unsuppressable()
     .iconName("berry_juice_good")
     .build(),
   [HeldItemId.SHUCKLE_JUICE_BAD]: new HeldItemBuilder(HeldItemId.SHUCKLE_JUICE_BAD, 1) //
-    .attr(ShuckleJuiceHeldItemAttr, -15)
+    .attr(BaseStatAddHeldItemAttr, createShuckleJuiceModifiers(-15))
     .unstealable()
     .untransferable()
     .unsuppressable()
     .iconName("berry_juice_bad")
     .build(),
   [HeldItemId.OLD_GATEAU]: new HeldItemBuilder(HeldItemId.OLD_GATEAU, 1) //
-    .attr(OldGateauHeldItemAttr)
+    .attr(BaseStatAddHeldItemAttr, getOldGateauModifiers)
     .unstealable()
     .untransferable()
     .unsuppressable()
     .build(),
   [HeldItemId.MACHO_BRACE]: new HeldItemBuilder(HeldItemId.MACHO_BRACE, 50) //
-    .attr(MachoBraceHeldItemAttr)
+    .attr(MachoBraceHeldItemAttr, 0.1, 0.05)
     .unstealable()
     .untransferable()
     .unsuppressable()

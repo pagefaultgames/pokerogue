@@ -37,7 +37,7 @@ export class BaseStatMultiplyHeldItemAttr extends HeldItemAttr<typeof HeldItemEf
   }
 
   public override apply({ pokemon, baseStats }: BaseStatParams): void {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
     const { stat } = this;
     baseStats[stat] = Math.floor(baseStats[stat] * (1 + stackCount * 0.1));
   }

@@ -135,8 +135,13 @@ describe.todo("UI - Transfer Items", () => {
 
     expect(pokemon).toBeDefined();
     if (pokemon) {
-      expect(pokemon.getHeldItems()).toHaveLength(3);
-      expect(pokemon.getHeldItems().map(h => pokemon!.heldItemManager.getStack(h))).toEqual([1, 2, 2]);
+      expect(pokemon.heldItemManager.getItemCount()).toBe(3);
+      expect(
+        pokemon.heldItemManager
+          .getItems()
+          .map(h => pokemon!.heldItemManager.getStackCount(h))
+          .toArray(),
+      ).toEqual([1, 2, 2]);
     }
 
     await new Promise<void>(resolve => {
@@ -164,8 +169,13 @@ describe.todo("UI - Transfer Items", () => {
     expect(pokemon).toBeDefined();
     if (pokemon) {
       // Sitrus berry was discarded, leaving 2 stacks of 2 berries behind
-      expect(pokemon.getHeldItems()).toHaveLength(2);
-      expect(pokemon.getHeldItems().map(h => pokemon!.heldItemManager.getStack(h))).toEqual([2, 2]);
+      expect(pokemon.heldItemManager.getItemCount()).toBe(2);
+      expect(
+        pokemon.heldItemManager
+          .getItems()
+          .map(h => pokemon!.heldItemManager.getStackCount(h))
+          .toArray(),
+      ).toEqual([2, 2]);
     }
   });
 
@@ -177,11 +187,11 @@ describe.todo("UI - Transfer Items", () => {
 
     game.onNextPrompt("SelectRewardPhase", UiMode.REWARD_SELECT, async () => {
       await new Promise(r => setTimeout(r, 100));
-      const modifierHandler = game.scene.ui.getHandler<RewardSelectUiHandler>();
+      const rewardHandler = game.scene.ui.getHandler<RewardSelectUiHandler>();
 
-      modifierHandler.processInput(Button.DOWN);
-      modifierHandler.setCursor(1);
-      modifierHandler.processInput(Button.ACTION);
+      rewardHandler.processInput(Button.DOWN);
+      rewardHandler.setCursor(1);
+      rewardHandler.processInput(Button.ACTION);
     });
 
     game.onNextPrompt("SelectRewardPhase", UiMode.PARTY, async () => {

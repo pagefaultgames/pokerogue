@@ -1,87 +1,76 @@
 import { globalScene } from "#app/global-scene";
 import { allHeldItems } from "#data/data-lists";
 import { HeldItemEffect } from "#enums/held-item-effect";
+import type { SpeciesStatBoosterItemId } from "#enums/held-item-id";
 import { HeldItemId } from "#enums/held-item-id";
-import { SpeciesId } from "#enums/species-id";
 import { RewardGenerator } from "#items/reward";
-import type { SpeciesStatBoosterItemId, SpeciesStatBoostHeldItemAttr } from "#items/stat-boost";
-import { randSeedInt } from "#utils/common";
 import { HeldItemReward } from "./held-item-reward";
 
-/**
- * Consumable type generator for {@linkcode SpeciesStatBoosterReward}, which
- * encapsulates the logic for weighting the most useful held item from
- * the current list of {@linkcode items}.
- * @extends RewardGenerator
- */
-export class SpeciesStatBoosterRewardGenerator extends RewardGenerator {
-  /** Object comprised of the currently available species-based stat boosting held items */
+const COMMON_SPECIES_STAT_BOOSTERS: readonly SpeciesStatBoosterItemId[] = [
+  HeldItemId.DEEP_SEA_SCALE,
+  HeldItemId.DEEP_SEA_TOOTH,
+];
 
-  private rare: boolean;
+const RARE_SPECIES_STAT_BOOSTERS: readonly SpeciesStatBoosterItemId[] = [
+  HeldItemId.LIGHT_BALL,
+  HeldItemId.THICK_CLUB,
+  HeldItemId.METAL_POWDER,
+  HeldItemId.QUICK_POWDER,
+];
+
+/**
+ * Generator for species-specific stat boosting held items,
+ * weighting each item by the number of party members able to use it.
+ */
+export class SpeciesStatBoosterRewardGenerator extends RewardGenerator<SpeciesStatBoosterItemId> {
+  private readonly rare: boolean;
   constructor(rare: boolean) {
     super();
     this.rare = rare;
   }
-  override generateReward(pregenArgs?: SpeciesStatBoosterItemId) {
-    if (pregenArgs !== undefined) {
-      return new HeldItemReward(pregenArgs);
-    }
 
-    // Get a pool of items based on the rarity.
-    const tierItems = this.rare
-      ? [HeldItemId.LIGHT_BALL, HeldItemId.THICK_CLUB, HeldItemId.METAL_POWDER, HeldItemId.QUICK_POWDER]
-      : [HeldItemId.DEEP_SEA_SCALE, HeldItemId.DEEP_SEA_TOOTH];
+  /**
+   * Weigh each item of this generator's tier by how many party members could use it.
+   * Items no party member can use are omitted.
+   */
+  private getItemWeights(): Map<SpeciesStatBoosterItemId, number> {
+    const tierItems = this.rare ? RARE_SPECIES_STAT_BOOSTERS : COMMON_SPECIES_STAT_BOOSTERS;
 
-    const weights = new Array(tierItems.length).fill(0);
+    const itemWeights = new Map<SpeciesStatBoosterItemId, number>();
 
     for (const p of globalScene.getPlayerParty()) {
-      const speciesId = p.getSpeciesForm(true).speciesId;
-      const fusionSpeciesId = p.isFusion() ? p.getFusionSpeciesForm(true).speciesId : null;
       // TODO: Use commented boolean when Fling is implemented
       const hasFling = false; /* p.getMoveset(true).some(m => m.moveId === MoveId.FLING) */
 
-      for (let i = 0; i < tierItems.length; i++) {
-        // TODO: Handle this more gracefully with some semblance of encapsulation
-        const checkedSpecies = (
-          allHeldItems[tierItems[i]].getAttrs(HeldItemEffect.STAT_BOOST)[0] as SpeciesStatBoostHeldItemAttr
-        ).species;
-
+      for (const item of tierItems) {
         // If party member already has the item being weighted currently, skip to the next item
-        const hasItem = p.heldItemManager.hasItem(tierItems[i]);
+        if (p.heldItemManager.hasItem(item)) {
+          continue;
+        }
 
-        if (!hasItem) {
-          if (checkedSpecies.includes(speciesId) || (!!fusionSpeciesId && checkedSpecies.includes(fusionSpeciesId))) {
-            // Add weight if party member has a matching species or, if applicable, a matching fusion species
-            weights[i]++;
-          } else if (checkedSpecies.includes(SpeciesId.PIKACHU) && hasFling) {
-            // Add weight to Light Ball if party member has Fling
-            weights[i]++;
-          }
+        const isSpeciesMatch = allHeldItems[item]
+          .getAttrs(HeldItemEffect.STAT_MULTIPLY)
+          .some(attr => attr.matchesSpecies(p));
+
+        if (isSpeciesMatch || (item === HeldItemId.LIGHT_BALL && hasFling)) {
+          // Add weight if party member has a matching species (or fusion species), or has Fling for Light Ball
+          itemWeights.set(item, (itemWeights.get(item) ?? 0) + 1);
         }
       }
     }
 
-    // TODO: Replace this with a helper function
-    let totalWeight = 0;
-    for (const weight of weights) {
-      totalWeight += weight;
-    }
+    return itemWeights;
+  }
 
-    if (totalWeight !== 0) {
-      const randInt = randSeedInt(totalWeight, 1);
-      let weight = 0;
+  public override getAllAvailableItems(): SpeciesStatBoosterItemId[] {
+    return [...this.getItemWeights().keys()];
+  }
 
-      for (const i in weights) {
-        if (weights[i] !== 0) {
-          const curWeight = weight + weights[i];
-          if (randInt <= weight + weights[i]) {
-            return new HeldItemReward(tierItems[i]);
-          }
-          weight = curWeight;
-        }
-      }
-    }
+  protected override getWeight(item: SpeciesStatBoosterItemId): number {
+    return this.getItemWeights().get(item) ?? 1;
+  }
 
-    return null;
+  override generateReward(item: SpeciesStatBoosterItemId): HeldItemReward {
+    return new HeldItemReward(item);
   }
 }

@@ -16,6 +16,7 @@ import { GameManager } from "#test/framework/game-manager";
 import { runMysteryEncounterToEnd } from "#test/utils/encounter-test-utils";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import i18next from "i18next";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/anOfferYouCantRefuse";
@@ -138,7 +139,7 @@ describe("An Offer You Can't Refuse - Mystery Encounter", () => {
       await game.runToMysteryEncounter(MysteryEncounterType.AN_OFFER_YOU_CANT_REFUSE, defaultParty);
       await runMysteryEncounterToEnd(game, 1);
 
-      expect(scene.trainerItems.getStack(TrainerItemId.SHINY_CHARM)).toBe(1);
+      expect(game).toHaveTrainerItem(TrainerItemId.SHINY_CHARM, 1);
     });
 
     it("Should remove the Pokemon from the party", async () => {

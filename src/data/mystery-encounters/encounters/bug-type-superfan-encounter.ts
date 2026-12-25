@@ -8,8 +8,8 @@ import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { PartyMemberStrength } from "#enums/party-member-strength";
 import { PokemonType } from "#enums/pokemon-type";
+import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { RarityTier } from "#enums/reward-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import { TrainerSlot } from "#enums/trainer-slot";
@@ -275,7 +275,7 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
 
         if (numBugTypes < 2) {
           setEncounterRewards({
-            guaranteedRewardSpecs: [RewardId.SUPER_LURE, RewardId.GREAT_BALL],
+            guaranteedRewardConfigs: [TrainerItemId.SUPER_LURE, RewardId.GREAT_BALL],
             fillRemaining: false,
           });
           encounter.selectedOption!.dialogue!.selected = [
@@ -286,7 +286,7 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
           ];
         } else if (numBugTypes < 4) {
           setEncounterRewards({
-            guaranteedRewardSpecs: [HeldItemId.QUICK_CLAW, RewardId.MAX_LURE, RewardId.ULTRA_BALL],
+            guaranteedRewardConfigs: [HeldItemId.QUICK_CLAW, TrainerItemId.MAX_LURE, RewardId.ULTRA_BALL],
             fillRemaining: false,
           });
           encounter.selectedOption!.dialogue!.selected = [
@@ -297,7 +297,7 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
           ];
         } else if (numBugTypes < 6) {
           setEncounterRewards({
-            guaranteedRewardSpecs: [HeldItemId.GRIP_CLAW, RewardId.MAX_LURE, RewardId.ROGUE_BALL],
+            guaranteedRewardConfigs: [HeldItemId.GRIP_CLAW, TrainerItemId.MAX_LURE, RewardId.ROGUE_BALL],
             fillRemaining: false,
           });
           encounter.selectedOption!.dialogue!.selected = [
@@ -386,8 +386,9 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
         const onPokemonSelected = (pokemon: PlayerPokemon) => {
           // Get Pokemon held items and filter for valid ones
           const validItems = pokemon.heldItemManager
-            .getTransferableHeldItems()
-            .filter(item => REQUIRED_ITEMS.some(i => i === item));
+            .getTransferableItems()
+            .filter(item => REQUIRED_ITEMS.some(i => i === item))
+            .toArray();
 
           return validItems.map((item: HeldItemId) => {
             const option: OptionSelectItem = {
@@ -408,7 +409,7 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
 
         const selectableFilter = (pokemon: Pokemon) => {
           // If pokemon has valid item, it can be selected
-          const hasValidItem = pokemon.getHeldItems().some(item => REQUIRED_ITEMS.includes(item));
+          const hasValidItem = pokemon.heldItemManager.getItems().some(item => REQUIRED_ITEMS.includes(item));
           if (!hasValidItem) {
             return getEncounterText(`${namespace}:option.3.invalidSelection`) ?? null;
           }
@@ -423,15 +424,15 @@ export const BugTypeSuperfanEncounter: MysteryEncounter = MysteryEncounterBuilde
         const lostItem = encounter.misc.chosenItem;
         const chosenPokemon: PlayerPokemon = encounter.misc.chosenPokemon;
 
-        chosenPokemon.loseHeldItem(lostItem, false);
-        globalScene.updateItems(true);
+        chosenPokemon.heldItemManager.remove(lostItem);
+        globalScene.updateItemBar(true);
 
         const bugNet = generateRewardOptionFromId(TrainerItemId.GOLDEN_BUG_NET)!;
-        bugNet.type.tier = RarityTier.ROGUE;
+        bugNet.tier = RarityTier.ROGUE;
 
         setEncounterRewards({
           guaranteedRewardOptions: [bugNet],
-          guaranteedRewardSpecs: [HeldItemId.REVIVER_SEED],
+          guaranteedRewardConfigs: [HeldItemId.REVIVER_SEED],
           fillRemaining: false,
         });
         leaveEncounterWithoutBattle(true);

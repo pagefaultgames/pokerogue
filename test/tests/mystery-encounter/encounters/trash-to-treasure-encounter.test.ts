@@ -7,7 +7,7 @@ import { MoveId } from "#enums/move-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { SpeciesId } from "#enums/species-id";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import { UiMode } from "#enums/ui-mode";
@@ -23,6 +23,7 @@ import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
 import * as Utils from "#utils/common";
 import { randSeedInt } from "#utils/common";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/trashToTreasure";
@@ -90,7 +91,7 @@ describe("Trash to Treasure - Mystery Encounter", () => {
       moveSet: [MoveId.GUNK_SHOT, MoveId.STOMPING_TANTRUM, MoveId.HAMMER_ARM, MoveId.PAYBACK],
       heldItemConfig: [
         { entry: HeldItemCategoryId.BERRY, count: 4 },
-        { entry: HeldItemCategoryId.BASE_STAT_BOOST, count: 2 },
+        { entry: HeldItemCategoryId.VITAMIN, count: 2 },
         { entry: HeldItemId.TOXIC_ORB, count: randSeedInt(2, 0) },
         { entry: HeldItemId.SOOTHE_BELL, count: randSeedInt(2, 1) },
         { entry: HeldItemId.LUCKY_EGG, count: randSeedInt(3, 1) },
@@ -160,26 +161,22 @@ describe("Trash to Treasure - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(4);
       expect(
-        rewardSelectHandler.options[0].rewardOption.type.tier
-          - rewardSelectHandler.options[0].rewardOption.upgradeCount,
+        rewardSelectHandler.options[0].rewardOption.tier - rewardSelectHandler.options[0].rewardOption.upgradeCount,
       ).toEqual(RarityTier.ROGUE);
       expect(
-        rewardSelectHandler.options[1].rewardOption.type.tier
-          - rewardSelectHandler.options[1].rewardOption.upgradeCount,
+        rewardSelectHandler.options[1].rewardOption.tier - rewardSelectHandler.options[1].rewardOption.upgradeCount,
       ).toEqual(RarityTier.ROGUE);
       expect(
-        rewardSelectHandler.options[2].rewardOption.type.tier
-          - rewardSelectHandler.options[2].rewardOption.upgradeCount,
+        rewardSelectHandler.options[2].rewardOption.tier - rewardSelectHandler.options[2].rewardOption.upgradeCount,
       ).toEqual(RarityTier.ULTRA);
       expect(
-        rewardSelectHandler.options[3].rewardOption.type.tier
-          - rewardSelectHandler.options[3].rewardOption.upgradeCount,
+        rewardSelectHandler.options[3].rewardOption.tier - rewardSelectHandler.options[3].rewardOption.upgradeCount,
       ).toEqual(RarityTier.GREAT);
     });
   });
@@ -206,11 +203,11 @@ describe("Trash to Treasure - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.LEFTOVERS)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.LEFTOVERS)).toBe(1);
 
-      expect(scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.SHELL_BELL)).toBe(1);
+      expect(scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.SHELL_BELL)).toBe(1);
 
-      expect(scene.trainerItems.getStack(TrainerItemId.BLACK_SLUDGE)).toBe(1);
+      expect(game).toHaveTrainerItem(TrainerItemId.BLACK_SLUDGE, 1);
     });
 
     it("should leave encounter without battle", async () => {
@@ -248,8 +245,7 @@ describe("Trash to Treasure - Mystery Encounter", () => {
       const player = game.field.getPlayerPokemon();
       expect(player).toHaveHeldItem(HeldItemId.LEFTOVERS);
       expect(player).toHaveHeldItem(HeldItemId.SHELL_BELL);
-      // TODO: Make a matcher for this and pass it `1` as the count
-      expect(scene.trainerItems.hasItem(TrainerItemId.BLACK_SLUDGE)).toBe(true);
+      expect(game).toHaveTrainerItem(TrainerItemId.BLACK_SLUDGE, 1);
     });
 
     it("should leave encounter without battle", async () => {

@@ -33,9 +33,9 @@ import {
   tempStatToTrainerItem,
 } from "#items/trainer-items/x-items";
 import type { TrainerItemEffectParamMap } from "#types/trainer-item-parameter";
-import type { Mutable } from "#types/type-helpers";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
+import type { Writable } from "type-fest";
 import type { TrainerItemManager } from "./trainer-item-manager";
 
 // #region Marker items
@@ -101,7 +101,7 @@ const xItems = Object.entries(tempStatToTrainerItem)
       }
       return acc;
     },
-    {} as Mutable<XItemsType>,
+    {} as Writable<XItemsType>,
   );
 
 // #endregion X items
@@ -129,7 +129,7 @@ const trainerItems = {
     .description({ options: { levels: 1 } })
     .build(),
   [TrainerItemId.BERRY_POUCH]: new TrainerItemBuilder(TrainerItemId.BERRY_POUCH, 3) //
-    .attr(PreserveBerryTrainerItemAttr)
+    .attr(PreserveBerryTrainerItemAttr, 0.3)
     .description({ options: { chancePercent: 30 } })
     .build(),
 
@@ -139,20 +139,20 @@ const trainerItems = {
     .build(),
 
   [TrainerItemId.EXP_CHARM]: new TrainerItemBuilder(TrainerItemId.EXP_CHARM, 99) //
-    .attr(ExpBoosterTrainerItemAttr, 25)
+    .attr(ExpBoosterTrainerItemAttr, 0.25)
     .description({ options: { boostPercent: 25 } })
     .build(),
   [TrainerItemId.SUPER_EXP_CHARM]: new TrainerItemBuilder(TrainerItemId.SUPER_EXP_CHARM, 30) //
-    .attr(ExpBoosterTrainerItemAttr, 60)
+    .attr(ExpBoosterTrainerItemAttr, 0.6)
     .description({ options: { boostPercent: 60 } })
     .build(),
   [TrainerItemId.GOLDEN_EXP_CHARM]: new TrainerItemBuilder(TrainerItemId.GOLDEN_EXP_CHARM, 10) //
-    .attr(ExpBoosterTrainerItemAttr, 100)
+    .attr(ExpBoosterTrainerItemAttr, 1)
     .description({ options: { boostPercent: 100 } })
     .build(),
 
   [TrainerItemId.AMULET_COIN]: new TrainerItemBuilder(TrainerItemId.AMULET_COIN, 5) //
-    .attr(MoneyMultiplierTrainerItemAttr)
+    .attr(MoneyMultiplierTrainerItemAttr, 0.2)
     .description({ options: { boostPercent: 20 } })
     .build(),
   [TrainerItemId.GOLDEN_POKEBALL]: new TrainerItemBuilder(TrainerItemId.GOLDEN_POKEBALL, 3) //
@@ -168,7 +168,7 @@ const trainerItems = {
     .attr(ShinyRateBoosterTrainerItemAttr)
     .build(),
   [TrainerItemId.CATCHING_CHARM]: new TrainerItemBuilder(TrainerItemId.CATCHING_CHARM, 3) //
-    .attr(CriticalCatchChanceBoosterTrainerItemAttr)
+    .attr(CriticalCatchChanceBoosterTrainerItemAttr, 0.5)
     .build(),
 
   [TrainerItemId.BLACK_SLUDGE]: new TrainerItemBuilder(TrainerItemId.BLACK_SLUDGE, 1) //
@@ -202,7 +202,7 @@ const trainerItems = {
     .iconName("wl_guard_spec")
     .build(),
   [TrainerItemId.ENEMY_HEAL]: new TrainerItemBuilder(TrainerItemId.ENEMY_HEAL, 10) //
-    .attr(EnemyTurnHealTrainerItemAttr, 2)
+    .attr(EnemyTurnHealTrainerItemAttr, 0.02)
     .description({ options: { healPercent: 2 } })
     .iconName("wl_potion")
     .build(),
@@ -235,13 +235,15 @@ const trainerItems = {
     .description({ options: { chancePercent: 2.5 } })
     .iconName("wl_full_heal")
     .build(),
-  [TrainerItemId.ENEMY_ENDURE_CHANCE]: new TrainerItemBuilder(TrainerItemId.ENEMY_ENDURE_CHANCE, 10) //
-    .attr(EnemyEndureChanceTrainerItemAttr)
+  [TrainerItemId.ENEMY_ENDURE_CHANCE]: new TrainerItemBuilder(TrainerItemId.ENEMY_ENDURE_CHANCE, 2) //
+    .attr(EnemyEndureChanceTrainerItemAttr, 0.02)
     .description({ options: { chancePercent: 2 } })
+    .iconName("wl_reset_urge")
     .build(),
-  [TrainerItemId.ENEMY_FUSED_CHANCE]: new TrainerItemBuilder(TrainerItemId.ENEMY_FUSED_CHANCE, 10) //
-    .attr(EnemyFusionChanceTrainerItemAttr)
+  [TrainerItemId.ENEMY_FUSED_CHANCE]: new TrainerItemBuilder(TrainerItemId.ENEMY_FUSED_CHANCE, 1) //
+    .attr(EnemyFusionChanceTrainerItemAttr, 0.01)
     .description({ options: { chancePercent: 1 } })
+    .iconName("wl_custom_spliced")
     .build(),
 } as const satisfies Readonly<Record<TrainerItemId, MarkerTrainerItem | TrainerItem>>;
 

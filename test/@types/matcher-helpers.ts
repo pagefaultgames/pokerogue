@@ -28,13 +28,14 @@ export type RestrictMatcher<M extends object, R, T> = {
  * @interface
  * @internal
  */
-type MatcherInterface<K extends string> = Record<K, AnyFn<never, void>>;
+type MatcherInterface<K extends string, R extends void | Promise<void> = void> = Record<K, AnyFn<never, R>>;
 
 /**
  * Interface describing the shape of a set of custom matchers, used to allow strongly typing both
  * positive and negative assertions with different values for each.
  * @typeParam K - The key type of `common`, used to ensure that `positive` and `negative` only contain a subset of
  * `common`'s properties.
+ * @typeParam R - The return type of each matcher (`void` for sync, `Promise<void>` for async).
  * @internal
  * @remarks
  * Consumers that do not need custom types for positive and negative assertions should instead use plain interfaces.
@@ -60,13 +61,13 @@ type MatcherInterface<K extends string> = Record<K, AnyFn<never, void>>;
  * // #endregion MyCustomMatchers
  * ```
  */
-export interface MatchersBase<K extends string> {
+export interface MatchersBase<K extends string, R extends void | Promise<void> = void> {
   /** Signatures common to both positive and negative assertions. */
-  common: MatcherInterface<K>;
+  common: MatcherInterface<K, R>;
   /** Signatures exclusive to positive assertions. */
-  positive?: Partial<MatcherInterface<K>>;
+  positive?: Partial<MatcherInterface<K, R>>;
   /** Properties exclusive to negative assertions. */
-  negative?: Partial<MatcherInterface<K>>;
+  negative?: Partial<MatcherInterface<K, R>>;
 }
 
 /**
@@ -83,7 +84,7 @@ export type GetMatchers<
   // Hand-rolling the `extends` provides 2 benefits:
   // 1. Allows this to work on types that don't have custom negative/positive annotations
   // 2. Avoids index signature issues with `Record<string>`/etc.
-> = [M] extends [MatchersBase<infer K extends string>]
+> = [M] extends [MatchersBase<infer K extends string, infer _R>]
   ? {
       // NB: This ALL needs to be inside the mapped object type here to allow TS to resolve interface keys statically.
       [key in K]: [M[NegativeKey]] extends [(infer C extends NonNullable<M[NegativeKey]>) | undefined]

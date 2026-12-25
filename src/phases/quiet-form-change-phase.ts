@@ -8,11 +8,17 @@ import { getTypeRgb } from "#data/type";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import type { Pokemon } from "#field/pokemon";
 import { BattlePhase } from "#phases/battle-phase";
-import { playTween } from "#utils/anim-utils";
+import { mirrorAnimationFrames, playTween } from "#utils/anim-utils";
+import Phaser from "phaser";
 
 /**
  * Phase handling mid-battle form changes that do not occur in the Party modal
  * and do not show an evolution dialogue.
+ *
+ * @remarks
+ * "Quiet" means only that the evolution animation is not played. By default,
+ * quiet form changes are still animated on the field. A form change can be
+ * further configured as "silent", which means that it happens offscreen entirely.
  */
 // TODO: Rename as the term "quiet" can be confusing
 export class QuietFormChangePhase extends BattlePhase {
@@ -21,7 +27,6 @@ export class QuietFormChangePhase extends BattlePhase {
   public readonly pokemon: Pokemon;
   protected readonly formChange: SpeciesFormChange;
   /** The Pokemon's prior name before changing forms. */
-  // TODO: remove? it's unused
   private preName: string;
 
   constructor(pokemon: Pokemon, formChange: SpeciesFormChange) {
@@ -31,13 +36,19 @@ export class QuietFormChangePhase extends BattlePhase {
     this.formChange = formChange;
   }
 
-  async start(): Promise<void> {
+  public override async start(): Promise<void> {
     super.start();
 
     this.preName = getPokemonNameWithAffix(this.pokemon);
 
     // Don't do anything if the user is already in the same form.
     if (this.pokemon.formIndex === this.pokemon.species.forms.findIndex(f => f.formKey === this.formChange.formKey)) {
+      super.end();
+      return;
+    }
+
+    if (this.formChange.silent) {
+      await this.doChangeForm();
       super.end();
       return;
     }
@@ -57,7 +68,7 @@ export class QuietFormChangePhase extends BattlePhase {
         return;
       }
       await this.doChangeForm();
-      this.showFormChangeTextAndEnd();
+      await this.showFormChangeTextAndEnd();
     }
   }
 
@@ -66,10 +77,12 @@ export class QuietFormChangePhase extends BattlePhase {
    * @remarks
    * Does not actually change the user's form.
    */
-  private showFormChangeTextAndEnd(): void {
+  private async showFormChangeTextAndEnd(): Promise<void> {
     const { pokemon, formChange, preName } = this;
     const { ui } = globalScene;
-    ui.showText(getSpeciesFormChangeMessage(pokemon, formChange, preName), null, () => this.end(), 1500);
+
+    await ui.showTextPromise(getSpeciesFormChangeMessage(pokemon, formChange, preName), { callbackDelay: 1500 });
+    this.end();
   }
 
   /**
@@ -84,7 +97,7 @@ export class QuietFormChangePhase extends BattlePhase {
     }
 
     await this.doChangeForm();
-    this.showFormChangeTextAndEnd();
+    await this.showFormChangeTextAndEnd();
   }
 
   /**
@@ -100,27 +113,26 @@ export class QuietFormChangePhase extends BattlePhase {
 
     applyOnLoseAbAttrs({ pokemon });
     await pokemon.changeForm(formChange);
-    applyPostFormChangeAbAttrs({ pokemon });
+    if (pokemon.isActive(true)) {
+      applyPostFormChangeAbAttrs({ pokemon });
+    }
   }
 
   private async playFormChangeTween(): Promise<void> {
     const [pokemonTintSprite, pokemonFormTintSprite] = [this.getPokemonSprite(), this.getPokemonSprite()];
 
-    // TODO: This is never deregistered
-    this.pokemon.getSprite().on("animationupdate", (_anim, frame) => {
-      if (frame.textureKey === pokemonTintSprite.texture.key) {
-        pokemonTintSprite.setFrame(frame.textureFrame);
-      } else {
-        pokemonFormTintSprite.setFrame(frame.textureFrame);
-      }
-    });
+    const pokemonSprite = this.pokemon.getSprite();
+    mirrorAnimationFrames(pokemonSprite, pokemonTintSprite);
+    mirrorAnimationFrames(pokemonSprite, pokemonFormTintSprite);
 
     pokemonTintSprite // formatting
       .setAlpha(0)
-      .setTintFill(0xffffff);
+      .setTint(0xffffff)
+      .setTintMode(Phaser.TintModes.FILL);
     pokemonFormTintSprite // formatting
       .setVisible(false)
-      .setTintFill(0xffffff);
+      .setTint(0xffffff)
+      .setTintMode(Phaser.TintModes.FILL);
 
     audioManager.playSound("battle_anims/PRSFX- Transform");
 
@@ -165,9 +177,9 @@ export class QuietFormChangePhase extends BattlePhase {
       ease: "Cubic.easeOut",
       duration: 1000,
     });
-    pokemonTintSprite.setVisible(false);
+    pokemonFormTintSprite.destroy();
 
-    this.showFormChangeTextAndEnd();
+    await this.showFormChangeTextAndEnd();
   }
 
   private getPokemonSprite(): Phaser.GameObjects.Sprite {
@@ -179,48 +191,50 @@ export class QuietFormChangePhase extends BattlePhase {
     );
     sprite.setOrigin(0.5, 1);
     const spriteKey = this.pokemon.getBattleSpriteKey();
-    sprite.play(spriteKey).stop();
-    sprite.setPipeline(globalScene.spritePipeline, {
-      tone: [0.0, 0.0, 0.0, 0.0],
-      hasShadow: false,
-      teraColor: getTypeRgb(this.pokemon.getTeraType()),
-      isTerastallized: this.pokemon.isTerastallized,
-    });
+    sprite
+      .play(spriteKey)
+      .stop()
+      .setRenderNodeRole("Submitter", globalScene.spriteSubmitter, {
+        tone: [0.0, 0.0, 0.0, 0.0],
+        hasShadow: false,
+        teraColor: getTypeRgb(this.pokemon.getTeraType()),
+        isTerastallized: this.pokemon.isTerastallized,
+      })
+      .setRenderNodeRole("BatchHandler", globalScene.spriteBatchHandler);
     ["spriteColors", "fusionSpriteColors"].forEach(k => {
       if (this.pokemon.summonData.speciesForm) {
         k += "Base";
       }
-      sprite.pipelineData[k] = this.pokemon.getSprite().pipelineData[k];
+      sprite.renderNodeData[globalScene.spriteSubmitter.name][k] =
+        this.pokemon.getSprite().renderNodeData[globalScene.spriteSubmitter.name][k];
     });
     globalScene.field.add(sprite);
     return sprite;
   }
 
-  end(): void {
-    // Autotomize's weight reduction is reset when form changing
-    this.pokemon.removeTag(BattlerTagType.AUTOTOMIZED);
+  public override end(): void {
+    const { pokemon } = this;
 
-    // TODO: This eternatus boss fight code should almost certainly go in its own superclass phase
-    if (globalScene.currentBattle.isClassicFinalBoss && this.pokemon.isEnemy()) {
+    // Autotomize's weight reduction is reset when form changing
+    pokemon.removeTag(BattlerTagType.AUTOTOMIZED);
+
+    // TODO: This eternatus boss fight code should almost certainly go in its own subclass phase
+    if (globalScene.currentBattle.isClassicFinalBoss && pokemon.isEnemy()) {
       audioManager.playBgm();
       globalScene.phaseManager.unshiftNew(
-        "PokemonHealPhase",
-        this.pokemon.getBattlerIndex(),
-        this.pokemon.getMaxHp(),
-        null,
-        false,
-        false,
-        false,
-        true,
+        "PokemonHealPhase", //
+        pokemon.getBattlerIndex(),
+        pokemon.getMaxHp(),
+        { showFullHpMessage: false, healStatus: true, fullRestorePP: true },
       );
       // TODO: Use or create a helper function to remove all tags on a Pokemon
-      this.pokemon.findAndRemoveTags(() => true);
-      this.pokemon.bossSegments = 5;
-      this.pokemon.bossSegmentIndex = 4;
-      this.pokemon.initBattleInfo();
-      this.pokemon.cry();
+      pokemon.findAndRemoveTags(() => true);
+      pokemon.bossSegments = 5;
+      pokemon.bossSegmentIndex = 4;
+      pokemon.initBattleInfo();
+      pokemon.cry();
 
-      globalScene.phaseManager.cancelMove(p => p.pokemon === this.pokemon);
+      globalScene.phaseManager.cancelMove(p => p.pokemon === pokemon);
     }
 
     super.end();

@@ -16,13 +16,10 @@ export type ArenaScreenTagType = ArenaTagType.REFLECT | ArenaTagType.LIGHT_SCREE
 
 /** Subset of {@linkcode ArenaTagType}s for moves that add protection */
 export type TurnProtectArenaTagType =
-  | ArenaTagType.QUICK_GUARD
-  | ArenaTagType.WIDE_GUARD
-  | ArenaTagType.MAT_BLOCK
-  | ArenaTagType.CRAFTY_SHIELD;
+  ArenaTagType.QUICK_GUARD | ArenaTagType.WIDE_GUARD | ArenaTagType.MAT_BLOCK | ArenaTagType.CRAFTY_SHIELD;
 
 /** Subset of {@linkcode ArenaTagType}s that create Trick Room-like effects which are removed upon overlap. */
-export type RoomArenaTagType = ArenaTagType.TRICK_ROOM;
+export type RoomArenaTagType = ArenaTagType.TRICK_ROOM | ArenaTagType.MAGIC_ROOM;
 
 /** Subset of {@linkcode ArenaTagType}s that are **not** able to persist across turns, and should therefore not be serialized in {@linkcode SessionSaveData}. */
 export type NonSerializableArenaTagType = ArenaTagType.NONE | TurnProtectArenaTagType | ArenaTagType.ION_DELUGE;

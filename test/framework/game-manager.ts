@@ -152,7 +152,7 @@ export class GameManager {
    */
   // TODO: This is unused
   async waitMode(mode: UiMode): Promise<void> {
-    await vi.waitUntil(() => this.scene.ui?.getMode() === mode);
+    await vi.waitUntil(() => this.scene.ui?.mode === mode);
   }
 
   /**
@@ -177,7 +177,7 @@ export class GameManager {
   onNextPrompt(
     phaseTarget: PhaseString,
     mode: UiMode,
-    callback: () => void, // TODO: add `| Promise<void>` and so on?
+    callback: () => void,
     expireFn?: () => boolean,
     awaitingActionInput = false,
   ) {
@@ -312,7 +312,7 @@ export class GameManager {
   }
 
   /** Queue up button presses to skip taking an item on the next {@linkcode SelectRewardPhase} */
-  doSelectModifier() {
+  doSelectReward() {
     this.onNextPrompt(
       "SelectRewardPhase",
       UiMode.REWARD_SELECT,
@@ -377,7 +377,7 @@ export class GameManager {
    * and then transition to the next {@linkcode CommandPhase}.
    */
   async toNextWave(): Promise<void> {
-    this.doSelectModifier();
+    this.doSelectReward();
 
     await this.phaseInterceptor.to("TurnInitPhase");
     await this.phaseInterceptor.to("CommandPhase");
@@ -409,7 +409,7 @@ export class GameManager {
    * @returns Whether the current mode matches the target mode.
    */
   isCurrentMode(mode: UiMode): boolean {
-    return this.scene.ui.getMode() === mode;
+    return this.scene.ui.mode === mode;
   }
 
   /**
@@ -503,9 +503,14 @@ export class GameManager {
   /**
    * Select the BALL option from the command menu, then press Action; in the BALL
    * menu, select a pokéball type and press Action again to throw it.
-   * @param ballIndex - The {@linkcode PokeballType} to throw
+   * @param ballType - The {@linkcode PokeballType} to throw
    */
-  public doThrowPokeball(ballIndex: PokeballType) {
+  public doThrowPokeball(ballType: PokeballType) {
+    expect(
+      this.scene.pokeballCounts[ballType],
+      "Expected at least 1 ball of the given type to be present!",
+    ).toBeGreaterThan(0);
+
     this.onNextPrompt("CommandPhase", UiMode.COMMAND, () => {
       (this.scene.ui.getHandler() as CommandUiHandler).setCursor(1);
       (this.scene.ui.getHandler() as CommandUiHandler).processInput(Button.ACTION);
@@ -513,7 +518,7 @@ export class GameManager {
 
     this.onNextPrompt("CommandPhase", UiMode.BALL, () => {
       const ballHandler = this.scene.ui.getHandler() as BallUiHandler;
-      ballHandler.setCursor(ballIndex);
+      ballHandler.setCursor(ballType);
       ballHandler.processInput(Button.ACTION); // select ball and throw
     });
   }

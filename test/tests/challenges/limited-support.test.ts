@@ -2,6 +2,7 @@ import { AbilityId } from "#enums/ability-id";
 import { Challenges } from "#enums/challenges";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
+import { TrainerItemId } from "#enums/trainer-item-id";
 import { UiMode } from "#enums/ui-mode";
 import { GameManager } from "#test/framework/game-manager";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
@@ -37,11 +38,11 @@ describe("Challenges - Limited Support", () => {
     await game.doKillOpponents();
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(game.scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
-    const modifierSelectHandler = game.scene.ui.handlers.find(
+    expect(game.scene.ui.mode).toBe(UiMode.REWARD_SELECT);
+    const rewardSelectHandler = game.scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
-    expect(modifierSelectHandler.shopOptionsRows).toHaveLength(0);
+    expect(rewardSelectHandler.shopOptionsRows).toHaveLength(0);
   });
 
   it('should disable the automatic party heal in "No Heal"', async () => {
@@ -71,18 +72,17 @@ describe("Challenges - Limited Support", () => {
     await game.doKillOpponents();
     await game.toNextWave();
 
-    // TODO: Update this check to use the new held item system (ExpBoosterModifier no longer exists)
-    // expect(game.scene.getModifiers(ExpBoosterModifier)).toHaveLength(1);
+    expect(game).toHaveTrainerItem(TrainerItemId.EXP_CHARM, 2);
     expect(playerPokemon).not.toHaveFullHp();
 
     game.move.use(MoveId.SPLASH);
     await game.doKillOpponents();
     await game.phaseInterceptor.to("SelectRewardPhase");
 
-    expect(game.scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
-    const modifierSelectHandler = game.scene.ui.handlers.find(
+    expect(game.scene.ui.mode).toBe(UiMode.REWARD_SELECT);
+    const rewardSelectHandler = game.scene.ui.handlers.find(
       h => h instanceof RewardSelectUiHandler,
     ) as RewardSelectUiHandler;
-    expect(modifierSelectHandler.shopOptionsRows).toHaveLength(0);
+    expect(rewardSelectHandler.shopOptionsRows).toHaveLength(0);
   });
 });

@@ -6,7 +6,7 @@ import { SpeciesFormChange } from "#data/pokemon-forms";
 import { PokemonForm, PokemonSpecies } from "#data/pokemon-species";
 import { AbilityId } from "#enums/ability-id";
 import { EggTier } from "#enums/egg-type";
-import { EvolutionItem } from "#enums/evolution-item";
+import { EvolutionItemId } from "#enums/evolution-item";
 import { FormChangeItemId } from "#enums/form-change-item-id";
 import { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
@@ -305,6 +305,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.DRAGON_TAIL,
       MoveId.PETAL_BLIZZARD,
       MoveId.BODY_PRESS,
+      MoveId.POLLEN_PUFF,
     ],
   };
   generationTwoSpeciesData[SpeciesId.CYNDAQUIL] = {
@@ -1513,6 +1514,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
       MoveId.TRAILBLAZE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationTwoSpeciesData[SpeciesId.ARIADOS] = {
@@ -1581,6 +1583,8 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.THROAT_CHOP,
       MoveId.SMART_STRIKE,
       MoveId.STOMPING_TANTRUM,
+      MoveId.FIRST_IMPRESSION,
+      MoveId.ASSURANCE,
     ],
   };
   generationTwoSpeciesData[SpeciesId.CROBAT] = {
@@ -1637,7 +1641,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       [56, MoveId.TAILWIND],
       [62, MoveId.TOXIC],
     ],
-    tms: [MoveId.DARK_PULSE, MoveId.X_SCISSOR, MoveId.CROSS_POISON, MoveId.HEX, MoveId.HURRICANE],
+    tms: [MoveId.DARK_PULSE, MoveId.X_SCISSOR, MoveId.CROSS_POISON, MoveId.HEX, MoveId.HURRICANE, MoveId.NIGHT_SLASH],
   };
   generationTwoSpeciesData[SpeciesId.CHINCHOU] = {
     species: new PokemonSpecies({
@@ -2400,7 +2404,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.TOGEKISS,
         level: 1,
-        item: EvolutionItem.SHINY_STONE,
+        item: EvolutionItemId.SHINY_STONE,
         evoDelay: [40, 45, 50],
       }),
     ],
@@ -2925,6 +2929,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.METEOR_BEAM,
       MoveId.DRAGON_CHEER,
       MoveId.SUPERCELL_SLAM,
+      MoveId.RISING_VOLTAGE,
     ],
   };
   generationTwoSpeciesData[SpeciesId.BELLOSSOM] = {
@@ -3659,7 +3664,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.SUNFLORA,
         level: 1,
-        item: EvolutionItem.SUN_STONE,
+        item: EvolutionItemId.SUN_STONE,
         evoDelay: [16, 18, 20],
       }),
     ],
@@ -4127,6 +4132,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       [13, MoveId.QUICK_ATTACK],
       [17, MoveId.SWIFT],
       [20, MoveId.PSYBEAM],
+      [23, MoveId.SAFEGUARD],
       [25, MoveId.HEAL_BLOCK],
       [29, MoveId.PSYCH_UP],
       [33, MoveId.MORNING_SUN],
@@ -4288,7 +4294,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.HONCHKROW,
         level: 1,
-        item: EvolutionItem.DUSK_STONE,
+        item: EvolutionItemId.DUSK_STONE,
         evoDelay: [26, 32, 38],
       }),
     ],
@@ -4386,6 +4392,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
       MoveId.PSYCHIC_NOISE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationTwoSpeciesData[SpeciesId.SLOWKING] = {
@@ -4506,8 +4513,8 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.MISMAGIUS,
         level: 1,
-        item: EvolutionItem.DUSK_STONE,
-        evoDelay: [22, 26, 30],
+        item: EvolutionItemId.DUSK_STONE,
+        evoDelay: [26, 32, 38],
       }),
     ],
     eggTier: EggTier.COMMON,
@@ -5936,7 +5943,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.GLISCOR,
         level: 1,
-        item: EvolutionItem.RAZOR_FANG,
+        item: EvolutionItemId.RAZOR_FANG,
         condition: { key: EvoCondKey.TIME, time: [TimeOfDay.DUSK, TimeOfDay.NIGHT] },
         evoDelay: [48, 56, 64],
       }),
@@ -6054,6 +6061,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.SKITTER_SMACK,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationTwoSpeciesData[SpeciesId.STEELIX] = {
@@ -6969,6 +6977,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.POUNCE,
       MoveId.TRAILBLAZE,
       MoveId.UPPER_HAND,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationTwoSpeciesData[SpeciesId.SNEASEL] = {
@@ -7003,7 +7012,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.WEAVILE,
         level: 1,
-        item: EvolutionItem.RAZOR_CLAW,
+        item: EvolutionItemId.RAZOR_CLAW,
         condition: { key: EvoCondKey.TIME, time: [TimeOfDay.DUSK, TimeOfDay.NIGHT] },
         evoDelay: [48, 56, 64],
       }),
@@ -7156,12 +7165,13 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       [1, MoveId.LICK],
       [1, MoveId.FAKE_TEARS],
       [1, MoveId.BABY_DOLL_EYES],
+      [1, MoveId.PLAY_NICE],
       [8, MoveId.FURY_SWIPES],
       [13, MoveId.PAYBACK],
-      [15, MoveId.FEINT_ATTACK],
-      [18, MoveId.SWEET_SCENT],
-      [22, MoveId.SLASH],
-      [25, MoveId.PLAY_NICE],
+      [15, MoveId.COVET],
+      [18, MoveId.FEINT_ATTACK],
+      [22, MoveId.SWEET_SCENT],
+      [25, MoveId.SLASH],
       [29, MoveId.PLAY_ROUGH],
       [33, MoveId.CHARM],
       [37, MoveId.REST],
@@ -7244,6 +7254,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.POWER_UP_PUNCH,
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationTwoSpeciesData[SpeciesId.URSARING] = {
@@ -7277,7 +7288,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.URSALUNA,
         level: 1,
-        item: EvolutionItem.PEAT_BLOCK,
+        item: EvolutionItemId.PEAT_BLOCK,
         evoDelay: [70, 85, 100],
       }),
     ],
@@ -7287,13 +7298,12 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       [1, MoveId.LEER],
       [1, MoveId.LICK],
       [1, MoveId.FAKE_TEARS],
-      [1, MoveId.COVET],
       [8, MoveId.FURY_SWIPES],
       [13, MoveId.PAYBACK],
-      [15, MoveId.FEINT_ATTACK],
-      [18, MoveId.SWEET_SCENT],
-      [22, MoveId.SLASH],
-      [25, MoveId.PLAY_NICE],
+      [15, MoveId.COVET],
+      [18, MoveId.FEINT_ATTACK],
+      [22, MoveId.SWEET_SCENT],
+      [25, MoveId.SLASH],
       [29, MoveId.PLAY_ROUGH],
       [35, MoveId.SCARY_FACE],
       [41, MoveId.REST],
@@ -7810,7 +7820,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
     starterCost: 2,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.OCTILLERY, level: 25 })],
     eggTier: EggTier.COMMON,
-    passives: AbilityId.SIMPLE,
+    passives: AbilityId.SPECIAL_ORDER,
     levelMoves: [
       [1, MoveId.WATER_GUN],
       [1, MoveId.HELPING_HAND],
@@ -7915,7 +7925,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.REMORAID,
     evolutions: [],
-    passives: AbilityId.SIMPLE,
+    passives: AbilityId.SPECIAL_ORDER,
     levelMoves: [
       [EVOLVE_MOVE, MoveId.OCTAZOOKA],
       [1, MoveId.WRAP],
@@ -8332,6 +8342,7 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       MoveId.STEEL_BEAM,
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationTwoSpeciesData[SpeciesId.HOUNDOUR] = {
@@ -8580,7 +8591,14 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       [60, MoveId.NASTY_PLOT],
       [62, MoveId.INFERNO],
     ],
-    tms: [MoveId.HYPER_BEAM, MoveId.STRENGTH, MoveId.ENDEAVOR, MoveId.GIGA_IMPACT, MoveId.THROAT_CHOP],
+    tms: [
+      MoveId.HYPER_BEAM,
+      MoveId.STRENGTH,
+      MoveId.ENDEAVOR,
+      MoveId.GIGA_IMPACT,
+      MoveId.THROAT_CHOP,
+      MoveId.SCORCHING_SANDS,
+    ],
   };
   generationTwoSpeciesData[SpeciesId.KINGDRA] = {
     species: new PokemonSpecies({
@@ -8852,12 +8870,13 @@ export function initGenerationTwo(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.PORYGON_Z,
         level: 1,
-        item: EvolutionItem.DUBIOUS_DISC,
+        item: EvolutionItemId.DUBIOUS_DISC,
         evoDelay: [64, 72, 80],
       }),
     ],
     passives: AbilityId.TRANSISTOR,
     levelMoves: [
+      [RELEARN_MOVE, MoveId.SELF_DESTRUCT], // ZA / Champions
       [1, MoveId.TACKLE],
       [1, MoveId.DEFENSE_CURL],
       [1, MoveId.CONVERSION],

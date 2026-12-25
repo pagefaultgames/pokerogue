@@ -22,6 +22,7 @@ import { toHaveStatStage } from "#test/matchers/to-have-stat-stage";
 import { toHaveStatusEffect } from "#test/matchers/to-have-status-effect";
 import { toHaveTakenDamage } from "#test/matchers/to-have-taken-damage";
 import { toHaveTerrain } from "#test/matchers/to-have-terrain";
+import { toHaveTrainerItem } from "#test/matchers/to-have-trainer-item";
 import { toHaveTypes } from "#test/matchers/to-have-types";
 import { toHaveUsedMove } from "#test/matchers/to-have-used-move";
 import { toHaveUsedPP } from "#test/matchers/to-have-used-pp";
@@ -51,4 +52,5 @@ expect.extend({
   toHaveFainted,
   toHaveUsedPP,
   toHaveHeldItem,
+  toHaveTrainerItem,
 });

@@ -1,3 +1,4 @@
+import { seAsset } from "#app/asset-requests";
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
@@ -32,10 +33,12 @@ import type { MysteryEncounter } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterBuilder } from "#mystery-encounters/mystery-encounter";
 import { MysteryEncounterOptionBuilder } from "#mystery-encounters/mystery-encounter-option";
 import { HeldItemRequirement } from "#mystery-encounters/mystery-encounter-requirements";
-import type { HeldItemConfiguration, PokemonItemMap } from "#types/held-item-data-types";
-import { pickWeightedIndex, randInt } from "#utils/common";
+import type { HeldItemConfiguration, PokemonItemMap } from "#types/held-item-types";
+import { randInt } from "#utils/common";
+import { weightedPick } from "#utils/random";
 import { groupStatChange } from "#utils/stat-change";
 import i18next from "i18next";
+import type Phaser from "phaser";
 import type { NonEmptyTuple } from "type-fest";
 
 /** the i18n namespace for this encounter */
@@ -107,12 +110,12 @@ export const AbsoluteAvariceEncounter: MysteryEncounter = MysteryEncounterBuilde
   .withTitle(`${namespace}:title`)
   .withDescription(`${namespace}:description`)
   .withQuery(`${namespace}:query`)
+  .withAssets(
+    seAsset("PRSFX- Bug Bite", "battle_anims", "PRSFX- Bug Bite.wav"),
+    seAsset("Follow Me", "battle_anims", "Follow Me.wav"),
+  )
   .withOnInit(() => {
     const encounter = globalScene.currentBattle.mysteryEncounter!;
-
-    globalScene
-      .loadSe("PRSFX- Bug Bite", "battle_anims", "PRSFX- Bug Bite.wav")
-      .loadSe("Follow Me", "battle_anims", "Follow Me.wav");
 
     // Get all berries in party, with references to the pokemon
     // This is guaranteed to be non-empty because of the HeldItemRequirement
@@ -124,7 +127,7 @@ export const AbsoluteAvariceEncounter: MysteryEncounter = MysteryEncounterBuilde
     // Adds stolen berries to the Greedent item configuration
     const bossHeldItemConfig: HeldItemConfiguration = [];
     berryItems.forEach(map => {
-      bossHeldItemConfig.push({ entry: map.item, count: 1 });
+      bossHeldItemConfig.push({ entry: map.item.id, count: map.item.stack });
     });
 
     // +1 SpDef below wave 50, SpDef and Speed otherwise
@@ -168,10 +171,10 @@ export const AbsoluteAvariceEncounter: MysteryEncounter = MysteryEncounterBuilde
     // Session has been safely saved at this point, so data won't be lost
     const berryItems = getPartyItemsInCategory(HeldItemCategoryId.BERRY);
     berryItems.forEach(map => {
-      globalScene.getPokemonById(map.pokemonId)?.heldItemManager.remove(map.item.id);
+      map.pokemon?.heldItemManager.remove(map.item.id, "all");
     });
 
-    globalScene.updateItems(true);
+    globalScene.updateItemBar(true);
 
     return true;
   })
@@ -234,21 +237,22 @@ export const AbsoluteAvariceEncounter: MysteryEncounter = MysteryEncounterBuilde
         // Returns 2/5 of the berries stolen to each Pokemon
         const party = globalScene.getPlayerParty();
         party.forEach(pokemon => {
-          const stolenBerries = berryMap.filter(map => map.pokemonId === pokemon.id);
+          const stolenBerries = berryMap.filter(map => map.pokemon === pokemon);
           const stolenBerryCount = stolenBerries.reduce((a, b) => a + b.item.stack, 0);
           const returnedBerryCount = Math.floor((stolenBerryCount * 2) / 5);
 
           for (let i = 0; i < returnedBerryCount; i++) {
             // pick a random berry to recover
-
-            // type assertion justified because returnedBerryCount <= stolenBerries.length
-            const berryWeights = stolenBerries.map(b => b.item.stack) as unknown as NonEmptyTuple<number>;
-            const randBerry = stolenBerries[pickWeightedIndex(berryWeights)];
+            const stolenBerryMap = new Map<PokemonItemMap, number>();
+            for (const b of stolenBerries) {
+              stolenBerryMap.set(b, b.item.stack);
+            }
+            const randBerry = weightedPick(stolenBerryMap);
             pokemon.heldItemManager.add(randBerry.item.id);
             randBerry.item.stack--;
           }
         });
-        await globalScene.updateItems(true);
+        globalScene.updateItemBar(true);
 
         await transitionMysteryEncounterIntroVisuals(true, true, 500);
         leaveEncounterWithoutBattle(true);

@@ -4,7 +4,7 @@ import type { Pokemon } from "#field/pokemon";
 import { stringifyEnumArray } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import { coerceArray } from "#utils/array";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Options type for {@linkcode toHaveTypes}.
@@ -51,7 +51,7 @@ export function toHaveTypes(
   received: unknown,
   expectedTypes: PokemonType | readonly [PokemonType, ...PokemonType[]],
   { mode = "unordered", args = {} }: ToHaveTypesOptions = {},
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,
@@ -78,7 +78,7 @@ export function toHaveTypes(
   const pkmName = getPokemonNameWithAffix(received);
 
   if (mode === "oneOf") {
-    const pass = actualSorted.some(v => expectedSorted.includes(v));
+    const pass = actualSorted.some(v => expectedSorted.some(e => this.equals(v, e)));
 
     return {
       pass,
@@ -91,12 +91,21 @@ export function toHaveTypes(
     };
   }
 
-  // Exact matches do not care about subset equality
-  const matchers =
-    mode === "superset"
-      ? [...this.customTesters, this.utils.iterableEquality]
-      : [...this.customTesters, this.utils.subsetEquality, this.utils.iterableEquality];
-  const pass = this.equals(actualSorted, expectedSorted, matchers);
+  if (mode === "superset") {
+    const pass = expectedSorted.every(v => actualSorted.some(a => this.equals(a, v)));
+
+    return {
+      pass,
+      message: () =>
+        pass
+          ? `Expected ${pkmName}'s types NOT to include all of ${expectedStr}, but it did!`
+          : `Expected ${pkmName}'s types to include all of ${expectedStr}, but it didn't!`,
+      expected: expectedSorted,
+      actual: actualSorted,
+    };
+  }
+
+  const pass = this.equals(actualSorted, expectedSorted, [...this.customTesters, this.utils.iterableEquality]);
 
   return {
     pass,

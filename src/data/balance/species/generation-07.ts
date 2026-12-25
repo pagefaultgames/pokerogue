@@ -11,7 +11,7 @@ import {
 import { PokemonForm, PokemonSpecies } from "#data/pokemon-species";
 import { AbilityId } from "#enums/ability-id";
 import { EggTier } from "#enums/egg-type";
-import { EvolutionItem } from "#enums/evolution-item";
+import { EvolutionItemId } from "#enums/evolution-item";
 import { FormChangeItemId } from "#enums/form-change-item-id";
 import { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
@@ -1262,7 +1262,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.VIKAVOLT,
         level: 1,
-        item: EvolutionItem.THUNDER_STONE,
+        item: EvolutionItemId.THUNDER_STONE,
         evoDelay: [40, 45, 45],
       }),
     ],
@@ -1385,7 +1385,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.CRABOMINABLE,
         level: 1,
-        item: EvolutionItem.ICE_STONE,
+        item: EvolutionItemId.ICE_STONE,
         evoDelay: [35, 40, 40],
       }),
     ],
@@ -3178,6 +3178,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.CROSS_POISON,
       MoveId.LOW_SWEEP,
       MoveId.SOLAR_BLADE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationSevenSpeciesData[SpeciesId.MORELULL] = {
@@ -4400,9 +4401,9 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
           type2: PokemonType.STEEL,
           height: 2.3,
           weight: 148,
-          ability1: AbilityId.SHELL_ARMOR,
+          ability1: AbilityId.TOUGH_CLAWS,
           ability2: AbilityId.NONE,
-          abilityHidden: AbilityId.SHELL_ARMOR,
+          abilityHidden: AbilityId.TOUGH_CLAWS,
           baseTotal: 630,
           baseHp: 75,
           baseAtk: 150,
@@ -4495,6 +4496,13 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.SNARL,
       MoveId.THROAT_CHOP,
       MoveId.LIQUIDATION,
+      MoveId.AGILITY,
+      MoveId.CHILLING_WATER,
+      MoveId.GUNK_SHOT,
+      MoveId.POUNCE,
+      MoveId.U_TURN,
+      MoveId.NIGHT_SLASH,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationSevenSpeciesData[SpeciesId.SANDYGAST] = {
@@ -6484,7 +6492,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
         preFormKey: "busted",
         evoFormKey: "disguised",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
     ],
@@ -6583,6 +6591,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
       MoveId.TRAILBLAZE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationSevenSpeciesData[SpeciesId.BRUXISH] = {
@@ -6893,6 +6902,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.SCALE_SHOT,
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
+      MoveId.DRAGON_CHEER,
     ],
   };
   generationSevenSpeciesData[SpeciesId.DHELMISE] = {
@@ -7816,13 +7826,13 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.SOLGALEO,
         level: 13,
-        item: EvolutionItem.SUN_FLUTE,
+        item: EvolutionItemId.SUN_FLUTE,
         evoDelay: [53, 73, 79],
       }),
       new SpeciesEvolution({
         speciesId: SpeciesId.LUNALA,
         level: 13,
-        item: EvolutionItem.MOON_FLUTE,
+        item: EvolutionItemId.MOON_FLUTE,
         evoDelay: [53, 73, 79],
       }),
     ],
@@ -9139,6 +9149,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.EXPANDING_FORCE,
       MoveId.METEOR_BEAM,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationSevenSpeciesData[SpeciesId.MAGEARNA] = {
@@ -10659,7 +10670,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ALOLA_SANDSLASH,
         level: 1,
-        item: EvolutionItem.ICE_STONE,
+        item: EvolutionItemId.ICE_STONE,
         evoDelay: [22, 22, 22],
       }),
     ],
@@ -10761,6 +10772,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.ICE_SPINNER,
       MoveId.SNOWSCAPE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationSevenSpeciesData[SpeciesId.ALOLA_SANDSLASH] = {
@@ -10858,7 +10870,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ALOLA_NINETALES,
         level: 1,
-        item: EvolutionItem.ICE_STONE,
+        item: EvolutionItemId.ICE_STONE,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -11204,6 +11216,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.SLUDGE_WAVE,
       MoveId.HIGH_HORSEPOWER,
       MoveId.THROAT_CHOP,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationSevenSpeciesData[SpeciesId.ALOLA_MEOWTH] = {
@@ -11233,7 +11246,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       genderDiffs: false,
     }),
     starter: SpeciesId.ALOLA_MEOWTH,
-    starterCost: 3,
+    starterCost: 2,
     evolutions: [
       new SpeciesEvolution({
         speciesId: SpeciesId.ALOLA_PERSIAN,
@@ -11342,6 +11355,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
       MoveId.CHILLING_WATER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationSevenSpeciesData[SpeciesId.ALOLA_PERSIAN] = {
@@ -11562,7 +11576,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ALOLA_GOLEM,
         level: 1,
-        item: EvolutionItem.LINKING_CORD,
+        item: EvolutionItemId.LINKING_CORD,
         evoDelay: [35, 45, 55],
       }),
     ],
@@ -12110,7 +12124,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
         preFormKey: "ash",
         evoFormKey: "battle-bond",
         trigger: new SpeciesFormChangeAbilityTrigger(),
-        quiet: true,
+        silent: true,
         conditions: [],
       }),
     ],
@@ -12225,6 +12239,7 @@ export function initGenerationSeven(): SpeciesDataMapConfig {
       MoveId.LOW_SWEEP,
       MoveId.BRUTAL_SWING,
       MoveId.UPPER_HAND,
+      MoveId.SKITTER_SMACK,
     ],
   };
   //#endregion Regional Variants

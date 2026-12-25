@@ -18,6 +18,7 @@ import {
 } from "#test/utils/encounter-test-utils";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/fightOrFlight";
@@ -119,13 +120,13 @@ describe("Fight or Flight - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
 
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(item.type.name).toBe(rewardSelectHandler.options[0].rewardOption.type.name);
+      expect(item.reward.name).toBe(rewardSelectHandler.options[0].rewardOption.reward.name);
     });
   });
 
@@ -179,13 +180,13 @@ describe("Fight or Flight - Mystery Encounter", () => {
       await game.phaseInterceptor.to("SelectRewardPhase", false);
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
 
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(1);
-      expect(item.type.name).toBe(rewardSelectHandler.options[0].rewardOption.type.name);
+      expect(item.reward.name).toBe(rewardSelectHandler.options[0].rewardOption.reward.name);
 
       expect(leaveEncounterWithoutBattleSpy).toBeCalled();
     });

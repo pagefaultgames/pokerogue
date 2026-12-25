@@ -1,4 +1,4 @@
-import type { RarityTier } from "#enums/reward-tier";
+import type { RarityTier } from "#enums/rarity-tier";
 import type { TrainerItemId } from "#enums/trainer-item-id";
 import type { AllTrainerItems } from "#items/all-trainer-items";
 import type { MarkerTrainerItem, TrainerItem } from "#items/trainer-item";
@@ -9,7 +9,7 @@ import type { NonEmptyTuple } from "type-fest";
 export interface TrainerItemData {
   /** The stack count of the item, or its duration for duration-based trainer items. */
   stack: number;
-  disabled?: boolean;
+  tempStack?: number;
   cooldown?: number;
 }
 
@@ -19,7 +19,7 @@ export interface TrainerItemSpecs extends TrainerItemData {
   id: TrainerItemId;
 }
 
-interface TrainerItemPoolEntry {
+export interface TrainerItemPoolEntry {
   entry: TrainerItemId;
   weight: number;
 }
@@ -30,7 +30,7 @@ export type TrainerItemTieredPool = Partial<Record<RarityTier, TrainerItemPool>>
 
 interface TrainerItemConfigurationEntry {
   entry: TrainerItemId | TrainerItemSpecs;
-  count?: number | (() => number);
+  count?: number;
 }
 
 export type TrainerItemConfiguration = TrainerItemConfigurationEntry[];

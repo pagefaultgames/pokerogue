@@ -12,7 +12,7 @@ import { SpeciesFormChange } from "#data/pokemon-forms";
 import { PokemonForm, PokemonSpecies } from "#data/pokemon-species";
 import { AbilityId } from "#enums/ability-id";
 import { EggTier } from "#enums/egg-type";
-import { EvolutionItem } from "#enums/evolution-item";
+import { EvolutionItemId } from "#enums/evolution-item";
 import { FormChangeItemId } from "#enums/form-change-item-id";
 import { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
@@ -235,6 +235,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.LASH_OUT,
       MoveId.TRIPLE_AXEL,
       MoveId.CHILLING_WATER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationNineSpeciesData[SpeciesId.FUECOCO] = {
@@ -694,7 +695,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       new SpeciesFormEvolution({
         speciesId: SpeciesId.OINKOLOGNE,
         preFormKey: "",
-        evoFormKey: "",
+        evoFormKey: "male",
         level: 18,
         condition: { key: EvoCondKey.GENDER, gender: Gender.MALE },
       }),
@@ -975,6 +976,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
       MoveId.TRAILBLAZE,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationNineSpeciesData[SpeciesId.SPIDOPS] = {
@@ -1115,6 +1117,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
       MoveId.TRAILBLAZE,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationNineSpeciesData[SpeciesId.LOKIX] = {
@@ -2140,6 +2143,8 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.DUAL_WINGBEAT,
       MoveId.TERA_BLAST,
       MoveId.POUNCE,
+      MoveId.LUNGE,
+      MoveId.SEED_BOMB,
     ],
   };
   generationNineSpeciesData[SpeciesId.NACLI] = {
@@ -2375,13 +2380,13 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.ARMAROUGE,
         level: 1,
-        item: EvolutionItem.AUSPICIOUS_ARMOR,
+        item: EvolutionItemId.AUSPICIOUS_ARMOR,
         evoDelay: [30, 35, 35],
       }),
       new SpeciesEvolution({
         speciesId: SpeciesId.CERULEDGE,
         level: 1,
-        item: EvolutionItem.MALICIOUS_ARMOR,
+        item: EvolutionItemId.MALICIOUS_ARMOR,
         evoDelay: [30, 35, 35],
       }),
     ],
@@ -2428,6 +2433,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.FLAME_CHARGE,
       MoveId.INCINERATE,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationNineSpeciesData[SpeciesId.ARMAROUGE] = {
@@ -2632,8 +2638,8 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.BELLIBOLT,
         level: 1,
-        item: EvolutionItem.THUNDER_STONE,
-        evoDelay: [20, 28, 28],
+        item: EvolutionItemId.THUNDER_STONE,
+        evoDelay: [26, 28, 30],
       }),
     ],
     eggTier: EggTier.COMMON,
@@ -2920,10 +2926,8 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       [26, MoveId.PAYBACK],
       [31, MoveId.CRUNCH],
       [35, MoveId.SWAGGER],
-      [37, MoveId.BOUNCE],
       [39, MoveId.REVERSAL],
       [43, MoveId.JAW_LOCK],
-      [46, MoveId.LUNGE],
       [49, MoveId.DOUBLE_EDGE],
     ],
     tms: [
@@ -2968,6 +2972,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
+      MoveId.FOCUS_ENERGY,
     ],
   };
   generationNineSpeciesData[SpeciesId.MABOSSTIFF] = {
@@ -3013,10 +3018,8 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       [26, MoveId.PAYBACK],
       [34, MoveId.CRUNCH],
       [39, MoveId.SWAGGER],
-      [41, MoveId.BOUNCE],
       [43, MoveId.REVERSAL],
       [48, MoveId.JAW_LOCK],
-      [51, MoveId.LUNGE],
       [55, MoveId.DOUBLE_EDGE],
       [60, MoveId.OUTRAGE],
     ],
@@ -3114,6 +3117,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.MUD_SHOT,
       MoveId.U_TURN,
       MoveId.FLING,
+      MoveId.TOXIC_SPIKES,
       MoveId.POISON_JAB,
       MoveId.NASTY_PLOT,
       MoveId.CROSS_POISON,
@@ -3355,7 +3359,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
     starterCost: 3,
     evolutions: [new SpeciesEvolution({ speciesId: SpeciesId.TOEDSCRUEL, level: 30 })],
     eggTier: EggTier.COMMON,
-    passives: AbilityId.RUN_AWAY,
+    passives: AbilityId.WATER_ABSORB,
     levelMoves: [
       [1, MoveId.WRAP],
       [1, MoveId.MUD_SLAP],
@@ -3455,7 +3459,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
     }),
     starter: SpeciesId.TOEDSCOOL,
     evolutions: [],
-    passives: AbilityId.PRANKSTER,
+    passives: AbilityId.WATER_ABSORB,
     levelMoves: [
       [1, MoveId.WRAP],
       [1, MoveId.MUD_SLAP],
@@ -3613,7 +3617,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.SCOVILLAIN,
         level: 1,
-        item: EvolutionItem.FIRE_STONE,
+        item: EvolutionItemId.FIRE_STONE,
         evoDelay: [25, 30, 30],
       }),
     ],
@@ -5714,7 +5718,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       [39, MoveId.MEGA_KICK],
       [44, MoveId.WIDE_GUARD],
       [48, MoveId.THROAT_CHOP],
-      [51, MoveId.BRICK_BREAK],
+      [51, MoveId.BRICK_BREAK], // ZA Level Up
       [54, MoveId.BRAVE_BIRD],
     ],
     tms: [
@@ -5801,7 +5805,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       new SpeciesEvolution({
         speciesId: SpeciesId.CETITAN,
         level: 1,
-        item: EvolutionItem.ICE_STONE,
+        item: EvolutionItemId.ICE_STONE,
         evoDelay: [40, 44, 48],
       }),
     ],
@@ -6011,6 +6015,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.SNOWSCAPE,
       MoveId.CHILLING_WATER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationNineSpeciesData[SpeciesId.DONDOZO] = {
@@ -6086,6 +6091,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.SLEEP_TALK,
       MoveId.RETURN,
       MoveId.HIDDEN_POWER,
+      MoveId.IRON_TAIL,
       MoveId.RAIN_DANCE,
       MoveId.CRUNCH,
       MoveId.FACADE,
@@ -6212,9 +6218,9 @@ export function initGenerationNine(): SpeciesDataMapConfig {
           type2: PokemonType.WATER,
           height: 0.6,
           weight: 24,
-          ability1: AbilityId.STORM_DRAIN,
+          ability1: AbilityId.SPECIAL_ORDER,
           ability2: AbilityId.NONE,
-          abilityHidden: AbilityId.STORM_DRAIN,
+          abilityHidden: AbilityId.SPECIAL_ORDER,
           baseTotal: 575,
           baseHp: 68,
           baseAtk: 65,
@@ -6233,9 +6239,9 @@ export function initGenerationNine(): SpeciesDataMapConfig {
           type2: PokemonType.WATER,
           height: 0.6,
           weight: 24,
-          ability1: AbilityId.STORM_DRAIN,
+          ability1: AbilityId.SPECIAL_ORDER,
           ability2: AbilityId.NONE,
-          abilityHidden: AbilityId.STORM_DRAIN,
+          abilityHidden: AbilityId.SPECIAL_ORDER,
           baseTotal: 575,
           baseHp: 68,
           baseAtk: 65,
@@ -6254,9 +6260,9 @@ export function initGenerationNine(): SpeciesDataMapConfig {
           type2: PokemonType.WATER,
           height: 0.6,
           weight: 24,
-          ability1: AbilityId.STORM_DRAIN,
+          ability1: AbilityId.SPECIAL_ORDER,
           ability2: AbilityId.NONE,
-          abilityHidden: AbilityId.STORM_DRAIN,
+          abilityHidden: AbilityId.SPECIAL_ORDER,
           baseTotal: 575,
           baseHp: 68,
           baseAtk: 65,
@@ -6299,9 +6305,9 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       0: AbilityId.FRIEND_GUARD,
       1: AbilityId.FRIEND_GUARD,
       2: AbilityId.FRIEND_GUARD,
-      3: AbilityId.PARENTAL_BOND,
-      4: AbilityId.PARENTAL_BOND,
-      5: AbilityId.PARENTAL_BOND,
+      3: AbilityId.SUPREME_OVERLORD,
+      4: AbilityId.SUPREME_OVERLORD,
+      5: AbilityId.SUPREME_OVERLORD,
     },
     levelMoves: [
       [1, MoveId.WATER_GUN],
@@ -6309,13 +6315,13 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       [6, MoveId.HARDEN],
       [12, MoveId.HELPING_HAND],
       [17, MoveId.WATER_PULSE],
-      [20, MoveId.RAZOR_WIND],
+      [20, MoveId.RAZOR_WIND], // ZA Level Up
       [23, MoveId.SOAK],
       [25, MoveId.WHIRLPOOL],
       [28, MoveId.TAUNT],
-      [31, MoveId.MUD_SHOT],
+      [31, MoveId.MUD_SHOT], // ZA Level Up
       [34, MoveId.MEMENTO],
-      [36, MoveId.MIMIC],
+      [36, MoveId.MIMIC], // ZA Level Up
       [39, MoveId.MUDDY_WATER],
       [43, MoveId.NASTY_PLOT],
       [47, MoveId.MIRROR_COAT],
@@ -6354,9 +6360,11 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.NASTY_PLOT,
       MoveId.DRACO_METEOR,
       MoveId.LUNGE,
+      MoveId.TRIPLE_AXEL,
       MoveId.TERA_BLAST,
       MoveId.CHILLING_WATER,
       MoveId.DRAGON_CHEER,
+      MoveId.MUD_SHOT,
     ],
   };
   generationNineSpeciesData[SpeciesId.ANNIHILAPE] = {
@@ -7289,6 +7297,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
       MoveId.TEMPER_FLARE,
+      MoveId.FIRST_IMPRESSION,
     ],
   };
   generationNineSpeciesData[SpeciesId.SANDY_SHOCKS] = {
@@ -8282,7 +8291,6 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       [48, MoveId.ICE_BEAM],
       [55, MoveId.CRUNCH],
       [62, MoveId.ICICLE_CRASH],
-      [70, MoveId.ICE_HAMMER],
     ],
     tms: [
       MoveId.DOUBLE_EDGE,
@@ -8300,6 +8308,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.BREAKING_SWIPE,
       MoveId.SCALE_SHOT,
       MoveId.DRAGON_CHEER,
+      MoveId.FROST_BREATH,
     ],
   };
   generationNineSpeciesData[SpeciesId.GIMMIGHOUL] = {
@@ -8701,6 +8710,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.TERA_BLAST,
       MoveId.ICE_SPINNER,
       MoveId.SNOWSCAPE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationNineSpeciesData[SpeciesId.TING_LU] = {
@@ -9019,6 +9029,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.LASH_OUT,
       MoveId.TERA_BLAST,
       MoveId.DRAGON_CHEER,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationNineSpeciesData[SpeciesId.IRON_VALIANT] = {
@@ -9146,6 +9157,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.EXPANDING_FORCE,
       MoveId.COACHING,
       MoveId.TERA_BLAST,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationNineSpeciesData[SpeciesId.KORAIDON] = {
@@ -9647,6 +9659,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
       MoveId.COACHING,
       MoveId.TERA_BLAST,
       MoveId.TRAILBLAZE,
+      MoveId.NIGHT_SLASH,
     ],
   };
   generationNineSpeciesData[SpeciesId.DIPPLIN] = {
@@ -9824,7 +9837,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
         preFormKey: "counterfeit",
         evoFormKey: "unremarkable",
         level: 1,
-        item: EvolutionItem.UNREMARKABLE_TEACUP,
+        item: EvolutionItemId.UNREMARKABLE_TEACUP,
         evoDelay: [30, 35, 40],
       }),
       new SpeciesFormEvolution({
@@ -9832,7 +9845,7 @@ export function initGenerationNine(): SpeciesDataMapConfig {
         preFormKey: "artisan",
         evoFormKey: "masterpiece",
         level: 1,
-        item: EvolutionItem.MASTERPIECE_TEACUP,
+        item: EvolutionItemId.MASTERPIECE_TEACUP,
         evoDelay: [30, 35, 40],
       }),
     ],
@@ -11906,18 +11919,18 @@ export function initGenerationNine(): SpeciesDataMapConfig {
     passives: AbilityId.BERSERK,
     levelMoves: [
       [RELEARN_MOVE, MoveId.MOONLIGHT],
-      [1, MoveId.ROUND],
-      [1, MoveId.MUD_SLAP],
       [1, MoveId.SCRATCH],
       [1, MoveId.LICK],
+      [1, MoveId.MUD_SHOT],
+      [1, MoveId.HARDEN],
       [1, MoveId.LEER],
       [8, MoveId.FURY_SWIPES],
       [11, MoveId.MUD_SHOT],
       [13, MoveId.PAYBACK],
-      [15, MoveId.FEINT_ATTACK],
-      [18, MoveId.HARDEN],
-      [22, MoveId.SLASH],
-      [25, MoveId.PLAY_NICE],
+      [15, MoveId.ROUND],
+      [18, MoveId.FEINT_ATTACK],
+      [22, MoveId.PLAY_NICE],
+      [25, MoveId.SLASH],
       [29, MoveId.PLAY_ROUGH],
       [35, MoveId.SCARY_FACE],
       [41, MoveId.REST],

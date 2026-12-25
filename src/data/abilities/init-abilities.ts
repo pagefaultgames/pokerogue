@@ -18,6 +18,7 @@ import {
   BonusCritAbAttr,
   BypassBurnDamageReductionAbAttr,
   BypassSpeedChanceAbAttr,
+  BypassSubstituteAbAttr,
   ChangeMovePriorityAbAttr,
   ChangeMovePriorityInBracketAbAttr,
   CommanderAbAttr,
@@ -64,6 +65,7 @@ import {
   MoveAbilityBypassAbAttr,
   MoveDamageBoostAbAttr,
   MoveEffectChanceMultiplierAbAttr,
+  MoveHealBoostAbAttr,
   MoveImmunityAbAttr,
   MoveImmunityStatStageChangeAbAttr,
   MovePowerBoostAbAttr,
@@ -143,6 +145,7 @@ import {
   PreAttackWeatherOverrideAbAttr,
   PreDefendFullHpEndureAbAttr,
   PreLeaveFieldClearWeatherAbAttr,
+  PreLeaveFieldRemoveBattlerTagAbAttr,
   PreLeaveFieldRemoveSuppressAbilitiesSourceAbAttr,
   PreSwitchOutFormChangeAbAttr,
   PreSwitchOutHealAbAttr,
@@ -167,6 +170,7 @@ import {
   StatStageChangeMultiplierAbAttr,
   StatusEffectImmunityAbAttr,
   SummonTerrainAiMovegenMoveStatsAbAttr,
+  SuppressHeldItemsAbAttr,
   SuppressWeatherEffectAbAttr,
   SyncEncounterNatureAbAttr,
   SynchronizeStatusAbAttr,
@@ -279,7 +283,7 @@ export function initAbilities() {
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.CLOUD_NINE, 3) //
-      .attr(SuppressWeatherEffectAbAttr, true)
+      .attr(SuppressWeatherEffectAbAttr)
       .attr(PostSummonUnnamedMessageAbAttr, i18next.t("abilityTriggers:weatherEffectDisappeared"))
       .attr(PostSummonWeatherSuppressedFormChangeAbAttr)
       .attr(PostFaintUnsuppressedWeatherFormChangeAbAttr)
@@ -309,6 +313,7 @@ export function initAbilities() {
     new AbBuilder(AbilityId.FLASH_FIRE, 3) //
       .attr(TypeImmunityAddBattlerTagAbAttr, PokemonType.FIRE, BattlerTagType.FIRE_BOOST, 1)
       .ignorable()
+      .edgeCase() // Fire Boost tag should be retained when form changing
       .build(),
     new AbBuilder(AbilityId.SHIELD_DUST, 3) //
       .attr(IgnoreMoveEffectsAbAttr)
@@ -513,7 +518,6 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.STICKY_HOLD, 3) //
       .attr(BlockItemTheftAbAttr)
-      .bypassFaint()
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.SHED_SKIN, 3) //
@@ -588,7 +592,7 @@ export function initAbilities() {
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.AIR_LOCK, 3) //
-      .attr(SuppressWeatherEffectAbAttr, true)
+      .attr(SuppressWeatherEffectAbAttr)
       .attr(PostSummonUnnamedMessageAbAttr, i18next.t("abilityTriggers:weatherEffectDisappeared"))
       .attr(PostSummonWeatherSuppressedFormChangeAbAttr)
       .attr(PostFaintUnsuppressedWeatherFormChangeAbAttr)
@@ -734,7 +738,7 @@ export function initAbilities() {
       .ignorable()
       .build(),
     new AbBuilder(AbilityId.KLUTZ, 4, 1) //
-      .unimplemented()
+      .attr(SuppressHeldItemsAbAttr)
       .build(),
     new AbBuilder(AbilityId.MOLD_BREAKER, 4) //
       .attr(PostSummonMessageAbAttr, (pokemon: Pokemon) =>
@@ -950,7 +954,7 @@ export function initAbilities() {
         (user, _target, move) =>
           move.category === MoveCategory.PHYSICAL
           && (user.status?.effect === StatusEffect.POISON || user.status?.effect === StatusEffect.TOXIC),
-        1.5,
+        2,
       )
       .build(),
     new AbBuilder(AbilityId.FLARE_BOOST, 5) //
@@ -1207,6 +1211,7 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.MEGA_LAUNCHER, 6) //
       .attr(MovePowerBoostAbAttr, (_user, _target, move) => move.hasFlag(MoveFlags.PULSE_MOVE), 1.5)
+      .attr(MoveHealBoostAbAttr, (_user, _target, move) => move.hasFlag(MoveFlags.PULSE_MOVE), 1.5)
       .build(),
     new AbBuilder(AbilityId.GRASS_PELT, 6) //
       .conditionalAttr(getTerrainCondition(TerrainType.GRASSY), StatMultiplierAbAttr, Stat.DEF, 1.5)
@@ -1405,7 +1410,7 @@ export function initAbilities() {
       )
       .build(),
     new AbBuilder(AbilityId.TRIAGE, 7) //
-      .attr(ChangeMovePriorityAbAttr, (_pokemon, move) => move.hasFlag(MoveFlags.TRIAGE_MOVE), 3)
+      .attr(ChangeMovePriorityAbAttr, (_pokemon, move) => move.hasFlag(MoveFlags.HEALING_MOVE), 3)
       .build(),
     new AbBuilder(AbilityId.GALVANIZE, 7) //
       .attr(MoveTypeChangeAbAttr, PokemonType.ELECTRIC, normalTypeMoveConversionCondition)
@@ -1453,7 +1458,9 @@ export function initAbilities() {
         () => 0,
       )
       .conditionalAttr(
-        p => !p.hasSpecies(SpeciesId.BATTLE_BOND_GRENINJA) && !p.summonData.abilitiesApplied.has(AbilityId.BATTLE_BOND),
+        p =>
+          ((p.species.speciesId !== SpeciesId.BATTLE_BOND_GRENINJA && !p.isFusion()) || p.isFusion())
+          && !p.summonData.abilitiesApplied.has(AbilityId.BATTLE_BOND),
         PostVictoryStatStageChangeAbAttr,
         groupStatChange([Stat.ATK, Stat.SPATK, Stat.SPD], 1),
       )
@@ -1684,6 +1691,7 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.STALWART, 8) //
       .attr(BlockRedirectAbAttr)
+      .attr(BypassSubstituteAbAttr)
       .build(),
     new AbBuilder(AbilityId.STEAM_ENGINE, 8) //
       .attr(
@@ -1762,12 +1770,9 @@ export function initAbilities() {
       .build(),
     new AbBuilder(AbilityId.GORILLA_TACTICS, 8) //
       .attr(GorillaTacticsAbAttr)
-      .attr(AiMovegenMoveStatsAbAttr, ({ move, powerMult }) => {
-        if (move.category === MoveCategory.PHYSICAL) {
-          powerMult.value *= 1.5;
-        }
-      })
-      // TODO: Verify whether Gorilla Tactics increases struggle's power or not
+      // stat multiplier is separate from the battler tag as it is supposed to apply even before a move is executed
+      .attr(StatMultiplierAbAttr, Stat.ATK, 1.5)
+      .attr(PreLeaveFieldRemoveBattlerTagAbAttr, BattlerTagType.GORILLA_TACTICS)
       .edgeCase()
       .build(),
     new AbBuilder(AbilityId.NEUTRALIZING_GAS, 8, 2) //
@@ -2099,7 +2104,7 @@ export function initAbilities() {
         MovePriorityInBracket.LAST,
       )
       .attr(PreventBypassSpeedChanceAbAttr, (_pokemon, move) => move.category === MoveCategory.STATUS)
-      .attr(MoveAbilityBypassAbAttr, (_pokemon, move: Move) => move.category === MoveCategory.STATUS)
+      .attr(MoveAbilityBypassAbAttr, (_pokemon, move) => move.category === MoveCategory.STATUS)
       .build(),
     new AbBuilder(AbilityId.MINDS_EYE, 9) //
       .attr(IgnoreTypeImmunityAbAttr, PokemonType.GHOST, [PokemonType.NORMAL, PokemonType.FIGHTING])
@@ -2198,6 +2203,17 @@ export function initAbilities() {
     new AbBuilder(AbilityId.SPICY_SPRAY, 9) //
       .attr(PostDefendApplyStatusEffectAbAttr, 100, false, StatusEffect.BURN)
       .bypassFaint()
+      .build(),
+    new AbBuilder(AbilityId.AURA_GUARD, 9) //
+      .attr(
+        ReceivedMoveDamageMultiplierAbAttr,
+        (target, user, move) => move.doesFlagEffectApply({ flag: MoveFlags.MAKES_CONTACT, user, target }),
+        0.5,
+      )
+      .ignorable()
+      .build(),
+    new AbBuilder(AbilityId.SPECIAL_ORDER, 9) //
+      .attr(PostSummonStatStageChangeAbAttr, [{ stat: Stat.SPATK, stages: 1 }], true)
       .build(),
   );
 }

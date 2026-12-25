@@ -1,4 +1,11 @@
-import type { AbilityBattlerTag, BattlerTagTypeMap, SerializableBattlerTag, TypeBoostTag } from "#data/battler-tags";
+import type {
+  AbilityBattlerTag,
+  BattlerTagTypeMap,
+  DamageOverTimeTag,
+  SerializableBattlerTag,
+  TrappedTag,
+  TypeBoostTag,
+} from "#data/battler-tags";
 import type { AbilityId } from "#enums/ability-id";
 import type { BattlerTagType } from "#enums/battler-tag-type";
 import type { SessionSaveData } from "#types/save-data";
@@ -21,6 +28,16 @@ export type MoveRestrictionBattlerTagType =
  * Subset of {@linkcode BattlerTagType}s that are related to trapping effects.
  */
 export type TrappingBattlerTagType =
+  | BattlerTagType.TRAPPED
+  | BattlerTagType.INGRAIN
+  | BattlerTagType.OCTOLOCK
+  | BattlerTagType.NO_RETREAT
+  | DamagingTrapBattlerTagType;
+
+/**
+ * Subset of {@linkcode TrappingBattlerTagType}s that also deal per-turn damage.
+ */
+export type DamagingTrapBattlerTagType =
   | BattlerTagType.BIND
   | BattlerTagType.WRAP
   | BattlerTagType.FIRE_SPIN
@@ -30,19 +47,29 @@ export type TrappingBattlerTagType =
   | BattlerTagType.MAGMA_STORM
   | BattlerTagType.SNAP_TRAP
   | BattlerTagType.THUNDER_CAGE
-  | BattlerTagType.INFESTATION
-  | BattlerTagType.INGRAIN
-  | BattlerTagType.OCTOLOCK
-  | BattlerTagType.NO_RETREAT;
+  | BattlerTagType.INFESTATION;
+
+/**
+ * Subset of {@linkcode BattlerTagType}s that deal persistent turn-end damage-over-time.
+ *
+ * @remarks
+ * ⚠️ Does not include any members of {@linkcode DamagingTrapBattlerTagType},
+ * which subclass {@linkcode TrappedTag} instead of {@linkcode DamageOverTimeTag}.
+ */
+export type DamageOverTimeTagType = BattlerTagType.SALT_CURED | BattlerTagType.CURSED | BattlerTagType.NIGHTMARE;
+
+/**
+ * Subset of {@linkcode BattlerTagType}s that are capable of dealing indirect damage.
+ *
+ * Excludes Confusion and Leech Seed, since those function through different mechanisms altogether.
+ */
+export type DamagingBattlerTagType = DamageOverTimeTagType | DamagingTrapBattlerTagType;
 
 /**
  * Subset of {@linkcode BattlerTagType}s that are related to protection effects.
  */
 export type ProtectionBattlerTagType =
-  | BattlerTagType.PROTECTED
-  | BattlerTagType.SPIKY_SHIELD
-  | ContactSetStatusProtectedTagType
-  | DamageProtectedTagType;
+  BattlerTagType.PROTECTED | BattlerTagType.SPIKY_SHIELD | ContactSetStatusProtectedTagType | DamageProtectedTagType;
 
 /**
  * Subset of {@linkcode BattlerTagType}s related to protection effects that block damage but not status moves.
@@ -58,9 +85,7 @@ export type ContactSetStatusProtectedTagType = BattlerTagType.BANEFUL_BUNKER | B
  * Subset of {@linkcode BattlerTagType}s related to protection effects that change stat stages of the attacker.
  */
 export type ContactStatStageChangeProtectedTagType =
-  | BattlerTagType.KINGS_SHIELD
-  | BattlerTagType.SILK_TRAP
-  | BattlerTagType.OBSTRUCT;
+  BattlerTagType.KINGS_SHIELD | BattlerTagType.SILK_TRAP | BattlerTagType.OBSTRUCT;
 
 /** Subset of {@linkcode BattlerTagType}s that provide the Endure effect */
 export type EndureTagType = BattlerTagType.ENDURE_TOKEN | BattlerTagType.ENDURING;
@@ -69,10 +94,7 @@ export type EndureTagType = BattlerTagType.ENDURE_TOKEN | BattlerTagType.ENDURIN
  * Subset of {@linkcode BattlerTagType}s that are related to semi-invulnerable states.
  */
 export type SemiInvulnerableTagType =
-  | BattlerTagType.FLYING
-  | BattlerTagType.UNDERGROUND
-  | BattlerTagType.UNDERWATER
-  | BattlerTagType.HIDDEN;
+  BattlerTagType.FLYING | BattlerTagType.UNDERGROUND | BattlerTagType.UNDERWATER | BattlerTagType.HIDDEN;
 
 /**
  * Subset of {@linkcode BattlerTagType}s corresponding to {@linkcode AbilityBattlerTag}s
@@ -87,7 +109,8 @@ export type AbilityBattlerTagType =
   | BattlerTagType.UNBURDEN
   | BattlerTagType.SLOW_START
   | BattlerTagType.TRUANT
-  | BattlerTagType.SUPREME_OVERLORD;
+  | BattlerTagType.SUPREME_OVERLORD
+  | BattlerTagType.GORILLA_TACTICS;
 
 /** Subset of {@linkcode BattlerTagType}s that provide type boosts */
 export type TypeBoostTagType = BattlerTagType.FIRE_BOOST | BattlerTagType.CHARGED;
@@ -135,7 +158,7 @@ export type BattlerTagDataMap = {
 export type BattlerTagData = ObjectValues<BattlerTagDataMap>;
 
 /**
- * Dummy, typescript-only declaration to ensure that
+ * Dummy, TypeScript-only declaration to ensure that
  * {@linkcode BattlerTagTypeMap} has an entry for all `BattlerTagType`s.
  *
  * If a tag type is missing from the map, TypeScript will throw an error on this statement.

@@ -17,8 +17,8 @@ export class FlinchChanceHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect
   }
 
   public override shouldApply({ pokemon, flinched }: FlinchChanceParams): boolean {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
-    return !flinched.value && pokemon.randBattleSeedInt(100) < stackCount * this.chance;
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
+    return !flinched.value && pokemon.randBattleSeedInt(100) < Math.round(stackCount * this.chance * 100);
   }
 
   public override apply({ flinched }: FlinchChanceParams): void {

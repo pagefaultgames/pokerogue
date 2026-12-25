@@ -23,7 +23,8 @@ import { GameManager } from "#test/framework/game-manager";
 import { runMysteryEncounterToEnd, skipBattleRunMysteryEncounterRewardsPhase } from "#test/utils/encounter-test-utils";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
-import { applyHeldItems } from "#utils/item-utils";
+import { applyHeldItems } from "#utils/apply-held-items";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/theStrongStuff";
@@ -188,13 +189,12 @@ describe("The Strong Stuff - Mystery Encounter", () => {
       expect(enemyField.length).toBe(1);
       expect(enemyField[0].species.speciesId).toBe(SpeciesId.SHUCKLE);
       expect(enemyField[0].summonData.statStages).toEqual([0, 1, 0, 1, 0, 0, 0]);
-      const shuckleItems = enemyField[0].getHeldItems();
-      expect(shuckleItems.length).toBe(5);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.SITRUS_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.ENIGMA_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.GANLON_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.APICOT_BERRY)).toBe(1);
-      expect(enemyField[0].heldItemManager.getStack(HeldItemId.LUM_BERRY)).toBe(2);
+      expect(enemyField[0].heldItemManager.getItemCount()).toBe(5);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.SITRUS_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.ENIGMA_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.GANLON_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.APICOT_BERRY)).toBe(1);
+      expect(enemyField[0].heldItemManager.getStackCount(HeldItemId.LUM_BERRY)).toBe(2);
       expect(enemyField[0].moveset).toEqual([
         new PokemonMove(MoveId.INFESTATION),
         new PokemonMove(MoveId.SALT_CURE),
@@ -217,12 +217,12 @@ describe("The Strong Stuff - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(3);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toEqual("SOUL_DEW");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(HeldItemId.SOUL_DEW);
     });
   });
 });

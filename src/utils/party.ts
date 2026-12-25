@@ -1,20 +1,28 @@
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
-import { RarityTier } from "#enums/reward-tier";
-import type { Pokemon } from "#field/pokemon";
+import { getDailyEventSeedLuck } from "#data/daily-run";
+import { RarityTier } from "#enums/rarity-tier";
 import { getRarityTierTextTint } from "#ui/text";
-import { NumberHolder, randSeedInt } from "./common";
+import Phaser from "phaser";
+import { randSeedInt } from "./common";
+import { ValueHolder } from "./value-holder";
 
 /**
  * Calculates the team's luck value.
  * @param party The player's party.
  * @returns A number between 0 and 14 based on the party's total luck value, or a random number between 0 and 14 if the player is in Daily Run mode.
  */
-export function getPartyLuckValue(party: Pokemon[]): number {
+export function getPartyLuckValue(): number {
   if (globalScene.gameMode.isDaily) {
-    const DailyLuck = new NumberHolder(0);
+    const DailyLuck = new ValueHolder(0);
     globalScene.executeWithSeedOffset(
       () => {
+        const eventLuck = getDailyEventSeedLuck();
+        if (eventLuck != null) {
+          DailyLuck.value = eventLuck;
+          return;
+        }
+
         DailyLuck.value = randSeedInt(15); // Random number between 0 and 14
       },
       0,
@@ -24,7 +32,8 @@ export function getPartyLuckValue(party: Pokemon[]): number {
   }
   const eventSpecies = timedEventManager.getEventLuckBoostedSpecies();
   const luck = Phaser.Math.Clamp(
-    party
+    globalScene
+      .getPlayerParty()
       .map(p => (p.isAllowedInBattle() ? p.getLuck() + (eventSpecies.includes(p.species.speciesId) ? 1 : 0) : 0))
       .reduce((total: number, value: number) => (total += value), 0),
     0,

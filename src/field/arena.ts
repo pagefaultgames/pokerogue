@@ -1,4 +1,5 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
+import { atlasAsset, imageAsset } from "#app/asset-requests";
 import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
@@ -19,6 +20,7 @@ import {
   getWeatherAnim,
   getWeatherClearMessage,
   getWeatherStartMessage,
+  isWeatherSuppressed,
   Weather,
 } from "#data/weather";
 import { AbilityId } from "#enums/ability-id";
@@ -43,19 +45,20 @@ import {
 } from "#events/arena";
 import type { Pokemon } from "#field/pokemon";
 import type { Move } from "#moves/move";
-import { isFieldTargeted, isSpreadMove } from "#moves/move-utils";
+import { isFieldTargeted } from "#moves/move-utils";
+import type { AssetRequest } from "#types/asset-set";
 import type { ArenaPokemonPools, TrainerPools } from "#types/biomes";
 import type { Constructor } from "#types/common";
 import type { RGBArray } from "#types/sprite-types";
-import type { AbstractConstructor, Mutable } from "#types/type-helpers";
+import type { AbstractConstructor } from "#types/type-helpers";
 import type { TypedEventTarget } from "#types/typed-event-target";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { coerceArray } from "#utils/array";
 import { NumberHolder, randSeedInt, randSeedItem } from "#utils/common";
 import { enumValueToKey, getEnumValues } from "#utils/enums";
-import { applyHeldItems } from "#utils/item-utils";
 import { weightedPick } from "#utils/random";
 import { inSpeedOrder } from "#utils/speed-order-generator";
-import type { NonEmptyTuple } from "type-fest";
+import type { NonEmptyTuple, Writable } from "type-fest";
 
 export class Arena {
   public readonly biomeId: BiomeId;
@@ -248,10 +251,16 @@ export class Arena {
 
   /**
    * Sets weather to the override specified in `overrides.ts`
+   *
+   * @remarks
+   * Before any call to this method, ensure that `activeOverrides.WEATHER_OVERRIDE` is not set to `WeatherType.NONE`
    */
   // TODO: make this apply at the start of a new biome like the terrain one - this would be a lot more useful for tests
   private overrideWeather(): void {
-    const weather = activeOverrides.WEATHER_OVERRIDE;
+    // the `as` cast is OK here, as the method is only called if `activeOverrides.WEATHER_OVERRIDE` is truthy
+    // and WeatherType.NONE is nonzero.
+    const weather = activeOverrides.WEATHER_OVERRIDE as Exclude<WeatherType, WeatherType.NONE>;
+
     this.weather = new Weather(weather, 0);
 
     this.eventTarget.dispatchEvent(new WeatherChangedEvent(weather, 0));
@@ -290,16 +299,23 @@ export class Arena {
 
     if (user != null) {
       weatherDuration.value = 5;
-      applyHeldItems(HeldItemEffect.FIELD_EFFECT, { pokemon: user, fieldDuration: weatherDuration });
+      applyHeldItems(HeldItemEffect.FIELD_EFFECT_EXTEND, { pokemon: user, fieldEffectDuration: weatherDuration });
     }
 
     if (weather === WeatherType.NONE) {
       this.weather = null;
       this.eventTarget.dispatchEvent(new WeatherChangedEvent(WeatherType.NONE));
-      globalScene.phaseManager.queueMessage(getWeatherClearMessage(oldWeatherType));
+      // Cast is OK; `oldWEatherType` cannot be `WeatherType.NONE` here as `canSetWeather` would have returned false if it were
+      globalScene.phaseManager.queueMessage(
+        getWeatherClearMessage(oldWeatherType as Exclude<WeatherType, WeatherType.NONE>),
+      );
     } else {
       this.weather = new Weather(weather, weatherDuration.value, weatherDuration.value);
-      this.eventTarget.dispatchEvent(new WeatherChangedEvent(weather, weatherDuration.value));
+      // Use the durations stored on the `Weather` itself, as immutable weathers (Harsh Sun, etc.) ignore
+      // the passed-in duration and last indefinitely.
+      this.eventTarget.dispatchEvent(
+        new WeatherChangedEvent(weather, this.weather.turnsLeft, this.weather.maxDuration),
+      );
 
       globalScene.phaseManager.unshiftNew("CommonAnimPhase", undefined, undefined, getWeatherAnim(weather));
       globalScene.phaseManager.queueMessage(getWeatherStartMessage(weather));
@@ -307,9 +323,7 @@ export class Arena {
 
     for (const pokemon of inSpeedOrder(ArenaTagSide.BOTH)) {
       // TODO: Specify the type of tags which are being removed here
-      pokemon.findAndRemoveTags(
-        tag => "weatherTypes" in tag && !(tag.weatherTypes as WeatherType[]).find(w => w === weather),
-      );
+      pokemon.findAndRemoveTags(tag => "weatherTypes" in tag && !(tag.weatherTypes as WeatherType[]).includes(weather));
       applyAbAttrs("PostWeatherChangeAbAttr", { pokemon, weather });
     }
 
@@ -317,7 +331,7 @@ export class Arena {
   }
 
   public isMoveWeatherCancelled(user: Pokemon, move: Move): boolean {
-    return !!this.weather && !this.weather.isEffectSuppressed() && this.weather.isMoveWeatherCancelled(user, move);
+    return !!this.weather && !isWeatherSuppressed() && this.weather.isMoveWeatherCancelled(user, move);
   }
 
   /**
@@ -414,7 +428,7 @@ export class Arena {
 
     if (user != null) {
       terrainDuration.value = 5;
-      applyHeldItems(HeldItemEffect.FIELD_EFFECT, { pokemon: user, fieldDuration: terrainDuration });
+      applyHeldItems(HeldItemEffect.FIELD_EFFECT_EXTEND, { pokemon: user, fieldEffectDuration: terrainDuration });
     }
 
     if (terrain === TerrainType.NONE) {
@@ -474,7 +488,6 @@ export class Arena {
     if (this.terrainType === TerrainType.PSYCHIC) {
       return (
         !isFieldTargeted(move)
-        && !isSpreadMove(move)
         && move.getPriority(user) > 0
         && user.getOpponents(true).some(o => targets.includes(o.getBattlerIndex()) && o.isGrounded())
       );
@@ -542,7 +555,7 @@ export class Arena {
         acc[tier] = [...pool[TimeOfDay.ALL], ...pool[timeOfDay]];
         return acc;
       },
-      {} as Mutable<ArenaPokemonPools>,
+      {} as Writable<ArenaPokemonPools>,
     );
     this.lastTimeOfDay = timeOfDay;
   }
@@ -991,6 +1004,35 @@ export class Arena {
 
 export function getBiomeKey(biomeId: BiomeId): string {
   return enumValueToKey(BiomeId, biomeId).toLowerCase();
+}
+
+/**
+ * Get the textures a biome's arena uses: its background, both bases and -- for biomes that have them -- its props.
+ * @param biomeId - The biome to get textures for
+ * @returns The requests for the biome's textures
+ */
+export function getBiomeAssetRequests(biomeId: BiomeId): AssetRequest[] {
+  const btKey = getBiomeKey(biomeId);
+  const isBaseAnimated = btKey === "end";
+  const baseAKey = `${btKey}_a`;
+  const baseBKey = `${btKey}_b`;
+
+  const requests: AssetRequest[] = imageAsset(`${btKey}_bg`, "arenas");
+  if (isBaseAnimated) {
+    requests.push(...atlasAsset(baseAKey, "arenas"), ...atlasAsset(baseBKey, "arenas"));
+  } else {
+    requests.push(...imageAsset(baseAKey, "arenas"), ...imageAsset(baseBKey, "arenas"));
+  }
+
+  if (getBiomeHasProps(biomeId)) {
+    for (let p = 1; p <= 3; p++) {
+      const isPropAnimated = p === 3 && ["power_plant", "end"].includes(btKey);
+      const propKey = `${btKey}_b_${p}`;
+      requests.push(...(isPropAnimated ? atlasAsset(propKey, "arenas") : imageAsset(propKey, "arenas")));
+    }
+  }
+
+  return requests;
 }
 
 export function getBiomeHasProps(biomeId: BiomeId): boolean {

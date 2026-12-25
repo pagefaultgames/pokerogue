@@ -15,9 +15,16 @@ import i18next from "i18next";
 export class BypassSpeedChanceHeldItemAttr extends HeldItemAttr<typeof HeldItemEffect.BYPASS_SPEED_CHANCE> {
   public override readonly effect = HeldItemEffect.BYPASS_SPEED_CHANCE;
 
+  private readonly chance: number;
+
+  constructor(chance: number) {
+    super();
+    this.chance = chance;
+  }
+
   public override shouldApply({ pokemon }: BypassSpeedChanceParams): boolean {
-    const stackCount = pokemon.heldItemManager.getStack(this.type);
-    return pokemon.randBattleSeedInt(10) < stackCount;
+    const stackCount = pokemon.heldItemManager.getStackCount(this.type);
+    return pokemon.randBattleSeedInt(100) < Math.round(stackCount * this.chance * 100);
   }
 
   public override apply({ pokemon }: BypassSpeedChanceParams): void {
@@ -25,7 +32,6 @@ export class BypassSpeedChanceHeldItemAttr extends HeldItemAttr<typeof HeldItemE
 
     const isCommandFight = globalScene.currentBattle.turnCommands[pokemon.getBattlerIndex()]?.command === Command.FIGHT;
     if (isCommandFight) {
-      // TODO: Remove the `itemName` parameter
       globalScene.phaseManager.queueMessage(
         i18next.t("itemApply:bypassSpeedChanceApply", {
           pokemonName: getPokemonNameWithAffix(pokemon),

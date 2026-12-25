@@ -4,6 +4,7 @@ import { BattlerTagType } from "#enums/battler-tag-type";
 import { MoveId } from "#enums/move-id";
 import { SpeciesId } from "#enums/species-id";
 import { GameManager } from "#test/framework/game-manager";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("Moves - Lucky Chant", () => {
@@ -34,7 +35,6 @@ describe("Moves - Lucky Chant", () => {
     await game.classicMode.startBattle(SpeciesId.CHARIZARD);
 
     const charizard = game.field.getPlayerPokemon();
-    expect(charizard).toBeDefined();
     const critSpy = vi.spyOn(charizard, "getCriticalHitResult"); // called on the defender (ie player)
 
     game.move.select(MoveId.SPLASH);
@@ -56,8 +56,6 @@ describe("Moves - Lucky Chant", () => {
     await game.classicMode.startBattle(SpeciesId.CHARIZARD);
 
     const charizard = game.field.getPlayerPokemon();
-    expect(charizard).toBeDefined();
-
     game.move.select(MoveId.SPLASH);
     await game.phaseInterceptor.to("TurnEndPhase");
 
@@ -76,8 +74,6 @@ describe("Moves - Lucky Chant", () => {
     await game.classicMode.startBattle(SpeciesId.CHARIZARD, SpeciesId.BLASTOISE);
 
     const charizard = game.field.getPlayerPokemon();
-    expect(charizard).toBeDefined();
-
     game.move.select(MoveId.FOLLOW_ME, BattlerIndex.PLAYER);
     game.move.select(MoveId.SPLASH, BattlerIndex.PLAYER_2);
     await game.phaseInterceptor.to("TurnEndPhase");

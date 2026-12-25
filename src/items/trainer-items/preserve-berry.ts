@@ -7,8 +7,18 @@ import type { PreserveBerryParams } from "#types/trainer-item-parameter";
 export class PreserveBerryTrainerItemAttr extends TrainerItemAttr<typeof TrainerItemEffect.PRESERVE_BERRY> {
   public override readonly effect = TrainerItemEffect.PRESERVE_BERRY;
 
+  private readonly chance: number;
+
+  /**
+   * @param chance - The chance each stack of this item has to preserve a berry, expressed as a decimal.
+   */
+  constructor(chance: number) {
+    super();
+    this.chance = chance;
+  }
+
   public override apply({ pokemon, doPreserve }: PreserveBerryParams, manager: TrainerItemManager): void {
-    const stack = manager.getStack(this.type);
-    doPreserve.value ||= pokemon.randBattleSeedInt(10) < stack * 3;
+    const stack = manager.getStackCount(this.type);
+    doPreserve.value ||= pokemon.randBattleSeedInt(100) < Math.round(stack * this.chance * 100);
   }
 }

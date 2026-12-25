@@ -11,7 +11,7 @@ import { getPokeballName } from "#data/pokeball";
 import type { PokemonSpecies } from "#data/pokemon-species";
 import { getStatusEffectDescriptor, getStatusEffectHealText } from "#data/status-effect";
 import { TerrainType } from "#data/terrain";
-import type { Weather } from "#data/weather";
+import { isWeatherSuppressed, type Weather } from "#data/weather";
 import { AbilityId } from "#enums/ability-id";
 import { ArenaTagSide } from "#enums/arena-tag-side";
 import { ArenaTagType } from "#enums/arena-tag-type";
@@ -19,10 +19,9 @@ import { BattleType } from "#enums/battle-type";
 import { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
-import type { BerryType } from "#enums/berry-type";
 import { Command } from "#enums/command";
 import { HeldItemEffect } from "#enums/held-item-effect";
-import { HeldItemCategoryId, HeldItemId, isItemInCategory } from "#enums/held-item-id";
+import { type BerryItemId, HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { HitResult } from "#enums/hit-result";
 import { CommonAnim } from "#enums/move-anims-common";
 import { MoveCategory } from "#enums/move-category";
@@ -43,8 +42,8 @@ import { SwitchType } from "#enums/switch-type";
 import { WeatherType } from "#enums/weather-type";
 import { BerryUsedEvent, MoveUsedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
-import type { BerryItemId } from "#items/all-held-items";
-import { type BerryHeldItemAttr, berryTypeToHeldItem } from "#items/berry";
+import type { BerryHeldItemAttr } from "#items/berry";
+import { canSteal, tryStealHeldItem } from "#items/item-utility";
 import { getMoveTargets } from "#moves/move-utils";
 import { PokemonMove } from "#moves/pokemon-move";
 import type { HitCheckEntry, MoveEffectPhase } from "#phases/move-effect-phase";
@@ -57,18 +56,20 @@ import type {
   PokemonDefendCondition,
   PokemonStatStageChangeFunc,
 } from "#types/ability-types";
-import type { Move, StatusEffectAttr } from "#types/move-types";
+import type { AbilityBattlerTagType } from "#types/battler-tags";
+import type { Move, MoveConditionFunc, StatusEffectAttr } from "#types/move-types";
 import type { StatChange } from "#types/stat-change";
-import type { Closed, Exact, Mutable } from "#types/type-helpers";
+import type { Closed, Exact } from "#types/type-helpers";
 import { coerceArray } from "#utils/array";
-import { BooleanHolder, NumberHolder, randSeedFloat, randSeedInt, randSeedItem, toDmgValue } from "#utils/common";
+import { BooleanHolder, type NumberHolder, randSeedFloat, randSeedInt, randSeedItem, toDmgValue } from "#utils/common";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
+import { isItemInCategory } from "#utils/item-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { groupStatChange } from "#utils/stat-change";
 import { toCamelCase } from "#utils/strings";
-import type { ValueHolder } from "#utils/value-holder";
+import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
-import type { NonEmptyTuple } from "type-fest";
+import type { NonEmptyTuple, Writable } from "type-fest";
 
 /**
  * Base set of parameters passed to every ability attribute's {@linkcode AbAttr.apply | apply} method.
@@ -226,7 +227,7 @@ export class UngroundedAbAttr extends AbAttr {
 }
 
 export class BlockRecoilDamageAttr extends CancelInteractionAbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   constructor() {
     super(false);
   }
@@ -243,7 +244,7 @@ export interface DoubleBattleChanceAbAttrParams extends AbAttrBaseParams {
 
 /** Attribute for abilities that increase the chance of a double battle occurring. */
 export class DoubleBattleChanceAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   constructor() {
     super(false);
   }
@@ -256,7 +257,7 @@ export class DoubleBattleChanceAbAttr extends AbAttr {
 }
 
 export class PostBattleInitAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
 }
 
 export class PostBattleInitFormChangeAbAttr extends PostBattleInitAbAttr {
@@ -306,7 +307,7 @@ export interface PreDefendModifyDamageAbAttrParams extends AugmentMoveInteractio
  */
 // TODO: this class is effectively useless
 export abstract class PreDefendAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
 }
 
 export class PreDefendFullHpEndureAbAttr extends PreDefendAbAttr {
@@ -379,7 +380,7 @@ export class AlliedFieldDamageReductionAbAttr extends PreDefendAbAttr {
   private readonly damageMultiplier: number;
 
   constructor(damageMultiplier: number) {
-    super();
+    super(false);
     this.damageMultiplier = damageMultiplier;
   }
 
@@ -439,11 +440,6 @@ export class TypeImmunityAbAttr extends PreDefendAbAttr {
 }
 
 export class TypeImmunityHealAbAttr extends TypeImmunityAbAttr {
-  // biome-ignore lint/complexity/noUselessConstructor: Changes the type of `immuneType`
-  constructor(immuneType: PokemonType) {
-    super(immuneType);
-  }
-
   override apply(params: TypeMultiplierAbAttrParams): void {
     super.apply(params);
     const { pokemon, cancelled, simulated, passive } = params;
@@ -453,11 +449,12 @@ export class TypeImmunityHealAbAttr extends TypeImmunityAbAttr {
         "PokemonHealPhase",
         pokemon.getBattlerIndex(),
         toDmgValue(pokemon.getMaxHp() / 4),
-        i18next.t("abilityTriggers:typeImmunityHeal", {
-          pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-          abilityName,
-        }),
-        true,
+        {
+          message: i18next.t("abilityTriggers:typeImmunityHeal", {
+            pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
+            abilityName,
+          }),
+        },
       );
       cancelled.value = true; // Suppresses "No Effect" message
     }
@@ -538,12 +535,7 @@ export class NonSuperEffectiveImmunityAbAttr extends TypeImmunityAbAttr {
  */
 export class FullHpResistTypeAbAttr extends PreDefendAbAttr {
   override canApply({ typeMultiplier, move, pokemon }: TypeMultiplierAbAttrParams): boolean {
-    return (
-      typeMultiplier instanceof NumberHolder
-      && !move?.hasAttr("FixedDamageAttr")
-      && pokemon.isFullHp()
-      && typeMultiplier.value > 0.5
-    );
+    return !move?.hasAttr("FixedDamageAttr") && pokemon.isFullHp() && typeMultiplier.value > 0.5;
   }
 
   override apply({ typeMultiplier, pokemon }: TypeMultiplierAbAttrParams): void {
@@ -565,13 +557,7 @@ export interface FieldPriorityMoveImmunityAbAttrParams extends AugmentMoveIntera
 
 export class FieldPriorityMoveImmunityAbAttr extends PreDefendAbAttr {
   override canApply({ move, opponent: attacker, cancelled, pokemon }: FieldPriorityMoveImmunityAbAttrParams): boolean {
-    return (
-      !cancelled.value
-      && move.getPriority(attacker) > 0
-      && !move.isAllyTarget()
-      && !move.isMultiTarget()
-      && attacker.isOpponent(pokemon)
-    );
+    return !cancelled.value && move.getPriority(attacker) > 0 && !move.isAllyTarget() && attacker.isOpponent(pokemon);
   }
 
   override apply({ cancelled }: FieldPriorityMoveImmunityAbAttrParams): void {
@@ -670,7 +656,7 @@ export interface PostMoveInteractionAbAttrParams extends AugmentMoveInteractionA
 }
 
 export class PostDefendAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   override canApply(_params: PostMoveInteractionAbAttrParams): boolean {
     return true;
   }
@@ -694,15 +680,13 @@ export class ReverseDrainAbAttr extends PostDefendAbAttr {
     if (simulated) {
       return;
     }
-    const damageAmount = move.getAttrs<"HitHealAttr">("HitHealAttr")[0].getHealAmount(opponent, pokemon);
+    const damageAmount = move.getAttrs("HitHealAttr")[0].getHealAmount(opponent, pokemon);
     pokemon.turnData.damageTaken += damageAmount;
     globalScene.phaseManager.unshiftNew(
-      "PokemonHealPhase",
+      "PokemonHealPhase", //
       opponent.getBattlerIndex(),
       -damageAmount,
-      null,
-      false,
-      true,
+      { skipAnim: true },
     );
   }
 
@@ -1035,6 +1019,7 @@ export class PostReceiveCritStatStageChangeAbAttr extends AbAttr {
 export class PostDefendContactDamageAbAttr extends PostDefendAbAttr {
   private readonly damageRatio: number;
 
+  // TODO: This is a divisor, not a ratio
   constructor(damageRatio: number) {
     super();
 
@@ -1042,11 +1027,13 @@ export class PostDefendContactDamageAbAttr extends PostDefendAbAttr {
   }
 
   override canApply({ simulated, move, opponent: attacker, pokemon }: PostMoveInteractionAbAttrParams): boolean {
-    return (
-      !simulated
-      && move.doesFlagEffectApply({ flag: MoveFlags.MAKES_CONTACT, user: attacker, target: pokemon })
-      && !attacker.hasAbilityWithAttr("BlockNonDirectDamageAbAttr")
-    );
+    if (simulated || !move.doesFlagEffectApply({ flag: MoveFlags.MAKES_CONTACT, user: attacker, target: pokemon })) {
+      return false;
+    }
+
+    const cancelled = new ValueHolder(false);
+    applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon: attacker, cancelled, simulated });
+    return !cancelled.value;
   }
 
   override apply({ opponent: attacker }: PostMoveInteractionAbAttrParams): void {
@@ -1136,9 +1123,12 @@ export class PostDefendAbilitySwapAbAttr extends PostDefendAbAttr {
 
   override apply({ simulated, opponent: attacker, pokemon }: PostMoveInteractionAbAttrParams): void {
     if (!simulated) {
-      const tempAbility = attacker.getAbility();
-      attacker.setTempAbility(pokemon.getAbility());
-      pokemon.setTempAbility(tempAbility);
+      // abilities intentionally buffered before swapping
+      const attackerAbilityId = attacker.getAbility().id;
+      const defenderAbilityId = pokemon.getAbility().id;
+
+      attacker.setTempAbility(defenderAbilityId);
+      pokemon.setTempAbility(attackerAbilityId);
     }
   }
 
@@ -1150,11 +1140,12 @@ export class PostDefendAbilitySwapAbAttr extends PostDefendAbAttr {
 }
 
 export class PostDefendAbilityGiveAbAttr extends PostDefendAbAttr {
-  private readonly ability: AbilityId;
+  private readonly abilityId: AbilityId;
 
   constructor(ability: AbilityId) {
     super();
-    this.ability = ability;
+
+    this.abilityId = ability;
   }
 
   override canApply({ move, opponent: attacker, pokemon }: PostMoveInteractionAbAttrParams): boolean {
@@ -1167,7 +1158,7 @@ export class PostDefendAbilityGiveAbAttr extends PostDefendAbAttr {
 
   override apply({ simulated, opponent: attacker }: PostMoveInteractionAbAttrParams): void {
     if (!simulated) {
-      attacker.setTempAbility(allAbilities[this.ability]);
+      attacker.setTempAbility(this.abilityId);
     }
   }
 
@@ -1210,7 +1201,7 @@ export interface PostStatStageChangeAbAttrParams extends AbAttrBaseParams {
 }
 
 export class PostStatStageChangeAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
 
   override canApply(_params: Closed<PostStatStageChangeAbAttrParams>) {
     return true;
@@ -1244,7 +1235,39 @@ export class PostStatStageChangeStatStageChangeAbAttr extends PostStatStageChang
 }
 
 export abstract class PreAttackAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
+}
+
+export interface MoveHealBoostAbAttrParams extends AugmentMoveInteractionAbAttrParams {
+  /** The base amount of HP being healed, as a fraction of the recipient's maximum HP. */
+  healRatio: ValueHolder<number>;
+}
+
+/**
+ * Ability attribute to boost the healing potency of the user's moves.
+ *
+ * Used by Mega Launcher to implement Heal Pulse boosting.
+ */
+export class MoveHealBoostAbAttr extends AbAttr {
+  /** The amount to boost the healing by, as a multiplier of the base amount. */
+  private readonly healMulti: number;
+  /** A lambda function determining whether to boost the heal amount. */
+  private readonly boostCondition: MoveConditionFunc;
+
+  constructor(boostCondition: MoveConditionFunc, healMulti: number, showAbility = false) {
+    super(showAbility);
+
+    this.healMulti = healMulti;
+    this.boostCondition = boostCondition;
+  }
+
+  public override canApply({ pokemon: user, opponent: target, move }: MoveHealBoostAbAttrParams): boolean {
+    return this.boostCondition(user, target, move);
+  }
+
+  public override apply({ healRatio }: MoveHealBoostAbAttrParams): void {
+    healRatio.value *= this.healMulti;
+  }
 }
 
 export interface ModifyMoveEffectChanceAbAttrParams extends AbAttrBaseParams {
@@ -1437,6 +1460,10 @@ export interface AddSecondStrikeAbAttrParams extends Omit<AugmentMoveInteraction
  * @see {@linkcode MoveId.PARENTAL_BOND | Parental Bond}
  */
 export class AddSecondStrikeAbAttr extends PreAttackAbAttr {
+  constructor() {
+    super(false);
+  }
+
   override canApply({ pokemon, opponent: target, move }: AddSecondStrikeAbAttrParams): boolean {
     return move.canBeMultiStrikeEnhanced(pokemon, true, target);
   }
@@ -1524,7 +1551,7 @@ export class MovePowerBoostAbAttr extends VariableMovePowerAbAttr {
 
 export class MoveTypePowerBoostAbAttr extends MovePowerBoostAbAttr {
   // Need to use declare here to override the parent class's property, allows for modification in subclass' constructor
-  protected declare readonly skipDuringMovesetGen: boolean;
+  declare protected readonly skipDuringMovesetGen: boolean;
   constructor(boostedType: PokemonType, powerMultiplier?: number, skipDuringMovesetGen?: boolean) {
     super((pokemon, _defender, move) => pokemon?.getMoveType(move) === boostedType, powerMultiplier || 1.5, false);
     if (skipDuringMovesetGen != null) {
@@ -1535,10 +1562,6 @@ export class MoveTypePowerBoostAbAttr extends MovePowerBoostAbAttr {
 
 export class LowHpMoveTypePowerBoostAbAttr extends MoveTypePowerBoostAbAttr {
   protected override readonly skipDuringMovesetGen = true;
-  // biome-ignore lint/complexity/noUselessConstructor: Changes the constructor params
-  constructor(boostedType: PokemonType) {
-    super(boostedType);
-  }
 
   getCondition(): AbAttrCondition {
     return pokemon => pokemon.getHpRatio() <= 0.33;
@@ -1658,7 +1681,7 @@ export interface StatMultiplierAbAttrParams extends AbAttrBaseParams {
 }
 
 export class StatMultiplierAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   public readonly stat: BattleStat;
   public readonly multiplier: number;
   /**
@@ -1811,11 +1834,11 @@ export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
       && hitResult < HitResult.NO_EFFECT
       && (!this.stealCondition || this.stealCondition(pokemon, opponent, move))
     ) {
-      const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+      const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
       if (heldItems.length > 0) {
         // Ensure that the stolen item in testing is the same as when the effect is applied
         this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
-        if (globalScene.canTransferHeldItem(this.stolenItem, opponent, pokemon)) {
+        if (canSteal(this.stolenItem, opponent, pokemon)) {
           return true;
         }
       }
@@ -1825,11 +1848,11 @@ export class PostAttackStealHeldItemAbAttr extends PostAttackAbAttr {
   }
 
   override apply({ opponent, pokemon }: PostMoveInteractionAbAttrParams): void {
-    const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+    const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
     if (!this.stolenItem) {
       this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
     }
-    if (globalScene.tryTransferHeldItem(this.stolenItem, opponent, pokemon, false)) {
+    if (tryStealHeldItem(this.stolenItem, opponent, pokemon)) {
       globalScene.phaseManager.queueMessage(
         i18next.t("abilityTriggers:postAttackStealHeldItem", {
           pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
@@ -1941,10 +1964,10 @@ export class PostDefendStealHeldItemAbAttr extends PostDefendAbAttr {
 
   override canApply({ simulated, pokemon, opponent, move, hitResult }: PostMoveInteractionAbAttrParams): boolean {
     if (!simulated && hitResult < HitResult.NO_EFFECT && (!this.condition || this.condition(pokemon, opponent, move))) {
-      const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+      const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
       if (heldItems.length > 0) {
         this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
-        if (globalScene.canTransferHeldItem(this.stolenItem, opponent, pokemon)) {
+        if (canSteal(this.stolenItem, opponent, pokemon)) {
           return true;
         }
       }
@@ -1953,11 +1976,11 @@ export class PostDefendStealHeldItemAbAttr extends PostDefendAbAttr {
   }
 
   override apply({ pokemon, opponent }: PostMoveInteractionAbAttrParams): void {
-    const heldItems = opponent.heldItemManager.getTransferableHeldItems();
+    const heldItems = opponent.heldItemManager.getTransferableItems().toArray();
     if (!this.stolenItem) {
       this.stolenItem = heldItems[pokemon.randBattleSeedInt(heldItems.length)];
     }
-    if (globalScene.tryTransferHeldItem(this.stolenItem, opponent, pokemon, false)) {
+    if (tryStealHeldItem(this.stolenItem, opponent, pokemon)) {
       globalScene.phaseManager.queueMessage(
         i18next.t("abilityTriggers:postDefendStealHeldItem", {
           pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
@@ -2135,11 +2158,12 @@ export class CopyFaintedAllyAbilityAbAttr extends PostKnockOutAbAttr {
 
   override apply({ pokemon, simulated, victim }: PostKnockOutAbAttrParams): void {
     if (!simulated) {
-      pokemon.setTempAbility(victim.getAbility());
+      const abilityId = victim.getAbility().id;
+      pokemon.setTempAbility(abilityId);
       globalScene.phaseManager.queueMessage(
         i18next.t("abilityTriggers:copyFaintedAllyAbility", {
           pokemonNameWithAffix: getPokemonNameWithAffix(victim),
-          abilityName: allAbilities[victim.getAbility().id].name,
+          abilityName: allAbilities[abilityId].name,
         }),
       );
     }
@@ -2454,12 +2478,13 @@ export class PostSummonAllyHealAbAttr extends PostSummonAbAttr {
         "PokemonHealPhase",
         target.getBattlerIndex(),
         toDmgValue(pokemon.getMaxHp() / this.healRatio),
-        i18next.t("abilityTriggers:postSummonAllyHeal", {
-          pokemonNameWithAffix: getPokemonNameWithAffix(target),
-          pokemonName: pokemon.name,
-        }),
-        true,
-        !this.showAnim,
+        {
+          message: i18next.t("abilityTriggers:postSummonAllyHeal", {
+            pokemonNameWithAffix: getPokemonNameWithAffix(target),
+            pokemonName: pokemon.name,
+          }),
+          skipAnim: !this.showAnim,
+        },
       );
     }
   }
@@ -2645,9 +2670,10 @@ export class PostSummonFormChangeAbAttr extends PostSummonAbAttr {
  */
 export class PostSummonCopyAbilityAbAttr extends PostSummonAbAttr {
   private target: Pokemon;
+  private targetAbilityId: AbilityId;
   private targetAbilityName: string;
 
-  override canApply({ pokemon, simulated }: AbAttrBaseParams): boolean {
+  public override canApply({ pokemon, simulated, passive }: AbAttrBaseParams): boolean {
     const targets = pokemon
       .getOpponents()
       .filter(t => t.getAbility().copiable || t.getAbility().id === AbilityId.WONDER_GUARD);
@@ -2658,26 +2684,28 @@ export class PostSummonCopyAbilityAbAttr extends PostSummonAbAttr {
     let target: Pokemon;
     // simulated call always chooses first target so as to not advance RNG
     if (targets.length > 1 && !simulated) {
-      target = targets[randSeedInt(targets.length)];
+      target = randSeedItem(targets);
     } else {
       target = targets[0];
     }
 
     this.target = target;
-    this.targetAbilityName = allAbilities[target.getAbility().id].name;
+    this.targetAbilityId = passive && target.hasPassive() ? target.getPassiveAbility().id : target.getAbility().id;
+    this.targetAbilityName = allAbilities[this.targetAbilityId].name;
+
     return true;
   }
 
-  override apply({ pokemon, simulated }: AbAttrBaseParams): void {
+  public override apply({ pokemon, simulated, passive }: AbAttrBaseParams): void {
     // Protect against this somehow being called before canApply by ensuring target is defined
     if (!simulated && this.target) {
-      pokemon.setTempAbility(this.target.getAbility());
+      pokemon.setTempAbility(this.targetAbilityId, !!passive);
       this.target.revealAbility();
       pokemon.updateInfo();
     }
   }
 
-  getTriggerMessage({ pokemon }, _abilityName: string): string {
+  public override getTriggerMessage({ pokemon }: AbAttrBaseParams): string {
     return i18next.t("abilityTriggers:trace", {
       pokemonName: getPokemonNameWithAffix(pokemon),
       targetName: getPokemonNameWithAffix(this.target),
@@ -2755,7 +2783,7 @@ export class PostSummonCopyAllyStatsAbAttr extends PostSummonAbAttr {
     const dragonCheerTag = this.ally.getTag(BattlerTagType.DRAGON_CHEER) as CritBoostTag;
     if (dragonCheerTag) {
       pokemon.addTag(BattlerTagType.DRAGON_CHEER);
-      (pokemon.getTag(CritBoostTag) as Mutable<CritBoostTag>).critStages = dragonCheerTag.critStages;
+      (pokemon.getTag(CritBoostTag) as Writable<CritBoostTag>).critStages = dragonCheerTag.critStages;
     }
 
     const critBoostTag = this.ally.getTag(BattlerTagType.CRIT_BOOST);
@@ -3039,6 +3067,29 @@ export class PreLeaveFieldRemoveSuppressAbilitiesSourceAbAttr extends PreLeaveFi
   }
 }
 
+/**
+ * Ability attribute used to remove battler tags when the user's ability is suppressed.
+ */
+// TODO: Use this for Truant, Slow Start, etc (almost all of the AbilityBattlerTags)
+// so that they get culled the moment the ability is lost (instead of whenever they next trigger)
+export class PreLeaveFieldRemoveBattlerTagAbAttr extends PreLeaveFieldAbAttr {
+  /** The {@linkcode AbilityBattlerTagType} to remove. */
+  private readonly tagType: AbilityBattlerTagType;
+
+  constructor(tagType: AbilityBattlerTagType) {
+    super(false);
+    this.tagType = tagType;
+  }
+
+  public override canApply({ pokemon }: AbAttrBaseParams): boolean {
+    return !!pokemon.getTag(this.tagType);
+  }
+
+  public override apply({ pokemon }: AbAttrBaseParams): void {
+    pokemon.removeTag(this.tagType);
+  }
+}
+
 export interface PreStatStageChangeAbAttrParams extends AbAttrBaseParams {
   changes: readonly StatChange[];
   /**
@@ -3252,7 +3303,7 @@ export interface UserFieldStatusEffectImmunityAbAttrParams extends AbAttrBasePar
 
 /** Provides immunity to status effects to the user's field. */
 export class UserFieldStatusEffectImmunityAbAttr extends CancelInteractionAbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   protected readonly immuneEffects: readonly StatusEffect[];
 
   /**
@@ -3620,7 +3671,7 @@ export class ChangeMovePriorityInBracketAbAttr extends AbAttr {
 }
 
 export class IgnoreContactAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
 }
 
 /** Shared interface for attributes that respond to a weather. */
@@ -3663,19 +3714,12 @@ export class BlockWeatherDamageAttr extends PreWeatherDamageAbAttr {
 }
 
 export class SuppressWeatherEffectAbAttr extends PreWeatherEffectAbAttr {
-  public readonly affectsImmutable: boolean;
-
-  constructor(affectsImmutable = false) {
+  constructor() {
     super(true);
-
-    this.affectsImmutable = affectsImmutable;
   }
 
   override canApply({ weather, cancelled }: PreWeatherEffectAbAttrParams): boolean {
-    if (!weather || cancelled.value) {
-      return false;
-    }
-    return this.affectsImmutable || weather.isImmutable();
+    return !cancelled.value && weather != null;
   }
 
   override apply({ cancelled }: PreWeatherEffectAbAttrParams): void {
@@ -3959,11 +4003,12 @@ export class PostWeatherLapseHealAbAttr extends PostWeatherLapseAbAttr {
         "PokemonHealPhase",
         pokemon.getBattlerIndex(),
         toDmgValue(pokemon.getMaxHp() / (16 / this.healFactor)),
-        i18next.t("abilityTriggers:postWeatherLapseHeal", {
-          pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-          abilityName,
-        }),
-        true,
+        {
+          message: i18next.t("abilityTriggers:postWeatherLapseHeal", {
+            pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
+            abilityName,
+          }),
+        },
       );
     }
   }
@@ -3979,7 +4024,9 @@ export class PostWeatherLapseDamageAbAttr extends PostWeatherLapseAbAttr {
   }
 
   override canApply({ pokemon }: PostWeatherLapseAbAttrParams): boolean {
-    return !pokemon.hasAbilityWithAttr("BlockNonDirectDamageAbAttr");
+    const cancelled = new ValueHolder(false);
+    applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon, simulated: false, cancelled });
+    return !cancelled.value;
   }
 
   override apply({ simulated, pokemon, passive }: PostWeatherLapseAbAttrParams): void {
@@ -4071,8 +4118,12 @@ export class PostTurnStatusHealAbAttr extends PostTurnAbAttr {
         "PokemonHealPhase",
         pokemon.getBattlerIndex(),
         toDmgValue(pokemon.getMaxHp() / 8),
-        i18next.t("abilityTriggers:poisonHeal", { pokemonName: getPokemonNameWithAffix(pokemon), abilityName }),
-        true,
+        {
+          message: i18next.t("abilityTriggers:poisonHeal", {
+            pokemonName: getPokemonNameWithAffix(pokemon),
+            abilityName,
+          }),
+        },
       );
     }
   }
@@ -4120,10 +4171,10 @@ export class PostTurnResetStatusAbAttr extends PostTurnAbAttr {
  */
 export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
   /**
-   * Array containing all {@linkcode BerryType | BerryTypes} that are under cap and able to be restored.
+   * Array containing all {@linkcode BerryItemId} that are under cap and able to be restored.
    * Stored inside the class for a minor performance boost
    */
-  private berriesUnderCap: readonly BerryType[];
+  private berriesUnderCap: readonly BerryItemId[];
   private readonly procChance: (pokemon: Pokemon) => number;
 
   /**
@@ -4138,15 +4189,12 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
   override canApply({ pokemon }: AbAttrBaseParams): boolean {
     // Ensure we have at least 1 recoverable berry (at least 1 berry in berriesEaten is not capped)
     const cappedBerries = new Set(
-      (
-        pokemon
-          .getHeldItems()
-          .filter(
-            bm =>
-              isItemInCategory(bm, HeldItemCategoryId.BERRY)
-              && pokemon.heldItemManager.getStack(bm) < allHeldItems[bm].maxStackCount,
-          ) as BerryItemId[]
-      ).map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
+      pokemon.heldItemManager
+        .getFilteredItems(
+          (bm): bm is BerryItemId =>
+            isItemInCategory(bm, HeldItemCategoryId.BERRY) && pokemon.heldItemManager.isMaxStack(bm),
+        )
+        .map(bm => (allHeldItems[bm].getAttrs(HeldItemEffect.BERRY)[0] as BerryHeldItemAttr).berryType),
     );
 
     this.berriesUnderCap = pokemon.battleData.berriesEaten.filter(bt => !cappedBerries.has(bt));
@@ -4174,13 +4222,12 @@ export class PostTurnRestoreBerryAbAttr extends PostTurnAbAttr {
   private createEatenBerry(pokemon: Pokemon): boolean {
     // Pick a random available berry to yoink
     const randomIdx = randSeedInt(this.berriesUnderCap.length);
-    const chosenBerryType = this.berriesUnderCap[randomIdx];
+    const chosenBerry = this.berriesUnderCap[randomIdx];
     pokemon.battleData.berriesEaten.splice(randomIdx, 1); // Remove berry from memory
-    const chosenBerry = berryTypeToHeldItem[chosenBerryType];
 
     pokemon.heldItemManager.add(chosenBerry);
 
-    globalScene.updateItems(pokemon.isPlayer());
+    globalScene.updateItemBar(pokemon.isPlayer());
     globalScene.phaseManager.queueMessage(
       i18next.t("abilityTriggers:postTurnLootCreateEatenBerry", {
         pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
@@ -4328,11 +4375,12 @@ export class PostTurnHealAbAttr extends PostTurnAbAttr {
         "PokemonHealPhase",
         pokemon.getBattlerIndex(),
         toDmgValue(pokemon.getMaxHp() / 16),
-        i18next.t("abilityTriggers:postTurnHeal", {
-          pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-          abilityName,
-        }),
-        true,
+        {
+          message: i18next.t("abilityTriggers:postTurnHeal", {
+            pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
+            abilityName,
+          }),
+        },
       );
     }
   }
@@ -4366,14 +4414,15 @@ export class PostTurnFormChangeAbAttr extends PostTurnAbAttr {
  */
 export class PostTurnHurtIfSleepingAbAttr extends PostTurnAbAttr {
   override canApply({ pokemon }: AbAttrBaseParams): boolean {
-    return pokemon
-      .getOpponents()
-      .some(
-        opp =>
-          (opp.status?.effect === StatusEffect.SLEEP || opp.hasAbility(AbilityId.COMATOSE))
-          && !opp.hasAbilityWithAttr("BlockNonDirectDamageAbAttr")
-          && !opp.switchOutStatus,
-      );
+    return pokemon.getOpponents().some(opp => {
+      const sleeping = opp.status?.effect === StatusEffect.SLEEP || opp.hasAbility(AbilityId.COMATOSE);
+      if (!sleeping || opp.switchOutStatus) {
+        return false;
+      }
+      const cancelled = new ValueHolder(false);
+      applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon: opp, cancelled });
+      return !cancelled.value;
+    });
   }
 
   /** Deal damage to all sleeping, on-field opponents equal to 1/8 of their max hp (min 1). */
@@ -4389,13 +4438,14 @@ export class PostTurnHurtIfSleepingAbAttr extends PostTurnAbAttr {
 
       const cancelled = new BooleanHolder(false);
       applyAbAttrs("BlockNonDirectDamageAbAttr", { pokemon, simulated, cancelled });
-
-      if (!cancelled.value) {
-        opp.damageAndUpdate(toDmgValue(opp.getMaxHp() / 8), { result: HitResult.INDIRECT });
-        globalScene.phaseManager.queueMessage(
-          i18next.t("abilityTriggers:badDreams", { pokemonName: getPokemonNameWithAffix(opp) }),
-        );
+      if (cancelled.value) {
+        return;
       }
+
+      opp.damageAndUpdate(toDmgValue(opp.getMaxHp() / 8), { result: HitResult.INDIRECT });
+      globalScene.phaseManager.queueMessage(
+        i18next.t("abilityTriggers:badDreams", { pokemonName: getPokemonNameWithAffix(opp) }),
+      );
     }
   }
 }
@@ -4424,7 +4474,7 @@ export class FetchBallAbAttr extends PostTurnAbAttr {
 
 // TODO: Remove this and just replace it with applying `PostSummonChangeTerrainAbAttr` again
 export class PostBiomeChangeAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
 }
 
 export class PostBiomeChangeWeatherChangeAbAttr extends PostBiomeChangeAbAttr {
@@ -4618,7 +4668,7 @@ export class StatStageChangeCopyAbAttr extends AbAttr {
 }
 
 export class BypassBurnDamageReductionAbAttr extends CancelInteractionAbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   constructor() {
     super(false);
   }
@@ -4690,11 +4740,12 @@ export class HealFromBerryUseAbAttr extends AbAttr {
       "PokemonHealPhase",
       pokemon.getBattlerIndex(),
       toDmgValue(pokemon.getMaxHp() * this.healPercent),
-      i18next.t("abilityTriggers:healFromBerryUse", {
-        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-        abilityName,
-      }),
-      true,
+      {
+        message: i18next.t("abilityTriggers:healFromBerryUse", {
+          pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
+          abilityName,
+        }),
+      },
     );
   }
 }
@@ -4788,7 +4839,7 @@ export interface PostBattleAbAttrParams extends AbAttrBaseParams {
 }
 
 export abstract class PostBattleAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   constructor(showAbility = true) {
     super(showAbility);
   }
@@ -4807,7 +4858,7 @@ export class PostBattleLootAbAttr extends PostBattleAbAttr {
     const postBattleLoot = globalScene.currentBattle.postBattleLoot;
     if (!simulated && postBattleLoot.length > 0 && victory) {
       this.randItem = randSeedItem(postBattleLoot);
-      return pokemon.heldItemManager.getStack(this.randItem) < allHeldItems[this.randItem].maxStackCount;
+      return !pokemon.heldItemManager.isMaxStack(this.randItem);
     }
     return false;
   }
@@ -4875,7 +4926,7 @@ export class PostFaintFormChangeAbAttr extends PostFaintAbAttr {
   private readonly formFunc: (p: Pokemon) => number;
 
   constructor(formFunc: (p: Pokemon) => number) {
-    super(true);
+    super(false);
 
     this.formFunc = formFunc;
   }
@@ -4894,6 +4945,7 @@ export class PostFaintFormChangeAbAttr extends PostFaintAbAttr {
 export class PostFaintContactDamageAbAttr extends PostFaintAbAttr {
   private readonly damageRatio: number;
 
+  // TODO: This is a divisor, not a ratio
   constructor(damageRatio: number) {
     super(true);
 
@@ -5021,7 +5073,7 @@ export class RedirectTypeMoveAbAttr extends RedirectMoveAbAttr {
 }
 
 export class BlockRedirectAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
 }
 
 export interface ReduceStatusEffectDurationAbAttrParams extends AbAttrBaseParams {
@@ -5124,7 +5176,7 @@ export class ForceSwitchOutImmunityAbAttr extends CancelInteractionAbAttr {}
 
 export interface ReduceBerryUseThresholdAbAttrParams extends AbAttrBaseParams {
   /** Holds the hp ratio for the berry to proc, which may be modified by ability application */
-  hpRatioReq: NumberHolder;
+  hpRatioReq: ValueHolder<number>;
 }
 
 /** @sealed */
@@ -5134,12 +5186,12 @@ export class ReduceBerryUseThresholdAbAttr extends AbAttr {
   }
 
   override canApply({ pokemon, hpRatioReq }: ReduceBerryUseThresholdAbAttrParams): boolean {
-    const hpRatio = pokemon.getHpRatio();
-    return hpRatioReq.value < hpRatio;
+    // Only apply if the pokemon's current HP ratio is greater than the current threshold.
+    return hpRatioReq.value === 0.25 && pokemon.getHpRatio() > hpRatioReq.value;
   }
 
   override apply({ hpRatioReq }: ReduceBerryUseThresholdAbAttrParams): void {
-    hpRatioReq.value *= 2;
+    hpRatioReq.value = 0.5;
   }
 }
 
@@ -5191,6 +5243,11 @@ export interface MoveAbilityBypassAbAttrParams extends AbAttrBaseParams {
 }
 
 export class MoveAbilityBypassAbAttr extends AbAttr {
+  /**
+   * A lambda function to determine whether a given ability should be ignored.
+   * @defaultValue `() => true` (ignores all abilities)
+   */
+  // TODO: Nothing uses the pokemon parameter; remove it?
   private readonly moveIgnoreFunc: (pokemon: Pokemon, move: Move) => boolean;
 
   constructor(moveIgnoreFunc: (pokemon: Pokemon, move: Move) => boolean = () => true) {
@@ -5210,7 +5267,7 @@ export class MoveAbilityBypassAbAttr extends AbAttr {
 
 /** Attribute for abilities that allow moves that make contact to ignore protection (i.e. Unseen Fist) */
 export class IgnoreProtectOnContactAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
 }
 
 export interface InfiltratorAbAttrParams extends AbAttrBaseParams {
@@ -5224,7 +5281,7 @@ export interface InfiltratorAbAttrParams extends AbAttrBaseParams {
  * @sealed
  */
 export class InfiltratorAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   constructor() {
     super(false);
   }
@@ -5238,6 +5295,30 @@ export class InfiltratorAbAttr extends AbAttr {
    * Sets a flag to bypass screens, Substitute, Safeguard, and Mist
    */
   override apply({ bypassed }: InfiltratorAbAttrParams): void {
+    bypassed.value = true;
+  }
+}
+
+export interface BypassSubstituteAbAttrParams extends AbAttrBaseParams {
+  /** Holds a flag indicating that the bypass is active */
+  bypassed: ValueHolder<boolean>;
+}
+
+/**
+ * Attribute implementing Stalwart's ability to bypass a target's Substitute.
+ * @sealed
+ */
+export class BypassSubstituteAbAttr extends AbAttr {
+  declare private readonly _: never;
+  constructor() {
+    super(false);
+  }
+
+  override canApply({ bypassed }: BypassSubstituteAbAttrParams): boolean {
+    return !bypassed.value;
+  }
+
+  override apply({ bypassed }: BypassSubstituteAbAttrParams): void {
     bypassed.value = true;
   }
 }
@@ -5268,7 +5349,7 @@ export class ReflectStatusMoveAbAttr extends PreDefendAbAttr {
 // TODO: Make these ability attributes be flags instead of dummy attributes
 /** @sealed */
 export class NoTransformAbilityAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   constructor() {
     super(false);
   }
@@ -5276,7 +5357,7 @@ export class NoTransformAbilityAbAttr extends AbAttr {
 
 /** @sealed */
 export class NoFusionAbilityAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   constructor() {
     super(false);
   }
@@ -5456,7 +5537,7 @@ export class FormBlockDamageAbAttr extends ReceivedMoveDamageMultiplierAbAttr {
  */
 
 export class PreSummonAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   apply(_params: Closed<AbAttrBaseParams>): void {}
 
   canApply(_params: Closed<AbAttrBaseParams>): boolean {
@@ -5509,7 +5590,7 @@ export class IllusionPreSummonAbAttr extends PreSummonAbAttr {
 
 /** @sealed */
 export class IllusionBreakAbAttr extends AbAttr {
-  private declare readonly _: never;
+  declare private readonly _: never;
   // TODO: Consider adding a `canApply` method that checks if the pokemon has an active illusion
   override apply({ pokemon }: AbAttrBaseParams): void {
     pokemon.breakIllusion();
@@ -5634,7 +5715,7 @@ export class PreventBypassSpeedChanceAbAttr extends AbAttr {
  */
 export class TerrainEventTypeChangeAbAttr extends PostSummonAbAttr {
   constructor() {
-    super(true);
+    super(false);
   }
 
   override canApply({ pokemon }: AbAttrBaseParams): boolean {
@@ -5743,9 +5824,7 @@ class ForceSwitchOutHelper {
         switchOutTarget.leaveField(false);
         globalScene.phaseManager.queueMessage(
           i18next.t("moveTriggers:fled", { pokemonName: getPokemonNameWithAffix(switchOutTarget) }),
-          null,
-          true,
-          500,
+          { prompt: true, promptDelay: 500 },
         );
         if (globalScene.currentBattle.double && allyPokemon != null) {
           globalScene.redirectPokemonMoves(switchOutTarget, allyPokemon);
@@ -5952,8 +6031,9 @@ export class SummonTerrainAiMovegenMoveStatsAbAttr extends AiMovegenMoveStatsAbA
 // TODO: Remove this in wimp out PR - Wimp Out procs before shell bell (and in fact cancels the latter)
 // when it should proc afterwards
 function calculateShellBellRecovery(pokemon: Pokemon): number {
-  const shellBellStack = pokemon.heldItemManager.getStack(HeldItemId.SHELL_BELL);
-  return toDmgValue(pokemon.turnData.totalDamageDealt / 8) * shellBellStack;
+  const shellBellStack = pokemon.heldItemManager.getStackCount(HeldItemId.SHELL_BELL);
+  const { healFraction } = allHeldItems[HeldItemId.SHELL_BELL].getAttrs(HeldItemEffect.HIT_HEAL)[0];
+  return toDmgValue(pokemon.turnData.totalDamageDealt * healFraction) * shellBellStack;
 }
 
 export interface PostDamageAbAttrParams extends AbAttrBaseParams {
@@ -6051,6 +6131,29 @@ export class PostDamageForceSwitchAbAttr extends PostDamageAbAttr {
   }
 }
 
+export interface SuppressHeldItemsAbAttrParams extends AbAttrBaseParams {
+  /** Holds whether the items are suppressed */
+  itemsSuppressed: ValueHolder<boolean>;
+}
+
+/**
+ * Ability attribute for suppressing held items
+ * @param itemsSuppressed a boolean holder which is set to `true`
+ */
+export class SuppressHeldItemsAbAttr extends AbAttr {
+  constructor() {
+    super(false);
+  }
+
+  override canApply(_params: SuppressHeldItemsAbAttrParams): boolean {
+    return true;
+  }
+
+  override apply({ itemsSuppressed }: SuppressHeldItemsAbAttrParams): void {
+    itemsSuppressed.value = true;
+  }
+}
+
 /**
  * @returns all Pokémon on field that have weather-based forms
  */
@@ -6066,7 +6169,7 @@ function getPokemonWithWeatherBasedForms() {
 
 export function getWeatherCondition(...weatherTypes: WeatherType[]): AbAttrCondition {
   return () => {
-    if (globalScene.arena.weather?.isEffectSuppressed()) {
+    if (isWeatherSuppressed()) {
       return false;
     }
     return weatherTypes.includes(globalScene.arena.weatherType);
@@ -6092,6 +6195,7 @@ export const AbilityAttrs = Object.freeze({
   BonusCritAbAttr,
   BypassBurnDamageReductionAbAttr,
   BypassSpeedChanceAbAttr,
+  BypassSubstituteAbAttr,
   ChangeMovePriorityAbAttr,
   ChangeMovePriorityInBracketAbAttr,
   CheckTrappedAbAttr,
@@ -6143,6 +6247,7 @@ export const AbilityAttrs = Object.freeze({
   MoveAbilityBypassAbAttr,
   MoveDamageBoostAbAttr,
   MoveEffectChanceMultiplierAbAttr,
+  MoveHealBoostAbAttr,
   MoveImmunityAbAttr,
   MoveImmunityStatStageChangeAbAttr,
   MovePowerBoostAbAttr,
@@ -6277,6 +6382,7 @@ export const AbilityAttrs = Object.freeze({
   StatStageChangeCopyAbAttr,
   StatStageChangeMultiplierAbAttr,
   StatusEffectImmunityAbAttr,
+  SuppressHeldItemsAbAttr,
   SuppressWeatherEffectAbAttr,
   SyncEncounterNatureAbAttr,
   SynchronizeStatusAbAttr,

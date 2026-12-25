@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import MagicString from "magic-string";
 import { normalizePath, type Plugin as VitePlugin } from "vite";
 import { namespaceMap } from "../../src/i18n-namespace-map.ts";
 import { toCamelCase } from "../../src/utils/strings.ts";
@@ -60,6 +61,14 @@ export function LocaleNamespace(): VitePlugin {
 
   return {
     name: "namespaces-i18next",
+    configureVitest({ defineCacheKeyGenerator }) {
+      // i18n.ts is transformed using the filesystem state of locales/en, which fsModuleCache doesn't track
+      defineCacheKeyGenerator(({ id }) => {
+        if (id.endsWith("i18n.ts")) {
+          return false;
+        }
+      });
+    },
     buildStart() {
       if (process.env.NODE_ENV === "production") {
         console.log("Collect namespaces");
@@ -93,10 +102,14 @@ export function LocaleNamespace(): VitePlugin {
     },
     transform: {
       handler(code, id) {
-        if (id.endsWith("i18n.ts")) {
-          return code.replace("const nsEn = [];", `const nsEn = ${JSON.stringify(namespaces)};`);
+        if (!id.endsWith("i18n.ts")) {
+          return;
         }
-        return code;
+
+        const magicString = new MagicString(code);
+        magicString.replace("const nsEn = [];", `const nsEn = ${JSON.stringify(namespaces)};`);
+        const map = magicString.generateMap({ hires: true });
+        return { code: magicString.toString(), map };
       },
     },
   };

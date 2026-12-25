@@ -1,6 +1,6 @@
 import { globalScene } from "#app/global-scene";
 import { Phase } from "#app/phase";
-import { RarityTier } from "#enums/reward-tier";
+import { RarityTier } from "#enums/rarity-tier";
 import { assignEnemyBuffTokenForWave } from "#items/trainer-item-pool";
 
 export class AddEnemyTokenPhase extends Phase {
@@ -20,7 +20,7 @@ export class AddEnemyTokenPhase extends Phase {
       assignEnemyBuffTokenForWave(tier);
     }
 
-    globalScene.updateItems(false);
+    globalScene.updateItemBar(false);
 
     this.end();
   }

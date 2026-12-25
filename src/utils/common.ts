@@ -7,7 +7,7 @@ import { SUPPORTED_LANGUAGE_ENTRIES, type SupportedLanguage } from "#system/supp
 import { enumValueToKey } from "#utils/enums";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
-import type { NonEmptyTuple } from "type-fest";
+import Phaser from "phaser";
 
 // Re-export the value holder classes for compatibility with existing imports looking over here
 // TODO: Remove these re-exports and update associated imports
@@ -105,6 +105,25 @@ export function randSeedInt(range: number, min = 0): number {
     return min;
   }
   return Phaser.Math.RND.integerInRange(min, range - 1 + min);
+}
+
+/**
+ * Sample from a binomial distribution (i.e. return the success count) using the global seed.
+ * @param trials - The number of trials
+ * @param probability - The probability of any single trial succeeding, between `0` and `1`
+ * @returns The number of successful trials
+ *
+ * @remarks
+ * For seed purposes, this function calls `randSeedFloat` once per trial
+ */
+export function randSeedBinomial(trials: number, probability: number): number {
+  let successes = 0;
+  for (let i = 0; i < trials; i++) {
+    if (randSeedFloat() < probability) {
+      successes++;
+    }
+  }
+  return successes;
 }
 
 /**
@@ -364,12 +383,11 @@ export function truncateString(str: string, maxLength = 10) {
  * The actual damage applied to a Pokémon's HP must be an integer.
  * This function helps in ensuring that by flooring the float value and enforcing a minimum damage value.
  *
- * @param value - The float value to convert.
- * @param minValue - The minimum integer value to return. Defaults to 1.
+ * @param value - The value to round
  * @returns The converted value as an integer.
  */
-export function toDmgValue(value: number, minValue = 1) {
-  return Math.max(Math.floor(value), minValue);
+export function toDmgValue(value: number): number {
+  return Math.max(Math.floor(value), 1);
 }
 
 /**
@@ -417,45 +435,18 @@ export function coerceArray<T>(input: T): T | [T] {
   return Array.isArray(input) ? input : [input];
 }
 
-/**
- * Pick a random index from an array of weights.
- * @param weights - An array of weights corresponding to the indices of the items to pick from.
- * @returns A random index picked based on the weights provided, such that each index `i` will have a `weights[i]/totalWeight` chance of being picked.
- * @remarks
- * The weights do not need to sum to 1; they will be normalized internally.
- * @example
- *
- * @throws {Error}
- * Thrown if any weight is non-positive or the array is empty.
- */
-export function pickWeightedIndex(weights: NonEmptyTuple<number>): number {
-  if (weights.length === 0) {
-    throw new Error("Weights array must be non-empty!");
-  }
-  const totalWeight = weights.reduce((sum, w) => {
-    if (w <= 0) {
-      throw new Error("Weights must be non-negative!");
-    }
-    return sum + w;
-  }, 0);
-
-  // invariant: totalWeight > 0 since all values are positive
-
-  let r = randSeedFloat() * totalWeight;
-  for (let i = 0; i < weights.length; i++) {
-    if (r < weights[i]) {
-      return i;
-    }
-    r -= weights[i];
-  }
-  // unreachable code
-  throw new Error("Unreachable code in pickWeightedIndex");
-}
-
 export function getBiomeName(biome: BiomeId | -1) {
   if (biome === -1) {
     return i18next.t("biome:unknownLocation");
   }
 
   return i18next.t(`biome:${toCamelCase(enumValueToKey(BiomeId, biome))}`);
+}
+
+/**
+ * @param ms The duration to sleep for, in milliseconds
+ * @returns A promise that resolves after the specified duration
+ */
+export function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }

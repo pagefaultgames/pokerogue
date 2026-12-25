@@ -18,6 +18,7 @@ import {
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
 import i18next from "i18next";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/teleportingHijinks";
@@ -297,15 +298,15 @@ describe("Teleporting Hijinks - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(
-        rewardSelectHandler.options.some(opt => opt.rewardOption.type.name === i18next.t("item:metalCoat.name")),
+        rewardSelectHandler.options.some(opt => opt.rewardOption.reward.name === i18next.t("item:metalCoat.name")),
       ).toBe(true);
       expect(
-        rewardSelectHandler.options.some(opt => opt.rewardOption.type.name === i18next.t("item:magnet.name")),
+        rewardSelectHandler.options.some(opt => opt.rewardOption.reward.name === i18next.t("item:magnet.name")),
       ).toBe(true);
     });
   });

@@ -5,7 +5,9 @@ import { MoveId } from "#enums/move-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
+import { RewardId } from "#enums/reward-id";
 import { SpeciesId } from "#enums/species-id";
+import { TrainerItemId } from "#enums/trainer-item-id";
 import { TrainerType } from "#enums/trainer-type";
 import { UiMode } from "#enums/ui-mode";
 import { PokemonMove } from "#moves/pokemon-move";
@@ -21,6 +23,7 @@ import {
 } from "#test/utils/encounter-test-utils";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
 import { RewardSelectUiHandler } from "#ui/reward-select-ui-handler";
+import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const namespace = "mysteryEncounters/bugTypeSuperfan";
@@ -413,13 +416,13 @@ describe("Bug-Type Superfan - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(2);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toBe("SUPER_LURE");
-      expect(rewardSelectHandler.options[1].rewardOption.type.id).toBe("GREAT_BALL");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(TrainerItemId.SUPER_LURE);
+      expect(rewardSelectHandler.options[1].rewardOption.reward.id).toBe(RewardId.GREAT_BALL);
     });
 
     it("should proceed to allRewards screen with 2-3 Bug Types reward options", async () => {
@@ -432,14 +435,14 @@ describe("Bug-Type Superfan - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(3);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toBe("QUICK_CLAW");
-      expect(rewardSelectHandler.options[1].rewardOption.type.id).toBe("MAX_LURE");
-      expect(rewardSelectHandler.options[2].rewardOption.type.id).toBe("ULTRA_BALL");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(HeldItemId.QUICK_CLAW);
+      expect(rewardSelectHandler.options[1].rewardOption.reward.id).toBe(TrainerItemId.MAX_LURE);
+      expect(rewardSelectHandler.options[2].rewardOption.reward.id).toBe(RewardId.ULTRA_BALL);
     });
 
     it("should proceed to allRewards screen with 4-5 Bug Types reward options", async () => {
@@ -454,14 +457,14 @@ describe("Bug-Type Superfan - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(3);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toBe("GRIP_CLAW");
-      expect(rewardSelectHandler.options[1].rewardOption.type.id).toBe("MAX_LURE");
-      expect(rewardSelectHandler.options[2].rewardOption.type.id).toBe("ROGUE_BALL");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(HeldItemId.GRIP_CLAW);
+      expect(rewardSelectHandler.options[1].rewardOption.reward.id).toBe(TrainerItemId.MAX_LURE);
+      expect(rewardSelectHandler.options[2].rewardOption.reward.id).toBe(RewardId.ROGUE_BALL);
     });
 
     it("should proceed to allRewards screen with 6 Bug Types reward options (including form change item)", async () => {
@@ -478,15 +481,15 @@ describe("Bug-Type Superfan - Mystery Encounter", () => {
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(4);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toBe("MASTER_BALL");
-      expect(rewardSelectHandler.options[1].rewardOption.type.id).toBe("MEGA_BRACELET");
-      expect(rewardSelectHandler.options[2].rewardOption.type.id).toBe("DYNAMAX_BAND");
-      expect(rewardSelectHandler.options[3].rewardOption.type.id).toBe("FORM_CHANGE_ITEM");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(RewardId.MASTER_BALL);
+      expect(rewardSelectHandler.options[1].rewardOption.reward.id).toBe(TrainerItemId.MEGA_BRACELET);
+      expect(rewardSelectHandler.options[2].rewardOption.reward.id).toBe(TrainerItemId.DYNAMAX_BAND);
+      expect(rewardSelectHandler.options[3].rewardOption.reward.id).toBe(RewardId.FORM_CHANGE_ITEM);
     });
 
     it("should leave encounter without battle", async () => {
@@ -546,22 +549,22 @@ describe("Bug-Type Superfan - Mystery Encounter", () => {
       game.override.startingHeldItems([{ entry: HeldItemId.GRIP_CLAW, count: 1 }]);
       await game.runToMysteryEncounter(MysteryEncounterType.BUG_TYPE_SUPERFAN, [SpeciesId.BUTTERFREE]);
 
-      const gripClawCountBefore = scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.GRIP_CLAW);
+      const gripClawCountBefore = scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.GRIP_CLAW);
 
       await runMysteryEncounterToEnd(game, 3, { pokemonNo: 1, optionNo: 1 });
 
       expect(game).toBeAtPhase("SelectRewardPhase");
       await game.phaseInterceptor.to("SelectRewardPhase");
 
-      expect(scene.ui.getMode()).toBe(UiMode.REWARD_SELECT);
+      expect(scene.ui.mode).toBe(UiMode.REWARD_SELECT);
       const rewardSelectHandler = scene.ui.handlers.find(
         h => h instanceof RewardSelectUiHandler,
       ) as RewardSelectUiHandler;
       expect(rewardSelectHandler.options.length).toEqual(2);
-      expect(rewardSelectHandler.options[0].rewardOption.type.id).toBe("MYSTERY_ENCOUNTER_GOLDEN_BUG_NET");
-      expect(rewardSelectHandler.options[1].rewardOption.type.id).toBe("REVIVER_SEED");
+      expect(rewardSelectHandler.options[0].rewardOption.reward.id).toBe(TrainerItemId.GOLDEN_BUG_NET);
+      expect(rewardSelectHandler.options[1].rewardOption.reward.id).toBe(HeldItemId.REVIVER_SEED);
 
-      const gripClawCountAfter = scene.getPlayerParty()[0].heldItemManager.getStack(HeldItemId.GRIP_CLAW);
+      const gripClawCountAfter = scene.getPlayerParty()[0].heldItemManager.getStackCount(HeldItemId.GRIP_CLAW);
       expect(gripClawCountBefore - 1).toBe(gripClawCountAfter);
     });
 

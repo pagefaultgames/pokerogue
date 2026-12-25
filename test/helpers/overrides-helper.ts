@@ -23,8 +23,8 @@ import type { FieldHelper } from "#test/helpers/field-helper";
 import { GameManagerHelper } from "#test/helpers/game-manager-helper";
 import type { MoveHelper } from "#test/helpers/move-helper";
 import { getEnumStr, stringifyEnumArray } from "#test/utils/string-utils";
-import type { HeldItemConfiguration } from "#types/held-item-data-types";
-import type { RewardSpecs } from "#types/rewards";
+import type { HeldItemConfiguration } from "#types/held-item-types";
+import type { RewardConfiguration } from "#types/rewards";
 import type { TrainerItemConfiguration } from "#types/trainer-item-data-types";
 import { coerceArray } from "#utils/array";
 import { shiftCharCodes } from "#utils/common";
@@ -219,6 +219,10 @@ export class OverridesHelper extends GameManagerHelper {
    * Override the player pokemon's forms
    * @param forms - The forms to set
    * @returns `this`
+   * @example
+   * ```ts
+   * game.override.starterForms({ [SpeciesId.MELOETTA]: 1 });
+   * ```
    */
   public starterForms(forms: Partial<Record<SpeciesId, number>>): this {
     vi.spyOn(activeOverrides, "STARTER_FORM_OVERRIDES", "get").mockReturnValue(forms);
@@ -482,6 +486,7 @@ export class OverridesHelper extends GameManagerHelper {
    * @param fieldSize - The {@linkcode FieldSizeOverride} to set, or `null` to disable the override
    * @returns `this`
    */
+  // TODO: rename to `fieldSize()`
   public battleStyle(fieldSize: FieldSizeOverride | null): this {
     vi.spyOn(activeOverrides, "FIELD_SIZE_OVERRIDE", "get").mockReturnValue(fieldSize);
     this.log(fieldSize === null ? "Field size override disabled!" : `Field size set to ${fieldSize}!`);
@@ -675,7 +680,7 @@ export class OverridesHelper extends GameManagerHelper {
    * @param items - The items to be rolled
    * @returns `this`
    */
-  public itemRewards(items: RewardSpecs[]): this {
+  public itemRewards(items: RewardConfiguration[]): this {
     vi.spyOn(activeOverrides, "REWARD_OVERRIDE", "get").mockReturnValue(items);
     this.log("Item rewards set to:", items);
     return this;
@@ -819,6 +824,18 @@ export class OverridesHelper extends GameManagerHelper {
   public mysteryEncounter(encounterType: MysteryEncounterType): this {
     vi.spyOn(activeOverrides, "MYSTERY_ENCOUNTER_OVERRIDE", "get").mockReturnValue(encounterType);
     this.log(`Mystery encounter override set to ${encounterType}!`);
+    return this;
+  }
+
+  public runSuccess(canRun: boolean | null): this {
+    vi.spyOn(activeOverrides, "RUN_SUCCESS_OVERRIDE", "get").mockReturnValue(canRun);
+    let state = "disabled";
+    if (canRun) {
+      state = "set to: always run";
+    } else if (canRun === false) {
+      state = "set to: never run";
+    }
+    this.log(`Run success override ${state}!`);
     return this;
   }
 
