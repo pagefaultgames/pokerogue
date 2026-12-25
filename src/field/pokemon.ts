@@ -5937,6 +5937,10 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       }
     }
 
+    // Trigger abilities that activate upon leaving the field.
+    // Must run before resetSummonData() so temporary abilities (e.g. from Trace) still apply.
+    applyAbAttrs("PreLeaveFieldAbAttr", { pokemon: this });
+
     if (clearEffects) {
       this.destroySubstitute();
       this.resetSummonData();
@@ -5944,8 +5948,6 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     if (hideInfo) {
       this.hideInfo();
     }
-    // Trigger abilities that activate upon leaving the field
-    applyAbAttrs("PreLeaveFieldAbAttr", { pokemon: this });
     this.switchOutStatus = true;
     if (!destroy) {
       // no need to change form when we're about to destroy it anyway
