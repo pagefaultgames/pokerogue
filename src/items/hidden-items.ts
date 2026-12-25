@@ -53,7 +53,7 @@ export function findHiddenItems(): Promise<void> {
                   ? RarityTier.GREAT
                   : RarityTier.COMMON;
 
-        for (const entry of baseHiddenItemsPool[tier]) {
+        for (const entry of baseHiddenItemsPool.entries[tier]) {
           rewardMap.set(entry, typeof entry.weight === "number" ? entry.weight : entry.weight());
         }
         editHiddenItemMapBiome(rewardMap, biomeId, tier);
@@ -136,25 +136,28 @@ const ballFetchPool: RewardPoolEntry[] = [
 ];
 
 const baseHiddenItemsPool: RewardPool = new RewardPool();
-baseHiddenItemsPool.setEntries({
-  [RarityTier.COMMON]: [
-    { id: RewardId.NUGGET, weight: 1 },
-    { id: RewardId.BERRY, weight: 1 },
-  ],
-  [RarityTier.GREAT]: [
-    { id: RewardId.VITAMIN, weight: 1 },
-    { id: RewardId.BIG_NUGGET, weight: 1 },
-  ],
-  [RarityTier.ULTRA]: [
-    { id: RewardId.ATTACK_TYPE_BOOSTER, weight: 1 },
-    { id: RewardId.RARER_CANDY, weight: 1 },
-  ],
-  [RarityTier.ROGUE]: [
-    { id: RewardId.RARER_CANDY, weight: 1 },
-    { id: TrainerItemId.BERRY_POUCH, weight: 1 },
-  ],
-  [RarityTier.MASTER]: [{ id: RewardId.DNA_SPLICERS, weight: 1 }],
-});
+
+function initBaseHiddenItemsPool(): void {
+  baseHiddenItemsPool.setEntries({
+    [RarityTier.COMMON]: [
+      { id: RewardId.NUGGET, weight: 1 },
+      { id: RewardId.BERRY, weight: 1 },
+    ],
+    [RarityTier.GREAT]: [
+      { id: RewardId.VITAMIN, weight: 1 },
+      { id: RewardId.BIG_NUGGET, weight: 1 },
+    ],
+    [RarityTier.ULTRA]: [
+      { id: RewardId.ATTACK_TYPE_BOOSTER, weight: 1 },
+      { id: RewardId.RARER_CANDY, weight: 1 },
+    ],
+    [RarityTier.ROGUE]: [
+      { id: RewardId.RARER_CANDY, weight: 1 },
+      { id: TrainerItemId.BERRY_POUCH, weight: 1 },
+    ],
+    [RarityTier.MASTER]: [{ id: RewardId.DNA_SPLICERS, weight: 1 }],
+  });
+}
 
 function editHiddenItemMapPokemon(
   rewardMap: Map<RewardPoolEntry, number>,
@@ -164,7 +167,7 @@ function editHiddenItemMapPokemon(
   if (!hiddenItemsPokemonPools[speciesId]) {
     return;
   }
-  const newEntries = hiddenItemsPokemonPools[speciesId][tier];
+  const newEntries = hiddenItemsPokemonPools[speciesId].entries[tier];
 
   for (const entry of newEntries) {
     const newWeight = typeof entry.weight === "number" ? entry.weight : entry.weight();
@@ -182,17 +185,18 @@ function editHiddenItemMapPokemon(
 const hiddenItemsPokemonPools: Partial<Record<SpeciesId, RewardPool>> = {
   [SpeciesId.ZYGARDE]: new RewardPool(),
 };
-
-hiddenItemsPokemonPools[SpeciesId.ZYGARDE]!.setEntries({
-  [RarityTier.COMMON]: [{ id: RewardId.HYPER_POTION, weight: 10 }],
-  [RarityTier.GREAT]: [],
-  [RarityTier.ULTRA]: [],
-  [RarityTier.ROGUE]: [],
-  [RarityTier.MASTER]: [],
-});
+function initHiddenItemsPokemonPools(): void {
+  hiddenItemsPokemonPools[SpeciesId.ZYGARDE]!.setEntries({
+    [RarityTier.COMMON]: [{ id: RewardId.HYPER_POTION, weight: 10 }],
+    [RarityTier.GREAT]: [],
+    [RarityTier.ULTRA]: [],
+    [RarityTier.ROGUE]: [],
+    [RarityTier.MASTER]: [],
+  });
+}
 
 function editHiddenItemMapBiome(rewardMap: Map<RewardPoolEntry, number>, biomeId: BiomeId, tier: RarityTier): void {
-  const newEntries = hiddenItemsBiomePools[biomeId][tier];
+  const newEntries = hiddenItemsBiomePools[biomeId].entries[tier];
 
   for (const entry of newEntries) {
     const newWeight = typeof entry.weight === "number" ? entry.weight : entry.weight();
@@ -245,13 +249,21 @@ const hiddenItemsBiomePools: Record<BiomeId, RewardPool> = {
   [BiomeId.END]: new RewardPool(),
 };
 
-hiddenItemsBiomePools[BiomeId.TOWN].setEntries({
-  [RarityTier.COMMON]: [
-    { id: RewardId.POTION, weight: 1 },
-    { id: RewardId.BERRY, weight: 0 },
-  ],
-  [RarityTier.GREAT]: [],
-  [RarityTier.ULTRA]: [],
-  [RarityTier.ROGUE]: [],
-  [RarityTier.MASTER]: [],
-});
+export function initHiddenItemsBiomePools(): void {
+  hiddenItemsBiomePools[BiomeId.TOWN].setEntries({
+    [RarityTier.COMMON]: [
+      { id: RewardId.POTION, weight: 1 },
+      { id: RewardId.BERRY, weight: 0 },
+    ],
+    [RarityTier.GREAT]: [],
+    [RarityTier.ULTRA]: [],
+    [RarityTier.ROGUE]: [],
+    [RarityTier.MASTER]: [],
+  });
+}
+
+export function initHiddenItemPools(): void {
+  initBaseHiddenItemsPool();
+  initHiddenItemsPokemonPools();
+  initHiddenItemsBiomePools();
+}
