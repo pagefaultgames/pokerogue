@@ -128,8 +128,9 @@ function migrateSessionCosplayPikachu(data: Record<string, any>, monoGen1: boole
   } else if (data.formIndex === GMAX_FORM_INDEX) {
     data.formIndex = 2;
   }
+}
 
-  // Fusions
+function migrateSessionCosplayPikachuFusion(data: Record<string, any>, monoGen1: boolean): void {
   if (COSPLAY_FORM_INDICES.includes(data.fusionFormIndex)) {
     if (monoGen1) {
       data.fusionFormIndex = 0;
@@ -155,6 +156,9 @@ const migratePikachuSession: SessionSaveMigrator = {
     for (const pokemon of [...data.party, ...data.enemyParty]) {
       if (pokemon.species === SpeciesId.PIKACHU) {
         migrateSessionCosplayPikachu(pokemon, monoGenChallenge === 1);
+      }
+      if (pokemon.fusionSpecies === SpeciesId.PIKACHU) {
+        migrateSessionCosplayPikachuFusion(pokemon, monoGenChallenge === 1);
       }
     }
   },
