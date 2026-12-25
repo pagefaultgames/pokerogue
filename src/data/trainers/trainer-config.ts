@@ -44,7 +44,7 @@ import {
   trainerPartyTemplates,
 } from "#trainers/trainer-party-template";
 import type { AssetRequest } from "#types/asset-set";
-import type { SilentReward } from "#types/rewards";
+import type { RewardPoolId } from "#types/rewards";
 import type {
   GenAIFunc,
   GenTrainerItemsFunc,
@@ -163,7 +163,7 @@ export class TrainerConfig {
   public victoryBgm: string;
   public genTrainerItemsFunc: GenTrainerItemsFunc;
   public genAIFuncs: GenAIFunc[] = [];
-  public silentRewards: SilentReward[] = [];
+  public rewards: RewardPoolId[] = [];
   public partyTemplates: TrainerPartyTemplate[];
   public partyTemplateFunc: PartyTemplateFunc;
   public partyMemberFuncs: PartyMemberFuncs = {};
@@ -562,8 +562,8 @@ export class TrainerConfig {
     return this;
   }
 
-  setSilentReward(...silentRewards: SilentReward[]): TrainerConfig {
-    this.silentRewards = silentRewards;
+  setRewards(...rewards: RewardPoolId[]): TrainerConfig {
+    this.rewards = rewards;
     return this;
   }
 
@@ -880,9 +880,9 @@ export class TrainerConfig {
     clone = this.victoryBgm ? clone.setVictoryBgm(this.victoryBgm) : clone;
     clone = this.genTrainerItemsFunc ? clone.setGenTrainerItemsFunc(this.genTrainerItemsFunc) : clone;
 
-    if (this.silentRewards) {
+    if (this.rewards) {
       // Clones array instead of passing ref
-      clone.silentRewards = this.silentRewards.slice(0);
+      clone.rewards = this.rewards.slice(0);
     }
 
     if (this.partyTemplates) {
@@ -5711,7 +5711,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setBattleBgm("battle_rival")
     .setMixedBattleBgm("battle_rival")
     .setPartyTemplates(trainerPartyTemplates.RIVAL)
-    .setSilentReward(TrainerItemId.SUPER_EXP_CHARM, TrainerItemId.EXP_SHARE)
+    .setRewards(TrainerItemId.SUPER_EXP_CHARM, TrainerItemId.EXP_SHARE)
     .setPartyMemberFunc(0, getRandomRivalPartyMemberFunc(RIVAL_1_POOL, 0))
     .setPartyMemberFunc(1, getRandomRivalPartyMemberFunc(RIVAL_1_POOL, 1)),
   [TrainerType.RIVAL_2]: new TrainerConfig(++t)
@@ -5725,7 +5725,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setBattleBgm("battle_rival")
     .setMixedBattleBgm("battle_rival")
     .setPartyTemplates(trainerPartyTemplates.RIVAL_2)
-    .setSilentReward(TrainerItemId.EXP_SHARE)
+    .setRewards(TrainerItemId.EXP_SHARE)
     .setPartyMemberFunc(0, getRandomRivalPartyMemberFunc(RIVAL_2_POOL, 0))
     .setPartyMemberFunc(1, getRandomRivalPartyMemberFunc(RIVAL_2_POOL, 1))
     .setPartyMemberFunc(2, getRandomRivalPartyMemberFunc(RIVAL_2_POOL, 2)),
@@ -5756,7 +5756,7 @@ export const trainerConfigs: TrainerConfigs = {
     .setBattleBgm("battle_rival_2")
     .setMixedBattleBgm("battle_rival_2")
     .setPartyTemplates(trainerPartyTemplates.RIVAL_4)
-    .setSilentReward(TrainerItemId.TERA_ORB)
+    .setRewards(TrainerItemId.TERA_ORB)
     .setPartyMemberFunc(0, getRandomRivalPartyMemberFunc(RIVAL_4_POOL, 0))
     .setPartyMemberFunc(1, getRandomRivalPartyMemberFunc(RIVAL_4_POOL, 1))
     .setPartyMemberFunc(2, getRandomRivalPartyMemberFunc(RIVAL_4_POOL, 2))

@@ -44,6 +44,9 @@
  * @packageDocumentation
  */
 
+import type { EvolutionItemId } from "#enums/evolution-item";
+import type { FormChangeItemId } from "#enums/form-change-item-id";
+import type { MoveId } from "#enums/move-id";
 import type { RarityTier } from "#enums/rarity-tier";
 import { getRewardCategory, type RewardCategoryId, type RewardId } from "#enums/reward-id";
 import type { PlayerPokemon } from "#field/pokemon";
@@ -126,6 +129,16 @@ export abstract class Reward<Id extends RewardPoolId = RewardPoolId> {
 
 // #region Pokemon rewards
 
+/** Describes the intent/effect of a {@linkcode PokemonReward} so a handler can take the correct action. */
+export type PokemonRewardTarget =
+  | { kind: "pokemon" }
+  | { kind: "pokemonMove" }
+  | { kind: "tm"; moveId: MoveId }
+  | { kind: "rememberMove" }
+  | { kind: "evolutionItem"; evolutionItemId: EvolutionItemId }
+  | { kind: "formChangeItem"; formChangeItemId: FormChangeItemId }
+  | { kind: "splice" };
+
 /** Rewards that are applied to individual Pokemon. */
 export abstract class PokemonReward<Id extends RewardPoolId = RewardPoolId> extends Reward<Id> {
   constructor(id: Id, config: RewardAssetConfig = {}) {
@@ -148,6 +161,10 @@ export abstract class PokemonReward<Id extends RewardPoolId = RewardPoolId> exte
   }
 
   abstract override apply(_params: PokemonRewardParams): void;
+
+  public getTarget(): PokemonRewardTarget {
+    return { kind: "pokemon" };
+  }
 }
 
 /** Rewards that are applied to a single move of an individual Pokemon. */
@@ -172,6 +189,10 @@ export abstract class PokemonMoveReward extends PokemonReward<RewardId> {
   }
 
   abstract override apply(_params: PokemonMoveRewardParams): void;
+
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "pokemonMove" };
+  }
 }
 
 export interface PokemonRewardParams {
@@ -186,7 +207,6 @@ export interface PokemonMoveRewardParams {
 export interface PokemonMoveRecallRewardParams {
   pokemon: PlayerPokemon;
   moveIndex: number;
-  cost?: number;
 }
 
 export interface PokemonFusionRewardParams {

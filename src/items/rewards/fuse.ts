@@ -1,6 +1,6 @@
 import { RewardId } from "#enums/reward-id";
 import type { PlayerPokemon } from "#field/pokemon";
-import { type PokemonFusionRewardParams, PokemonReward } from "#items/reward";
+import { type PokemonFusionRewardParams, PokemonReward, type PokemonRewardTarget } from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import i18next from "i18next";
 
@@ -24,5 +24,9 @@ export class FusePokemonReward extends PokemonReward<RewardId> {
    */
   apply({ pokemon, pokemon2 }: PokemonFusionRewardParams): void {
     pokemon.fuse(pokemon2);
+  }
+
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "splice" };
   }
 }
