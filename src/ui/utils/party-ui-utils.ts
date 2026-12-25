@@ -7,6 +7,7 @@ import type { PlayerPokemon } from "#field/pokemon";
 import type { FusePokemonReward } from "#items/fuse";
 import type { RememberMoveReward } from "#items/remember-move";
 import type { PokemonMoveReward, PokemonReward } from "#items/reward";
+import { LearnMovePhase } from "#phases/learn-move-phase";
 import {
   PartyOption,
   type PartyRewardOptions,
@@ -67,7 +68,6 @@ export function openPartyUi({
   moveSelectFilter,
   options,
   isValidSelection = () => true,
-  resumePhase,
 }: OpenPartyUiConfig): void {
   globalScene.ui.setModeWithoutClear(
     UiMode.PARTY,
@@ -77,10 +77,6 @@ export function openPartyUi({
       if (slotIndex < 6 && isValidSelection(slotIndex, option)) {
         onSelect(globalScene.getPlayerParty()[slotIndex], option);
         globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {
-          if (resumePhase) {
-            globalScene.phaseManager.unshiftPhase(resumePhase.copy());
-            resumePhase.end();
-          }
           onAfterSelect?.();
         });
       } else {
@@ -115,13 +111,22 @@ export function openPartySpliceUi({ onSelect, ...rest }: OpenPartySpliceUiConfig
 }
 
 /** Queue a `LearnMovePhase` prompt for a party Pokemon. */
-export function promptLearnMove(pokemon: PlayerPokemon, moveId: MoveId, onLearnMove?: () => void): void {
+export function promptLearnMove(
+  pokemon: PlayerPokemon,
+  moveId: MoveId,
+  resumePhase: ResumablePhase,
+  onLearnMove?: () => void,
+): void {
   globalScene.phaseManager.unshiftNew(
     "LearnMovePhase",
     globalScene.getPlayerParty().indexOf(pokemon),
     moveId,
     onLearnMove,
   );
+  globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {
+    globalScene.phaseManager.unshiftPhase(resumePhase.copy());
+    resumePhase.end();
+  });
 }
 
 /**
@@ -159,9 +164,17 @@ export function openPartyForReward(
       openPartyUi({
         mode: PartyUiMode.TM_REWARD,
         onSelect: pokemon =>
-          promptLearnMove(pokemon, target.moveId, () => {
+          promptLearnMove(pokemon, target.moveId, callingPhase, () => {
             reward.apply({ pokemon });
             postApply();
+            let currentPhase = globalScene.phaseManager.getCurrentPhase();
+            if (currentPhase instanceof LearnMovePhase) {
+              currentPhase.end();
+            }
+            currentPhase = globalScene.phaseManager.getCurrentPhase();
+            if (currentPhase instanceof callingPhase.constructor) {
+              currentPhase.end();
+            }
           }),
         onCancel,
         selectFilter: reward.selectFilter,
@@ -174,9 +187,17 @@ export function openPartyForReward(
         mode: PartyUiMode.REMEMBER_MOVE_REWARD,
         onSelect: (pokemon, option) => {
           const moveId = pokemon.getLearnableLevelMoves()[option][1];
-          promptLearnMove(pokemon, moveId, () => {
+          promptLearnMove(pokemon, moveId, callingPhase, () => {
             (reward as RememberMoveReward).apply({ pokemon, moveIndex: option });
             postApply();
+            let currentPhase = globalScene.phaseManager.getCurrentPhase();
+            if (currentPhase instanceof LearnMovePhase) {
+              currentPhase.end();
+            }
+            currentPhase = globalScene.phaseManager.getCurrentPhase();
+            if (currentPhase instanceof callingPhase.constructor) {
+              currentPhase.end();
+            }
           });
         },
         onCancel,
