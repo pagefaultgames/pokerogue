@@ -44,7 +44,6 @@ function moveGmaxFormData(dexData: DexEntry): void {
 }
 
 function migrateSystemCosplayPikachu(data: SystemSaveData): void {
-  // init data
   const newStarterData: StarterDataEntry = {
     moveset: null,
     eggMoves: 0,
@@ -57,7 +56,6 @@ function migrateSystemCosplayPikachu(data: SystemSaveData): void {
     pity: [0, 0],
   };
 
-  // init data
   const newDexData: DexEntry = {
     seenAttr: 0n,
     caughtAttr: 0n,
@@ -104,12 +102,12 @@ function migrateSystemCosplayPikachu(data: SystemSaveData): void {
   moveGmaxFormData(pikachuDexData);
 }
 
-const migratePikachuSystem: SystemSaveMigrator = {
+const splitPikachuSystem: SystemSaveMigrator = {
   name: "splitPikachuSystem",
   version: "1.12.4.0",
   migrate: (data): void => {
     if (!data.starterData || !data.dexData) {
-      console.warn("Missing starterData or dexData, skipping battle bond Greninja migration");
+      console.warn("Missing `starterData` or `dexData`, skipping Cosplay Pikachu migration.");
       return;
     }
     migrateSystemCosplayPikachu(data);
@@ -164,5 +162,5 @@ const migratePikachuSession: SessionSaveMigrator = {
 
 //#endregion Session
 
-export const systemMigrators: readonly SystemSaveMigrator[] = [migratePikachuSystem] as const;
-export const sessionMigrators: readonly SessionSaveMigrator[] = [migratePikachuSession] as const;
+export const systemMigrators = [migratePikachuSystem] as const satisfies readonly SystemSaveMigrator[];
+export const sessionMigrators = [migratePikachuSession] as const satisfies readonly SessionSaveMigrator[];
