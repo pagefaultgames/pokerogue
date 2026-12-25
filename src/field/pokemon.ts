@@ -119,7 +119,7 @@ import type { TrainerSlot } from "#enums/trainer-slot";
 import { UiMode } from "#enums/ui-mode";
 import { VolumeSetting } from "#enums/volume-setting";
 import { WeatherType } from "#enums/weather-type";
-import { MovesetChangedEvent, SummonDataResetEvent } from "#events/battle-scene";
+import { MovesetRevealedEvent, SummonDataResetEvent } from "#events/battle-scene";
 import {
   BaseStatModifier,
   CritBoosterModifier,
@@ -2072,7 +2072,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   /**
-   * Dispatches a {@linkcode MovesetChangedEvent} for a move on this Pokémon.
+   * Dispatches a {@linkcode MovesetRevealedEvent} for a move on this Pokémon.
    * @param move - The move being revealed or updated
    */
   public emitMoveReveal(move: PokemonMove): void {
@@ -2087,7 +2087,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     }
 
     globalScene.eventTarget.dispatchEvent(
-      new MovesetChangedEvent(
+      new MovesetRevealedEvent(
         this.id,
         slotIndex,
         { moveId: move.moveId, ppUsed: move.ppUsed, maxPp: move.getMovePp() },

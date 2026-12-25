@@ -5,7 +5,7 @@ import { allMoves } from "#data/data-lists";
 import { TextStyle } from "#enums/text-style";
 import type {
   FullPpRestoreEvent,
-  MovesetChangedEvent,
+  MovesetRevealedEvent,
   SummonDataResetEvent,
   TempMovesetReplacedEvent,
 } from "#events/battle-scene";
@@ -110,7 +110,7 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
 
     this.name = `Flyout ${getPokemonNameWithAffix(this.pokemon)}`;
 
-    globalScene.eventTarget.addEventListener(BattleSceneEventType.MOVESET_CHANGED, this.#onMovesetChanged);
+    globalScene.eventTarget.addEventListener(BattleSceneEventType.MOVESET_REVEALED, this.#onMovesetChanged);
     globalScene.eventTarget.addEventListener(BattleSceneEventType.TEMP_MOVESET_REPLACED, this.#onTempMovesetReplaced);
     globalScene.eventTarget.addEventListener(BattleSceneEventType.FULL_PP_RESTORE, this.#onFullPpRestore);
     globalScene.eventTarget.addEventListener(BattleSceneEventType.SUMMON_DATA_RESET, this.#onSummonDataReset);
@@ -132,7 +132,7 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
   }
 
   public override destroy(fromScene?: boolean): void {
-    globalScene.eventTarget.removeEventListener(BattleSceneEventType.MOVESET_CHANGED, this.#onMovesetChanged);
+    globalScene.eventTarget.removeEventListener(BattleSceneEventType.MOVESET_REVEALED, this.#onMovesetChanged);
     globalScene.eventTarget.removeEventListener(
       BattleSceneEventType.TEMP_MOVESET_REPLACED,
       this.#onTempMovesetReplaced,
@@ -145,9 +145,9 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
 
   /**
    * Update a single revealed move slot.
-   * @param event - The {@linkcode MovesetChangedEvent} having been emitted
+   * @param event - The {@linkcode MovesetRevealedEvent} having been emitted
    */
-  readonly #onMovesetChanged = (event: MovesetChangedEvent): void => {
+  readonly #onMovesetChanged = (event: MovesetRevealedEvent): void => {
     if (event.pokemonId !== this.pokemon.id) {
       return;
     }

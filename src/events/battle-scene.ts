@@ -14,9 +14,9 @@ import type { MoveRevealScope, MoveslotInfo } from "#ui/revealed-moves-tracker";
 export enum BattleSceneEventType {
   /**
    * Emitted whenever a Pokemon's move slot is revealed or updated (usage, PP change, Mimic, Sketch, etc.).
-   * @see {@linkcode MovesetChangedEvent}
+   * @see {@linkcode MovesetRevealedEvent}
    */
-  MOVESET_CHANGED = "onMovesetChanged",
+  MOVESET_REVEALED = "onMovesetRevealed",
 
   /**
    * Emitted whenever a Pokemon's entire temporary moveset is replaced (e.g., Transform).
@@ -68,10 +68,10 @@ abstract class BattleSceneEvent<T extends BattleSceneEventType> extends Event {
 export type { BattleSceneEvent };
 
 /**
- * Container class for {@linkcode BattleSceneEventType.MOVESET_CHANGED} events. \
+ * Container class for {@linkcode BattleSceneEventType.MOVESET_REVEALED} events. \
  * Emitted whenever a single move slot on a Pokemon is revealed or has its PP/move updated.
  */
-export class MovesetChangedEvent extends BattleSceneEvent<BattleSceneEventType.MOVESET_CHANGED> {
+export class MovesetRevealedEvent extends BattleSceneEvent<BattleSceneEventType.MOVESET_REVEALED> {
   /** The {@linkcode Pokemon.id | ID} of the {@linkcode Pokemon} whose moveset has changed. */
   public readonly pokemonId: number;
   /** The 0-indexed slot in the Pokemon's moveset. */
@@ -82,7 +82,7 @@ export class MovesetChangedEvent extends BattleSceneEvent<BattleSceneEventType.M
   public readonly scope: MoveRevealScope;
 
   constructor(pokemonId: number, slotIndex: number, move: MoveslotInfo, scope: MoveRevealScope) {
-    super(BattleSceneEventType.MOVESET_CHANGED);
+    super(BattleSceneEventType.MOVESET_REVEALED);
 
     this.pokemonId = pokemonId;
     this.slotIndex = slotIndex;
@@ -167,7 +167,7 @@ export class NewArenaEvent extends BattleSceneEvent<BattleSceneEventType.NEW_ARE
 }
 
 export type BattleSceneEventMap = {
-  [BattleSceneEventType.MOVESET_CHANGED]: MovesetChangedEvent;
+  [BattleSceneEventType.MOVESET_REVEALED]: MovesetRevealedEvent;
   [BattleSceneEventType.TEMP_MOVESET_REPLACED]: TempMovesetReplacedEvent;
   [BattleSceneEventType.FULL_PP_RESTORE]: FullPpRestoreEvent;
   [BattleSceneEventType.SUMMON_DATA_RESET]: SummonDataResetEvent;
