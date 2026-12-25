@@ -15,6 +15,7 @@ import { BattlePhase } from "#phases/battle-phase";
 import type { CustomRewardSettings } from "#types/rewards";
 import type { ConfirmModeConfig } from "#types/ui-types";
 import { PartyUiHandler } from "#ui/party-ui-handler";
+import { openPartyForReward } from "#ui/party-ui-utils";
 import { type RewardSelectUiHandler, SHOP_OPTIONS_ROW_LIMIT } from "#ui/reward-select-ui-handler";
 import { NumberHolder } from "#utils/common";
 import i18next from "i18next";
@@ -173,7 +174,8 @@ export class SelectRewardPhase extends BattlePhase {
   // Apply a chosen reward: do an effect or open the party menu
   private applyReward(reward: Reward, cost: number, rewardSelectCallback: RewardSelectCallback): boolean {
     if (reward instanceof PokemonReward) {
-      reward.openParty(
+      openPartyForReward(
+        reward,
         () => this.postApplyPokemonReward(true, cost),
         () => this.resetRewardSelect(rewardSelectCallback),
         this,

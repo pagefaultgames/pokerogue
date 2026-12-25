@@ -6,6 +6,7 @@ import { generateRewardOptionFromId } from "#items/reward-utils";
 import { BattlePhase } from "#phases/battle-phase";
 import type { RewardPoolId } from "#types/rewards";
 import type { ConfirmModeConfig } from "#types/ui-types";
+import { openPartyForReward } from "#ui/party-ui-utils";
 import i18next from "i18next";
 
 export class RewardPhase extends BattlePhase {
@@ -58,7 +59,7 @@ export class RewardPhase extends BattlePhase {
               globalScene.ui.setMode(UiMode.CONFIRM, confirmMenuConfig);
               globalScene.ui.showText("Do you want to skip this reward?");
             };
-            this.reward.openParty(postApply, onCancel, this);
+            openPartyForReward(this.reward, postApply, onCancel, this);
           } else {
             this.reward.apply({});
             globalScene.updateItemBar(true);

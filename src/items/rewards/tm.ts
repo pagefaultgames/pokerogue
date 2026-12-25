@@ -3,19 +3,21 @@ import { settings } from "#app/global-settings-manager";
 import { getTmNumber, tmPoolTiers } from "#balance/tm-pool-tiers";
 import { allMoves } from "#data/data-lists";
 import type { MoveId } from "#enums/move-id";
-import { PartyUiMode } from "#enums/party-ui-mode";
 import { PokemonType } from "#enums/pokemon-type";
 import { RarityTier } from "#enums/rarity-tier";
 import { RewardId } from "#enums/reward-id";
-import { UiMode } from "#enums/ui-mode";
 import type { PlayerPokemon } from "#field/pokemon";
-import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator } from "#items/reward";
-import type { SelectRewardPhase } from "#phases/select-reward-phase";
-import { type PartyOption, PartyUiHandler } from "#ui/party-ui-handler";
+import {
+  PokemonReward,
+  type PokemonRewardParams,
+  type PokemonRewardTarget,
+  type Reward,
+  RewardGenerator,
+} from "#items/reward";
+import { PartyUiHandler } from "#ui/party-ui-handler";
 import i18next from "i18next";
 
 export class TmReward extends PokemonReward<RewardId> {
-  private postApply: () => void;
   public readonly moveId: MoveId;
 
   constructor(id: RewardId, moveId: MoveId) {
@@ -49,46 +51,17 @@ export class TmReward extends PokemonReward<RewardId> {
   }
 
   /**
-   * Apply this reward, queueing a `LearnMovePhase` for the target.
-   * @param pokemon - The {@linkcode PlayerPokemon} that should learn the TM
+   * Record that this TM has been used by the target Pokemon.
+   * @param pokemon - The {@linkcode PlayerPokemon} that learned the TM
    */
   apply({ pokemon }: PokemonRewardParams): void {
-    globalScene.phaseManager.unshiftNew(
-      "LearnMovePhase",
-      globalScene.getPlayerParty().indexOf(pokemon),
-      this.moveId,
-      () => {
-        if (!pokemon.usedTMs.includes(this.moveId)) {
-          pokemon.usedTMs.push(this.moveId);
-        }
-        this.postApply;
-      },
-    );
+    if (!pokemon.usedTMs.includes(this.moveId)) {
+      pokemon.usedTMs.push(this.moveId);
+    }
   }
 
-  openParty(postApply: () => void, onCancel: () => void, callingPhase: SelectRewardPhase): void {
-    this.postApply = postApply;
-
-    globalScene.ui.setModeWithoutClear(
-      UiMode.PARTY,
-      PartyUiMode.TM_REWARD,
-      -1,
-      (slotIndex: number, _option: PartyOption) => {
-        if (slotIndex < 6) {
-          const params: PokemonRewardParams = { pokemon: globalScene.getPlayerParty()[slotIndex] };
-          this.apply(params);
-          globalScene.ui.setMode(UiMode.MESSAGE, true).then(() => {
-            globalScene.phaseManager.unshiftPhase(callingPhase.copy());
-            callingPhase.end();
-          });
-        } else {
-          onCancel();
-        }
-      },
-      this.selectFilter,
-      undefined,
-      { moveId: this.moveId },
-    );
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "tm", moveId: this.moveId };
   }
 }
 
