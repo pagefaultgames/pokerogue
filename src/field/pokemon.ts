@@ -172,6 +172,7 @@ import { EnemyBattleInfo } from "#ui/enemy-battle-info";
 import type { PartyOption } from "#ui/party-ui-handler";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import { PlayerBattleInfo } from "#ui/player-battle-info";
+import type { MoveRevealScope } from "#ui/revealed-moves-tracker";
 import { coerceArray } from "#utils/array";
 import { applyChallenges } from "#utils/challenge-utils";
 import { argbFromRgba, deltaRgb, rgbaFromArgb, rgbaToInt, rgbHexToRgba, rgbToHsv } from "#utils/color-utils";
@@ -2067,7 +2068,32 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     if (this.summonData.moveset) {
       this.summonData.moveset[moveIndex] = move;
     }
-    globalScene.eventTarget.dispatchEvent(new MovesetChangedEvent(this.id, move));
+    this.emitMoveReveal(move);
+  }
+
+  /**
+   * Dispatches a {@linkcode MovesetChangedEvent} for a move on this Pokémon.
+   * @param move - The move being revealed or updated
+   */
+  public emitMoveReveal(move: PokemonMove): void {
+    const slotIndex = this.getMoveset().indexOf(move);
+    if (slotIndex === -1) {
+      return;
+    }
+
+    let scope: MoveRevealScope = "permanent";
+    if (this.summonData.moveset) {
+      scope = this.moveset[slotIndex] === move ? "both" : "temporary";
+    }
+
+    globalScene.eventTarget.dispatchEvent(
+      new MovesetChangedEvent(
+        this.id,
+        slotIndex,
+        { moveId: move.moveId, ppUsed: move.ppUsed, maxPp: move.getMovePp() },
+        scope,
+      ),
+    );
   }
 
   /**

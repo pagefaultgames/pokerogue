@@ -39,7 +39,6 @@ import { StatChangeSource } from "#enums/stat-change-source";
 import { StatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
 import { WeatherType } from "#enums/weather-type";
-import { MovesetChangedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import { BerryModifier, HitHealModifier, PokemonHeldItemModifier } from "#modifiers/modifier";
 import { BerryModifierType } from "#modifiers/modifier-type";
@@ -3804,7 +3803,7 @@ export class ForewarnAbAttr extends PostSummonAbAttr {
       }),
     );
 
-    globalScene.eventTarget.dispatchEvent(new MovesetChangedEvent(opponent.id, chosenMove));
+    opponent.emitMoveReveal(chosenMove);
   }
 }
 

@@ -1,31 +1,31 @@
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
 import { getPokemonNameWithAffix } from "#app/messages";
-import { MoveId } from "#enums/move-id";
+import { allMoves } from "#data/data-lists";
 import { TextStyle } from "#enums/text-style";
-import type { MovesetChangedEvent, SummonDataResetEvent } from "#events/battle-scene";
+import type {
+  FullPpRestoreEvent,
+  MovesetChangedEvent,
+  SummonDataResetEvent,
+  TempMovesetReplacedEvent,
+} from "#events/battle-scene";
 import { BattleSceneEventType } from "#events/battle-scene";
 import type { Pokemon } from "#field/pokemon";
-import type { PokemonMove } from "#moves/pokemon-move";
 import type { BattleInfo } from "#ui/battle-info";
+import { MOVE_SLOT_INDICES, RevealedMovesTracker } from "#ui/revealed-moves-tracker";
 import { addTextObject } from "#ui/text";
 import { fixedInt } from "#utils/common";
 import Phaser from "phaser";
-import type { TupleOf } from "type-fest";
-
-/**
- * A 4-length tuple consisting of all moves that each {@linkcode Pokemon} has used in the given battle. \
- * Entries that are `undefined` indicate moves which have not been used yet.
- */
-type MoveInfoTuple = Partial<TupleOf<4, PokemonMove>>;
 
 /** The restricted width of the flyout which should be drawn to */
 const FLYOUT_WIDTH = 118;
 /** The restricted height of the flyout which should be drawn to */
 const FLYOUT_HEIGHT = 23;
+/** Placeholder text shown for unrevealed move slots */
+const UNKNOWN_MOVE_TEXT = "???";
 
 /**
- * A Flyout Menu attached to each Pokemon's {@linkcode BattleInfo} object,
+ * A flyout menu attached to each Pokemon's {@linkcode BattleInfo} object,
  * showing all revealed moves and their current PP counts.
  */
 export class BattleFlyout extends Phaser.GameObjects.Container {
@@ -47,15 +47,9 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
 
   /** The array of {@linkcode Phaser.GameObjects.Text} objects which are drawn on the flyout */
   private readonly flyoutText: Phaser.GameObjects.Text[] = [];
-  /** An array of {@linkcode PokemonMove}s used to track moves used by the attached Pokemon. */
-  private readonly moveInfo: MoveInfoTuple = [];
-  /**
-   * A sparse array of {@linkcode PokemonMove}s used to track move slots
-   * temporarily overridden by Transform or Mimic-like effects.
-   *
-   * Reset once `pokemon` switches out via a {@linkcode SummonDataResetEvent}.
-   */
-  private readonly tempMoveInfo: MoveInfoTuple = [];
+
+  /** Tracks revealed permanent and temporary move slots for the linked Pokemon. */
+  private readonly tracker = new RevealedMovesTracker();
 
   constructor(isPlayer: boolean) {
     super(globalScene, 0, 0);
@@ -79,7 +73,7 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
       this.flyoutText[i] = addTextObject(
         FLYOUT_WIDTH / 4 + (FLYOUT_WIDTH / 2) * (i % 2),
         FLYOUT_HEIGHT / 4 + (FLYOUT_HEIGHT / 2) * (i < 2 ? 0 : 1),
-        "???",
+        UNKNOWN_MOVE_TEXT,
         TextStyle.BATTLE_INFO,
       )
         .setFontSize(45)
@@ -108,7 +102,7 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
   }
 
   /**
-   * Link the given `Pokemon` to this flyout and subscribe to the {@linkcode BattleSceneEventType.MOVESET_CHANGED} event.
+   * Link the given `Pokemon` to this flyout and subscribe to battle moveset events.
    * @param pokemon - The {@linkcode Pokemon} to link to this flyout
    */
   public initInfo(pokemon: Pokemon): void {
@@ -117,65 +111,10 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
     this.name = `Flyout ${getPokemonNameWithAffix(this.pokemon)}`;
 
     globalScene.eventTarget.addEventListener(BattleSceneEventType.MOVESET_CHANGED, this.#onMovesetChanged);
+    globalScene.eventTarget.addEventListener(BattleSceneEventType.TEMP_MOVESET_REPLACED, this.#onTempMovesetReplaced);
+    globalScene.eventTarget.addEventListener(BattleSceneEventType.FULL_PP_RESTORE, this.#onFullPpRestore);
     globalScene.eventTarget.addEventListener(BattleSceneEventType.SUMMON_DATA_RESET, this.#onSummonDataReset);
   }
-
-  /**
-   * Set and format the text of a given {@linkcode Phaser.GameObjects.Text} in the `flyoutText` array.
-   * @param index - The 0-indexed position of the flyout text object to update
-   */
-  private updateText(index: number): void {
-    const move = this.tempMoveInfo[index] ?? this.moveInfo[index];
-    if (move == null) {
-      return;
-    }
-
-    const flyoutText = this.flyoutText[index];
-    const maxPp = move.getMovePp();
-    const currentPp = maxPp - move.ppUsed;
-    flyoutText.text = `${move.getName()}  ${currentPp}/${maxPp}`;
-  }
-
-  /**
-   * Update the corresponding {@linkcode MoveInfo} object in the moveInfo array.
-   * @param event - The {@linkcode MovesetChangedEvent} having been emitted
-   */
-  readonly #onMovesetChanged = (event: MovesetChangedEvent): void => {
-    const { pokemonId, move: movesetMove } = event;
-    if (pokemonId !== this.pokemon.id || movesetMove.moveId === MoveId.NONE || movesetMove.moveId === MoveId.STRUGGLE) {
-      return;
-    }
-
-    // Push to either the temporary or permanent move arrays, depending on which array the move was found in.
-    const isPermanent = this.pokemon.getMoveset(true).includes(movesetMove);
-    const infoArray = isPermanent ? this.moveInfo : this.tempMoveInfo;
-
-    const moveset = this.pokemon.getMoveset(isPermanent);
-    const index = moveset.indexOf(movesetMove);
-    if (index === -1) {
-      console.warn(
-        "Updated move passed to move flyout was not found in moveset!",
-        movesetMove.getName(),
-        moveset.map(p => p.getName()),
-      );
-      return;
-    }
-
-    infoArray[index] = movesetMove;
-    this.updateText(index);
-  };
-
-  /**
-   * Reset the linked Pokemon's temporary moveset data when it is switched out.
-   * @param event - The {@linkcode SummonDataResetEvent} having been emitted
-   */
-  readonly #onSummonDataReset = (event: SummonDataResetEvent) => {
-    if (event.pokemonId !== this.pokemon.id) {
-      return;
-    }
-
-    this.tempMoveInfo.splice(0, this.tempMoveInfo.length);
-  };
 
   /**
    * Animate the flyout to either show or hide the modal.
@@ -194,8 +133,99 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
 
   public override destroy(fromScene?: boolean): void {
     globalScene.eventTarget.removeEventListener(BattleSceneEventType.MOVESET_CHANGED, this.#onMovesetChanged);
+    globalScene.eventTarget.removeEventListener(
+      BattleSceneEventType.TEMP_MOVESET_REPLACED,
+      this.#onTempMovesetReplaced,
+    );
+    globalScene.eventTarget.removeEventListener(BattleSceneEventType.FULL_PP_RESTORE, this.#onFullPpRestore);
     globalScene.eventTarget.removeEventListener(BattleSceneEventType.SUMMON_DATA_RESET, this.#onSummonDataReset);
 
     super.destroy(fromScene);
+  }
+
+  /**
+   * Update a single revealed move slot.
+   * @param event - The {@linkcode MovesetChangedEvent} having been emitted
+   */
+  readonly #onMovesetChanged = (event: MovesetChangedEvent): void => {
+    if (event.pokemonId !== this.pokemon.id) {
+      return;
+    }
+
+    this.tracker.revealMove(event.slotIndex, event.move, event.scope);
+    this.updateText(event.slotIndex);
+  };
+
+  /**
+   * Replace all temporary move slots (e.g., on Transform) and redraw the flyout.
+   * @param event - The {@linkcode TempMovesetReplacedEvent} having been emitted
+   */
+  readonly #onTempMovesetReplaced = (event: TempMovesetReplacedEvent): void => {
+    if (event.pokemonId !== this.pokemon.id) {
+      return;
+    }
+
+    this.tracker.resetTemp();
+    for (const [i, move] of event.moves.entries()) {
+      if (move) {
+        this.tracker.revealMove(i, move, "temporary");
+      }
+    }
+    this.updateAllText();
+  };
+
+  /**
+   * Restore PP on all already-revealed slots without exposing unknown moves.
+   * @param event - The {@linkcode FullPpRestoreEvent} having been emitted
+   */
+  readonly #onFullPpRestore = (event: FullPpRestoreEvent): void => {
+    if (event.pokemonId !== this.pokemon.id) {
+      return;
+    }
+
+    this.tracker.restorePp();
+    this.updateAllText();
+  };
+
+  /**
+   * Reset the linked Pokemon's temporary moveset data when it is switched out and redraw the flyout.
+   * @param event - The {@linkcode SummonDataResetEvent} having been emitted
+   */
+  readonly #onSummonDataReset = (event: SummonDataResetEvent): void => {
+    if (event.pokemonId !== this.pokemon.id) {
+      return;
+    }
+
+    this.tracker.resetTemp();
+    this.updateAllText();
+  };
+
+  /**
+   * Set and format the text of a given {@linkcode Phaser.GameObjects.Text} in the `flyoutText` array.
+   * @param index - The 0-indexed position of the flyout text object to update
+   */
+  private updateText(index: number): void {
+    const flyoutText = this.flyoutText[index];
+    if (!flyoutText) {
+      return;
+    }
+
+    const move = this.tracker.getInfo(index);
+    if (move == null) {
+      flyoutText.text = UNKNOWN_MOVE_TEXT;
+      return;
+    }
+
+    const currentPp = move.maxPp - move.ppUsed;
+    flyoutText.text = `${allMoves[move.moveId].name}  ${currentPp}/${move.maxPp}`;
+  }
+
+  /**
+   * Redraw all move slots in the flyout.
+   */
+  private updateAllText(): void {
+    for (const i of MOVE_SLOT_INDICES) {
+      this.updateText(i);
+    }
   }
 }

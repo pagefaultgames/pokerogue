@@ -67,7 +67,6 @@ import { BATTLE_STATS, type BattleStat, type EffectiveStat, getStatKey, Stat } f
 import { StatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
 import { WeatherType } from "#enums/weather-type";
-import { MovesetChangedEvent } from "#events/battle-scene";
 import type { EnemyPokemon, Pokemon } from "#field/pokemon";
 import {
   AttackTypeBoosterModifier,
@@ -8279,7 +8278,7 @@ export class ReducePpMoveAttr extends MoveEffectAttr {
     const lastPpUsed = movesetMove.ppUsed;
     movesetMove.ppUsed = Math.min(lastPpUsed + this.reduction, movesetMove.getMovePp());
 
-    globalScene.eventTarget.dispatchEvent(new MovesetChangedEvent(target.id, movesetMove));
+    target.emitMoveReveal(movesetMove);
     globalScene.phaseManager.queueMessage(
       i18next.t("battle:ppReduced", {
         targetName: getPokemonNameWithAffix(target),
@@ -8390,7 +8389,7 @@ export class MovesetCopyMoveAttr extends OverrideMoveEffectAttr {
     const newMove = new PokemonMove(copiedMove.id);
     user.summonData.moveset[thisMoveIndex] = newMove;
 
-    globalScene.eventTarget.dispatchEvent(new MovesetChangedEvent(user.id, newMove));
+    user.emitMoveReveal(newMove);
     globalScene.phaseManager.queueMessage(
       i18next.t("moveTriggers:copiedMove", { pokemonName: getPokemonNameWithAffix(user), moveName: copiedMove.name }),
     );

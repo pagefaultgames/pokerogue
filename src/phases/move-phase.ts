@@ -23,7 +23,6 @@ import { MoveResult } from "#enums/move-result";
 import { isIgnorePP, isIgnoreStatus, isReflected, isVirtual, MoveUseMode } from "#enums/move-use-mode";
 import { PokemonType } from "#enums/pokemon-type";
 import { StatusEffect } from "#enums/status-effect";
-import { MovesetChangedEvent } from "#events/battle-scene";
 import type { Pokemon } from "#field/pokemon";
 import { applyMoveAttrs } from "#moves/apply-attrs";
 import type { PokemonMove } from "#moves/pokemon-move";
@@ -662,7 +661,7 @@ export class MovePhase extends PokemonPhase {
       applyAbAttrs("IncreasePpUsedAbAttr", { pokemon: target, opponent: user, pp: ppHolder });
     });
     move.usePp(ppHolder.value);
-    globalScene.eventTarget.dispatchEvent(new MovesetChangedEvent(user.id, move));
+    user.emitMoveReveal(move);
   }
 
   /**
