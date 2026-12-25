@@ -220,5 +220,3 @@ export const berryItemIds = [
 ] as const;
 
 export type BerryItemId = (typeof berryItemIds)[number];
-
-// TODO: Add type test to make sure held items and trainer item IDs don't overlap with either themselves, each other or categories
