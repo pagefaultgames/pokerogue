@@ -59,5 +59,5 @@ export function parseEggMoves(csv: string): string {
   }
 
   // NB: We omit the semicolon as it is contained in the template string itself
-  return output + "} satisfies Record<, [MoveId, MoveId, MoveId, MoveId]>";
+  return output + "} satisfies Record<StarterSpeciesId, [MoveId, MoveId, MoveId, MoveId]>";
 }
