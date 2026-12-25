@@ -1,7 +1,7 @@
 import { globalScene } from "#app/global-scene";
 import { TextStyle } from "#enums/text-style";
 import type { TrainerItemEffect } from "#enums/trainer-item-effect";
-import { resolveTrainerItemDescriptionKey, type TrainerItemId, TrainerItemNames } from "#enums/trainer-item-id";
+import { type TrainerItemId, TrainerItemNames } from "#enums/trainer-item-id";
 import { MAX_STACK_COUNT_TINT } from "#items/item-utility";
 import type { TrainerItemAttr, TrainerItemRecord } from "#items/trainer-item-attr";
 import type { TrainerItemBuilder } from "#items/trainer-item-builder";
@@ -10,6 +10,7 @@ import type { ItemLocaleConfig } from "#types/locales";
 import type { TrainerItemEffectParamMap } from "#types/trainer-item-parameter";
 import { addTextObject } from "#ui/text";
 import { hslToHex } from "#utils/color-utils";
+import { resolveTrainerItemDescriptionKey } from "#utils/item-utils";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 import type { NonEmptyTuple } from "type-fest";

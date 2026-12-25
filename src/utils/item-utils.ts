@@ -9,7 +9,7 @@ import {
   HeldItemNames,
   ITEM_CATEGORY_MASK,
 } from "#enums/held-item-id";
-import { TrainerItemNames } from "#enums/trainer-item-id";
+import { TrainerItemId, TrainerItemNames } from "#enums/trainer-item-id";
 import type { Pokemon } from "#field/pokemon";
 import type { HeldItemConfiguration, HeldItemPool, HeldItemSpecs } from "#types/held-item-types";
 import type { TrainerItemPool, TrainerItemSpecs } from "#types/trainer-item-data-types";
@@ -124,6 +124,33 @@ function getHeldItemCategoryKey(itemId: HeldItemId): string {
 }
 
 /**
+ * Compute the locales key of the category of the provided trainer item.
+ * @param itemId - The ID of the trainer item
+ * @returns The locales key of the category, or `undefined` if it doesn't exist
+ *
+ * @remarks
+ * Unlike held items, these are not automatically derived (there is no category enum).
+ */
+function getTrainerItemCategoryKey(itemId: TrainerItemId): string | undefined {
+  if (itemId >= TrainerItemId.LURE && itemId <= TrainerItemId.MAX_LURE) {
+    return "item:doubleBattleChanceBooster.description";
+  }
+  if (itemId >= TrainerItemId.X_ATTACK && itemId <= TrainerItemId.X_ACCURACY) {
+    return "item:tempStatStageBooster.description";
+  }
+  if (itemId >= TrainerItemId.EXP_CHARM && itemId <= TrainerItemId.GOLDEN_EXP_CHARM) {
+    return "item:expBooster.description";
+  }
+  if (
+    itemId === TrainerItemId.ENEMY_ATTACK_POISON_CHANCE
+    || itemId === TrainerItemId.ENEMY_ATTACK_PARALYZE_CHANCE
+    || itemId === TrainerItemId.ENEMY_ATTACK_BURN_CHANCE
+  ) {
+    return "item:enemyAttackStatusEffectChance.description";
+  }
+}
+
+/**
  * Resolve a {@linkcode HeldItemId} into an [itemKey, categoryKey] tuple.
  * @param itemId - The ID of the item
  * @param customKey - A key to use instead of the default derived from {@linkcode HeldItemNames}
@@ -135,4 +162,14 @@ export function resolveHeldItemDescriptionKey(
 ): [itemKey: string, categoryKey: string] {
   const itemKey = customKey ?? `item:${toCamelCase(HeldItemNames[itemId])}.description`;
   return [itemKey, getHeldItemCategoryKey(itemId)];
+}
+
+export function resolveTrainerItemDescriptionKey(
+  itemId: TrainerItemId,
+  customKey?: string,
+): [itemKey: string, categoryKey: string] | [itemKey: string] {
+  const itemKey = customKey ?? `item:${toCamelCase(TrainerItemNames[itemId])}.description`;
+  const categoryKey = getTrainerItemCategoryKey(itemId);
+
+  return categoryKey == null ? [itemKey] : [itemKey, categoryKey];
 }

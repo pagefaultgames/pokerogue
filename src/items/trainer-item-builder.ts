@@ -1,10 +1,11 @@
 import { TrainerItemEffect } from "#enums/trainer-item-effect";
-import { resolveTrainerItemDescriptionKey, type TrainerItemId, TrainerItemNames } from "#enums/trainer-item-id";
+import { type TrainerItemId, TrainerItemNames } from "#enums/trainer-item-id";
 import { TrainerItem } from "#items/trainer-item";
 import type { TrainerItemAttr, TrainerItemRecord } from "#items/trainer-item-attr";
 import type { DataMap } from "#types/common";
 import type { ErrorType } from "#types/error-type";
 import type { ItemLocaleConfig } from "#types/locales";
+import { resolveTrainerItemDescriptionKey } from "#utils/item-utils";
 import { toCamelCase } from "#utils/strings";
 import type i18next from "i18next";
 import type { Constructor } from "type-fest";
