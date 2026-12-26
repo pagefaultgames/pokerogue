@@ -76,19 +76,15 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
 
     // Pokemon will always have one of its egg moves as the last move in its moveset
     const eggMoves = pokemon.getEggMoves();
-    if (eggMoves) {
-      const randomEggMove: MoveId = randSeedItem(eggMoves);
-      encounter.misc = {
-        eggMove: randomEggMove,
-        pokemon,
-      };
-      if (pokemon.moveset.length < 4) {
-        pokemon.moveset.push(new PokemonMove(randomEggMove));
-      } else {
-        pokemon.moveset[3] = new PokemonMove(randomEggMove);
-      }
+    const randomEggMove: MoveId = randSeedItem(eggMoves);
+    encounter.misc = {
+      eggMove: randomEggMove,
+      pokemon,
+    };
+    if (pokemon.moveset.length < 4) {
+      pokemon.moveset.push(new PokemonMove(randomEggMove));
     } else {
-      encounter.misc.pokemon = pokemon;
+      pokemon.moveset[3] = new PokemonMove(randomEggMove);
     }
 
     // Defense buffs below wave 150, speed afterwards
@@ -273,14 +269,12 @@ export const UncommonBreedEncounter: MysteryEncounter = MysteryEncounterBuilder.
   .build();
 
 function givePokemonExtraEggMove(pokemon: EnemyPokemon, previousEggMove: MoveId) {
-  const eggMoves = pokemon.getEggMoves()?.filter(e => e !== previousEggMove);
-  if (eggMoves) {
-    // Choose a random egg move that isn't the previously chosen one
-    const randomEggMove = randSeedItem(eggMoves);
-    if (pokemon.moveset.length < 4) {
-      pokemon.moveset.push(new PokemonMove(randomEggMove));
-    } else {
-      pokemon.moveset[2] = new PokemonMove(randomEggMove);
-    }
+  const eggMoves = pokemon.getEggMoves().filter(e => e !== previousEggMove);
+  // Choose a random egg move that isn't the previously chosen one
+  const randomEggMove = randSeedItem(eggMoves);
+  if (pokemon.moveset.length < 4) {
+    pokemon.moveset.push(new PokemonMove(randomEggMove));
+  } else {
+    pokemon.moveset[2] = new PokemonMove(randomEggMove);
   }
 }

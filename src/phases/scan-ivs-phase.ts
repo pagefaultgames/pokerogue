@@ -1,5 +1,6 @@
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
 import type { BattlerIndex } from "#enums/battler-index";
 import { PERMANENT_STATS, type PermanentStat, Stat } from "#enums/stat";
@@ -28,7 +29,7 @@ export class ScanIvsPhase extends PokemonPhase {
     for (const enemy of globalScene.getEnemyField()) {
       const enemyIvs = enemy.ivs;
       // we are using getRootSpeciesId() here because we want to check against the baby form, not the mid form if it exists
-      const currentIvs = gameData.dexData[enemy.species.getRootSpeciesId()].ivs;
+      const currentIvs = gameData.dexData[speciesDataRegistry.getStarter(enemy.species.speciesId)].ivs;
       const statsContainer = enemy.getBattleInfo().getStatsValueContainer().list as Phaser.GameObjects.Sprite[];
       const statsContainerLabels = statsContainer.filter(m => m.name.includes("icon_stat_label"));
       for (const statContainer of statsContainerLabels) {

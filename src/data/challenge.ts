@@ -1434,7 +1434,7 @@ export class MovesetRandomizerChallenge extends Challenge {
       return false;
     }
 
-    const seedOffset = 2000 * species.getRootSpeciesId(true);
+    const seedOffset = 2000 * speciesDataRegistry.getStarter(species.speciesId);
 
     const originalLevelMoves = [...levelMoves];
     levelMoves.splice(0);

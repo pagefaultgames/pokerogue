@@ -1,5 +1,6 @@
 import { audioManager } from "#app/global-audio-manager";
 import { globalScene } from "#app/global-scene";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { Phase } from "#app/phase";
 import type { BackgroundMusic } from "#audio/background-music";
 import type { Egg } from "#data/egg";
@@ -387,7 +388,7 @@ export class EggHatchPhase extends Phase {
 
         // For new starter catches, `setPokemonCaught` queues its own "added as a starter" message,
         // so defer it until after the hatch text is dismissed to avoid interrupting it mid-display
-        const rootSpeciesId = this.pokemon.species.getRootSpeciesId();
+        const rootSpeciesId = speciesDataRegistry.getStarter(this.pokemon.species.speciesId);
         const isNewStarterCatch = !globalScene.gameData.dexData[rootSpeciesId].caughtAttr;
 
         const finishHatch = () => {

@@ -1,5 +1,6 @@
 import { globalScene } from "#app/global-scene";
 import { settings } from "#app/global-settings-manager";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { Stat } from "#enums/stat";
 import { TextStyle } from "#enums/text-style";
 import { TypeHints } from "#enums/type-hints";
@@ -126,8 +127,7 @@ export class EnemyBattleInfo extends BattleInfo {
     const opponentPokemonDexAttr = pokemon.getDexAttr();
     if (
       globalScene.gameMode.isClassic
-      && globalScene.gameData.starterData[pokemon.species.getRootSpeciesId()].classicWinCount > 0
-      && globalScene.gameData.starterData[pokemon.species.getRootSpeciesId(true)].classicWinCount > 0
+      && globalScene.gameData.starterData[speciesDataRegistry.getStarter(pokemon.species.speciesId)].classicWinCount > 0
     ) {
       // move the ribbon to the left if there is no owned icon
       const championRibbonX = this.ownedIcon.visible ? 8 : 0;
@@ -138,7 +138,8 @@ export class EnemyBattleInfo extends BattleInfo {
     // Check if Player owns all genders and forms of the Pokemon
     const missingDexAttrs = (dexEntry.caughtAttr & opponentPokemonDexAttr) < opponentPokemonDexAttr;
 
-    const ownedAbilityAttrs = globalScene.gameData.starterData[pokemon.species.getRootSpeciesId()].abilityAttr;
+    const ownedAbilityAttrs =
+      globalScene.gameData.starterData[speciesDataRegistry.getStarter(pokemon.species.speciesId)].abilityAttr;
 
     // Check if the player owns ability for the root form
     const playerOwnsThisAbility = pokemon.checkIfPlayerHasAbilityOfStarter(ownedAbilityAttrs);

@@ -269,7 +269,12 @@ export const WeirdDreamEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         const newPokemon = transformation.newPokemon;
         const previousPokemon = transformation.previousPokemon;
 
-        await postProcessTransformedPokemon(previousPokemon, newPokemon, newPokemon.species.getRootSpeciesId(), true);
+        await postProcessTransformedPokemon(
+          previousPokemon,
+          newPokemon,
+          speciesDataRegistry.getStarter(newPokemon.species.speciesId),
+          true,
+        );
 
         const dataSource = new PokemonData(newPokemon);
         dataSource.player = false;
@@ -464,7 +469,7 @@ async function doNewTeamPostProcess(transformations: PokemonTransformation[]) {
     const oldHpRatio = previousPokemon.getHpRatio(true);
     const oldStatus = previousPokemon.status;
     const newPokemon = transformation.newPokemon;
-    const speciesRootForm = newPokemon.species.getRootSpeciesId();
+    const speciesRootForm = speciesDataRegistry.getStarter(newPokemon.species.speciesId);
 
     if (await postProcessTransformedPokemon(previousPokemon, newPokemon, speciesRootForm)) {
       atLeastOneNewStarter = true;
@@ -583,7 +588,10 @@ async function postProcessTransformedPokemon(
       globalScene.validateAchv(achvs.CATCH_MYTHICAL);
     }
 
-    globalScene.gameData.updateSpeciesDexIvs(newPokemon.species.getRootSpeciesId(true), newPokemon.ivs);
+    globalScene.gameData.updateSpeciesDexIvs(
+      speciesDataRegistry.getStarter(newPokemon.species.speciesId),
+      newPokemon.ivs,
+    );
     const newStarterUnlocked = await globalScene.gameData.setPokemonCaught(newPokemon, true, false, false);
     if (newStarterUnlocked) {
       isNewStarter = true;
@@ -781,37 +789,35 @@ async function addEggMoveToNewPokemonMoveset(
   forBattle = false,
 ): Promise<number | null> {
   let eggMoveIndex: null | number = null;
-  const eggMoves = newPokemon.getEggMoves()?.slice(0);
-  if (eggMoves) {
-    const eggMoveIndices = randSeedShuffle([0, 1, 2, 3]);
-    let randomEggMoveIndex = eggMoveIndices.pop();
-    let randomEggMove = randomEggMoveIndex == null ? null : eggMoves[randomEggMoveIndex];
-    let retries = 0;
-    while (retries < 3 && (!randomEggMove || newPokemon.moveset.some(m => m.moveId === randomEggMove))) {
-      // If Pokemon already knows this move, roll for another egg move
-      randomEggMoveIndex = eggMoveIndices.pop();
-      randomEggMove = randomEggMoveIndex == null ? null : eggMoves[randomEggMoveIndex];
-      retries++;
+  const eggMoves = newPokemon.getEggMoves();
+  const eggMoveIndices = randSeedShuffle([0, 1, 2, 3]);
+  let randomEggMoveIndex = eggMoveIndices.pop();
+  let randomEggMove = randomEggMoveIndex == null ? null : eggMoves[randomEggMoveIndex];
+  let retries = 0;
+  while (retries < 3 && (!randomEggMove || newPokemon.moveset.some(m => m.moveId === randomEggMove))) {
+    // If Pokemon already knows this move, roll for another egg move
+    randomEggMoveIndex = eggMoveIndices.pop();
+    randomEggMove = randomEggMoveIndex == null ? null : eggMoves[randomEggMoveIndex];
+    retries++;
+  }
+
+  if (randomEggMove) {
+    if (!newPokemon.moveset.some(m => m.moveId === randomEggMove)) {
+      if (newPokemon.moveset.length < 4) {
+        newPokemon.moveset.push(new PokemonMove(randomEggMove));
+      } else {
+        eggMoveIndex = randSeedInt(4);
+        newPokemon.moveset[eggMoveIndex] = new PokemonMove(randomEggMove);
+      }
     }
 
-    if (randomEggMove) {
-      if (!newPokemon.moveset.some(m => m.moveId === randomEggMove)) {
-        if (newPokemon.moveset.length < 4) {
-          newPokemon.moveset.push(new PokemonMove(randomEggMove));
-        } else {
-          eggMoveIndex = randSeedInt(4);
-          newPokemon.moveset[eggMoveIndex] = new PokemonMove(randomEggMove);
-        }
-      }
-
-      // For pokemon that the player owns (including ones just caught), unlock the egg move
-      if (!forBattle && randomEggMoveIndex != null && globalScene.gameData.dexData[speciesRootForm].caughtAttr) {
-        await globalScene.gameData.setEggMoveUnlocked(
-          speciesDataRegistry.getSpecies(speciesRootForm),
-          randomEggMoveIndex,
-          true,
-        );
-      }
+    // For pokemon that the player owns (including ones just caught), unlock the egg move
+    if (!forBattle && randomEggMoveIndex != null && globalScene.gameData.dexData[speciesRootForm].caughtAttr) {
+      await globalScene.gameData.setEggMoveUnlocked(
+        speciesDataRegistry.getSpecies(speciesRootForm),
+        randomEggMoveIndex,
+        true,
+      );
     }
   }
 

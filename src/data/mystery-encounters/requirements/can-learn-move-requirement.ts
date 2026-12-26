@@ -85,7 +85,7 @@ export class CanLearnMoveRequirement extends EncounterPokemonRequirement {
     }
 
     if (!this.excludeEggMoves) {
-      allPokemonMoves.push(...(pkm.getEggMoves() ?? []));
+      allPokemonMoves.push(...pkm.getEggMoves());
     }
 
     return allPokemonMoves;

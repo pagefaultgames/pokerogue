@@ -1,4 +1,5 @@
 import { globalScene } from "#app/global-scene";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { Gender, getGenderColor, getGenderSymbol } from "#data/gender";
 import { getNatureName } from "#data/nature";
 import { DexAttr } from "#enums/dex-attr";
@@ -268,7 +269,9 @@ export class PokemonInfoContainer extends Phaser.GameObjects.Container {
     showMoves = false,
     speedMultiplier = 1,
     dexEntry: DexEntry = globalScene.gameData.dexData[pokemon.species.speciesId],
-    starterEntry: StarterDataEntry = globalScene.gameData.starterData[pokemon.species.getRootSpeciesId()],
+    starterEntry: StarterDataEntry = globalScene.gameData.starterData[
+      speciesDataRegistry.getStarter(pokemon.species.speciesId)
+    ],
     eggInfo = false,
   ): Promise<void> {
     return new Promise<void>(resolve => {
@@ -400,7 +403,7 @@ export class PokemonInfoContainer extends Phaser.GameObjects.Container {
         this.pokemonFusionShinyIcon.setTint(getVariantTint(pokemon.fusionVariant));
       }
 
-      const starterSpeciesId = pokemon.species.getRootSpeciesId();
+      const starterSpeciesId = speciesDataRegistry.getStarter(pokemon.species.speciesId);
       const originalIvs: number[] | null = eggInfo
         ? dexEntry.caughtAttr
           ? dexEntry.ivs
