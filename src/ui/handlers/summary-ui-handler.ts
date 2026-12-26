@@ -36,6 +36,7 @@ import {
   getShinyDescriptor,
   padInt,
   toFullWidthAlphanumerics,
+  toFullWidthForCurrentLanguage,
 } from "#utils/common";
 import { getEnumValues } from "#utils/enums";
 import { addMask } from "#utils/mask-utils";
@@ -449,13 +450,13 @@ export class SummaryUiHandler extends UiHandler {
 
     if (this.candyShadow.visible) {
       this.candyShadow.on("pointerover", () =>
-        globalScene.ui.showTooltip("", `${currentFriendship}/${friendshipCap}`, true),
+        globalScene.ui.showTooltip("", toFullWidthForCurrentLanguage(`${currentFriendship}/${friendshipCap}`), true),
       );
       this.candyShadow.on("pointerout", () => globalScene.ui.hideTooltip());
     }
 
     const candyCount = globalScene.gameData.starterData[this.pokemon.species.getRootSpeciesId()].candyCount;
-    this.candyCountText.setText(`×${candyCount}`);
+    this.candyCountText.setText(`×${toFullWidthForCurrentLanguage(candyCount)}`);
     updateCandyCountTextStyle(this.candyCountText, candyCount);
 
     this.candyShadow.setCrop(0, 0, 16, candyCropY);
@@ -467,7 +468,7 @@ export class SummaryUiHandler extends UiHandler {
       this.friendshipShadow.on("pointerout", () => globalScene.ui.hideTooltip());
     }
 
-    this.friendshipText.setText(` ${this.pokemon?.friendship || "0"}/255`);
+    this.friendshipText.setText(` ${toFullWidthForCurrentLanguage(`${this.pokemon?.friendship || "0"}/255`)}`);
 
     this.friendshipShadow.setCrop(0, 0, 16, 16 - 16 * ((this.pokemon?.friendship || 0) / 255));
 
@@ -1004,7 +1005,7 @@ export class SummaryUiHandler extends UiHandler {
           const luckText = addTextObject(
             141 + luckLabelText.displayWidth + 2,
             27,
-            this.pokemon.getLuck().toString(),
+            toFullWidthForCurrentLanguage(this.pokemon.getLuck()),
             TextStyle.LUCK_VALUE,
           );
           luckText.setOrigin(0, 0);
