@@ -79,4 +79,27 @@ describe("RevealedMovesTracker", () => {
     expect(tracker.getInfo(2)).toBeUndefined();
     expect(tracker.getInfo(3)).toBeUndefined();
   });
+
+  it("masks permanent slots during replaceTempMoveset and restores them on resetTemp", () => {
+    const tackle = move(MoveId.TACKLE, 1, 35);
+    const iceBeam = move(MoveId.ICE_BEAM, 2, 10);
+
+    tracker.revealMove(0, tackle, "permanent");
+    tracker.revealMove(2, iceBeam, "permanent");
+
+    // Transforming into a 1-move target hides permanent slot 2
+    tracker.replaceTempMoveset([move(MoveId.SPLASH, 0, 5)]);
+    expect(tracker.getInfo(0)).toEqual(move(MoveId.SPLASH, 0, 5));
+    expect(tracker.getInfo(2)).toBeUndefined();
+
+    // Transforming into an enemy ally (empty list) hides all permanent slots
+    tracker.replaceTempMoveset([]);
+    expect(tracker.getInfo(0)).toBeUndefined();
+    expect(tracker.getInfo(2)).toBeUndefined();
+
+    // Switching out restores permanent slots
+    tracker.resetTemp();
+    expect(tracker.getInfo(0)).toEqual(tackle);
+    expect(tracker.getInfo(2)).toEqual(iceBeam);
+  });
 });

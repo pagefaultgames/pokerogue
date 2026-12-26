@@ -165,12 +165,7 @@ export class BattleFlyout extends Phaser.GameObjects.Container {
       return;
     }
 
-    this.tracker.resetTemp();
-    for (const [i, move] of event.moves.entries()) {
-      if (move) {
-        this.tracker.revealMove(i, move, "temporary");
-      }
-    }
+    this.tracker.replaceTempMoveset(event.moves);
     this.updateAllText();
   };
 

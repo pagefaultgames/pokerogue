@@ -23,11 +23,20 @@ export type MoveRevealScope = "permanent" | "temporary" | "both";
 export class RevealedMovesTracker {
   private readonly moveInfo: MoveslotInfoTuple = [];
   private tempMoveInfo: MoveslotInfoTuple = [];
+  /**
+   * Whether to ignore permanent moves in the tracker.
+   * Used for cases where the Pokemon's original moveset is inaccessible (e.g. Transform)
+   * @defaultValue `false`
+   */
+  private hidePermanentMoves = false;
 
   /**
    * @returns The {@linkcode MoveslotInfo} at the given index, or `undefined` if it's untracked.
    */
   public getInfo(slotIndex: number): MoveslotInfo | undefined {
+    if (this.hidePermanentMoves) {
+      return this.tempMoveInfo[slotIndex];
+    }
     return this.tempMoveInfo[slotIndex] ?? this.moveInfo[slotIndex];
   }
 
@@ -58,16 +67,30 @@ export class RevealedMovesTracker {
     for (const slotIndex of MOVE_SLOT_INDICES) {
       if (this.tempMoveInfo[slotIndex]) {
         this.tempMoveInfo[slotIndex] = { ...this.tempMoveInfo[slotIndex], ppUsed: 0 };
-      } else if (this.moveInfo[slotIndex]) {
+      }
+      if (this.moveInfo[slotIndex]) {
         this.moveInfo[slotIndex] = { ...this.moveInfo[slotIndex], ppUsed: 0 };
       }
     }
   }
 
   /**
-   * Reset the tracker's temporary move info.
+   * Overwrite the Pokemon's moveset temporarily,
+   * hiding permanent slots until {@linkcode resetTemp} is called.
+   */
+  public replaceTempMoveset(moves: readonly MoveslotInfo[]): void {
+    this.tempMoveInfo = [];
+    this.hidePermanentMoves = true;
+    for (const [slotIndex, info] of moves.entries()) {
+      this.revealMove(slotIndex, info, "temporary");
+    }
+  }
+
+  /**
+   * Reset the tracker's temporary move info and restore permanent slot fallback.
    */
   public resetTemp(): void {
     this.tempMoveInfo = [];
+    this.hidePermanentMoves = false;
   }
 }
