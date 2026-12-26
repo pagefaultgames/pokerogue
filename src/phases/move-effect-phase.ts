@@ -160,7 +160,7 @@ export class MoveEffectPhase extends PokemonPhase {
 
     this.moveHistoryEntry = {
       move: this.move.id,
-      targets: this.targets,
+      targets: [...this.targets],
       result: MoveResult.PENDING,
       useMode: this.useMode,
     };
@@ -318,8 +318,7 @@ export class MoveEffectPhase extends PokemonPhase {
           );
           applyMoveAttrs("MissEffectAttr", user, target, this.move);
           if (user.turnData.hitsLeft > 1) {
-            // Later strikes normally skip accuracy checks. Copy the list so stopMultiHit preserves move history.
-            this.targets = [...this.targets];
+            // Later strikes normally skip accuracy checks.
             this.stopMultiHit(target);
             // end() only clears effectiveness for the remaining targets.
             target.turnData.moveEffectiveness = null;
