@@ -1856,7 +1856,7 @@ export class BattleScene extends SceneBase {
         if (isTrainerBattle && this.currentBattle?.waveIndex < 30) {
           return 0; // Ban Partner Pika from Trainers before wave 30
         }
-        return randSeedInt(1);
+        return randSeedInt(2);
       case SpeciesId.EEVEE:
         if (isTrainerBattle && this.currentBattle?.waveIndex < 30 && !isEggPhase) {
           return 0; // No Partner Eevee for Wave 12 Preschoolers
