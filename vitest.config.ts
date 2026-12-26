@@ -18,7 +18,22 @@ export default defineConfig(async config => {
   const viteConfig = await sharedConfig(config);
   const opts = {
     ...viteConfig,
+    plugins: [
+      ...(viteConfig.plugins ?? []),
+      {
+        name: "vitest-env-cache-key",
+        configureVitest({ project, defineCacheKeyGenerator }) {
+          const envKey = JSON.stringify(project.vite.config.env);
+          defineCacheKeyGenerator(({ sourceCode }) => {
+            if (sourceCode.includes("import.meta.env")) {
+              return envKey;
+            }
+          });
+        },
+      },
+    ],
     test: {
+      fsModuleCache: !process.env.CI,
       passWithNoTests: false,
       reporters: [] as (string | CustomDefaultReporter)[],
       env: { TZ: "UTC" },
