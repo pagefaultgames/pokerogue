@@ -4,6 +4,7 @@ import { getPokemonNameWithAffix } from "#app/messages";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { BATTLE_STATS, EFFECTIVE_STATS } from "#enums/stat";
+import { TempMovesetReplacedEvent } from "#events/battle-scene";
 import { PokemonMove } from "#moves/pokemon-move";
 import { PokemonPhase } from "#phases/pokemon-phase";
 import i18next from "i18next";
@@ -50,11 +51,14 @@ export class PokemonTransformPhase extends PokemonPhase {
       user.setStatStage(s, target.getStatStage(s));
     }
 
-    user.summonData.moveset = target.getMoveset().map(
-      m =>
-        // If PP value is less than 5, do nothing. If greater, we need to reduce the value to 5.
-        new PokemonMove(m.moveId, 0, 0, Math.min(m.getMove().pp, 5)),
+    const targetMoveset = target.getMoveset();
+    const newMoveset = targetMoveset.map(
+      // If PP value is less than 5, do nothing. If greater, we need to reduce the value to 5.
+      oldMove => new PokemonMove(oldMove.moveId, 0, 0, Math.min(oldMove.getMove().pp, 5)),
     );
+    user.summonData.moveset = newMoveset;
+
+    this.emitMovesetChange(targetMoveset, newMoveset);
 
     // TODO: This should fallback to the target's original typing if none are left (from Burn Up, etc.)
     user.summonData.types = target.getTypes({ includeTeraType: false });
@@ -82,5 +86,29 @@ export class PokemonTransformPhase extends PokemonPhase {
     );
 
     Promise.allSettled(promises).then(() => this.end());
+  }
+
+  /**
+   * Emit events upon transforming and changing movesets.
+   * @param targetMoveset - The target's original moveset
+   * @param newMoveset - The new temporary moveset copied onto the user
+   */
+  private emitMovesetChange(targetMoveset: readonly PokemonMove[], newMoveset: readonly PokemonMove[]): void {
+    const user = this.getPokemon();
+    const target = globalScene.getField()[this.targetIndex];
+
+    // Only publish the transformer's copied moveset when at least one side is the player;
+    // when an enemy transforms into an enemy ally, clear prior temp slots without leaking the ally's unseen moves.
+    const copiedMoves =
+      user.isPlayer() || target.isPlayer()
+        ? newMoveset.map(m => ({ moveId: m.moveId, ppUsed: m.ppUsed, maxPp: m.getMovePp() }))
+        : [];
+    globalScene.eventTarget.dispatchEvent(new TempMovesetReplacedEvent(user.id, copiedMoves));
+
+    if (user.isPlayer() && target.isEnemy()) {
+      for (const move of targetMoveset) {
+        target.emitMoveReveal(move);
+      }
+    }
   }
 }

@@ -5,6 +5,7 @@ import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { HitResult } from "#enums/hit-result";
 import { CommonAnim } from "#enums/move-anims-common";
+import { FullPpRestoreEvent } from "#events/battle-scene";
 import { HealingBoosterModifier } from "#modifiers/modifier";
 import { CommonAnimPhase } from "#phases/common-anim-phase";
 import { HealAchv } from "#system/achv";
@@ -139,6 +140,7 @@ export class PokemonHealPhase extends CommonAnimPhase {
       for (const move of pokemon.getMoveset()) {
         move.ppUsed = 0;
       }
+      globalScene.eventTarget.dispatchEvent(new FullPpRestoreEvent(pokemon.id));
     }
 
     if (this.message) {

@@ -1,94 +1,177 @@
-import type { BerryModifier } from "#modifiers/modifier";
-import type { Move } from "#moves/move";
+/*
+ * SPDX-FileCopyrightText: 2026 Pagefault Games
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
 
-/** Alias for all {@linkcode BattleScene} events */
+import type { BattleScene } from "#app/battle-scene";
+import type { PokemonSummonData } from "#data/pokemon-data";
+import type { Arena } from "#field/arena";
+import type { Pokemon } from "#field/pokemon";
+import type { MoveRevealScope, MoveslotInfo } from "#ui/revealed-moves-tracker";
+
+/** Enum comprising all {@linkcode BattleScene} events that can be emitted. */
 export enum BattleSceneEventType {
   /**
-   * Triggers when a move is successfully used
-   * @see {@linkcode MoveUsedEvent}
+   * Emitted whenever a Pokemon's move slot is revealed or updated (usage, PP change, Mimic, Sketch, etc.).
+   * @see {@linkcode MovesetRevealedEvent}
    */
-  MOVE_USED = "onMoveUsed",
-  /**
-   * Triggers when a berry gets successfully used
-   * @see {@linkcode BerryUsedEvent}
-   */
-  BERRY_USED = "onBerryUsed",
+  MOVESET_REVEALED = "onMovesetRevealed",
 
   /**
-   * Triggers at the start of each new encounter
+   * Emitted whenever a Pokemon's entire temporary moveset is replaced (e.g., Transform).
+   * @see {@linkcode TempMovesetReplacedEvent}
+   */
+  TEMP_MOVESET_REPLACED = "onTempMovesetReplaced",
+
+  /**
+   * Emitted when a Pokemon's PP is fully restored across its moveset without revealing unseen moves.
+   * @see {@linkcode FullPpRestoreEvent}
+   */
+  FULL_PP_RESTORE = "onFullPpRestore",
+
+  /**
+   * Emitted whenever the {@linkcode PokemonSummonData} of any {@linkcode Pokemon} is reset to its initial state
+   * (such as immediately before a switch-out).
+   * @see {@linkcode SummonDataResetEvent}
+   */
+  SUMMON_DATA_RESET = "onSummonDataReset",
+
+  /**
+   * Emitted at the start of each new encounter
    * @see {@linkcode EncounterPhaseEvent}
    */
   ENCOUNTER_PHASE = "onEncounterPhase",
   /**
-   * Triggers on the first turn of a new battle
-   * @see {@linkcode TurnInitEvent}
-   */
-  TURN_INIT = "onTurnInit",
-  /**
-   * Triggers after a turn ends in battle
+   * Emitted after a turn ends in battle
    * @see {@linkcode TurnEndEvent}
    */
   TURN_END = "onTurnEnd",
 
   /**
-   * Triggers when a new {@linkcode Arena} is created during initialization
+   * Emitted when a new {@linkcode Arena} is created during initialization
    * @see {@linkcode NewArenaEvent}
    */
   NEW_ARENA = "onNewArena",
 }
 
-/** Container class for {@linkcode BattleSceneEventType.MOVE_USED} events */
-export class MoveUsedEvent extends Event {
-  /** The ID of the {@linkcode Pokemon} that used the {@linkcode Move} */
-  public pokemonId: number;
-  /** The {@linkcode Move} used */
-  public move: Move;
-  /** The amount of PP used on the {@linkcode Move} this turn */
-  public ppUsed: number;
-  constructor(userId: number, move: Move, ppUsed: number) {
-    super(BattleSceneEventType.MOVE_USED);
+/**
+ * Abstract container class for all {@linkcode BattleSceneEventType} events.
+ */
+abstract class BattleSceneEvent<T extends BattleSceneEventType> extends Event {
+  declare public readonly type: T;
+  constructor(type: T) {
+    super(type);
+  }
+}
 
-    this.pokemonId = userId;
+export type { BattleSceneEvent };
+
+/**
+ * Container class for {@linkcode BattleSceneEventType.MOVESET_REVEALED} events. \
+ * Emitted whenever a single move slot on a Pokemon is revealed or has its PP/move updated.
+ */
+export class MovesetRevealedEvent extends BattleSceneEvent<BattleSceneEventType.MOVESET_REVEALED> {
+  /** The {@linkcode Pokemon.id | ID} of the {@linkcode Pokemon} whose moveset has changed. */
+  public readonly pokemonId: number;
+  /** The 0-indexed slot in the Pokemon's moveset. */
+  public readonly slotIndex: number;
+  /** Info about the revealed or updated move. */
+  public readonly move: MoveslotInfo;
+  /** Whether this update applies to permanent, temporary, or both moveset layers. */
+  public readonly scope: MoveRevealScope;
+
+  constructor(pokemonId: number, slotIndex: number, move: MoveslotInfo, scope: MoveRevealScope) {
+    super(BattleSceneEventType.MOVESET_REVEALED);
+
+    this.pokemonId = pokemonId;
+    this.slotIndex = slotIndex;
     this.move = move;
-    this.ppUsed = ppUsed;
-  }
-}
-/** Container class for {@linkcode BattleSceneEventType.BERRY_USED} events */
-export class BerryUsedEvent extends Event {
-  /** The {@linkcode BerryModifier} being used */
-  public berryModifier: BerryModifier;
-  constructor(berry: BerryModifier) {
-    super(BattleSceneEventType.BERRY_USED);
-
-    this.berryModifier = berry;
+    this.scope = scope;
   }
 }
 
-/** Container class for {@linkcode BattleSceneEventType.ENCOUNTER_PHASE} events */
-export class EncounterPhaseEvent extends Event {
+/**
+ * Container class for {@linkcode BattleSceneEventType.TEMP_MOVESET_REPLACED} events. \
+ * Emitted when a Pokemon's entire temporary moveset is replaced (e.g., via Transform).
+ */
+export class TempMovesetReplacedEvent extends BattleSceneEvent<BattleSceneEventType.TEMP_MOVESET_REPLACED> {
+  /** The {@linkcode Pokemon.id | ID} of the {@linkcode Pokemon} whose temporary moveset was replaced. */
+  public readonly pokemonId: number;
+  /** The new temporary moveset in slot order.  */
+  public readonly moves: readonly MoveslotInfo[];
+
+  constructor(pokemonId: number, moves: readonly MoveslotInfo[]) {
+    super(BattleSceneEventType.TEMP_MOVESET_REPLACED);
+
+    this.pokemonId = pokemonId;
+    this.moves = moves;
+  }
+}
+
+/**
+ * Container class for {@linkcode BattleSceneEventType.FULL_PP_RESTORE} events. \
+ * Emitted when a Pokemon's PP is fully restored across its moveset (without revealing unknown moves).
+ */
+export class FullPpRestoreEvent extends BattleSceneEvent<BattleSceneEventType.FULL_PP_RESTORE> {
+  /** The {@linkcode Pokemon.id | ID} of the {@linkcode Pokemon} whose PP was restored. */
+  public readonly pokemonId: number;
+
+  constructor(pokemonId: number) {
+    super(BattleSceneEventType.FULL_PP_RESTORE);
+
+    this.pokemonId = pokemonId;
+  }
+}
+
+/**
+ * Container class for {@linkcode BattleSceneEventType.SUMMON_DATA_RESET} events. \
+ * Emitted whenever the {@linkcode PokemonSummonData} of any {@linkcode Pokemon} is reset to its initial state
+ * (such as immediately before a switch-out).
+ */
+export class SummonDataResetEvent extends BattleSceneEvent<BattleSceneEventType.SUMMON_DATA_RESET> {
+  /** The {@linkcode Pokemon.ID | ID} of the {@linkcode Pokemon} whose data has been reset. */
+  public readonly pokemonId: number;
+
+  constructor(pokemonId: number) {
+    super(BattleSceneEventType.SUMMON_DATA_RESET);
+
+    this.pokemonId = pokemonId;
+  }
+}
+
+/**
+ * Container class for {@linkcode BattleSceneEventType.ENCOUNTER_PHASE} events.
+ */
+export class EncounterPhaseEvent extends BattleSceneEvent<BattleSceneEventType.ENCOUNTER_PHASE> {
   constructor() {
     super(BattleSceneEventType.ENCOUNTER_PHASE);
   }
 }
-/** Container class for {@linkcode BattleSceneEventType.TURN_INIT} events */
-export class TurnInitEvent extends Event {
-  constructor() {
-    super(BattleSceneEventType.TURN_INIT);
-  }
-}
-/** Container class for {@linkcode BattleSceneEventType.TURN_END} events */
-export class TurnEndEvent extends Event {
-  /** The amount of turns in the current battle */
-  public turnCount: number;
-  constructor(turnCount: number) {
-    super(BattleSceneEventType.TURN_END);
 
-    this.turnCount = turnCount;
+/**
+ * Container class for {@linkcode BattleSceneEventType.TURN_END} events
+ */
+export class TurnEndEvent extends BattleSceneEvent<BattleSceneEventType.TURN_END> {
+  constructor() {
+    super(BattleSceneEventType.TURN_END);
   }
 }
-/** Container class for {@linkcode BattleSceneEventType.NEW_ARENA} events */
-export class NewArenaEvent extends Event {
+/**
+ * Container class for {@linkcode BattleSceneEventType.NEW_ARENA} events
+ */
+export class NewArenaEvent extends BattleSceneEvent<BattleSceneEventType.NEW_ARENA> {
   constructor() {
     super(BattleSceneEventType.NEW_ARENA);
   }
 }
+
+export type BattleSceneEventMap = {
+  [BattleSceneEventType.MOVESET_REVEALED]: MovesetRevealedEvent;
+  [BattleSceneEventType.TEMP_MOVESET_REPLACED]: TempMovesetReplacedEvent;
+  [BattleSceneEventType.FULL_PP_RESTORE]: FullPpRestoreEvent;
+  [BattleSceneEventType.SUMMON_DATA_RESET]: SummonDataResetEvent;
+  [BattleSceneEventType.ENCOUNTER_PHASE]: EncounterPhaseEvent;
+  [BattleSceneEventType.TURN_END]: TurnEndEvent;
+  [BattleSceneEventType.NEW_ARENA]: NewArenaEvent;
+};
