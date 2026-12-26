@@ -1,3 +1,4 @@
+import { TerrainType } from "#data/terrain";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerIndex } from "#enums/battler-index";
 import { MoveId } from "#enums/move-id";
@@ -109,6 +110,80 @@ describe("Items - Multi Lens", () => {
     await game.phaseInterceptor.to("MoveEndPhase", false);
 
     expect(magikarp.turnData.hitCount).toBe(2);
+  });
+
+  it("should only repeat a spread move against targets hit by the first strike", async () => {
+    game.override
+      .battleStyle("double")
+      .passiveAbility(AbilityId.BALL_FETCH) // No Guard would bypass the forced miss.
+      .moveset([MoveId.WILDBOLT_STORM, MoveId.SPLASH]);
+
+    await game.classicMode.startBattle(SpeciesId.MAGIKARP, SpeciesId.FEEBAS);
+    const [missedTarget, hitTarget] = game.scene.getEnemyField();
+
+    game.move.select(MoveId.WILDBOLT_STORM);
+    game.move.select(MoveId.SPLASH, BattlerIndex.PLAYER_2);
+    game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.PLAYER_2, BattlerIndex.ENEMY, BattlerIndex.ENEMY_2]);
+
+    await game.move.forceHit();
+    await game.move.forceMiss(true);
+    await game.phaseInterceptor.to("MoveEffectPhase");
+    expect(missedTarget).toHaveFullHp();
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(1);
+
+    await game.phaseInterceptor.to("MoveEndPhase", false);
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(2);
+    expect(missedTarget).toHaveFullHp();
+  });
+
+  async function setupExpandingForceAndInstruct(): Promise<void> {
+    game.override
+      .battleStyle("double")
+      .startingTerrain(TerrainType.PSYCHIC)
+      .passiveAbility(AbilityId.BALL_FETCH)
+      .moveset([MoveId.EXPANDING_FORCE, MoveId.INSTRUCT]);
+
+    await game.classicMode.startBattle(SpeciesId.MAGIKARP, SpeciesId.FEEBAS);
+
+    game.move.select(MoveId.EXPANDING_FORCE);
+    game.move.select(MoveId.INSTRUCT, BattlerIndex.PLAYER_2, BattlerIndex.PLAYER);
+    game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.PLAYER_2, BattlerIndex.ENEMY, BattlerIndex.ENEMY_2]);
+  }
+
+  it("should hit both opponents when Instruct repeats Expanding Force after a miss", async () => {
+    await setupExpandingForceAndInstruct();
+    const [missedTarget, hitTarget] = game.scene.getEnemyField();
+
+    await game.move.forceMiss(true);
+    await game.phaseInterceptor.to("MoveEndPhase", false);
+    expect(missedTarget.turnData.attacksReceived).toHaveLength(0);
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(2);
+
+    // Instruct uses the targets recorded for the original Expanding Force.
+    await game.phaseInterceptor.to("TurnEndPhase", false);
+    expect(missedTarget.turnData.attacksReceived).toHaveLength(2);
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(4);
+  });
+
+  it("should preserve the original targets when the instructed Expanding Force misses", async () => {
+    await setupExpandingForceAndInstruct();
+    const attacker = game.field.getPlayerPokemon();
+    const [missedTarget, hitTarget] = game.scene.getEnemyField();
+
+    await game.phaseInterceptor.to("MoveEndPhase");
+    expect(missedTarget.turnData.attacksReceived).toHaveLength(2);
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(2);
+
+    // Let Instruct queue the repeat before forcing it to miss the first opponent.
+    await game.phaseInterceptor.to("MoveEffectPhase");
+    await game.move.forceMiss(true);
+    await game.phaseInterceptor.to("TurnEndPhase", false);
+    expect(missedTarget.turnData.attacksReceived).toHaveLength(2);
+    expect(hitTarget.turnData.attacksReceived).toHaveLength(4);
+    expect(attacker).toHaveUsedMove(
+      { move: MoveId.EXPANDING_FORCE, targets: [BattlerIndex.ENEMY, BattlerIndex.ENEMY_2] },
+      1,
+    );
   });
 
   it("should enhance fixed-damage moves while also applying damage reduction", async () => {

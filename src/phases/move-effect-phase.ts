@@ -160,7 +160,7 @@ export class MoveEffectPhase extends PokemonPhase {
 
     this.moveHistoryEntry = {
       move: this.move.id,
-      targets: this.targets,
+      targets: [...this.targets],
       result: MoveResult.PENDING,
       useMode: this.useMode,
     };
@@ -317,6 +317,12 @@ export class MoveEffectPhase extends PokemonPhase {
             i18next.t("battle:attackMissed", { pokemonNameWithAffix: getPokemonNameWithAffix(target) }),
           );
           applyMoveAttrs("MissEffectAttr", user, target, this.move);
+          if (user.turnData.hitsLeft > 1) {
+            // Later strikes normally skip accuracy checks.
+            this.stopMultiHit(target);
+            // end() only clears effectiveness for the remaining targets.
+            target.turnData.moveEffectiveness = null;
+          }
           break;
         case HitCheckResult.REFLECTED:
           globalScene.phaseManager.unshiftNew("MoveReflectPhase", target, user, this.move);
