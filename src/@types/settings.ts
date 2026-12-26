@@ -67,6 +67,7 @@ export interface DisplaySettings {
   shopOverlayOpacity: number;
   showArenaFlyout: boolean;
   showBgmBar: boolean;
+  showEnemyHpPercent: boolean;
   showMissingRibbons: boolean;
   showMovesetFlyout: boolean;
   showStatsOnLevelUp: boolean;

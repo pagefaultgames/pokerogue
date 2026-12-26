@@ -223,7 +223,7 @@ export abstract class BattleInfo extends Phaser.GameObjects.Container {
     // Initially invisible and shown via Pokemon.showInfo
     this.setVisible(false);
 
-    this.box = globalScene.add.sprite(0, 0, this.getTextureName()).setName("box").setOrigin(1, 0.5);
+    this.box = globalScene.add.sprite(0, 0, this.getBoxTextureName()).setName("box").setOrigin(1, 0.5);
     this.add(this.box);
 
     this.nameText = addTextObject(posParams.nameTextX, posParams.nameTextY, "", TextStyle.BATTLE_INFO)
@@ -255,7 +255,10 @@ export abstract class BattleInfo extends Phaser.GameObjects.Container {
     const levelOverlay = globalScene.add.image(5.5, 0, getLocalizedSpriteKey("overlay_lv")).setOrigin(1, 0.5);
     this.levelContainer.add(levelOverlay);
 
-    this.hpBar = globalScene.add.image(posParams.hpBarX, posParams.hpBarY, "overlay_hp").setName("hp_bar").setOrigin(0);
+    this.hpBar = globalScene.add
+      .image(posParams.hpBarX, posParams.hpBarY, this.getHpBarTextureName())
+      .setName("hp_bar")
+      .setOrigin(0);
     this.add(this.hpBar);
 
     this.hpLabel = globalScene.add
@@ -401,6 +404,16 @@ export abstract class BattleInfo extends Phaser.GameObjects.Container {
    * Return the texture name of the battle info box
    */
   abstract getTextureName(): string;
+
+  /** Return the texture name of the box image, if it differs from {@linkcode getTextureName} */
+  protected getBoxTextureName(): string {
+    return this.getTextureName();
+  }
+
+  /** Return the texture name of the HP bar fill */
+  protected getHpBarTextureName(): string {
+    return "overlay_hp";
+  }
 
   setMini(_mini: boolean): void {}
 

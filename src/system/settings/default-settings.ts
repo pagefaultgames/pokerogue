@@ -58,6 +58,7 @@ const defaultDisplaySettings: DisplaySettings = {
   shopOverlayOpacity: 0.8,
   showArenaFlyout: true,
   showBgmBar: true,
+  showEnemyHpPercent: false,
   showMissingRibbons: false,
   showMovesetFlyout: true,
   showStatsOnLevelUp: true,

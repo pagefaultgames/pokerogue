@@ -369,6 +369,12 @@ export const displaySettingUiItems: SettingsUiItem<DisplaySettingsKey>[] = [
     ],
   },
   {
+    key: "showEnemyHpPercent",
+    label: t("settings:showEnemyHpPercent"),
+    options: useOnOffOptions(),
+    requiresReload: true,
+  },
+  {
     key: "showBgmBar",
     label: t("settings:showBgmBar"),
     options: useOnOffOptions(),
