@@ -13,7 +13,12 @@ import { MessageUiHandler } from "#ui/message-ui-handler";
 import { RunDisplayMode } from "#ui/run-info-ui-handler";
 import { addTextObject } from "#ui/text";
 import { addWindow } from "#ui/ui-theme";
-import { fixedInt, formatDateTimeForCurrentLanguage, formatLargeNumber } from "#utils/common";
+import {
+  fixedInt,
+  formatDateTimeForCurrentLanguage,
+  formatLargeNumber,
+  toFullWidthForCurrentLanguage,
+} from "#utils/common";
 import i18next from "i18next";
 import Phaser from "phaser";
 
@@ -379,10 +384,18 @@ class RunEntryContainer extends Phaser.GameObjects.Container {
     } else {
       gameModeLabel.appendText(" - ", false);
     }
-    gameModeLabel.appendText(i18next.t("saveSlotSelectUiHandler:wave") + " " + data.waveIndex, false);
+    gameModeLabel.appendText(
+      i18next.t("saveSlotSelectUiHandler:wave") + " " + toFullWidthForCurrentLanguage(data.waveIndex),
+      false,
+    );
     this.add(gameModeLabel);
 
-    const timestampLabel = addTextObject(8, 33, formatDateTimeForCurrentLanguage(data.timestamp), TextStyle.WINDOW);
+    const timestampLabel = addTextObject(
+      8,
+      33,
+      toFullWidthForCurrentLanguage(formatDateTimeForCurrentLanguage(data.timestamp)),
+      TextStyle.WINDOW,
+    );
     this.add(timestampLabel);
 
     // pokemonIconsContainer holds the run's party Pokemon icons and levels

@@ -17,7 +17,13 @@ import type { CommandPhase } from "#phases/command-phase";
 import { MoveInfoOverlay } from "#ui/move-info-overlay";
 import { addTextObject, getTextColor } from "#ui/text";
 import { UiHandler } from "#ui/ui-handler";
-import { fixedInt, formatNumberForCurrentLanguage, getLocalizedSpriteKey, padInt } from "#utils/common";
+import {
+  fixedInt,
+  formatNumberForCurrentLanguage,
+  getLocalizedSpriteKey,
+  padInt,
+  toFullWidthForCurrentLanguage,
+} from "#utils/common";
 import i18next from "i18next";
 
 export class FightUiHandler extends UiHandler implements InfoToggle {
@@ -275,9 +281,9 @@ export class FightUiHandler extends UiHandler implements InfoToggle {
 
     const ppLeftStr = padInt(pp, 2, "  ");
     const ppMaxStr = padInt(maxPP, 2, "  ");
-    this.ppText.setText(`${ppLeftStr}/${ppMaxStr}`);
-    this.powerText.setText(`${power >= 0 ? power : "---"}`);
-    this.accuracyText.setText(`${accuracy >= 0 ? accuracy : "---"}`);
+    this.ppText.setText(toFullWidthForCurrentLanguage(`${ppLeftStr}/${ppMaxStr}`));
+    this.powerText.setText(toFullWidthForCurrentLanguage(power >= 0 ? power : "---"));
+    this.accuracyText.setText(toFullWidthForCurrentLanguage(accuracy >= 0 ? accuracy : "---"));
 
     const ppColorStyle = FightUiHandler.ppRatioToColor(pp / maxPP);
 
@@ -337,7 +343,9 @@ export class FightUiHandler extends UiHandler implements InfoToggle {
     }
 
     return i18next.t("fightUiHandler:effectivenessMultiplier", {
-      effectiveness: formatNumberForCurrentLanguage(effectiveness, { maximumFractionDigits: 2 }),
+      effectiveness: toFullWidthForCurrentLanguage(
+        formatNumberForCurrentLanguage(effectiveness, { maximumFractionDigits: 2 }),
+      ),
     });
   }
 

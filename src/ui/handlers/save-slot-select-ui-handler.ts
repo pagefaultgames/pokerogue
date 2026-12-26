@@ -26,6 +26,7 @@ import {
   formatDateTimeForCurrentLanguage,
   formatLargeNumber,
   getPlayTimeString,
+  toFullWidthForCurrentLanguage,
 } from "#utils/common";
 import i18next from "i18next";
 import Phaser from "phaser";
@@ -571,15 +572,25 @@ class SessionSlot extends Phaser.GameObjects.Container {
     const gameModeLabel = addTextObject(
       8,
       19,
-      `${GameMode.getModeName(data.gameMode) || i18next.t("gameMode:unknown")} - ${i18next.t("saveSlotSelectUiHandler:wave")} ${data.waveIndex}`,
+      `${GameMode.getModeName(data.gameMode) || i18next.t("gameMode:unknown")} - ${i18next.t("saveSlotSelectUiHandler:wave")} ${toFullWidthForCurrentLanguage(data.waveIndex)}`,
       TextStyle.WINDOW,
     );
     this.add(gameModeLabel);
 
-    const timestampLabel = addTextObject(8, 33, formatDateTimeForCurrentLanguage(data.timestamp), TextStyle.WINDOW);
+    const timestampLabel = addTextObject(
+      8,
+      33,
+      toFullWidthForCurrentLanguage(formatDateTimeForCurrentLanguage(data.timestamp)),
+      TextStyle.WINDOW,
+    );
     this.add(timestampLabel);
 
-    const playTimeLabel = addTextObject(8, 47, getPlayTimeString(data.playTime), TextStyle.WINDOW);
+    const playTimeLabel = addTextObject(
+      8,
+      47,
+      toFullWidthForCurrentLanguage(getPlayTimeString(data.playTime)),
+      TextStyle.WINDOW,
+    );
     this.add(playTimeLabel);
 
     const pokemonIconsContainer = globalScene.add.container(144, 16);

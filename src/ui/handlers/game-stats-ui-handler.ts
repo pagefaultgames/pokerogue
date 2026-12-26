@@ -9,7 +9,12 @@ import type { GameData } from "#system/game-data";
 import { addTextObject } from "#ui/text";
 import { UiHandler } from "#ui/ui-handler";
 import { addWindow } from "#ui/ui-theme";
-import { formatFancyLargeNumber, formatNumberForCurrentLanguage, getPlayTimeString } from "#utils/common";
+import {
+  formatFancyLargeNumber,
+  formatNumberForCurrentLanguage,
+  getPlayTimeString,
+  toFullWidthForCurrentLanguage,
+} from "#utils/common";
 import { toTitleCase } from "#utils/strings";
 import i18next from "i18next";
 import Phaser from "phaser";
@@ -270,6 +275,8 @@ export class GameStatsUiHandler extends UiHandler {
       "eu",
       "vi",
       "pl",
+      "zh-Hans",
+      "zh-Hant",
     ];
     return singleColumnLanguages.includes(resolvedLang);
   }
@@ -475,7 +482,7 @@ export class GameStatsUiHandler extends UiHandler {
       this.statLabels[s].setText(
         !stat.hidden || Number.isNaN(value) || valAsInt ? i18next.t(`gameStatsUiHandler:${stat.label_key}`) : "???",
       );
-      this.statValues[s].setText(value);
+      this.statValues[s].setText(toFullWidthForCurrentLanguage(value));
     });
     for (let s = statKeys.length; s < perPage; s++) {
       this.statLabels[s].setText("");
