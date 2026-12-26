@@ -22,12 +22,11 @@ interface LoadingFontFaceProperty {
 // #region Constants
 
 const unicodeRanges = {
-  fullwidth: "U+FF00-FFEF",
+  fullwidth: "U+FF00-FF0F,U+FF1A-FFEF",
   CJKCommon: "U+2E80-2EFF,U+3000-303F,U+31C0-31EF,U+3200-32FF,U+3400-4DBF,U+F900-FAFF,U+FE30-FE4F",
   CJKIdeograph: "U+4E00-9FFF",
   devanagari: "U+0900-097F",
   thai: "U+0E00-0E7F",
-  specialCharacters: "U+266A,U+2605,U+2665,U+2663", // ♪, ★, ♥, ♣
 };
 
 const rangesByLanguage = {
@@ -35,13 +34,6 @@ const rangesByLanguage = {
 };
 
 const fonts: LoadingFontFaceProperty[] = [
-  // unicode (special characters)
-  {
-    face: new FontFace("pkmnems", `url(${getCachedUrl("./fonts/pokemon-emerald-pro.ttf")})`, {
-      unicodeRange: unicodeRanges.specialCharacters,
-    }),
-    extraOptions: { sizeAdjust: "133%" },
-  },
   // unicode (chinese)
   {
     face: new FontFace("pkmnems", `url(${getCachedUrl("./fonts/pokemon-emerald-pro.ttf")})`, {

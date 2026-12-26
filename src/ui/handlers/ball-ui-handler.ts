@@ -8,7 +8,7 @@ import type { CommandPhase } from "#phases/command-phase";
 import { addTextObject, getTextStyleOptions } from "#ui/text";
 import { UiHandler } from "#ui/ui-handler";
 import { addWindow } from "#ui/ui-theme";
-import { fixedInt } from "#utils/common";
+import { fixedInt, toFullWidthForCurrentLanguage } from "#utils/common";
 import i18next from "i18next";
 
 export class BallUiHandler extends UiHandler {
@@ -37,10 +37,16 @@ export class BallUiHandler extends UiHandler {
     const pokeballCounts = Object.values(globalScene.pokeballCounts);
     this.optionsText = addTextObject(0, 0, optionsTextContent, TextStyle.WINDOW, { maxLines: 6 });
     this.cancelText = addTextObject(0, 0, i18next.t("commandUiHandler:ballCancel"), TextStyle.WINDOW);
-    this.countsText = addTextObject(0, 0, pokeballCounts.map(count => `×${count}`).join("\n"), TextStyle.WINDOW, {
-      align: "right",
-      maxLines: pokeballCounts.length,
-    });
+    this.countsText = addTextObject(
+      0,
+      0,
+      pokeballCounts.map(count => `×${toFullWidthForCurrentLanguage(count)}`).join("\n"),
+      TextStyle.WINDOW,
+      {
+        align: "right",
+        maxLines: pokeballCounts.length,
+      },
+    );
     this.pokeballSelectContainer = globalScene.add
       .container(0, -49) //
       .setVisible(false);
@@ -133,7 +139,7 @@ export class BallUiHandler extends UiHandler {
   updateCounts() {
     this.countsText.setText(
       Object.values(globalScene.pokeballCounts)
-        .map(c => `×${c}`)
+        .map(c => `×${toFullWidthForCurrentLanguage(c)}`)
         .join("\n"),
     );
     this.updateLayout();

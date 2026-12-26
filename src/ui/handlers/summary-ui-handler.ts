@@ -28,7 +28,16 @@ import type { ConfirmModeConfig, OptionSelectItem } from "#types/ui-types";
 import { addBBCodeTextObject, addTextObject, getBBCodeFrag, getTextColor, updateCandyCountTextStyle } from "#ui/text";
 import { UiHandler } from "#ui/ui-handler";
 import { argbFromRgba, rgbHexToRgba } from "#utils/color-utils";
-import { fixedInt, formatStat, getBiomeName, getLocalizedSpriteKey, getShinyDescriptor, padInt } from "#utils/common";
+import {
+  fixedInt,
+  formatStat,
+  getBiomeName,
+  getLocalizedSpriteKey,
+  getShinyDescriptor,
+  padInt,
+  toFullWidthAlphanumerics,
+  toFullWidthForCurrentLanguage,
+} from "#utils/common";
 import { getEnumValues } from "#utils/enums";
 import { addMask } from "#utils/mask-utils";
 import { getDexNumber, getStarterColors } from "#utils/pokemon-utils";
@@ -441,13 +450,13 @@ export class SummaryUiHandler extends UiHandler {
 
     if (this.candyShadow.visible) {
       this.candyShadow.on("pointerover", () =>
-        globalScene.ui.showTooltip("", `${currentFriendship}/${friendshipCap}`, true),
+        globalScene.ui.showTooltip("", toFullWidthForCurrentLanguage(`${currentFriendship}/${friendshipCap}`), true),
       );
       this.candyShadow.on("pointerout", () => globalScene.ui.hideTooltip());
     }
 
     const candyCount = globalScene.gameData.starterData[this.pokemon.species.getRootSpeciesId()].candyCount;
-    this.candyCountText.setText(`×${candyCount}`);
+    this.candyCountText.setText(`×${toFullWidthForCurrentLanguage(candyCount)}`);
     updateCandyCountTextStyle(this.candyCountText, candyCount);
 
     this.candyShadow.setCrop(0, 0, 16, candyCropY);
@@ -459,7 +468,7 @@ export class SummaryUiHandler extends UiHandler {
       this.friendshipShadow.on("pointerout", () => globalScene.ui.hideTooltip());
     }
 
-    this.friendshipText.setText(` ${this.pokemon?.friendship || "0"}/255`);
+    this.friendshipText.setText(` ${toFullWidthForCurrentLanguage(`${this.pokemon?.friendship || "0"}/255`)}`);
 
     this.friendshipShadow.setCrop(0, 0, 16, 16 - 16 * ((this.pokemon?.friendship || 0) / 255));
 
@@ -783,9 +792,13 @@ export class SummaryUiHandler extends UiHandler {
       const selectedMove = this.getSelectedMove();
 
       if (selectedMove) {
+        const language = i18next.resolvedLanguage ?? i18next.language ?? "en";
+        const useFullWidthNumbers = language.toLowerCase().startsWith("ja") || language.toLowerCase().startsWith("zh");
         this.moveDescriptionText.setY(74);
-        this.movePowerText.setText(selectedMove.power >= 0 ? selectedMove.power.toString() : "---");
-        this.moveAccuracyText.setText(selectedMove.accuracy >= 0 ? selectedMove.accuracy.toString() : "---");
+        const power = selectedMove.power >= 0 ? selectedMove.power.toString() : "---";
+        const accuracy = selectedMove.accuracy >= 0 ? selectedMove.accuracy.toString() : "---";
+        this.movePowerText.setText(useFullWidthNumbers ? toFullWidthAlphanumerics(power) : power);
+        this.moveAccuracyText.setText(useFullWidthNumbers ? toFullWidthAlphanumerics(accuracy) : accuracy);
         this.moveCategoryIcon.setFrame(MoveCategory[selectedMove.category].toLowerCase());
         this.showMoveEffect();
       } else {
@@ -992,7 +1005,7 @@ export class SummaryUiHandler extends UiHandler {
           const luckText = addTextObject(
             141 + luckLabelText.displayWidth + 2,
             27,
-            this.pokemon.getLuck().toString(),
+            toFullWidthForCurrentLanguage(this.pokemon.getLuck()),
             TextStyle.LUCK_VALUE,
           );
           luckText.setOrigin(0, 0);
