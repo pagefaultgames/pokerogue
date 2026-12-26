@@ -18,7 +18,7 @@ import type { Modifier } from "#modifiers/modifier";
 import { TurnHeldItemTransferModifier } from "#modifiers/modifier";
 import type { ConditionFn } from "#types/common";
 import { isNuzlockeChallenge } from "#utils/challenge-utils";
-import type { NumberHolder } from "#utils/common";
+import { formatNumberForCurrentLanguage, type NumberHolder } from "#utils/common";
 import type { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 
@@ -108,7 +108,7 @@ export class MoneyAchv extends Achv {
   public override get description(): string {
     const description = i18next.t("achv:moneyAchv.description", {
       context: getGenderStr(),
-      moneyAmount: this.moneyAmount,
+      moneyAmount: formatNumberForCurrentLanguage(this.moneyAmount),
     });
     return description.replace(/@\[MONEY\]\{([^{}]*)\}/g, "$1");
   }
@@ -125,7 +125,7 @@ export class RibbonAchv extends Achv {
   public override get description(): string {
     return i18next.t("achv:ribbonAchv.description", {
       context: getGenderStr(),
-      ribbonAmount: this.ribbonAmount.toLocaleString("en-US"),
+      ribbonAmount: formatNumberForCurrentLanguage(this.ribbonAmount),
     });
   }
 }
@@ -145,7 +145,7 @@ export class DamageAchv extends Achv {
   public override get description(): string {
     return i18next.t("achv:damageAchv.description", {
       context: getGenderStr(),
-      damageAmount: this.damageAmount,
+      damageAmount: formatNumberForCurrentLanguage(this.damageAmount),
     });
   }
 }
@@ -164,7 +164,7 @@ export class HealAchv extends Achv {
   public override get description(): string {
     return i18next.t("achv:healAchv.description", {
       context: getGenderStr(),
-      healAmount: this.healAmount,
+      healAmount: formatNumberForCurrentLanguage(this.healAmount),
       HP: i18next.t(getShortenedStatKey(Stat.HP)),
     });
   }
@@ -187,7 +187,7 @@ export class LevelAchv extends Achv {
   public get description(): string {
     return i18next.t("achv:levelAchv.description", {
       context: getGenderStr(),
-      level: this.level,
+      level: formatNumberForCurrentLanguage(this.level),
     });
   }
 }
