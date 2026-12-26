@@ -93,7 +93,7 @@ function migrateSystemCosplayPikachu(data: SystemSaveData): void {
 
     newDexData.natureAttr = pikachuDexData.natureAttr;
     newDexData.caughtCount = 1;
-    newDexData.ivs = pikachuDexData.ivs;
+    newDexData.ivs = [...pikachuDexData.ivs];
   }
 
   data.starterData[SpeciesId.COSPLAY_PIKACHU] = newStarterData;
