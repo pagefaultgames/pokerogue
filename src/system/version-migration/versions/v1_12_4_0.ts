@@ -100,6 +100,8 @@ function migrateSystemCosplayPikachu(data: SystemSaveData): void {
   data.dexData[SpeciesId.COSPLAY_PIKACHU] = newDexData;
   clearOldCosplayFormData(pikachuDexData);
   moveGmaxFormData(pikachuDexData);
+
+  delete data.starterData[SpeciesId.PIKACHU];
 }
 
 const splitPikachuSystem = {
