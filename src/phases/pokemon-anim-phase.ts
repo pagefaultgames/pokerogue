@@ -5,6 +5,7 @@ import { PokemonAnimType } from "#enums/pokemon-anim-type";
 import { SpeciesId } from "#enums/species-id";
 import type { Pokemon } from "#field/pokemon";
 import { BattlePhase } from "#phases/battle-phase";
+import { mirrorAnimationFrames } from "#utils/anim-utils";
 import Phaser from "phaser";
 
 export class PokemonAnimPhase extends BattlePhase {
@@ -292,7 +293,8 @@ export class PokemonAnimPhase extends BattlePhase {
         .setRenderNodeData(globalScene.spriteSubmitter, "variant", this.pokemon.variant)
         .setRenderNodeData(globalScene.spriteSubmitter, "ignoreFieldPos", true)
         .setOrigin(0.5, 1);
-      this.pokemon.getSprite().on("animationupdate", (_anim, frame) => sprite.setFrame(frame.textureFrame));
+
+      mirrorAnimationFrames(this.pokemon.getSprite(), sprite);
       globalScene.field.add(sprite);
       return sprite;
     };
@@ -371,7 +373,7 @@ export class PokemonAnimPhase extends BattlePhase {
       .setRenderNodeData(globalScene.spriteSubmitter, "shiny", tatsugiri.shiny)
       .setRenderNodeData(globalScene.spriteSubmitter, "variant", tatsugiri.variant)
       .setRenderNodeData(globalScene.spriteSubmitter, "ignoreFieldPos", true);
-    this.pokemon.getSprite().on("animationupdate", (_anim, frame) => tatsuSprite.setFrame(frame.textureFrame));
+    mirrorAnimationFrames(this.pokemon.getSprite(), tatsuSprite);
 
     tatsuSprite.setOrigin(0.5, 1);
     tatsuSprite.setScale(0.01);

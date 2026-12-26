@@ -4,7 +4,7 @@ import type { Pokemon } from "#field/pokemon";
 import { stringifyEnumArray } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import { coerceArray } from "#utils/array";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Options type for {@linkcode toHaveTypes}.
@@ -51,7 +51,7 @@ export function toHaveTypes(
   received: unknown,
   expectedTypes: PokemonType | readonly [PokemonType, ...PokemonType[]],
   { mode = "unordered", args = {} }: ToHaveTypesOptions = {},
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

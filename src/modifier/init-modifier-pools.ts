@@ -28,6 +28,7 @@ import {
 import type { initModifierTypes } from "#modifiers/modifier-type";
 import { WeightedModifierType } from "#modifiers/modifier-type";
 import type { WeightedModifierTypeWeightFunc } from "#types/modifier-types";
+import Phaser from "phaser";
 
 /**
  * Initialize the wild modifier pool
@@ -279,9 +280,11 @@ function initGreatModifierPool() {
     new WeightedModifierType(
       modifierTypes.EVOLUTION_ITEM,
       () => {
-        return Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 15), 8);
+        const { waveIndex } = globalScene.currentBattle;
+        const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+        return Phaser.Math.Clamp(Math.ceil(modeAdjustedWave / 10 - 1) * 2, 0, 10);
       },
-      8,
+      10,
     ),
     new WeightedModifierType(
       modifierTypes.MAP,
@@ -352,12 +355,20 @@ function initUltraModifierPool() {
     new WeightedModifierType(modifierTypes.MINT, 4),
     new WeightedModifierType(
       modifierTypes.RARE_EVOLUTION_ITEM,
-      () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 15) * 4, 32),
-      32,
+      () => {
+        const { waveIndex } = globalScene.currentBattle;
+        const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+        return Phaser.Math.Clamp(Math.ceil(modeAdjustedWave / 10 - 1) * 4, 0, 40);
+      },
+      40,
     ),
     new WeightedModifierType(
       modifierTypes.FORM_CHANGE_ITEM,
-      () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 50), 4) * 6,
+      () => {
+        const { waveIndex } = globalScene.currentBattle;
+        const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+        return Math.min(Math.ceil(modeAdjustedWave / 50), 4) * 6;
+      },
       24,
     ),
     new WeightedModifierType(modifierTypes.AMULET_COIN, skipInLastClassicWaveOrDefault(3)),
@@ -553,10 +564,11 @@ function initUltraModifierPool() {
     new WeightedModifierType(modifierTypes.EXP_SHARE, skipInLastClassicWaveOrDefault(10)),
     new WeightedModifierType(
       modifierTypes.TERA_ORB,
-      () =>
-        globalScene.gameMode.isClassic
-          ? 0
-          : Math.min(Math.max(Math.floor(globalScene.currentBattle.waveIndex / 50) * 2, 1), 4),
+      () => {
+        const { waveIndex } = globalScene.currentBattle;
+        const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+        return globalScene.gameMode.isClassic ? 0 : Math.min(Math.max(Math.floor(modeAdjustedWave / 50) * 2, 1), 4);
+      },
       4,
     ),
     new WeightedModifierType(modifierTypes.QUICK_CLAW, 3),
@@ -586,17 +598,29 @@ function initRogueModifierPool() {
     new WeightedModifierType(modifierTypes.SUPER_EXP_CHARM, skipInLastClassicWaveOrDefault(8)),
     new WeightedModifierType(
       modifierTypes.RARE_FORM_CHANGE_ITEM,
-      () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 50), 4) * 6,
+      () => {
+        const { waveIndex } = globalScene.currentBattle;
+        const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+        return Math.min(Math.ceil(modeAdjustedWave / 50), 4) * 6;
+      },
       24,
     ),
     new WeightedModifierType(
       modifierTypes.MEGA_BRACELET,
-      () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 50), 4) * 9,
+      () => {
+        const { waveIndex } = globalScene.currentBattle;
+        const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+        return Math.min(Math.ceil(modeAdjustedWave / 50), 4) * 9;
+      },
       36,
     ),
     new WeightedModifierType(
       modifierTypes.DYNAMAX_BAND,
-      () => Math.min(Math.ceil(globalScene.currentBattle.waveIndex / 50), 4) * 9,
+      () => {
+        const { waveIndex } = globalScene.currentBattle;
+        const modeAdjustedWave = globalScene.gameMode.getWaveForDifficulty(waveIndex, true);
+        return Math.min(Math.ceil(modeAdjustedWave / 50), 4) * 9;
+      },
       36,
     ),
     new WeightedModifierType(
