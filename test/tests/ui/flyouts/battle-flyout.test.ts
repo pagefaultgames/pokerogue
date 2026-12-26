@@ -56,7 +56,7 @@ describe("UI - Battle Flyout", () => {
     expect(getFlyoutTexts(enemy)).toEqual(["???", "???", "???", "???"]);
 
     game.move.use(MoveId.SPLASH);
-    await game.move.forceEnemyMove(MoveId.TACKLE);
+    await game.move.selectEnemyMove(MoveId.TACKLE);
     await game.toEndOfTurn();
 
     expect(getFlyoutTexts(enemy)).toEqual(["Tackle  34/35", "???", "???", "???"]);
@@ -120,7 +120,7 @@ describe("UI - Battle Flyout", () => {
     expect(getFlyoutTexts(enemy)).toEqual(["???", "Tackle  35/35", "???", "???"]);
 
     // Transform into player: copies Splash at 5/5 and masks permanent slot 1
-    game.move.use(MoveId.SPLASH);
+    game.move.select(MoveId.SPLASH);
     game.scene.phaseManager.unshiftNew("PokemonTransformPhase", enemy.getBattlerIndex(), player.getBattlerIndex());
     await game.phaseInterceptor.to("PokemonTransformPhase");
     expect(getFlyoutTexts(enemy)).toEqual(["Splash  5/5", "???", "???", "???"]);
