@@ -143,6 +143,19 @@ function migrateSessionCosplayPikachuFusion(data: Record<string, any>, monoGen1:
   }
 }
 
+function migrateSessionLightBall(modifier: Record<string, unknown>) {
+  if (
+    modifier.className === "SpeciesStatBoosterModifier"
+    && Array.isArray(modifier.typePregenArgs)
+    && typeof modifier.typePregenArgs[0] === "string"
+    && modifier.typePregenArgs[0] === "LIGHT_BALL"
+    && Array.isArray(modifier.args)
+    && modifier.args.length > 3
+  ) {
+    modifier.args[3] = [25, 2025];
+  }
+}
+
 const migratePikachuSession = {
   name: "splitPikachuSession",
   version: "1.12.4.0",
@@ -164,7 +177,28 @@ const migratePikachuSession = {
   },
 } as const satisfies SessionSaveMigrator;
 
+const migrateLightBallSession = {
+  name: "migrateLightBallSession",
+  version: "1.12.4.0",
+  migrate: (data): void => {
+    if (validateIsArrayOfObjects(data.modifiers)) {
+      data.modifiers.forEach(migrateSessionLightBall);
+    } else {
+      console.warn("Malformed modifiers in save data, skipping Light Ball item migrator");
+    }
+
+    if (validateIsArrayOfObjects(data.enemyModifiers)) {
+      data.enemyModifiers.forEach(migrateSessionLightBall);
+    } else {
+      console.warn("Malformed modifiers in save data, skipping Light Ball item migrator");
+    }
+  },
+} as const satisfies SessionSaveMigrator;
+
 //#endregion Session
 
 export const systemMigrators = [splitPikachuSystem] as const satisfies readonly SystemSaveMigrator[];
-export const sessionMigrators = [migratePikachuSession] as const satisfies readonly SessionSaveMigrator[];
+export const sessionMigrators = [
+  migratePikachuSession,
+  migrateLightBallSession,
+] as const satisfies readonly SessionSaveMigrator[];
