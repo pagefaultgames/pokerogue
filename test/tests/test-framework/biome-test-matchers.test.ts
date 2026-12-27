@@ -94,6 +94,16 @@ const REWRITE_CASES: readonly RewriteCase[] = [
     input: "expect(p.isFainted()).not.toBeTruthy();",
     expected: "expect(p).not.toHaveFainted();",
   },
+  {
+    name: "toHaveFainted: hp toBe(0)",
+    input: "expect(p.hp).toBe(0);",
+    expected: "expect(p).toHaveFainted();",
+  },
+  {
+    name: "toHaveFainted: hp not.toBe(0)",
+    input: "expect(p.hp).not.toBe(0);",
+    expected: "expect(p).not.toHaveFainted();",
+  },
   // #endregion toHaveFainted
 
   // #region toHaveFullHp (must precede toHaveTakenDamage & toHaveHp)
@@ -488,7 +498,7 @@ const REWRITE_CASES: readonly RewriteCase[] = [
   {
     name: "toHaveTypes: getTypes toEqual",
     input: "expect(p.getTypes()).toEqual([PokemonType.FIRE]);",
-    expected: "expect(p).toHaveTypes([PokemonType.FIRE]);",
+    expected: 'expect(p).toHaveTypes([PokemonType.FIRE], { mode: "ordered" });',
   },
   {
     name: "toHaveTypes: isOfType not.toBe(false)",
@@ -508,7 +518,7 @@ const REWRITE_CASES: readonly RewriteCase[] = [
   {
     name: "toHaveTypes: getTypes not.toEqual",
     input: "expect(p.getTypes()).not.toEqual([PokemonType.FIRE]);",
-    expected: "expect(p).not.toHaveTypes([PokemonType.FIRE]);",
+    expected: 'expect(p).not.toHaveTypes([PokemonType.FIRE], { mode: "ordered" });',
   },
   // #endregion toHaveTypes
 
@@ -590,6 +600,11 @@ const REWRITE_CASES: readonly RewriteCase[] = [
     expected: "expect(foo).toBeUndefined();",
   },
   {
+    name: "toBeUndefined: getLastXMoves()[0]?.move toBe(undefined) falls through",
+    input: "expect(p.getLastXMoves()[0]?.move).toBe(undefined);",
+    expected: "expect(p.getLastXMoves()[0]?.move).toBeUndefined();",
+  },
+  {
     name: "toBeDefined: not.toBeUndefined()",
     input: "expect(foo).not.toBeUndefined();",
     expected: "expect(foo).toBeDefined();",
@@ -668,6 +683,21 @@ const DIAGNOSTIC_ONLY_CASES: readonly DiagnosticOnlyCase[] = [
     messageIncludes: "toHaveUsedMove",
   },
   // #endregion toHaveUsedMove non-move properties
+
+  // #region toHaveStatusEffect turn-counter nullish checks
+  {
+    name: "toHaveStatusEffect error: sleepTurnsRemaining toBe(undefined)",
+    input: "expect(p.status?.sleepTurnsRemaining).toBe(undefined);",
+    severity: "error",
+    messageIncludes: "toHaveStatusEffect",
+  },
+  {
+    name: "toHaveStatusEffect error: toxicTurnCount toBeUndefined()",
+    input: "expect(p.status?.toxicTurnCount).toBeUndefined();",
+    severity: "error",
+    messageIncludes: "toHaveStatusEffect",
+  },
+  // #endregion toHaveStatusEffect turn-counter nullish checks
 ];
 
 const VALID_CASES: readonly ValidCase[] = [
@@ -697,10 +727,20 @@ const VALID_CASES: readonly ValidCase[] = [
 function runBiomeLintJson(filePath: string): BiomeDiagnostic[] {
   const result = spawnSync(
     process.execPath,
-    [BIOME_BIN, "lint", "--only=plugin", "--reporter=json", "--max-diagnostics=500", filePath],
+    [
+      BIOME_BIN,
+      "lint",
+      "--only=plugin",
+      "--reporter=json",
+      "--max-diagnostics=500",
+      `--config-path=${REPO_ROOT}`,
+      filePath,
+    ],
     { cwd: REPO_ROOT, encoding: "utf8" },
   );
   expect(result.error).toBeUndefined();
+  expect([0, 1], `Biome lint failed (status=${result.status}): ${result.stderr}`).toContain(result.status);
+  expect(result.stdout.trim(), `Biome lint produced no JSON output: ${result.stderr}`).not.toBe("");
   const report = JSON.parse(result.stdout) as BiomeJsonReport;
   return report.diagnostics;
 }
@@ -708,10 +748,20 @@ function runBiomeLintJson(filePath: string): BiomeDiagnostic[] {
 function runBiomeAutofix(source: string): string {
   const result = spawnSync(
     process.execPath,
-    [BIOME_BIN, "lint", "--only=plugin", "--stdin-file-path=test/fixture.test.ts", "--write", "--unsafe"],
+    [
+      BIOME_BIN,
+      "lint",
+      "--only=plugin",
+      `--config-path=${REPO_ROOT}`,
+      "--stdin-file-path=test/fixture.test.ts",
+      "--write",
+      "--unsafe",
+    ],
     { cwd: REPO_ROOT, input: source, encoding: "utf8" },
   );
   expect(result.error).toBeUndefined();
+  expect([0, 1], `Biome autofix failed (status=${result.status}): ${result.stderr}`).toContain(result.status);
+  expect(result.stdout.trim(), `Biome autofix produced empty output: ${result.stderr}`).not.toBe("");
   return result.stdout;
 }
 

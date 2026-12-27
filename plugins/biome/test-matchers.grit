@@ -92,11 +92,19 @@ or {
   `expect($subject).not.$matcher($args)` where { $neg = "true" }
 } as $call where {
   or {
-    // toHaveFainted
-    and {
-      $subject <: `$p.isFainted()`,
-      or { is_true($matcher, $args), and { is_false($matcher, $args), $neg = flip($neg) } },
-      rewrite_expect($call, $p, `toHaveFainted()`, $neg, "Use `.toHaveFainted()` instead of asserting `.isFainted()`.")
+    // toHaveFainted (must precede toHaveHp so `hp === 0` doesn't clamp to 1 via `toHaveHp(0)`)
+    or {
+      and {
+        $subject <: `$p.isFainted()`,
+        or { is_true($matcher, $args), and { is_false($matcher, $args), $neg = flip($neg) } },
+        rewrite_expect($call, $p, `toHaveFainted()`, $neg, "Use `.toHaveFainted()` instead of asserting `.isFainted()`.")
+      },
+      and {
+        $subject <: `$p.hp`,
+        $matcher <: eq_matcher(),
+        $args <: [`0`],
+        rewrite_expect($call, $p, `toHaveFainted()`, $neg, "Use `.toHaveFainted()` instead of asserting `.hp` against `0`.")
+      }
     },
     // toHaveFullHp (must precede toHaveTakenDamage and toHaveHp)
     or {
@@ -207,6 +215,21 @@ or {
         },
         or { is_nullish($matcher, $args), and { is_truthy($matcher, $args), $neg = flip($neg) } },
         rewrite_expect($call, $p, `toHaveStatusEffect(StatusEffect.NONE)`, $neg, "Use `.toHaveStatusEffect(StatusEffect.NONE)` instead of checking `.status` presence.")
+      },
+      and {
+        $subject <: or {
+          `$p.status.toxicTurnCount`,
+          `$p.status?.toxicTurnCount`,
+          `$p.status!.toxicTurnCount`,
+          `$p.status.sleepTurnsRemaining`,
+          `$p.status?.sleepTurnsRemaining`,
+          `$p.status!.sleepTurnsRemaining`,
+          `$p.status.freezeTurnsRemaining`,
+          `$p.status?.freezeTurnsRemaining`,
+          `$p.status!.freezeTurnsRemaining`
+        },
+        is_nullish($matcher, $args),
+        register_diagnostic(span=$call, message="Assert the Pokemon's status directly with `.toHaveStatusEffect(...)` instead of checking a turn counter for nullishness.", severity="error")
       },
       and {
         $neg <: "false",
@@ -332,7 +355,7 @@ or {
         $subject <: `$p.getTypes()`,
         $matcher <: eq_matcher(),
         $args <: [$types],
-        rewrite_expect($call, $p, `toHaveTypes($types)`, $neg, "Use `.toHaveTypes(...)` instead of asserting `.getTypes()`.")
+        rewrite_expect($call, $p, `toHaveTypes($types, { mode: "ordered" })`, $neg, "Use `.toHaveTypes(..., { mode: 'ordered' })` instead of asserting `.getTypes()`.")
       }
     },
     // toHaveUsedMove (`[0]` before `[$i]`)
@@ -371,6 +394,10 @@ or {
         },
         $matcher <: eq_matcher(),
         $args <: [$move],
+        $move <: not or {
+          `null`,
+          `undefined`
+        },
         rewrite_expect($call, $p, `toHaveUsedMove($move)`, $neg, "Use `.toHaveUsedMove(...)` instead of asserting `.getLastXMoves(...)[0].move`.")
       },
       and {
@@ -381,6 +408,10 @@ or {
         },
         $matcher <: eq_matcher(),
         $args <: [$move],
+        $move <: not or {
+          `null`,
+          `undefined`
+        },
         rewrite_expect($call, $p, `toHaveUsedMove($move, $i)`, $neg, "Use `.toHaveUsedMove(..., index)` instead of asserting `.getLastXMoves(...)[index].move`.")
       },
       and {
