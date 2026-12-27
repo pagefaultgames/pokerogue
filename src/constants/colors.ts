@@ -22,6 +22,8 @@ export const PROMPT_HANDLER_COLOR = "#003cbdff" as const;
 // Colors used for Vitest-related test utils
 export const TEST_NAME_COLOR = "#008886ff" as const;
 export const VITEST_PINK_COLOR = "#c162de" as const;
+export const TEST_BARRIER_COLOR = "#ff7c7cff" as const;
+export const TEST_FILE_COLOR = "#d29b0eff" as const;
 
 // Mock console log stuff
 export const TRACE_COLOR = "#b700ff" as const;
