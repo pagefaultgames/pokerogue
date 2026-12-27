@@ -9,6 +9,7 @@ import type { BiomeLinks, TerrainPool, WeatherPool } from "#types/biomes";
 
 export interface EventBanner {
   readonly bannerKey?: string;
+  readonly bannerBases?: number;
   readonly xOffset?: number;
   readonly yOffset?: number;
   readonly scale?: number;

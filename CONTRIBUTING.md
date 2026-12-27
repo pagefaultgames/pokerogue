@@ -195,58 +195,12 @@ a full list of supported arguments can be found on [Vitest's website](https://vi
 Most information related to submitting a pull request is contained within comments inside the [default pull request template](./.github/pull_request_template.md). \
 This section serves to elaborate on particular parts of the PR creation workflow that cannot fit fully inside the margins.
 
-<!--
-SPDX-SnippetBegin
-
-SPDX-SnippetCopyrightText: 2023 Biome Developers and Contributors
-SPDX-License-Identifier: Apache-2.0
-SPDX-License-Identifier: MIT
--->
-
-### AI Assistance Notice
+### AI Policy
 
 > [!IMPORTANT]
+> If you used **any AI assistance** when contributing to PokéRogue, you must read and follow our [AI Policy](./AI_POLICY.md).
 >
-> If you are using **any kind of AI assistance** to contribute to PokéRogue,
-> it must be disclosed in the pull request.
-
-If you relied on AI assistance to make a pull request you *must* disclose it in the pull request, together with the extent of the usage. \
-For example, if you used AI to generate docs or tests, you must say it.
-
-Example disclosures:
-
-- > This PR was written primarily by Claude Code.
-- > I consulted ChatGPT to understand the codebase but the solution
-  > was fully authored manually by myself.
-
-Providing this information helps reviewers understand the context of the pull request
-and apply the right level of scrutiny, ensuring a smoother and more efficient review process.
-
-AI assistance isn't always perfect, even when used with the utmost care.
-
-Please be respectful to maintainers and disclose AI assistance.
-
-Please do not use AI to write pull request descriptions or contributor communication for this project. \
-Maintainers have limited review bandwidth, and unnecessarily long or low-signal explanations can slow down the review process.
-
-If we believe AI-generated communication was used, we may close the pull request at our discretion. \
-Repeated attempts to contest that decision in comments or re-open the PR may affect whether we accept future contributions from the same contributor.
-
-If you do not speak English, write in your native language and then translate that to English instead of instructing an AI to generate an English comment or post.
-
-<!--
-SPDX-SnippetEnd
--->
-
-<sup><sub>(The above notice was copied and adapted from [Biome's `CONTRIBUTING.md`](https://github.com/biomejs/biome/blob/main/CONTRIBUTING.md) document)</sub></sup>
-
-> [!CAUTION]
->
-> While we do accept well made AI-assisted code PRs, we **do not and will not ever** accept AI art or music contributions. \
-> Please do not try to submit GenAI art or music.
->
-> We are also not interested in machine translations of the game. \
-> If you want to contribute to translating PokéRogue into another language, you should be fluent in both English and the target language.
+> In short: disclose all AI usage in your PR; understand and verify every line you submit; write PR descriptions, comments and other communications yourself; and never submit AI-generated art, music, or machine translations.
 
 ### PR Title Format
 

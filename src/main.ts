@@ -27,6 +27,7 @@ async function startGame(): Promise<void> {
 
   const LoadingScene = (await import("./loading-scene")).LoadingScene;
   const BattleScene = (await import("./battle-scene")).BattleScene;
+  const { initGlobalAssetManager } = await import("#app/global-asset-manager");
   const game = new Phaser.Game({
     type: Phaser.WEBGL,
     parent: "app",
@@ -81,6 +82,16 @@ async function startGame(): Promise<void> {
     version,
   });
   game.sound.pauseOnBlur = isMobile();
+  initGlobalAssetManager(game);
+  // Install audio debug tools
+  if (isBeta || isDev) {
+    try {
+      const { installAudioDebug } = await import("#audio/audio-debug");
+      installAudioDebug(game);
+    } catch (err) {
+      console.warn("Failed to load audio debug tools:", err);
+    }
+  }
 }
 
 try {

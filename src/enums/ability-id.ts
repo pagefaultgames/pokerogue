@@ -639,4 +639,6 @@ export enum AbilityId {
   SPICY_SPRAY,
   /** {@link https://bulbapedia.bulbagarden.net/wiki/Aura_Guard_(Ability) | Source} */
   AURA_GUARD,
+  /** {@link https://bulbapedia.bulbagarden.net/wiki/Special_Order_(Ability) | Source} */
+  SPECIAL_ORDER,
 }

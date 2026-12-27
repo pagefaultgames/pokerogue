@@ -44,6 +44,8 @@ jobs:
             all:
               - "src/**/*.ts"
               - "test/utils/*.ts"
+              - "locales"
+              - ".github/workflows/github-pages.yml"
               - "typedoc.config.js"
               - "tsdoc.json"
               - "tsconfig.json"
@@ -65,6 +67,10 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # 7.0.0
         with:
           path: pokerogue_docs
+
+      - name: Checkout locales submodule
+        working-directory: ${{ env.docs-dir }}
+        run: git submodule update --init --depth 1 locales
 
       - name: Get submodule ref
         id: asset-submodule-ref

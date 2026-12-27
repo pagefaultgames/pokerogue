@@ -1,6 +1,6 @@
 import { getOnelineDiffStr } from "#test/utils/string-utils";
 import { receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if an array contains exactly the given items, disregarding order.
@@ -15,7 +15,7 @@ export function toEqualUnsorted<T>(
   this: Readonly<MatcherState>,
   received: readonly T[],
   expected: readonly T[],
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!Array.isArray(received)) {
     return {
       pass: this.isNot,

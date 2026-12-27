@@ -2,7 +2,7 @@ import { getPokemonNameWithAffix } from "#app/messages";
 import type { Pokemon } from "#field/pokemon";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import { toDmgValue } from "#utils/common";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Options type for {@linkcode toHaveHp}.
@@ -30,7 +30,7 @@ export function toHaveHp(
   received: unknown,
   expectedHp: number,
   { rounding = "down" }: ToHaveHpOptions = {},
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

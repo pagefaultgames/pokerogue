@@ -5,12 +5,12 @@ import { SceneBase } from "#app/scene-base";
 import { isMobile } from "#app/touch-controls";
 import { BiomeId } from "#enums/biome-id";
 import { GachaType } from "#enums/gacha-types";
-import { getBiomeHasProps } from "#field/arena";
+import { getBiomeAssetRequests } from "#field/arena";
 import { initializeGame } from "#init/init";
 import { CacheBustedLoaderPlugin } from "#plugins/cache-busted-loader-plugin";
 import { getWindowVariantSuffix, WindowVariant } from "#ui/ui-theme";
 import { hasAllLocalizedSprites, localPing } from "#utils/common";
-import { enumValueToKey, getEnumValues } from "#utils/enums";
+import { getEnumValues } from "#utils/enums";
 import i18next from "i18next";
 import type { GameObjects } from "phaser";
 import Phaser from "phaser";
@@ -162,8 +162,10 @@ export class LoadingScene extends SceneBase {
       // Load character sprites
       .loadAtlas("c_rival_m", "character", "rival_m")
       .loadAtlas("c_rival_f", "character", "rival_f")
-      .loadAtlas("c_halloween_rival_m", "events", "halloween_rival_m")
-      .loadAtlas("c_halloween_rival_f", "events", "halloween_rival_f")
+      .loadAtlas("c_halloween_rival_m", "events/replacements", "halloween_rival_m")
+      .loadAtlas("c_halloween_rival_f", "events/replacements", "halloween_rival_f")
+      .loadAtlas("c_winter_rival_m", "events/replacements", "winter_rival_m")
+      .loadAtlas("c_winter_rival_f", "events/replacements", "winter_rival_f")
 
       // Load pokemon-related images
       .loadImage("pkmn__back__sub", "pokemon/back", "sub.png")
@@ -559,32 +561,9 @@ export class LoadingScene extends SceneBase {
   }
 
   private loadBiomeImages(startingBiome: BiomeId = BiomeId.TOWN): this {
-    const biomesToLoad = new Set([BiomeId.TOWN, startingBiome]);
-    biomesToLoad.forEach(bt => {
-      const btKey = enumValueToKey(BiomeId, bt).toLowerCase();
-      const isBaseAnimated = btKey === "end";
-      const baseAKey = `${btKey}_a`;
-      const baseBKey = `${btKey}_b`;
-      this.loadImage(`${btKey}_bg`, "arenas");
-      if (isBaseAnimated) {
-        this.loadAtlas(baseAKey, "arenas").loadAtlas(baseBKey, "arenas");
-      } else {
-        this.loadImage(baseAKey, "arenas").loadImage(baseBKey, "arenas");
-      }
-
-      if (!getBiomeHasProps(bt)) {
-        return;
-      }
-      for (let p = 1; p <= 3; p++) {
-        const isPropAnimated = p === 3 && ["power_plant", "end"].includes(btKey);
-        const propKey = `${btKey}_b_${p}`;
-        if (isPropAnimated) {
-          this.loadAtlas(propKey, "arenas");
-        } else {
-          this.loadImage(propKey, "arenas");
-        }
-      }
-    });
+    for (const biome of new Set([BiomeId.TOWN, startingBiome])) {
+      this.queueAssets(getBiomeAssetRequests(biome));
+    }
     return this;
   }
 
@@ -600,14 +579,19 @@ export class LoadingScene extends SceneBase {
   private loadEventImages(lang: string): this {
     if (timedEventManager.activeEventHasBanner()) {
       const availableLangs = timedEventManager.getEventBannerLangs();
+      const bannerKey = timedEventManager.getEventBannerKey();
+      const bannerBases = timedEventManager.getBannerBases();
       // fallback to EN banner if translation not found
       if (!availableLangs.includes(lang)) {
         lang = "en";
       }
-      this.loadImage(`${timedEventManager.getEventBannerFilename()}-${lang}`, "events");
+      this.loadImage(`${bannerKey}-${lang}`, `events/${bannerKey}`);
+      for (let i = 0; i < bannerBases; i++) {
+        this.loadImage(`${bannerKey}-${i + 1}`, `events/${bannerKey}`);
+      }
     }
     if (timedEventManager.getLogoKey() !== "logo") {
-      this.loadImage(timedEventManager.getLogoKey(), "events");
+      this.loadImage(timedEventManager.getLogoKey(), "events/logos");
     }
     return this;
   }
