@@ -160,9 +160,10 @@ export function getRandomStatusEffect(statusEffectA: StatusEffect, statusEffectB
 }
 
 /**
- * Returns a random non-volatile StatusEffect between the two provided
- * @param statusA The first Status
- * @param statusB The second Status
+ * Returns a random non-volatile {@linkcode StatusEffect} between the two provided
+ * @param statusA - The first {@linkcode Status}
+ * @param statusB - The second `Status`
+ * @returns A randomly chosen status from the inputs, or `null` if neither is valid
  */
 export function getRandomStatus(statusA: Status | null, statusB: Status | null): Status | null {
   const invalidA = !statusA || statusA.effect === StatusEffect.FAINT || statusA.effect === StatusEffect.NONE;
