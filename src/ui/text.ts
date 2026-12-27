@@ -14,6 +14,7 @@ import type InputText from "phaser4-rex-plugins/plugins/inputtext";
 
 /** The contexts whose text drawing methods have been replaced, to avoid replacing them more than once. */
 const textCopyShadowContexts = new WeakSet<CanvasRenderingContext2D>();
+const DEFAULT_FONT_SIZE = 96;
 
 /**
  * Replace a context's text drawing methods with ones that draw its shadow using copies of the text.
@@ -47,6 +48,13 @@ function installTextCopyShadows(context: CanvasRenderingContext2D, onDestroy: (l
       return;
     }
 
+    const fontSize = Number.parseFloat(context.font.match(/(\d+(?:\.\d+)?)px/i)?.[1] ?? "");
+    const shadowSizeRatio = Number.isFinite(fontSize) && fontSize > 0 ? fontSize / DEFAULT_FONT_SIZE : 1;
+    const isLite = settings.display.shadowType === ShadowType.LITE;
+    const shadowTypeRatio = isLite ? 0.5 : 1;
+    const offsetX = shadowX * shadowSizeRatio * shadowTypeRatio;
+    const offsetY = shadowY * shadowSizeRatio * shadowTypeRatio;
+
     const paintStyle = context[paintStyleProperty];
     try {
       context.shadowColor = "transparent";
@@ -54,12 +62,12 @@ function installTextCopyShadows(context: CanvasRenderingContext2D, onDestroy: (l
       context.shadowOffsetY = 0;
       context.shadowBlur = 0;
       context[paintStyleProperty] = shadowColor;
-      if (settings.display.shadowType === ShadowType.LITE) {
-        drawText(x + shadowX, y + shadowY);
+      if (isLite) {
+        drawText(x + offsetX, y + offsetY);
       } else {
-        drawText(x + shadowX, y + shadowY);
-        drawText(x + shadowX, y);
-        drawText(x, y + shadowY);
+        drawText(x + offsetX, y + offsetY);
+        drawText(x + offsetX, y);
+        drawText(x, y + offsetY);
       }
       context[paintStyleProperty] = paintStyle;
       drawText(x, y);
@@ -196,11 +204,11 @@ export function getTextStyleOptions(
   // Overrides the default shadow size, which depends on the font family
   let shadowSize: number | undefined;
   const scale = 0.1666666667;
-  const defaultFontSize = 96;
+  const defaultFontSize = DEFAULT_FONT_SIZE;
 
   let styleOptions: Phaser.Types.GameObjects.Text.TextStyle = {
     fontFamily: "emerald",
-    fontSize: 96,
+    fontSize: defaultFontSize,
     color: getTextColor(style, false),
     padding: {
       bottom: 6,
@@ -533,16 +541,12 @@ export function getTextStyleOptions(
   }
 
   const baseShadowSize = shadowSize ?? (styleOptions.fontFamily === "pkmnems" ? 12 : 6);
-  const fontSize = Number.parseFloat(String(styleOptions.fontSize ?? defaultFontSize));
-  const shadowSizeRatio = Number.isFinite(fontSize) && fontSize > 0 ? fontSize / defaultFontSize : 1;
-  const shadowTypeRatio = settings.display.shadowType === ShadowType.LITE ? 0.5 : 1;
-
   return {
     scale,
     styleOptions,
     shadowColor,
-    shadowXpos: baseShadowSize * shadowSizeRatio * shadowTypeRatio,
-    shadowYpos: baseShadowSize * shadowSizeRatio * shadowTypeRatio,
+    shadowXpos: baseShadowSize,
+    shadowYpos: baseShadowSize,
   };
 }
 
