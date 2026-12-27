@@ -43,7 +43,7 @@ describe("Items - Leftovers", () => {
 
     // We should have less hp after the attack
     await game.phaseInterceptor.to("DamageAnimPhase", false);
-    // biome-ignore lint/plugin/test-matchers: intentionally checking raw HP before capturing `leadHpAfterDamage`
+    // biome-ignore lint/plugin/test-matchers: this is gonna get nuked in the modifier rework
     expect(leadPokemon.hp).toBeLessThan(leadPokemon.getMaxHp());
 
     const leadHpAfterDamage = leadPokemon.hp;
