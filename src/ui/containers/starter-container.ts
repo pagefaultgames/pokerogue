@@ -44,7 +44,6 @@ export class StarterContainer extends Phaser.GameObjects.Container {
     this.add(this.shinyIcons);
 
     const label = addTextObject(1, 2, "0", TextStyle.WINDOW, { fontSize: "32px" });
-    label.setShadowOffset(2, 2);
     label.setOrigin(0, 0);
     label.setVisible(false);
     this.add(label);
