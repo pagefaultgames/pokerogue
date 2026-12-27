@@ -1,9 +1,3 @@
-/*
- * SPDX-FileCopyrightText: 2026 Pagefault Games
- *
- * SPDX-License-Identifier: AGPL-3.0-only
- */
-
 import type { BattleScene } from "#app/battle-scene";
 import type { PokemonSummonData } from "#data/pokemon-data";
 import type { Arena } from "#field/arena";
