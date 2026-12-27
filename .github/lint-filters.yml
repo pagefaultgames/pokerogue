@@ -37,3 +37,8 @@ local-scripts:
   - "scripts/tsconfig.json"
   - "tsconfig.json"
   - ".env*"
+
+# Biome config and plugins
+biome:
+  - "biome.jsonc"
+  - "plugins/biome/**/*.grit"
