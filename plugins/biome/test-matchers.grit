@@ -1,0 +1,432 @@
+// SPDX-FileCopyrightText: 2026 Pagefault Games
+//
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// Enforces custom Vitest test matchers from `test/matchers/`.
+//
+// Biome GritQL caveats to keep in mind when editing this file:
+// - Avoid `\"` inside double-quoted diagnostic messages; use single quotes instead
+//   (see https://github.com/biomejs/biome/issues/13875).
+// - Avoid metavariables directly after `?.` like `?.$prop`
+//   (see https://github.com/biomejs/biome/issues/13876).
+// - Keep all rewrites `fix_kind="unsafe"`
+//   (Biome applies diagnostic #0's `fix_kind` to the whole rewrite).
+// - Keep the 17 matcher arms inlined inside the top-level `where` block instead of separate `predicate` defs
+//   (extra predicate scopes significantly slow down linting).
+// - Branches inside `or { ... }` are ordered top-to-bottom (first match wins).
+
+language js
+
+pattern eq_matcher() {
+  or {
+    `toBe`,
+    `toEqual`,
+    `toStrictEqual`
+  }
+}
+
+predicate is_true($matcher, $args) {
+  or { and { $matcher <: eq_matcher(), $args <: [`true`] }, and { $matcher <: `toBeTruthy`, $args <: [] } }
+}
+
+predicate is_false($matcher, $args) {
+  or { and { $matcher <: eq_matcher(), $args <: [`false`] }, and { $matcher <: `toBeFalsy`, $args <: [] } }
+}
+
+predicate is_truthy($matcher, $args) {
+  and {
+    $matcher <: or {
+      `toBeTruthy`,
+      `toBeDefined`
+    },
+    $args <: []
+  }
+}
+
+predicate is_nullish($matcher, $args) {
+  or {
+    and {
+      $matcher <: or {
+        `toBeNull`,
+        `toBeFalsy`,
+        `toBeNullish`,
+        `toBeUndefined`
+      },
+      $args <: []
+    },
+    and {
+      $matcher <: eq_matcher(),
+      $args <: [
+        or {
+          `null`,
+          `undefined`
+        },
+      ]
+    }
+  }
+}
+
+// Negates stringly-typed boolean `$neg` ("true" <-> "false") for double-negation arms.
+function flip($neg) { if ($neg <: "true") { return "false" } else { return "true" } }
+
+// Emits an unsafe-fix diagnostic and rewrites `$call` to `expect($target).$rhs`
+// (or `.not.$rhs` when `$neg` is "true").
+predicate rewrite_expect($call, $target, $rhs, $neg, $msg) {
+  if ($neg <: "true") {
+    and {
+      register_diagnostic(span=$call, message=$msg, severity="error", fix_kind="unsafe"),
+      $call => `expect($target).not.$rhs`
+    }
+  } else {
+    and {
+      register_diagnostic(span=$call, message=$msg, severity="error", fix_kind="unsafe"),
+      $call => `expect($target).$rhs`
+    }
+  }
+}
+
+// Factor behind shared top-level `expect(...)` shapes
+// so Biome rejects non-`expect` calls in O(1) before dispatching to individual matcher `where` calls.
+or {
+  `expect($subject).$matcher($args)` where { $neg = "false" },
+  `expect($subject).not.$matcher($args)` where { $neg = "true" }
+} as $call where {
+  or {
+    // toHaveFainted
+    and {
+      $subject <: `$p.isFainted()`,
+      or { is_true($matcher, $args), and { is_false($matcher, $args), $neg = flip($neg) } },
+      rewrite_expect($call, $p, `toHaveFainted()`, $neg, "Use `.toHaveFainted()` instead of asserting `.isFainted()`.")
+    },
+    // toHaveFullHp (must precede toHaveTakenDamage and toHaveHp)
+    or {
+      and {
+        or {
+          and { $subject <: `$p.isFullHp()`, is_true($matcher, $args) },
+          and { $subject <: `$p.getInverseHp()`, $matcher <: eq_matcher(), $args <: [`0`] },
+          and { $subject <: `$p.hp`, $matcher <: eq_matcher(), $args <: [`$p.getMaxHp()`] }
+        },
+        rewrite_expect($call, $p, `toHaveFullHp()`, $neg, "Use `.toHaveFullHp()` instead of checking full HP manually.")
+      },
+      and {
+        or {
+          and { $subject <: `$p.isFullHp()`, is_false($matcher, $args) },
+          and { $neg <: "false", $subject <: `$p.hp`, $matcher <: `toBeLessThan`, $args <: [`$p.getMaxHp()`] }
+        },
+        rewrite_expect($call, $p, `toHaveFullHp()`, flip($neg), "Use `.toHaveFullHp()` instead of checking full HP manually.")
+      }
+    },
+    // toHaveTakenDamage (must precede toHaveHp)
+    or {
+      and {
+        $subject <: `$p.hp`,
+        $matcher <: eq_matcher(),
+        $args <: [`$p.getMaxHp() - $dmg`],
+        rewrite_expect($call, $p, `toHaveTakenDamage($dmg)`, $neg, "Use `.toHaveTakenDamage(...)` instead of subtracting from `.getMaxHp()`.")
+      },
+      and {
+        $subject <: `$p.getInverseHp()`,
+        $matcher <: eq_matcher(),
+        $args <: [$dmg],
+        rewrite_expect($call, $p, `toHaveTakenDamage($dmg)`, $neg, "Use `.toHaveTakenDamage(...)` instead of asserting `.getInverseHp()`.")
+      }
+    },
+    // toHaveHp
+    and {
+      $subject <: `$p.hp`,
+      $matcher <: eq_matcher(),
+      $args <: [$expected],
+      rewrite_expect($call, $p, `toHaveHp($expected)`, $neg, "Use `.toHaveHp(...)` instead of asserting `.hp` directly.")
+    },
+    // toHaveStatStage
+    and {
+      $subject <: `$p.getStatStage($stat)`,
+      $matcher <: eq_matcher(),
+      $args <: [$stage],
+      rewrite_expect($call, $p, `toHaveStatStage($stat, $stage)`, $neg, "Use `.toHaveStatStage(stat, stage)` instead of asserting `.getStatStage(stat)`.")
+    },
+    // toHaveEffectiveStat (2-arg before 1-arg)
+    or {
+      and {
+        $subject <: `$p.getEffectiveStat($stat, $opts)`,
+        $matcher <: eq_matcher(),
+        $args <: [$val],
+        rewrite_expect($call, $p, `toHaveEffectiveStat($stat, $val, $opts)`, $neg, "Use `.toHaveEffectiveStat(stat, value, options)` instead of asserting `.getEffectiveStat(stat, options)`.")
+      },
+      and {
+        $subject <: `$p.getEffectiveStat($stat)`,
+        $matcher <: eq_matcher(),
+        $args <: [$val],
+        rewrite_expect($call, $p, `toHaveEffectiveStat($stat, $val)`, $neg, "Use `.toHaveEffectiveStat(stat, value)` instead of asserting `.getEffectiveStat(stat)`.")
+      }
+    },
+    // toHaveShownMessage
+    and {
+      $subject <: `$game.textInterceptor.logs`,
+      $matcher <: `toContain`,
+      $args <: [$msg],
+      rewrite_expect($call, $game, `toHaveShownMessage($msg)`, $neg, "Use `.toHaveShownMessage(...)` instead of checking `.textInterceptor.logs`.")
+    },
+    // toHaveAbilityApplied
+    or {
+      and {
+        or {
+          and { $subject <: `$p.waveData.abilitiesApplied`, $matcher <: `toContain`, $args <: [$ability] },
+          and { $subject <: `$p.waveData.abilitiesApplied.has($ability)`, is_true($matcher, $args) }
+        },
+        rewrite_expect($call, $p, `toHaveAbilityApplied($ability)`, $neg, "Use `.toHaveAbilityApplied(...)` instead of checking `.waveData.abilitiesApplied`.")
+      },
+      and {
+        $subject <: `$p.waveData.abilitiesApplied.has($ability)`,
+        is_false($matcher, $args),
+        rewrite_expect($call, $p, `toHaveAbilityApplied($ability)`, flip($neg), "Use `.toHaveAbilityApplied(...)` instead of checking `.waveData.abilitiesApplied`.")
+      }
+    },
+    // toHaveStatusEffect
+    or {
+      and {
+        $subject <: or {
+          `$p.status.effect`,
+          `$p.status?.effect`,
+          `$p.status!.effect`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$eff],
+        $eff <: not or {
+          `null`,
+          `undefined`
+        },
+        rewrite_expect($call, $p, `toHaveStatusEffect($eff)`, $neg, "Use `.toHaveStatusEffect(...)` instead of asserting `.status.effect`.")
+      },
+      and {
+        $subject <: or {
+          `$p.status`,
+          `$p.status.effect`,
+          `$p.status?.effect`,
+          `$p.status!.effect`
+        },
+        or { is_nullish($matcher, $args), and { is_truthy($matcher, $args), $neg = flip($neg) } },
+        rewrite_expect($call, $p, `toHaveStatusEffect(StatusEffect.NONE)`, $neg, "Use `.toHaveStatusEffect(StatusEffect.NONE)` instead of checking `.status` presence.")
+      },
+      and {
+        $neg <: "false",
+        $subject <: or {
+          `$p.status.toxicTurnCount`,
+          `$p.status?.toxicTurnCount`,
+          `$p.status!.toxicTurnCount`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$n],
+        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: ... })` instead of asserting `.status.toxicTurnCount`.")
+      },
+      and {
+        $neg <: "false",
+        $subject <: or {
+          `$p.status.sleepTurnsRemaining`,
+          `$p.status?.sleepTurnsRemaining`,
+          `$p.status!.sleepTurnsRemaining`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$n],
+        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.SLEEP, sleepTurnsRemaining: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.SLEEP, sleepTurnsRemaining: ... })` instead of asserting `.status.sleepTurnsRemaining`.")
+      },
+      and {
+        $neg <: "false",
+        $subject <: or {
+          `$p.status.freezeTurnsRemaining`,
+          `$p.status?.freezeTurnsRemaining`,
+          `$p.status!.freezeTurnsRemaining`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$n],
+        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.FREEZE, freezeTurnsRemaining: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.FREEZE, freezeTurnsRemaining: ... })` instead of asserting `.status.freezeTurnsRemaining`.")
+      }
+    },
+    // toHaveWeather
+    or {
+      and {
+        $subject <: or {
+          `$game.scene.arena.weather.weatherType`,
+          `$game.scene.arena.weather?.weatherType`,
+          `$game.scene.arena.weather!.weatherType`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$weather],
+        $weather <: not or {
+          `null`,
+          `undefined`
+        },
+        rewrite_expect($call, $game, `toHaveWeather($weather)`, $neg, "Use `.toHaveWeather(...)` instead of asserting `arena.weather.weatherType`.")
+      },
+      and {
+        $subject <: or {
+          `$game.scene.arena.weather`,
+          `$game.scene.arena.weather.weatherType`,
+          `$game.scene.arena.weather?.weatherType`,
+          `$game.scene.arena.weather!.weatherType`
+        },
+        or { is_nullish($matcher, $args), and { is_truthy($matcher, $args), $neg = flip($neg) } },
+        rewrite_expect($call, $game, `toHaveWeather(WeatherType.NONE)`, $neg, "Use `.toHaveWeather(WeatherType.NONE)` instead of checking `arena.weather` presence.")
+      }
+    },
+    // toHaveTerrain
+    or {
+      and {
+        $subject <: or {
+          `$game.scene.arena.terrain.terrainType`,
+          `$game.scene.arena.terrain?.terrainType`,
+          `$game.scene.arena.terrain!.terrainType`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$terrain],
+        $terrain <: not or {
+          `null`,
+          `undefined`
+        },
+        rewrite_expect($call, $game, `toHaveTerrain($terrain)`, $neg, "Use `.toHaveTerrain(...)` instead of asserting `arena.terrain.terrainType`.")
+      },
+      and {
+        $subject <: or {
+          `$game.scene.arena.terrain`,
+          `$game.scene.arena.terrain.terrainType`,
+          `$game.scene.arena.terrain?.terrainType`,
+          `$game.scene.arena.terrain!.terrainType`
+        },
+        or { is_nullish($matcher, $args), and { is_truthy($matcher, $args), $neg = flip($neg) } },
+        rewrite_expect($call, $game, `toHaveTerrain(TerrainType.NONE)`, $neg, "Use `.toHaveTerrain(TerrainType.NONE)` instead of checking `arena.terrain` presence.")
+      }
+    },
+    // toHaveArenaTag (must precede toHaveBattlerTag)
+    and {
+      $subject <: `$game.scene.arena.$fn($tag_args)`,
+      $fn <: or {
+        `getTag`,
+        `getTagOnSide`
+      },
+      or { is_truthy($matcher, $args), and { is_nullish($matcher, $args), $neg = flip($neg) } },
+      rewrite_expect($call, $game, `toHaveArenaTag($tag_args)`, $neg, "Use `.toHaveArenaTag(...)` instead of asserting `arena.getTag(...)` / `arena.getTagOnSide(...)`.")
+    },
+    // toHaveBattlerTag
+    and {
+      $subject <: `$p.getTag($tag)`,
+      $p <: not `$_.arena`,
+      $p <: not `arena`,
+      or { is_truthy($matcher, $args), and { is_nullish($matcher, $args), $neg = flip($neg) } },
+      rewrite_expect($call, $p, `toHaveBattlerTag($tag)`, $neg, "Use `.toHaveBattlerTag(...)` instead of asserting `.getTag(...)`.")
+    },
+    // toHaveTypes
+    or {
+      and {
+        or {
+          and { $subject <: `$p.isOfType($type)`, is_true($matcher, $args) },
+          and { $subject <: `$p.getTypes()`, $matcher <: `toContain`, $args <: [$type] }
+        },
+        rewrite_expect($call, $p, `toHaveTypes($type, { mode: "superset" })`, $neg, "Use `.toHaveTypes(type, { mode: 'superset' })` instead of checking Pokemon types manually.")
+      },
+      and {
+        $subject <: `$p.isOfType($type)`,
+        is_false($matcher, $args),
+        rewrite_expect($call, $p, `toHaveTypes($type, { mode: "superset" })`, flip($neg), "Use `.toHaveTypes(type, { mode: 'superset' })` instead of checking Pokemon types manually.")
+      },
+      and {
+        $subject <: `$p.getTypes()`,
+        $matcher <: eq_matcher(),
+        $args <: [$types],
+        rewrite_expect($call, $p, `toHaveTypes($types)`, $neg, "Use `.toHaveTypes(...)` instead of asserting `.getTypes()`.")
+      }
+    },
+    // toHaveUsedMove (`[0]` before `[$i]`)
+    or {
+      and {
+        $subject <: `$p.getLastXMoves($_)[0]`,
+        or {
+          and { $matcher <: `toMatchObject`, $args <: [$obj] },
+          and { $matcher <: eq_matcher(), $args <: [`expect.objectContaining($obj)`] }
+        },
+        rewrite_expect($call, $p, `toHaveUsedMove($obj)`, $neg, "Use `.toHaveUsedMove(...)` instead of asserting `.getLastXMoves(...)[0]`.")
+      },
+      and {
+        $subject <: `$p.getLastXMoves($_)[$i]`,
+        or {
+          and { $matcher <: `toMatchObject`, $args <: [$obj] },
+          and { $matcher <: eq_matcher(), $args <: [`expect.objectContaining($obj)`] }
+        },
+        rewrite_expect($call, $p, `toHaveUsedMove($obj, $i)`, $neg, "Use `.toHaveUsedMove(..., index)` instead of asserting `.getLastXMoves(...)[index]`.")
+      },
+      and {
+        $subject <: `$p.getLastXMoves($_)[$_]`,
+        $matcher <: eq_matcher(),
+        $args <: [$expected],
+        $expected <: not or {
+          `null`,
+          `undefined`
+        },
+        register_diagnostic(span=$call, message="Consider using `.toHaveUsedMove({ ... })` instead of asserting exact equality on `.getLastXMoves(...)` (`.toHaveUsedMove` uses subset equality).", severity="warn")
+      },
+      and {
+        $subject <: or {
+          `$p.getLastXMoves($_)[0].move`,
+          `$p.getLastXMoves($_)[0]?.move`,
+          `$p.getLastXMoves($_)[0]!.move`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$move],
+        rewrite_expect($call, $p, `toHaveUsedMove($move)`, $neg, "Use `.toHaveUsedMove(...)` instead of asserting `.getLastXMoves(...)[0].move`.")
+      },
+      and {
+        $subject <: or {
+          `$p.getLastXMoves($_)[$i].move`,
+          `$p.getLastXMoves($_)[$i]?.move`,
+          `$p.getLastXMoves($_)[$i]!.move`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$move],
+        rewrite_expect($call, $p, `toHaveUsedMove($move, $i)`, $neg, "Use `.toHaveUsedMove(..., index)` instead of asserting `.getLastXMoves(...)[index].move`.")
+      },
+      and {
+        $subject <: or {
+          `$p.getLastXMoves($_)[$_].result`,
+          `$p.getLastXMoves($_)[$_]?.result`,
+          `$p.getLastXMoves($_)[$_]!.result`,
+          `$p.getLastXMoves($_)[$_].targets`,
+          `$p.getLastXMoves($_)[$_]?.targets`,
+          `$p.getLastXMoves($_)[$_]!.targets`,
+          `$p.getLastXMoves($_)[$_].useMode`,
+          `$p.getLastXMoves($_)[$_]?.useMode`,
+          `$p.getLastXMoves($_)[$_]!.useMode`
+        },
+        $matcher <: eq_matcher(),
+        $args <: [$_],
+        register_diagnostic(span=$call, message="Consider using `.toHaveUsedMove({ move, ... })` instead of asserting a `.getLastXMoves(...)` property directly (object form requires `move`).", severity="warn")
+      }
+    },
+    // toBeUndefined / toBeDefined (must follow domain-specific matchers)
+    or {
+      and {
+        $neg <: "false",
+        $matcher <: eq_matcher(),
+        $args <: [`undefined`],
+        rewrite_expect($call, $subject, `toBeUndefined()`, "false", "Use `.toBeUndefined()` instead of comparing against `undefined`.")
+      },
+      and {
+        $neg <: "true",
+        or {
+          and { $matcher <: `toBeUndefined`, $args <: [] },
+          and { $matcher <: eq_matcher(), $args <: [`undefined`] }
+        },
+        rewrite_expect($call, $subject, `toBeDefined()`, "false", "Use `.toBeDefined()` instead of negating `undefined`.")
+      }
+    },
+    // toHaveUsedPP (diagnostic-only)
+    and {
+      $subject <: or {
+        `$_.ppUsed`,
+        `$_?.ppUsed`,
+        `$_!.ppUsed`
+      },
+      $matcher <: eq_matcher(),
+      $args <: [$_],
+      register_diagnostic(span=$call, message="Use `.toHaveUsedPP(moveId, ppUsed)` instead of asserting `.ppUsed` directly.", severity="error")
+    }
+  }
+}
