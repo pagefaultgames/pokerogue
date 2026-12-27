@@ -229,7 +229,7 @@ or {
           `$p.status!.freezeTurnsRemaining`
         },
         is_nullish($matcher, $args),
-        register_diagnostic(span=$call, message="Assert the Pokemon's status directly with `.toHaveStatusEffect(...)` instead of checking a turn counter for nullishness.", severity="error")
+        register_diagnostic(span=$call, message="Use `.toHaveStatusEffect(...)` instead of checking status turn counts for nullishness.", severity="error")
       },
       and {
         $neg <: "false",
@@ -240,7 +240,7 @@ or {
         },
         $matcher <: eq_matcher(),
         $args <: [$n],
-        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: ... })` instead of asserting `.status.toxicTurnCount`.")
+        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: ... })`.")
       },
       and {
         $neg <: "false",
@@ -251,7 +251,7 @@ or {
         },
         $matcher <: eq_matcher(),
         $args <: [$n],
-        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.SLEEP, sleepTurnsRemaining: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.SLEEP, sleepTurnsRemaining: ... })` instead of asserting `.status.sleepTurnsRemaining`.")
+        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.SLEEP, sleepTurnsRemaining: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.SLEEP, sleepTurnsRemaining: ... })`.")
       },
       and {
         $neg <: "false",
@@ -262,7 +262,7 @@ or {
         },
         $matcher <: eq_matcher(),
         $args <: [$n],
-        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.FREEZE, freezeTurnsRemaining: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.FREEZE, freezeTurnsRemaining: ... })` instead of asserting `.status.freezeTurnsRemaining`.")
+        rewrite_expect($call, $p, `toHaveStatusEffect({ effect: StatusEffect.FREEZE, freezeTurnsRemaining: $n })`, "false", "Use `.toHaveStatusEffect({ effect: StatusEffect.FREEZE, freezeTurnsRemaining: ... })`.")
       }
     },
     // toHaveWeather
@@ -384,7 +384,7 @@ or {
           `null`,
           `undefined`
         },
-        register_diagnostic(span=$call, message="Consider using `.toHaveUsedMove({ ... })` instead of asserting exact equality on `.getLastXMoves(...)` (`.toHaveUsedMove` uses subset equality).", severity="warn")
+        register_diagnostic(span=$call, message="Consider `.toHaveUsedMove({ ... })` instead (uses subset equality, not exact).", severity="warn")
       },
       and {
         $subject <: or {
@@ -428,7 +428,7 @@ or {
         },
         $matcher <: eq_matcher(),
         $args <: [$_],
-        register_diagnostic(span=$call, message="Consider using `.toHaveUsedMove({ move, ... })` instead of asserting a `.getLastXMoves(...)` property directly (object form requires `move`).", severity="warn")
+        register_diagnostic(span=$call, message="Consider `.toHaveUsedMove({ move, ... })` instead (object form requires `move`).", severity="warn")
       }
     },
     // toBeUndefined / toBeDefined (must follow domain-specific matchers)
