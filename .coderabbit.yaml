@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# SPDX-FileCopyrightText: 2026 Pagefault Games
+#
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# CodeRabbit configuration (V2 schema).
+# V3 removes toggles we intentionally keep off (e.g. enable_prompt_for_ai_agents).
+#
+# Useful PR commands:
+#   @coderabbitai review
+#     Manually review a draft PR or skipped commits
+#   @coderabbitai full review
+#     Re-review every file in the PR from scratch
+#   @coderabbitai configuration
+#     Print the resolved configuration applied to a PR
+#   @coderabbitai reviews remaining?
+#     Check current rolling-hour review quota
+
+language: "en-US"
+
+tone_instructions: >-
+  Write like a calm, helpful teammate in plain English.
+  Lead with the bug and the fix(es); skip praise, fluff, and code summaries.
+  Keep it direct and concise, not stiff or robotic.
+
+reviews:
+  # Stay on "chill" - "assertive" produces excessive low-signal comments
+  profile: "chill"
+  request_changes_workflow: false
+
+  # Keep PR descriptions untouched
+  # (protects changelog cutoff and respects AI_POLICY.md "Keep comms human")
+  high_level_summary: false
+  high_level_summary_in_walkthrough: false
+
+  # Trim walkthrough noise and suppress "Review skipped" status messages
+  poem: false
+  changed_files_summary: false
+  sequence_diagrams: false
+  related_prs: false
+  collapse_walkthrough: true
+  review_status: false
+  review_details: true
+  review_info: true
+
+  # Keep the 1-5 complexity score in the walkthrough (better signal than raw line count)
+  estimate_code_review_effort: true
+
+  # Keep CodeRabbit labeling off to avoid duplicating or conflicting existing workflows.
+  # Note: If we eventually want effort labels, we'd need separate GH labels
+  # and toggling suggested_labels + labeling_instructions + auto_apply_labels.
+  suggested_labels: false
+  auto_apply_labels: false
+
+  # We use GitHub CODEOWNERS
+  suggested_reviewers: false
+
+  # AI_POLICY.md: "Passing review comments to an AI doesn't help anyone learn."
+  enable_prompt_for_ai_agents: false
+
+  # IMPORTANT: Keep every entry here as a `!` exclusion.
+  # Mixing in even one positive glob turns the entire list into an allowlist.
+  path_filters:
+    - "!pnpm-lock.yaml"
+    - "!locales/**"
+    - "!assets/**"
+    - "!typedoc/**"
+    - "!LICENSES/**"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.jpeg"
+    - "!**/*.gif"
+    - "!**/*.webp"
+    - "!**/*.svg"
+    - "!**/*.ico"
+    - "!**/*.mp3"
+    - "!**/*.ogg"
+    - "!**/*.wav"
+    - "!**/*.prsv"
+    - "!**/*.snap"
+
+  path_instructions:
+    - path: "src/**/*.ts"
+      instructions: >-
+        Focus on concrete bugs, regressions, edge cases, reuse of existing helpers, and overall code simplicity, idiomacy (ES2025) and maintainability.
+        Don't over-complicate code to satisfy a minor edge case.
+        Don't treat legacy code as a style guide or suggest drive-by refactors in unrelated PRs.
+        Avoid flagging rules already enforced by Biome/tsc/dependency-cruiser CI, and respect warn/info rules in biome.jsonc.
+        Flag likely typos, mismatched enum/ID references, and breaking save-data changes
+        (call out when a save migrator or `!` breaking PR title may be needed).
+    - path: "test/**/*.test.ts"
+      instructions: >-
+        Check that tests are deterministic (no random moves/abilities/outcomes), test one behavior per test case, and use Jest-style assertions rather than Chai.
+        Flag brittle automated tests that only exercise UI behavior - our UI framework is flaky and unreliable at best.
+    - path: ".github/workflows/**/*.yml"
+      instructions: >-
+        Check least-privilege permissions, commit-SHA pinning for third-party actions,
+        and compatibility with other relevant workflows and references thereto.
+
+  auto_review:
+    # TODO: Enable once we're comfortable with the AI's review quality and noise level
+    enabled: false
+    drafts: false
+    base_branches:
+      - "^beta$"
+      - "^main$"
+      - "^release$"
+      - "^hotfix.*$"
+
+      # Long-lived feature branches; remove once merged
+      - "modifier-rework"
+    ignore_usernames:
+      - "github-actions[bot]"
+      - "dependabot[bot]"
+      - "renovate[bot]"
+
+  pre_merge_checks:
+    override_requested_reviewers_only: false
+    # we have a workflow for this
+    title:
+      mode: off
+
+  finishing_touches:
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    docstrings:
+      enabled: false
+    unit_tests:
+      enabled: false
+
+  tools:
+    biome:
+      enabled: false
+    eslint:
+      enabled: false
+    actionlint:
+      enabled: true
+    yamllint:
+      enabled: false
+    # Note: disable if this makes the agent parrot CI
+    github-checks:
+      enabled: true
+
+chat:
+  auto_reply: false
+  art: false
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - "AI_POLICY.md"
+      - "CONTRIBUTING.md"
+      # TODO: Disabled for now since I don't think the doc's in a good state ATM
+      # (I fear AIs will use it to plaster comments everywhere)
+      # - "docs/comments.md"
+      - "docs/phases.md"
