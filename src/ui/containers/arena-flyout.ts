@@ -153,16 +153,15 @@ export class ArenaFlyout extends Phaser.GameObjects.Container {
       0,
       i18next.t("arenaFlyout:activeBattleEffects"),
       TextStyle.BATTLE_INFO,
-      { fontSize: 54 },
     )
+      .setFontSize(54)
       .setAlign("center")
       .setOrigin();
 
     this.timeOfDayWidget = new TimeOfDayWidget(FLYOUT_WIDTH / 2 + this.flyoutWindowHeader.displayWidth / 2);
 
-    this.flyoutTextHeaderPlayer = addTextObject(6, 5, i18next.t("arenaFlyout:player"), TextStyle.SUMMARY_BLUE, {
-      fontSize: 54,
-    })
+    this.flyoutTextHeaderPlayer = addTextObject(6, 5, i18next.t("arenaFlyout:player"), TextStyle.SUMMARY_BLUE)
+      .setFontSize(54)
       .setAlign("left")
       .setOrigin(0);
 
@@ -171,8 +170,8 @@ export class ArenaFlyout extends Phaser.GameObjects.Container {
       5,
       i18next.t("arenaFlyout:field"),
       TextStyle.SUMMARY_GREEN,
-      { fontSize: 54 },
     )
+      .setFontSize(54)
       .setAlign("center")
       .setOrigin(0.5, 0);
 
@@ -181,26 +180,27 @@ export class ArenaFlyout extends Phaser.GameObjects.Container {
       5,
       i18next.t("arenaFlyout:enemy"),
       TextStyle.SUMMARY_RED,
-      { fontSize: 54 },
     )
+      .setFontSize(54)
       .setAlign("right")
       .setOrigin(1, 0);
 
-    this.flyoutTextPlayer = addTextObject(6, 13, "", TextStyle.BATTLE_INFO, { fontSize: 48 })
+    this.flyoutTextPlayer = addTextObject(6, 13, "", TextStyle.BATTLE_INFO)
       .setLineSpacing(-1)
+      .setFontSize(48)
       .setAlign("left")
       .setOrigin(0);
 
-    this.flyoutTextField = addBBCodeTextObject(FLYOUT_WIDTH / 2, 13, "", TextStyle.BATTLE_INFO, {
-      fontSize: 48,
-    })
+    this.flyoutTextField = addBBCodeTextObject(FLYOUT_WIDTH / 2, 13, "", TextStyle.BATTLE_INFO)
       .setLineSpacing(-1)
+      .setFontSize(48)
       .setAlign("center")
       .setOrigin(0.5, 0)
       .setStrikethrough(getTextColor(TextStyle.BATTLE_INFO), 4, -10);
 
-    this.flyoutTextEnemy = addTextObject(FLYOUT_WIDTH - 6, 13, "", TextStyle.BATTLE_INFO, { fontSize: 48 })
+    this.flyoutTextEnemy = addTextObject(FLYOUT_WIDTH - 6, 13, "", TextStyle.BATTLE_INFO)
       .setLineSpacing(-1)
+      .setFontSize(48)
       .setAlign("right")
       .setOrigin(1, 0);
 
