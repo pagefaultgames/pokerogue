@@ -13,12 +13,10 @@ describe("Moves - Last Resort", () => {
   let game: GameManager;
 
   function expectLastResortFail() {
-    expect(game.field.getPlayerPokemon().getLastXMoves()[0]).toEqual(
-      expect.objectContaining({
-        move: MoveId.LAST_RESORT,
-        result: MoveResult.FAIL,
-      }),
-    );
+    expect(game.field.getPlayerPokemon()).toHaveUsedMove({
+      move: MoveId.LAST_RESORT,
+      result: MoveResult.FAIL,
+    });
   }
   beforeAll(() => {
     phaserGame = new Phaser.Game({
@@ -63,12 +61,10 @@ describe("Moves - Last Resort", () => {
     blissey.pushMoveHistory({ move: MoveId.GROWTH, targets: [BattlerIndex.PLAYER], useMode: MoveUseMode.NORMAL });
     game.move.select(MoveId.LAST_RESORT);
     await game.phaseInterceptor.to("TurnEndPhase");
-    expect(game.field.getPlayerPokemon().getLastXMoves()[0]).toEqual(
-      expect.objectContaining({
-        move: MoveId.LAST_RESORT,
-        result: MoveResult.SUCCESS,
-      }),
-    );
+    expect(game.field.getPlayerPokemon()).toHaveUsedMove({
+      move: MoveId.LAST_RESORT,
+      result: MoveResult.SUCCESS,
+    });
   });
 
   it("should disregard virtually invoked moves", async () => {

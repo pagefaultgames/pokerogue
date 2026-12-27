@@ -18,9 +18,9 @@ describe("Moves - Instruct", () => {
   let game: GameManager;
 
   function instructSuccess(target: Pokemon, move: MoveId): void {
-    expect(target.getLastXMoves(-1)[0].move).toBe(move);
-    expect(target.getLastXMoves(-1)[1].move).toBe(target.getLastXMoves()[0].move);
-    expect(target.getMoveset().find(m => m?.moveId === move)?.ppUsed).toBe(2);
+    expect(target).toHaveUsedMove(move);
+    expect(target).toHaveUsedMove(move, 1);
+    expect(target).toHaveUsedPP(move, 2);
   }
 
   beforeAll(() => {
@@ -65,7 +65,7 @@ describe("Moves - Instruct", () => {
     await game.phaseInterceptor.to("TurnEndPhase", false);
 
     instructSuccess(enemy, MoveId.SONIC_BOOM);
-    expect(game.field.getPlayerPokemon().getInverseHp()).toBe(40);
+    expect(game.field.getPlayerPokemon()).toHaveTakenDamage(40);
   });
 
   it("should repeat enemy's move through substitute", async () => {
@@ -86,7 +86,7 @@ describe("Moves - Instruct", () => {
     await game.phaseInterceptor.to("TurnEndPhase", false);
 
     instructSuccess(game.field.getEnemyPokemon(), MoveId.SONIC_BOOM);
-    expect(game.field.getPlayerPokemon().getInverseHp()).toBe(40);
+    expect(game.field.getPlayerPokemon()).toHaveTakenDamage(40);
   });
 
   it("should repeat ally's attack on enemy", async () => {
@@ -103,7 +103,7 @@ describe("Moves - Instruct", () => {
     await game.phaseInterceptor.to("TurnEndPhase", false);
 
     instructSuccess(shuckle, MoveId.SONIC_BOOM);
-    expect(game.field.getEnemyPokemon().getInverseHp()).toBe(40);
+    expect(game.field.getEnemyPokemon()).toHaveTakenDamage(40);
   });
 
   // TODO: Enable test case once gigaton hammer (and blood moon) are reworked
@@ -172,7 +172,7 @@ describe("Moves - Instruct", () => {
 
     const moveHistory = game.field.getEnemyPokemon().getLastXMoves(-1)!;
     expect(moveHistory.map(m => m.move)).toEqual([MoveId.SONIC_BOOM, MoveId.NONE, MoveId.SONIC_BOOM]);
-    expect(game.field.getPlayerPokemon().getInverseHp()).toBe(40);
+    expect(game.field.getPlayerPokemon()).toHaveTakenDamage(40);
   });
 
   it("should not repeat enemy's out of pp move", async () => {
@@ -298,7 +298,7 @@ describe("Moves - Instruct", () => {
 
     expect(game.field.getPlayerPokemon().getLastXMoves()[0].result).toBe(MoveResult.SUCCESS);
     expect(enemy1.getLastXMoves()[0].result).toBe(MoveResult.FAIL);
-    expect(enemy1.getMoveset().find(m => m.moveId === MoveId.SONIC_BOOM)?.ppUsed).toBe(1);
+    expect(enemy1).toHaveUsedPP(MoveId.SONIC_BOOM, 1);
   });
 
   it("should not repeat enemy's move through protect", async () => {
@@ -311,9 +311,9 @@ describe("Moves - Instruct", () => {
     game.setTurnOrder([BattlerIndex.ENEMY, BattlerIndex.PLAYER]);
     await game.phaseInterceptor.to("TurnEndPhase", false);
 
-    expect(enemy.getLastXMoves(-1)[0].move).toBe(MoveId.PROTECT);
+    expect(enemy).toHaveUsedMove(MoveId.PROTECT);
     expect(enemy.getLastXMoves(-1)[1]).toBeUndefined(); // undefined because instruct failed and didn't repeat
-    expect(enemy.getMoveset().find(m => m?.moveId === MoveId.PROTECT)?.ppUsed).toBe(1);
+    expect(enemy).toHaveUsedPP(MoveId.PROTECT, 1);
   });
 
   it("should not repeat enemy's charging move", async () => {
@@ -398,13 +398,11 @@ describe("Moves - Instruct", () => {
     await game.move.selectEnemyMove(MoveId.SPLASH);
     await game.move.selectEnemyMove(MoveId.PSYCHIC_TERRAIN);
     await game.toNextTurn();
-    expect(banette.getLastXMoves(-1)[0]).toEqual(
-      expect.objectContaining({
-        move: MoveId.QUICK_ATTACK,
-        targets: [BattlerIndex.ENEMY],
-        result: MoveResult.SUCCESS,
-      }),
-    );
+    expect(banette).toHaveUsedMove({
+      move: MoveId.QUICK_ATTACK,
+      targets: [BattlerIndex.ENEMY],
+      result: MoveResult.SUCCESS,
+    });
 
     game.move.select(MoveId.SPLASH, BattlerIndex.PLAYER);
     game.move.select(MoveId.INSTRUCT, BattlerIndex.PLAYER_2, BattlerIndex.PLAYER);
@@ -412,7 +410,7 @@ describe("Moves - Instruct", () => {
     await game.phaseInterceptor.to("TurnEndPhase", false);
 
     // quick attack failed when instructed
-    expect(banette.getLastXMoves(-1)[1].move).toBe(MoveId.QUICK_ATTACK);
+    expect(banette).toHaveUsedMove(MoveId.QUICK_ATTACK, 1);
     expect(banette.getLastXMoves(-1)[1].result).toBe(MoveResult.FAIL);
   });
 
@@ -440,7 +438,7 @@ describe("Moves - Instruct", () => {
     // Klefki instruct fails due to banette being airborne, even though it got hit prior
     expect(banette.visible).toBe(false);
     expect(banette).not.toHaveFullHp();
-    expect(klefki.getLastXMoves()[0]).toMatchObject({
+    expect(klefki).toHaveUsedMove({
       move: MoveId.INSTRUCT,
       targets: [BattlerIndex.PLAYER],
       result: MoveResult.FAIL,
@@ -471,15 +469,13 @@ describe("Moves - Instruct", () => {
     await game.phaseInterceptor.to("TurnEndPhase", false);
 
     // Klefki instructing a non-priority move succeeds, ignoring the priority of Instruct itself
-    expect(banette.getLastXMoves(-1)[1].move).toBe(MoveId.VINE_WHIP);
-    expect(banette.getLastXMoves(-1)[2].move).toBe(MoveId.VINE_WHIP);
-    expect(klefki.getLastXMoves(-1)[0]).toEqual(
-      expect.objectContaining({
-        move: MoveId.INSTRUCT,
-        targets: [BattlerIndex.PLAYER],
-        result: MoveResult.SUCCESS,
-      }),
-    );
+    expect(banette).toHaveUsedMove(MoveId.VINE_WHIP, 1);
+    expect(banette).toHaveUsedMove(MoveId.VINE_WHIP, 2);
+    expect(klefki).toHaveUsedMove({
+      move: MoveId.INSTRUCT,
+      targets: [BattlerIndex.PLAYER],
+      result: MoveResult.SUCCESS,
+    });
   });
 
   it("should cause spread moves to correctly hit targets in doubles after singles", async () => {

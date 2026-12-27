@@ -118,7 +118,7 @@ describe("Ability - Magic Guard", () => {
     const player = game.field.getPlayerPokemon();
     expect(player).toHaveAbilityApplied(AbilityId.MAGIC_GUARD);
     expect(player).toHaveFullHp();
-    expect(player.status?.toxicTurnCount).toBe(1);
+    expect(player).toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: 1 });
 
     // pass a few turns
     game.move.use(MoveId.SPLASH);
@@ -128,13 +128,13 @@ describe("Ability - Magic Guard", () => {
     game.move.use(MoveId.SPLASH);
     await game.toNextTurn();
 
-    expect(player.status?.toxicTurnCount).toBe(4);
+    expect(player).toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: 4 });
 
     game.move.use(MoveId.SPLASH);
     await game.move.forceEnemyMove(MoveId.GASTRO_ACID);
     await game.toNextTurn();
 
-    expect(player.status?.toxicTurnCount).toBe(5);
+    expect(player).toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: 5 });
     expect(player.getHpRatio(true)).toBeCloseTo(11 / 16, 1);
   });
 

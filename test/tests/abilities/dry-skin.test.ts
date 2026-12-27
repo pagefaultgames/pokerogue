@@ -108,7 +108,7 @@ describe("Abilities - Dry Skin", () => {
 
     game.move.use(MoveId.WATER_GUN);
     await game.phaseInterceptor.to("TurnEndPhase");
-    expect(enemy.hp).toBe(1);
+    expect(enemy).toHaveHp(1);
   });
 
   it("multi-strike water attacks only heal once", async () => {

@@ -4,6 +4,7 @@ import { BerryType } from "#enums/berry-type";
 import { MoveId } from "#enums/move-id";
 import { MoveResult } from "#enums/move-result";
 import { SpeciesId } from "#enums/species-id";
+import { StatusEffect } from "#enums/status-effect";
 import { BerryModifier } from "#modifiers/modifier";
 import type { ModifierOverride } from "#modifiers/modifier-type";
 import { GameManager } from "#test/framework/game-manager";
@@ -51,8 +52,8 @@ describe("Moves - Revival Blessing", () => {
     await game.phaseInterceptor.to("MoveEndPhase", false);
 
     const revivedPokemon = game.scene.getPlayerParty()[1];
-    expect(revivedPokemon.status?.effect).toBeFalsy();
-    expect(revivedPokemon.hp).toBe(Math.floor(revivedPokemon.getMaxHp() / 2));
+    expect(revivedPokemon).toHaveStatusEffect(StatusEffect.NONE);
+    expect(revivedPokemon).toHaveHp(Math.floor(revivedPokemon.getMaxHp() / 2));
   });
 
   it("should revive a random fainted enemy when used by an enemy Trainer", async () => {
@@ -70,8 +71,8 @@ describe("Moves - Revival Blessing", () => {
     await game.phaseInterceptor.to("MoveEndPhase", false);
 
     const revivedPokemon = game.scene.getEnemyParty()[1];
-    expect(revivedPokemon.status?.effect).toBeFalsy();
-    expect(revivedPokemon.hp).toBe(Math.floor(revivedPokemon.getMaxHp() / 2));
+    expect(revivedPokemon).toHaveStatusEffect(StatusEffect.NONE);
+    expect(revivedPokemon).toHaveHp(Math.floor(revivedPokemon.getMaxHp() / 2));
   });
 
   it("should fail when there are no fainted Pokemon to target", async () => {
@@ -104,13 +105,13 @@ describe("Moves - Revival Blessing", () => {
     await game.phaseInterceptor.to("MoveEndPhase");
     await game.phaseInterceptor.to("MoveEndPhase");
 
-    expect(feebas.isFainted()).toBe(true);
+    expect(feebas).toHaveFainted();
 
     game.doSelectPartyPokemon(0, "RevivalBlessingPhase");
     await game.toNextTurn();
 
-    expect(feebas.isFainted()).toBe(false);
-    expect(feebas.hp).toBe(toDmgValue(0.5 * feebas.getMaxHp()));
+    expect(feebas).not.toHaveFainted();
+    expect(feebas).toHaveHp(toDmgValue(0.5 * feebas.getMaxHp()));
     expect(game.field.getPlayerPokemon()).toBe(feebas);
   });
 
@@ -154,7 +155,7 @@ describe("Moves - Revival Blessing", () => {
 
     await game.phaseInterceptor.to("MoveEndPhase", false);
 
-    expect(firstEnemy.isFainted()).toBe(false);
+    expect(firstEnemy).not.toHaveFainted();
 
     const postBattleLootAfter = game.scene.currentBattle.postBattleLoot;
     expect(postBattleLootAfter.some(loot => loot.pokemonId === firstEnemy.id)).toBe(false);

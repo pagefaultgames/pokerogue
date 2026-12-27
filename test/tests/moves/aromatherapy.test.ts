@@ -62,8 +62,8 @@ describe("Moves - Aromatherapy", () => {
     expect(leftOpp.resetStatus).toHaveBeenCalledTimes(0);
     expect(rightOpp.resetStatus).toHaveBeenCalledTimes(0);
 
-    expect(leftOpp.status?.effect).toBeTruthy();
-    expect(rightOpp.status?.effect).toBeTruthy();
+    expect(leftOpp).not.toHaveStatusEffect(StatusEffect.NONE);
+    expect(rightOpp).not.toHaveStatusEffect(StatusEffect.NONE);
 
     expect(leftOpp).toHaveStatusEffect(StatusEffect.BURN);
     expect(rightOpp).toHaveStatusEffect(StatusEffect.BURN);

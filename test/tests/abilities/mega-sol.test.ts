@@ -135,7 +135,7 @@ describe("Abilities - Mega Sol", () => {
     vi.spyOn(enemyPokemon, "getStat").mockReturnValue(100);
     const playerPokemon = game.field.getPlayerPokemon();
 
-    const params: GetEffectiveStatParams = {
+    const params = {
       opponent: playerPokemon,
       move: allMoves[MoveId.DISARMING_VOICE],
       forDefend: true,
@@ -145,13 +145,13 @@ describe("Abilities - Mega Sol", () => {
       ignoreAllyAbility: true,
       ignoreAbility: true,
       ignoreHeldItems: true,
-    };
+    } satisfies GetEffectiveStatParams;
 
     // Ensure sandstorm boost is applied (otherwise we are testing nothing)
-    expect(enemyPokemon.getEffectiveStat(Stat.SPDEF, params)).toBe(150);
+    expect(enemyPokemon).toHaveEffectiveStat(Stat.SPDEF, 150, params);
 
-    params.ignoreOppAbility = false; // test with mega sol factored in
-    expect(enemyPokemon.getEffectiveStat(Stat.SPDEF, params)).toBe(100);
+    // Test with mega sol factored in
+    expect(enemyPokemon).toHaveEffectiveStat(Stat.SPDEF, 100, { ...params, ignoreOppAbility: false });
   });
 
   it("should ignore snowscape's defense boost to ice types", async () => {
@@ -164,7 +164,7 @@ describe("Abilities - Mega Sol", () => {
     vi.spyOn(enemyPokemon, "getStat").mockReturnValue(100);
     const playerPokemon = game.field.getPlayerPokemon();
 
-    const params: GetEffectiveStatParams = {
+    const params = {
       opponent: playerPokemon,
       move: allMoves[MoveId.TACKLE],
       forDefend: true,
@@ -174,13 +174,13 @@ describe("Abilities - Mega Sol", () => {
       ignoreAllyAbility: true,
       ignoreAbility: true,
       ignoreHeldItems: true,
-    };
+    } satisfies GetEffectiveStatParams;
 
     // Ensure snowscape boost is applied (otherwise nothing is tested)
-    expect(enemyPokemon.getEffectiveStat(Stat.DEF, params)).toBe(150);
+    expect(enemyPokemon).toHaveEffectiveStat(Stat.DEF, 150, params);
 
-    params.ignoreOppAbility = false; // test with mega sol factored in
-    expect(enemyPokemon.getEffectiveStat(Stat.DEF, params)).toBe(100);
+    // Test with mega sol factored in
+    expect(enemyPokemon).toHaveEffectiveStat(Stat.DEF, 100, { ...params, ignoreOppAbility: false });
   });
 
   // NB: the tests checking that these moves actually work
