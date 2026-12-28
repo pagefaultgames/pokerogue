@@ -113,7 +113,7 @@ import {
   type PermanentStat,
   Stat,
 } from "#enums/stat";
-import { StatusEffect } from "#enums/status-effect";
+import { StatusEffect, type ValidStatusEffect } from "#enums/status-effect";
 import { SwitchType } from "#enums/switch-type";
 import type { TrainerSlot } from "#enums/trainer-slot";
 import { UiMode } from "#enums/ui-mode";
@@ -5197,7 +5197,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    *
    * ⚠️ This method does **not** check for feasibility; that is the responsibility of the caller.
    */
-  public doSetStatus(effect: Exclude<StatusEffect, StatusEffect.SLEEP>): void;
+  public doSetStatus(effect: Exclude<ValidStatusEffect, StatusEffect.SLEEP>): void;
   /**
    * Set this Pokemon's {@linkcode status | non-volatile status condition} to the specified effect.
    * @param effect - {@linkcode StatusEffect.SLEEP}
@@ -5220,7 +5220,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    *
    * ⚠️ This method does **not** check for feasibility; that is the responsibility of the caller.
    */
-  public doSetStatus(effect: StatusEffect, sleepTurnsRemaining?: number): void;
+  public doSetStatus(effect: ValidStatusEffect, sleepTurnsRemaining?: number): void;
   /**
    * Set this Pokemon's {@linkcode status | non-volatile status condition} to the specified effect.
    * @param effect - The {@linkcode StatusEffect} to set
@@ -5234,7 +5234,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    */
   // TODO: Make this and all related fields private and change tests to use a field-based helper or similar
   public doSetStatus(
-    effect: StatusEffect,
+    effect: ValidStatusEffect,
     sleepTurnsRemaining = effect === StatusEffect.SLEEP ? (this.randBattleSeedInt(3) === 0 ? 2 : 3) : 0,
   ): void {
     // Reset any pending status
