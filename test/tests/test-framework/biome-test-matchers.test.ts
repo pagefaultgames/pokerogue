@@ -698,6 +698,33 @@ const DIAGNOSTIC_ONLY_CASES: readonly DiagnosticOnlyCase[] = [
     messageIncludes: "toHaveStatusEffect",
   },
   // #endregion toHaveStatusEffect turn-counter nullish checks
+
+  // #region toHaveArenaTag / toHaveBattlerTag non-enum arguments (warn-only because matchers reject constructors)
+  {
+    name: "toHaveArenaTag warn: getTag with constructor",
+    input: "expect(game.scene.arena.getTag(MistTag)).toBeDefined();",
+    severity: "warning",
+    messageIncludes: "toHaveArenaTag",
+  },
+  {
+    name: "toHaveArenaTag warn: getTagOnSide with constructor",
+    input: "expect(game.scene.arena.getTagOnSide(SpikesTag, ArenaTagSide.ENEMY)).toBeUndefined();",
+    severity: "warning",
+    messageIncludes: "toHaveArenaTag",
+  },
+  {
+    name: "toHaveBattlerTag warn: getTag with constructor",
+    input: "expect(p.getTag(StockpilingTag)).toBeDefined();",
+    severity: "warning",
+    messageIncludes: "toHaveBattlerTag",
+  },
+  {
+    name: "toHaveBattlerTag warn: getTag with non-enum variable",
+    input: "expect(p.getTag(tag)).toBeUndefined();",
+    severity: "warning",
+    messageIncludes: "toHaveBattlerTag",
+  },
+  // #endregion toHaveArenaTag / toHaveBattlerTag non-enum arguments
 ];
 
 const VALID_CASES: readonly ValidCase[] = [

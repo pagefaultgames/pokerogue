@@ -327,7 +327,14 @@ or {
         `getTagOnSide`
       },
       or { is_truthy($matcher, $args), and { is_nullish($matcher, $args), $neg = flip($neg) } },
-      rewrite_expect($call, $game, `toHaveArenaTag($tag_args)`, $neg, "Use `.toHaveArenaTag(...)` instead of asserting `arena.getTag(...)` / `arena.getTagOnSide(...)`.")
+      if ($tag_args <: or {
+        [`ArenaTagType.$_`],
+        [`ArenaTagType.$_`, $_]
+      }) {
+        rewrite_expect($call, $game, `toHaveArenaTag($tag_args)`, $neg, "Use `.toHaveArenaTag(...)` instead of asserting `arena.getTag(...)` / `arena.getTagOnSide(...)`.")
+      } else {
+        register_diagnostic(span=$call, message="Consider `.toHaveArenaTag(ArenaTagType....)` instead of asserting `arena.getTag(...)` / `arena.getTagOnSide(...)`.", severity="warn")
+      }
     },
     // toHaveBattlerTag
     and {
@@ -335,7 +342,11 @@ or {
       $p <: not `$_.arena`,
       $p <: not `arena`,
       or { is_truthy($matcher, $args), and { is_nullish($matcher, $args), $neg = flip($neg) } },
-      rewrite_expect($call, $p, `toHaveBattlerTag($tag)`, $neg, "Use `.toHaveBattlerTag(...)` instead of asserting `.getTag(...)`.")
+      if ($tag <: `BattlerTagType.$_`) {
+        rewrite_expect($call, $p, `toHaveBattlerTag($tag)`, $neg, "Use `.toHaveBattlerTag(...)` instead of asserting `.getTag(...)`.")
+      } else {
+        register_diagnostic(span=$call, message="Consider `.toHaveBattlerTag(BattlerTagType....)` instead of asserting `.getTag(...)`.", severity="warn")
+      }
     },
     // toHaveTypes
     or {
