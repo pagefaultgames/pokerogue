@@ -96,7 +96,7 @@ describe("Arena - Gravity", () => {
       useMode: MoveUseMode.FOLLOW_UP,
       result: MoveResult.FAIL,
     });
-    expect(enemy2).toHaveUsedMove({ 
+    expect(enemy2).toHaveUsedMove({
       move: MoveId.NONE,
       result: MoveResult.FAIL,
     });
