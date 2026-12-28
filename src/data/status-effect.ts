@@ -1,4 +1,4 @@
-import { StatusEffect } from "#enums/status-effect";
+import { StatusEffect, type ValidStatusEffect } from "#enums/status-effect";
 import { randIntRange } from "#utils/common";
 import type { ParseKeys } from "i18next";
 import i18next from "i18next";
@@ -21,7 +21,12 @@ export class Status {
   public freezeTurnsRemaining?: number | undefined;
 
   // TODO: Make this take an object?
-  constructor(effect: StatusEffect, toxicTurnCount = 0, sleepTurnsRemaining?: number, freezeTurnsRemaining?: number) {
+  constructor(
+    effect: ValidStatusEffect,
+    toxicTurnCount = 0,
+    sleepTurnsRemaining?: number,
+    freezeTurnsRemaining?: number,
+  ) {
     this.effect = effect;
     this.toxicTurnCount = toxicTurnCount;
     this.sleepTurnsRemaining = sleepTurnsRemaining;
