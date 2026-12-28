@@ -750,6 +750,7 @@ export function selectOptionThenPokemon(
       options: fullOptions,
       maxOptions: 7,
       yOffset: 48,
+      inputDelay: 500,
     };
 
     displayOptions(config);

@@ -5,7 +5,7 @@ import { SpeciesId } from "#enums/species-id";
 import { Stat } from "#enums/stat";
 import { GameManager } from "#test/framework/game-manager";
 import Phaser from "phaser";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("Capture Phase", () => {
   let phaserGame: Phaser.Game;
@@ -56,6 +56,18 @@ describe("Capture Phase", () => {
 
     const karp = game.scene.getPlayerField()[1];
     expect(karp).toHaveStatStage(Stat.ATK, 0);
+  });
+
+  it("should catch the target with a regular ball when modified catch rate is guaranteed", async () => {
+    await game.classicMode.startBattle(SpeciesId.MAGIKARP);
+
+    const karp = game.field.getEnemyPokemon();
+    vi.spyOn(karp.species, "catchRate", "get").mockReturnValue(255 * 3);
+
+    game.doThrowPokeball(PokeballType.POKEBALL);
+    await game.toEndOfTurn();
+
+    expect(game.field.getPlayerParty()).toHaveLength(2);
   });
 
   // TODO: Create a table-driven test using datapoints from Cave of Dragonflies:

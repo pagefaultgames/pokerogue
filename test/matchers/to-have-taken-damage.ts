@@ -2,7 +2,7 @@ import { getPokemonNameWithAffix } from "#app/messages";
 import type { Pokemon } from "#field/pokemon";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import { toDmgValue } from "#utils/common";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if a Pokemon has taken a specific amount of damage.
@@ -18,7 +18,7 @@ export function toHaveTakenDamage(
   received: unknown,
   expectedDamageTaken: number,
   roundDown = true,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

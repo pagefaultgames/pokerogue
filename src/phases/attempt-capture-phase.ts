@@ -48,7 +48,7 @@ export class AttemptCapturePhase extends Phase {
   private readonly pokeballType: PokeballType;
   private pokeballSprite: Phaser.GameObjects.Sprite;
   /** The original Y-position of `pokemon`, used to ensure it returns to the proper vertical height if the capture fails. */
-  private readonly originalY: number;
+  private originalY: number;
 
   constructor(fieldIndex: 0 | 1, pokeballType: PokeballType) {
     super();
@@ -56,17 +56,8 @@ export class AttemptCapturePhase extends Phase {
     this.pokeballType = pokeballType;
     const index = (BattlerIndex.ENEMY + fieldIndex) as BattlerIndex.ENEMY | BattlerIndex.ENEMY_2;
 
-    // bang is benign as we immediately abort if nullish
+    // bang is benign as we immediately abort in `start()` if nullish or inactive
     this.pokemon = globalScene.getPokemonByBattlerIndex(index)!;
-    if (!this.pokemon?.isActive(true)) {
-      console.warn(
-        "Warning: attempted to capture a nonexistent, inactive or off-field Pokemon!\nAborting capture attempt...",
-      );
-      super.end();
-      return;
-    }
-
-    this.originalY = this.pokemon.y;
   }
 
   /** @sealed */
@@ -74,6 +65,15 @@ export class AttemptCapturePhase extends Phase {
     super.start();
 
     const { pokemon } = this;
+    if (!pokemon?.isActive(true)) {
+      console.warn(
+        "Warning: attempted to capture a nonexistent, inactive or off-field Pokemon!\nAborting capture attempt...",
+      );
+      this.end();
+      return;
+    }
+
+    this.originalY = pokemon.y;
 
     const substitute = pokemon.getTag(SubstituteTag);
     if (substitute) {
@@ -216,7 +216,7 @@ export class AttemptCapturePhase extends Phase {
 
     // The Pokemon must suceed a final 4th shake check to determine whether the ball breaks at the end or not.
     // This does not involve a shake animation (hence why it is separated from `successfulShakes`).
-    const caught = successfulShakes === maxShakeChecks && globalScene.randBattleSeedInt(65536) >= shakeProbability;
+    const caught = successfulShakes === maxShakeChecks && globalScene.randBattleSeedInt(65536) < shakeProbability;
 
     if ((isBeta || isDev) && !IS_TEST) {
       console.log(
@@ -283,6 +283,7 @@ export class AttemptCapturePhase extends Phase {
     const pbX = this.pokeballSprite.x;
     let currentShake = 0;
 
+    audioManager.playSound("se/pb_move");
     await playNumberTween({
       from: 0,
       to: 1,
@@ -425,6 +426,7 @@ export class AttemptCapturePhase extends Phase {
         i18next.t("battle:partyFull", {
           pokemonName: pokemon.getNameToRender(),
         }),
+        { prompt: false },
       );
 
       const action = await this.promptFullPartyCatchAction();
@@ -530,7 +532,7 @@ export class AttemptCapturePhase extends Phase {
       );
     });
 
-    pokemon.destroy();
+    newPokemon.destroy();
   }
 
   /**

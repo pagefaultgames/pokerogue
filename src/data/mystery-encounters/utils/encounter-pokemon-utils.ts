@@ -585,6 +585,7 @@ async function handleTrainerShakeChecks(pokeball: Phaser.GameObjects.Sprite, sha
   // Initial pause before the first wobble
   await waitTime(1000);
 
+  audioManager.playSound("se/pb_move");
   await playNumberTween({
     from: 0,
     to: 1,
