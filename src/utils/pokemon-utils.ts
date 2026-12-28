@@ -51,9 +51,13 @@ const THAI_REGEX = /\p{Script=Thai}/u;
 const DEVANAGARI_REGEX = /\p{Script=Devanagari}/u;
 /** Kana that cannot start a name fragment, as they extend or modify the preceding kana. */
 const KANA_CONTINUATIONS = "ーャュョァィゥェォッぁぃぅぇぉゃゅょっゝヽヾ";
-/** Ideal maximum length of a fused Japanese, Chinese or Korean name, excluding any prefix or suffix. */
+/** Maximum length of a fused Japanese, Chinese or Korean name, excluding any prefix or suffix. */
 const MAX_CJK_FUSION_LENGTH = 6;
-/** Ideal maximum length of a fused Latin or Cyrillic name, excluding any prefix or suffix. */
+/** Maximum length of a fused Thai name, excluding any prefix or suffix. */
+const MAX_THAI_FUSION_LENGTH = 17;
+/** Maximum length of a fused Hindi name, excluding any prefix or suffix. */
+const MAX_DEVANAGARI_FUSION_LENGTH = 14;
+/** Maximum length of a fused Latin or Cyrillic name, excluding any prefix or suffix. */
 const MAX_ALPHABETIC_FUSION_LENGTH = 12;
 const DEVANAGARI_VIRAMA = "\u094D";
 const THAI_THANTHAKHAT = "\u0E4C";
@@ -126,6 +130,18 @@ function splitSyllabicUnits(name: string): string[] {
 }
 
 /**
+ * Get the ideal maximum length of a fused name written in a script handled by {@linkcode fuseSyllabicNames}.
+ * @param name - The first name to fuse
+ * @returns The maximum length
+ */
+function getMaxSyllabicFusionLength(name: string): number {
+  if (THAI_REGEX.test(name)) {
+    return MAX_THAI_FUSION_LENGTH;
+  }
+  return DEVANAGARI_REGEX.test(name) ? MAX_DEVANAGARI_FUSION_LENGTH : MAX_CJK_FUSION_LENGTH;
+}
+
+/**
  * Fuse two names written in a script without vowel-based syllable detection
  * (Japanese, Chinese, Korean, Thai or Hindi).
  * The first half of `nameA` is glued to the second half of `nameB`.
@@ -157,19 +173,21 @@ function fuseSyllabicNames(nameA: string, nameB: string): string | undefined {
     }
   }
 
-  if (!THAI_REGEX.test(nameA) && !DEVANAGARI_REGEX.test(nameA)) {
-    // Shrink the longer fragment until the name fits, keeping kana together with their continuations
-    while (endA + unitsB.length - startB > MAX_CJK_FUSION_LENGTH && (endA > 1 || startB < unitsB.length - 1)) {
-      if (endA > 1 && (endA > unitsB.length - startB || startB >= unitsB.length - 1)) {
+  const maxLength = getMaxSyllabicFusionLength(nameA);
+  const lengthA = () => unitsA.slice(0, endA).join("").length;
+  const lengthB = () => unitsB.slice(startB).join("").length;
+
+  // Shrink the longer fragment until the name fits, keeping kana together with their continuations
+  while (lengthA() + lengthB() > maxLength && (endA > 1 || startB < unitsB.length - 1)) {
+    if (endA > 1 && (lengthA() > lengthB() || startB >= unitsB.length - 1)) {
+      endA--;
+      while (isKana && endA > 1 && KANA_CONTINUATIONS.includes(unitsA[endA])) {
         endA--;
-        while (isKana && endA > 1 && KANA_CONTINUATIONS.includes(unitsA[endA])) {
-          endA--;
-        }
-      } else {
+      }
+    } else {
+      startB++;
+      while (isKana && startB < unitsB.length - 1 && KANA_CONTINUATIONS.includes(unitsB[startB])) {
         startB++;
-        while (isKana && startB < unitsB.length - 1 && KANA_CONTINUATIONS.includes(unitsB[startB])) {
-          startB++;
-        }
       }
     }
   }
