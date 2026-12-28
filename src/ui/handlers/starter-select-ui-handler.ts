@@ -14,7 +14,6 @@ import {
   POKERUS_STARTER_COUNT,
 } from "#balance/starters";
 import { allMoves } from "#data/data-lists";
-import { Egg } from "#data/egg";
 import { getNatureName } from "#data/nature";
 import type { PokemonSpecies } from "#data/pokemon-species";
 import { AbilityAttr } from "#enums/ability-attr";
@@ -25,7 +24,6 @@ import { CandyUpgradeNotificationMode } from "#enums/candy-upgrade-notification-
 import { Challenges } from "#enums/challenges";
 import { DexAttr } from "#enums/dex-attr";
 import { DropDownColumn } from "#enums/drop-down-column";
-import { EggSourceType } from "#enums/egg-source-types";
 import { GameModes } from "#enums/game-modes";
 import type { MoveId } from "#enums/move-id";
 import type { Nature } from "#enums/nature";
@@ -2021,20 +2019,15 @@ export class StarterSelectUiHandler extends MessageUiHandler {
               });
               return false;
             }
-            if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE) {
-              persistentStarterData.candyCount -= sameSpeciesEggCost;
-              starterData.candyCount = persistentStarterData.candyCount;
+
+            const result = globalScene.gameData.purchaseSameSpeciesEgg(this.lastStarterId);
+            if (!result) {
+              return false;
             }
+
+            starterData.candyCount = persistentStarterData.candyCount;
             this.starterSummary.updateCandyCount(starterData.candyCount);
 
-            const egg = new Egg({ species: this.lastStarterId, sourceType: EggSourceType.SAME_SPECIES_EGG });
-            egg.addEggToGameData();
-
-            globalScene.gameData.saveSystem().then(success => {
-              if (!success) {
-                return globalScene.reset(true);
-              }
-            });
             ui.setMode(UiMode.STARTER_SELECT);
             audioManager.playSound("se/buy");
 
