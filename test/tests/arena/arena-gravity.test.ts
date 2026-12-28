@@ -1,11 +1,15 @@
+import { getPokemonNameWithAffix } from "#app/messages";
 import { allMoves } from "#data/data-lists";
 import { AbilityId } from "#enums/ability-id";
 import { ArenaTagSide } from "#enums/arena-tag-side";
 import { ArenaTagType } from "#enums/arena-tag-type";
 import { BattlerIndex } from "#enums/battler-index";
 import { MoveId } from "#enums/move-id";
+import { MoveResult } from "#enums/move-result";
+import { MoveUseMode } from "#enums/move-use-mode";
 import { SpeciesId } from "#enums/species-id";
 import { GameManager } from "#test/framework/game-manager";
+import i18next from "i18next";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,7 +30,7 @@ describe("Arena - Gravity", () => {
       .ability(AbilityId.UNNERVE)
       .enemyAbility(AbilityId.BALL_FETCH)
       .enemySpecies(SpeciesId.FLETCHLING)
-      .enemyLevel(5);
+      .enemyLevel(1);
   });
 
   // Reference: https://bulbapedia.bulbagarden.net/wiki/Gravity_(move)
@@ -62,16 +66,51 @@ describe("Arena - Gravity", () => {
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const player = game.field.getPlayerPokemon();
-    const fletchling = game.field.getEnemyPokemon();
+    const enemy = game.field.getEnemyPokemon();
     expect(player.isGrounded()).toBe(true);
-    expect(fletchling.isGrounded()).toBe(false);
+    expect(enemy.isGrounded()).toBe(false);
 
     game.move.use(MoveId.GRAVITY);
     await game.toEndOfTurn();
 
     expect(game).toHaveArenaTag(ArenaTagType.GRAVITY);
     expect(player.isGrounded()).toBe(true);
-    expect(fletchling.isGrounded()).toBe(true);
-    expect(fletchling["isForciblyGrounded"]()).toBe(true);
+    expect(enemy.isGrounded()).toBe(true);
+    expect(enemy["isForciblyGrounded"]()).toBe(true);
   });
+
+  it("should cancel applicable moves (including follow-ups) when set mid-turn", async () => {
+    game.override.battleStyle("double");
+    await game.classicMode.startBattle(SpeciesId.FEEBAS);
+
+    game.move.use(MoveId.GRAVITY);
+    await game.move.forceEnemyMove(MoveId.METRONOME);
+    game.move.forceMetronomeMove(MoveId.HIGH_JUMP_KICK);
+    await game.move.forceEnemyMove(MoveId.JUMP_KICK);
+    game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.ENEMY, BattlerIndex.ENEMY_2]);
+    await game.toEndOfTurn();
+
+    const [enemy1, enemy2] = game.scene.getEnemyField();
+    expect(enemy1).toHaveUsedMove({
+      move: MoveId.NONE,
+      useMode: MoveUseMode.FOLLOW_UP,
+      result: MoveResult.FAIL,
+    });
+    expect(enemy2).toHaveUsedMove({ move: MoveId.NONE, result: MoveResult.FAIL });
+    expect(game).toHaveShownMessage(
+      i18next.t("battle:moveDisabledGravity", {
+        pokemonNameWithAffix: getPokemonNameWithAffix(enemy1),
+        moveName: allMoves[MoveId.HIGH_JUMP_KICK].name,
+      }),
+    );
+    expect(game).toHaveShownMessage(
+      i18next.t("battle:moveDisabledGravity", {
+        pokemonNameWithAffix: getPokemonNameWithAffix(enemy2),
+        moveName: allMoves[MoveId.JUMP_KICK].name,
+      }),
+    );
+  });
+
+  // TODO: Make a test that hopefully doesn't stall out
+  it.todo("should prevent affected moves from being selected");
 });
