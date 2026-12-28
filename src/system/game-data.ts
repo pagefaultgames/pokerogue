@@ -11,12 +11,13 @@ import { activeOverrides } from "#app/overrides";
 import { isIos } from "#app/touch-controls";
 import { Tutorial } from "#app/tutorial";
 import { speciesEggMoves } from "#balance/egg-moves";
+import { getSameSpeciesEggCandyCounts } from "#balance/starters";
 import { bypassLogin, isBeta, isDev, systemSaveShortKeyMap } from "#constants/app-constants";
 import { MAX_STARTER_CANDY_COUNT } from "#constants/game-constants";
 import { EntryHazardTag } from "#data/arena-tag";
 import { getSerializedDailyRunConfig, parseDailySeed } from "#data/daily-seed-utils";
 import { allMoves } from "#data/data-lists";
-import type { Egg } from "#data/egg";
+import { Egg } from "#data/egg";
 import type { PokemonSpecies } from "#data/pokemon-species";
 import { loadPositionalTag } from "#data/positional-tags/load-positional-tag";
 import { AbilityAttr } from "#enums/ability-attr";
@@ -24,6 +25,7 @@ import { BattleType } from "#enums/battle-type";
 import { ChallengeType } from "#enums/challenge-type";
 import type { Device } from "#enums/devices";
 import { DexAttr } from "#enums/dex-attr";
+import { EggSourceType } from "#enums/egg-source-types";
 import { GameDataType } from "#enums/game-data-type";
 import { GameModes } from "#enums/game-modes";
 import { Nature } from "#enums/nature";
@@ -316,11 +318,11 @@ export class GameData {
 
     if (typeof saveDataOrErr === "number" || !saveDataOrErr || saveDataOrErr.length === 0 || saveDataOrErr[0] !== "{") {
       if (saveDataOrErr === 404) {
-        globalScene.phaseManager.queueMessage(ErrorMessages.DATA_NOT_FOUND, null, true);
+        globalScene.phaseManager.queueMessage(ErrorMessages.DATA_NOT_FOUND, { prompt: true });
         return true;
       }
       if (typeof saveDataOrErr === "string" && saveDataOrErr.includes("Too many connections")) {
-        globalScene.phaseManager.queueMessage(ErrorMessages.TOO_MANY_CONNECTIONS, null, true);
+        globalScene.phaseManager.queueMessage(ErrorMessages.TOO_MANY_CONNECTIONS, { prompt: true });
         return false;
       }
       return false;
@@ -1445,7 +1447,10 @@ export class GameData {
           }
 
           const displayError = (error: string) =>
-            globalScene.ui.showText(error, null, () => globalScene.ui.showText("", 0), fixedInt(1500));
+            globalScene.ui.showText(error, {
+              callback: () => globalScene.ui.showText("", { delay: 0 }),
+              callbackDelay: fixedInt(1500),
+            });
 
           if (!valid) {
             return displayError(i18next.t("menuUiHandler:importCorrupt", { dataName }));
@@ -1488,13 +1493,14 @@ export class GameData {
             },
             noHandler: () => {
               globalScene.ui.revertMode();
-              globalScene.ui.showText("", 0);
+              globalScene.ui.showText("", { delay: 0 });
             },
             xOffset: confirmWindowXOffset,
           };
-          globalScene.ui.showText(i18next.t("menuUiHandler:confirmImport", { dataName }), null, () => {
-            globalScene.ui.setOverlayMode(UiMode.CONFIRM, importDataConfirmOptions);
-          });
+          globalScene.ui.showText(
+            i18next.t("menuUiHandler:confirmImport", { dataName }), //
+            { callback: () => globalScene.ui.setOverlayMode(UiMode.CONFIRM, importDataConfirmOptions) },
+          );
         };
       })((ev.target as any).files[0]);
 
@@ -1763,11 +1769,8 @@ export class GameData {
     // TODO: Remove and replace with a simpler check if the return value is found to be unnecessary
     return new Promise(resolve =>
       globalScene.ui.showText(
-        i18next.t("battle:addedAsAStarter", { pokemonName: species.name }),
-        null,
-        async () => resolve(await checkPrevolution(true)),
-        null,
-        true,
+        i18next.t("battle:addedAsAStarter", { pokemonName: species.name }), //
+        { callback: async () => resolve(await checkPrevolution(true)), prompt: true },
       ),
     );
   }
@@ -1868,7 +1871,36 @@ export class GameData {
         ? i18next.t("egg:rareEggMoveUnlock", { moveName })
         : i18next.t("egg:eggMoveUnlock", { moveName });
 
-    return new Promise(resolve => globalScene.ui.showText(message, null, () => resolve(true), null, true));
+    return new Promise(resolve => globalScene.ui.showText(message, { callback: () => resolve(true), prompt: true }));
+  }
+
+  /**
+   * Buy a same species Egg and add it to the Egg List
+   * @param starterId - The SpeciesId of the starter
+   * @returns Whether the purchase was successful
+   */
+  public purchaseSameSpeciesEgg(starterId: StarterSpeciesId): boolean {
+    const cost = getSameSpeciesEggCandyCounts(speciesDataRegistry.getStarterCost(starterId));
+    const starterData = this.starterData[starterId];
+
+    if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE && starterData.candyCount < cost) {
+      return false;
+    }
+
+    const egg = new Egg({ species: starterId, sourceType: EggSourceType.SAME_SPECIES_EGG });
+    egg.addEggToGameData();
+
+    if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE) {
+      starterData.candyCount -= cost;
+    }
+
+    globalScene.gameData.saveSystem().then(success => {
+      if (!success) {
+        return globalScene.reset(true);
+      }
+    });
+
+    return true;
   }
 
   /** Return whether the root species of a given `PokemonSpecies` has been unlocked in the dex */

@@ -5,7 +5,7 @@ import type { Pokemon } from "#field/pokemon";
 import { getEnumStr } from "#test/utils/string-utils";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
 import { coerceArray } from "#utils/array";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher to check the amount of PP consumed by a {@linkcode Pokemon}.
@@ -22,7 +22,7 @@ export function toHaveUsedPP(
   received: unknown,
   moveId: MoveId,
   ppUsed: number | "all",
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

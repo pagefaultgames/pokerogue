@@ -1,5 +1,6 @@
 import { globalScene } from "#app/global-scene";
 import { SpeciesFormChangeCompoundTrigger, type SpeciesFormChangeTrigger } from "#data/form-change-triggers";
+import { GameModes } from "#enums/game-modes";
 import type { SpeciesId } from "#enums/species-id";
 import type { Pokemon } from "#field/pokemon";
 import type { Constructor, nil } from "#types/common";
@@ -13,6 +14,7 @@ interface SpeciesFormChangeConstructor {
   evoFormKey: string;
   trigger: SpeciesFormChangeTrigger;
   quiet?: boolean;
+  silent?: boolean;
   conditions?: SpeciesFormChangeCondition[];
 }
 
@@ -22,6 +24,7 @@ export class SpeciesFormChange {
   public formKey: string;
   public trigger: SpeciesFormChangeTrigger;
   public quiet: boolean;
+  public silent: boolean;
   public readonly conditions: readonly SpeciesFormChangeCondition[];
 
   constructor(data: SpeciesFormChangeConstructor) {
@@ -29,7 +32,8 @@ export class SpeciesFormChange {
     this.preFormKey = data.preFormKey;
     this.formKey = data.evoFormKey;
     this.trigger = data.trigger;
-    this.quiet = data.quiet ?? false;
+    this.silent = data.silent ?? false;
+    this.quiet = (data.quiet ?? false) || this.silent;
     this.conditions = data.conditions ?? [];
   }
 
@@ -92,5 +96,12 @@ export class SpeciesFormChangeCondition {
  * @returns A {@linkcode SpeciesFormChangeCondition} checking if that species is registered as caught
  */
 export function getSpeciesDependentFormChangeCondition(species: SpeciesId): SpeciesFormChangeCondition {
-  return new SpeciesFormChangeCondition(_p => !!globalScene.gameData.dexData[species].caughtAttr);
+  return new SpeciesFormChangeCondition(_p => {
+    // Daily Mode does not use account progression conditions in order to keep RNG equal
+    if (globalScene.gameMode.modeId === GameModes.DAILY) {
+      return true;
+    }
+
+    return !!globalScene.gameData.dexData[species].caughtAttr;
+  });
 }

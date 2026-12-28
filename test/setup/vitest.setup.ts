@@ -35,21 +35,29 @@ vi.mock(import("i18next"), async importOriginal => {
   }
   globalThis.localesMockActive = true;
 
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { resolve } = await import("node:path");
   const { setupServer } = await import("msw/node");
   const { http, HttpResponse } = await import("msw");
+  const localesDir = resolve(process.cwd(), "locales/en");
+  const localeCache = new Map<string, unknown>();
 
   // TODO: This sounds like a good use for Vitest's `globalSetupFiles`...?
   global.server = setupServer(
     http.get("/locales/en/*", async req => {
-      const filename = req.params[0];
+      const filename = String(req.params[0]);
 
       try {
-        const localeFiles = import.meta.glob("../../locales/en/**/*.json", { eager: true });
-        const json = localeFiles[`../../locales/en/${filename}`] || {};
+        let json = localeCache.get(filename);
+        if (json === undefined) {
+          const filePath = resolve(localesDir, filename);
+          json = existsSync(filePath) ? JSON.parse(readFileSync(filePath, "utf8")) : {};
+          localeCache.set(filename, json);
+        }
         if (import.meta.env.VITE_I18N_DEBUG === "1") {
           console.log("Loaded locale", filename);
         }
-        return HttpResponse.json(json);
+        return HttpResponse.json(json as Record<string, unknown>);
       } catch (err) {
         console.error(`Failed to load locale ${filename}!\n`, err);
         return HttpResponse.json({});

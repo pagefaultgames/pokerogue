@@ -2,7 +2,7 @@ import { WeatherType } from "#enums/weather-type";
 import type { GameManager } from "#test/framework/game-manager";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
 import { toTitleCase } from "#utils/strings";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if the current {@linkcode WeatherType} is as expected.
@@ -14,7 +14,7 @@ export function toHaveWeather(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedWeatherType: WeatherType,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,

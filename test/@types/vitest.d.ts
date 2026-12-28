@@ -57,14 +57,15 @@ type NonNumericLiteral<T extends number> = If<IsNumericLiteral<T>, never, T>;
  * Interface containing all additional Vitest test matchers.
  * @internal
  */
-interface ExtraAssertions<T, Negative extends boolean>
-  extends GenericMatchers<T>,
-    RestrictMatcher<GetMatchers<GameManagerMatchers, Negative>, GameManager, T>,
-    RestrictMatcher<GetMatchers<ArenaMatchers, Negative>, GameManager, T>,
-    RestrictMatcher<GetMatchers<PokemonMatchers, Negative>, Pokemon, T> {}
+interface ExtraAssertions<R extends void | Promise<void>, T, Negative extends boolean>
+  extends GenericMatchers<R, T>,
+    RestrictMatcher<GetMatchers<GameManagerMatchers<R>, Negative>, GameManager, T>,
+    RestrictMatcher<GetMatchers<ArenaMatchers<R>, Negative>, GameManager, T>,
+    RestrictMatcher<GetMatchers<PokemonMatchers<R>, Negative>, Pokemon, T> {}
 
 declare module "vitest" {
-  interface Assertion<T, Negative extends boolean = false> extends ExtraAssertions<T, Negative> {
+  interface Assertion<R extends void | Promise<void> = void, T = unknown, Negative extends boolean = false>
+    extends ExtraAssertions<R, T, Negative> {
     /**
      * Invert a matcher's conditions, causing it to fail whenever it would normally succeed
      * (and vice versa).
@@ -77,7 +78,7 @@ declare module "vitest" {
      * expect(game).not.toHavePositionalTag(PositionalTagType.WISH);
      * ```
      */
-    not: NegativeAssertion<T>;
+    not: NegativeAssertion<R, T>;
 
     // #region Banned Chai Assertions
 
@@ -188,12 +189,12 @@ declare module "vitest" {
     // #endregion Banned Chai Assertions
   }
 
-  type NegativeAssertion<T> = Assertion<T, true>;
+  type NegativeAssertion<R extends void | Promise<void>, T> = Assertion<R, T, true>;
 }
 
 // #region Generic Matchers
 
-interface GenericMatchers<T> {
+interface GenericMatchers<R extends void | Promise<void>, T> {
   /**
    * Check whether an array contains EXACTLY the given items (in any order).
    *
@@ -203,7 +204,7 @@ interface GenericMatchers<T> {
    * @param expected - The expected contents of the array, in any order
    * @see {@linkcode expect.arrayContaining}
    */
-  toEqualUnsorted: T extends readonly (infer U)[] ? (expected: readonly U[]) => void : never;
+  toEqualUnsorted: T extends readonly (infer U)[] ? (expected: readonly U[]) => R : never;
 
   /**
    * Check whether a {@linkcode Map} contains the given key.
@@ -216,14 +217,14 @@ interface GenericMatchers<T> {
    * `expect(m.get(key)).toBe(expect.anything())`,
    * this is preferred due to being more ergonomic and providing better error handling.
    */
-  toHaveKey: T extends ReadonlyMap<infer K, infer V> ? (expectedKey: K, expectedValue?: V) => void : never;
+  toHaveKey: T extends ReadonlyMap<infer K, infer V> ? (expectedKey: K, expectedValue?: V) => R : never;
 }
 
 // #endregion Generic Matchers
 
 // #region GameManager Matchers
 
-interface GameManagerMatchers {
+interface GameManagerMatchers<R extends void | Promise<void>> {
   /**
    * Check whether the {@linkcode GameManager} has shown the given message at least once in the current test case.
    * @param expectedMessage - The message that should have been displayed
@@ -236,58 +237,58 @@ interface GameManagerMatchers {
    * ```
    */
   // TODO: The typing for this can be refined further once i18next type safety is added
-  toHaveShownMessage<T extends string>(expectedMessage: IsStringLiteral<T> extends true ? never : T): void;
+  toHaveShownMessage<T extends string>(expectedMessage: IsStringLiteral<T> extends true ? never : T): R;
 
   /**
    * Check whether the currently-running {@linkcode Phase} is of the given type.
    * @param expectedPhase - The {@linkcode PhaseString | name} of the `Phase` that should be running
    */
-  toBeAtPhase(expectedPhase: PhaseString): void;
+  toBeAtPhase(expectedPhase: PhaseString): R;
 }
 
 // #endregion GameManager Matchers
 
 // #region Arena Matchers
 
-declare class ArenaMatchers implements MatchersBase<keyof ArenaMatchersCommon> {
-  common: ArenaMatchersCommon;
-  negative: ArenaMatchersNegative;
-  positive: ArenaMatchersPositive;
+declare class ArenaMatchers<R extends void | Promise<void>> implements MatchersBase<keyof ArenaMatchersCommon<R>, R> {
+  common: ArenaMatchersCommon<R>;
+  negative: ArenaMatchersNegative<R>;
+  positive: ArenaMatchersPositive<R>;
 }
 
-interface ArenaMatchersCommon {
+interface ArenaMatchersCommon<R extends void | Promise<void>> {
   /**
    * Check whether the currently active {@linkcode Weather} is of the specified type.
    * @param expectedWeatherType - The {@linkcode WeatherType} that should be active
    */
-  toHaveWeather(expectedWeatherType: WeatherType): void;
+  toHaveWeather(expectedWeatherType: WeatherType): R;
 
   /**
    * Check whether the currently active {@linkcode Terrain} is of the specified type.
    * @param expectedTerrainType - The {@linkcode TerrainType} that should be active
    */
-  toHaveTerrain(expectedTerrainType: TerrainType): void;
+  toHaveTerrain(expectedTerrainType: TerrainType): R;
 
   /**
    * Check whether the {@linkcode Arena} contains the given {@linkcode ArenaTag}.
    * @param expectedTag - A partially filled `ArenaTag` containing the desired properties to check
    */
-  toHaveArenaTag<A extends ArenaTagType>(expectedTag: PartiallyFilledArenaTag<A>): void;
+  toHaveArenaTag<A extends ArenaTagType>(expectedTag: PartiallyFilledArenaTag<A>): R;
   /**
    * Check whether the current {@linkcode Arena} contains the given {@linkcode ArenaTag}.
    * @param expectedType - The {@linkcode ArenaTagType} of the desired tag
    * @param side - (Default {@linkcode ArenaTagSide.BOTH}) The {@linkcode ArenaTagSide | side(s) of the field} the tag should affect
    */
-  toHaveArenaTag(expectedType: ArenaTagType, side?: ArenaTagSide): void;
+  toHaveArenaTag(expectedType: ArenaTagType, side?: ArenaTagSide): R;
 
   /**
    * Check whether the current {@linkcode Arena} contains a `PositionalTag` with the given properties.
    * @param expectedTag - A partially filled {@linkcode PositionalTag} containing the desired properties to check
    */
-  toHavePositionalTag<P extends PositionalTagType>(expectedTag: PartiallyFilledPositionalTag<P>): void;
+  toHavePositionalTag<P extends PositionalTagType>(expectedTag: PartiallyFilledPositionalTag<P>): R;
 }
 
-interface ArenaMatchersPositive {
+interface ArenaMatchersPositive<R extends void | Promise<void>> {
   /**
    * Check whether the current {@linkcode Arena} contains the given number of {@linkcode PositionalTag}s.
    * @param expectedType - The {@linkcode PositionalTagType} of the desired tag
@@ -296,31 +297,28 @@ interface ArenaMatchersPositive {
    * @remarks
    * If you want to check that a given tag is _not_ present on-field, use the negated form of this matcher instead.
    */
-  toHavePositionalTag(expectedType: PositionalTagType, count?: IntClosedRange<1, 4>): void;
+  toHavePositionalTag(expectedType: PositionalTagType, count?: IntClosedRange<1, 4>): R;
 }
-interface ArenaMatchersNegative {
+interface ArenaMatchersNegative<R extends void | Promise<void>> {
   /**
    * Check whether the current {@linkcode Arena} contains **no** copies of a given {@linkcode PositionalTag}.
    * @param expectedType - The {@linkcode PositionalTagType} of the tag whose absence is being checked
    */
-  toHavePositionalTag(expectedType: PositionalTagType): void;
+  toHavePositionalTag(expectedType: PositionalTagType): R;
 }
 
 // #endregion Arena Matchers
 
 // #region Pokemon Matchers
 
-interface PokemonMatchers {
+interface PokemonMatchers<R extends void | Promise<void>> {
   /**
    * Check whether a {@linkcode Pokemon}'s current typing includes the given types.
    * @param expectedTypes - The expected {@linkcode PokemonType}(s) to check against (single or array); must be non-empty
    * @param options - The {@linkcode ToHaveTypesOptions | options} passed to the matcher
    */
   // TODO: Ban passing a literal single-element array to the matcher for consistency
-  toHaveTypes(
-    expectedTypes: PokemonType | readonly [PokemonType, ...PokemonType[]],
-    options?: ToHaveTypesOptions,
-  ): void;
+  toHaveTypes(expectedTypes: PokemonType | readonly [PokemonType, ...PokemonType[]], options?: ToHaveTypesOptions): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has used a move matching the given criteria.
@@ -333,7 +331,7 @@ interface PokemonMatchers {
   toHaveUsedMove<I extends number>(
     expectedMove: MoveId | OneOther<TurnMove, "move">,
     index?: If<IsNumericLiteral<I>, NonNegativeInteger<I>, I>,
-  ): void;
+  ): R;
 
   /**
    * Check whether a {@linkcode Pokemon}'s effective stat equals a certain value.
@@ -349,14 +347,14 @@ interface PokemonMatchers {
     stat: EffectiveStat,
     expectedValue: If<IsNumericLiteral<S>, NonNegativeInteger<S>, S>,
     options?: AtLeastOne<GetEffectiveStatParams>,
-  ): void;
+  ): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has a specific non-volatile status effect.
    * @param expectedStatusEffect - The {@linkcode StatusEffect} the Pokemon is expected to have,
    * or a partially filled {@linkcode Status} object containing the desired properties to check
    */
-  toHaveStatusEffect(expectedStatusEffect: StatusEffect | PartiallyFilledStatus): void;
+  toHaveStatusEffect(expectedStatusEffect: StatusEffect | PartiallyFilledStatus): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has a specific stat stage.
@@ -366,57 +364,57 @@ interface PokemonMatchers {
    * @throws {Error}
    * Fails test if `expectedStage` is out of legal bounds.
    */
-  toHaveStatStage(stat: BattleStat, expectedStage: StatStage): void;
+  toHaveStatStage(stat: BattleStat, expectedStage: StatStage): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has a {@linkcode BattlerTag} with the given properties.
    * @param expectedTag - A partially filled `BattlerTag` containing the desired properties to check
    */
-  toHaveBattlerTag<B extends BattlerTagType>(expectedTag: PartiallyFilledBattlerTag<B>): void;
+  toHaveBattlerTag<B extends BattlerTagType>(expectedTag: PartiallyFilledBattlerTag<B>): R;
   /**
    * Check whether a {@linkcode Pokemon} has the given {@linkcode BattlerTag}.
    * @param expectedTag - The `BattlerTag` that the Pokemon is expected to possess
    */
-  toHaveBattlerTag<B extends BattlerTagType>(expectedTag: BattlerTagTypeMap[B]): void;
+  toHaveBattlerTag<B extends BattlerTagType>(expectedTag: BattlerTagTypeMap[B]): R;
   /**
    * Check whether a {@linkcode Pokemon} has a {@linkcode BattlerTag} of the given type.
    * @param expectedType - The {@linkcode BattlerTagType} that should be present
    */
-  toHaveBattlerTag(expectedType: BattlerTagType): void;
+  toHaveBattlerTag(expectedType: BattlerTagType): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has applied a specific {@linkcode AbilityId}.
    * @param expectedAbilityId - The `AbilityId` that should have been applied
    */
   // TODO: Naming this `toHaveAppliedAbility` would make more sense
-  toHaveAbilityApplied(expectedAbilityId: AbilityId): void;
+  toHaveAbilityApplied(expectedAbilityId: AbilityId): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has a specific amount of HP.
    * @param expectedHp - The amount of {@linkcode Stat.HP | HP} the Pokemon should have
    */
-  toHaveHp<H extends number>(expectedHp: IntLiteral<H>): void;
+  toHaveHp<H extends number>(expectedHp: IntLiteral<H>): R;
   /**
    * Check whether a {@linkcode Pokemon} has a specific amount of HP.
    * @param expectedHp - The amount of {@linkcode Stat.HP | HP} the Pokemon should have
    * @param options - The {@linkcode ToHaveHpOptions | options} for the matcher;
    * should be omitted if `expectedHp` is already an integer
    */
-  toHaveHp<H extends number>(expectedHp: NonNumericLiteral<H>, options?: ToHaveHpOptions): void;
+  toHaveHp<H extends number>(expectedHp: NonNumericLiteral<H>, options?: ToHaveHpOptions): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has taken a specific amount of damage.
    * @param expectedDamageTaken - The amount of damage that should have been taken
    */
   // TODO: Consider renaming to "toHaveLostHp"
-  toHaveTakenDamage<D extends number>(expectedDamageTaken: IntLiteral<D>): void;
+  toHaveTakenDamage<D extends number>(expectedDamageTaken: IntLiteral<D>): R;
   /**
    * Check whether a {@linkcode Pokemon} has taken a specific amount of damage.
    * @param expectedDamageTaken - The amount of damage that should have been taken
    * @param roundDown - (Default `true`) Whether to round down `expectedDamageTaken` with {@linkcode toDmgValue};
    * should be omitted if `expectedDamageTaken` is already an integer
    */
-  toHaveTakenDamage<D extends number>(expectedDamageTaken: NonNumericLiteral<D>, roundDown?: false): void;
+  toHaveTakenDamage<D extends number>(expectedDamageTaken: NonNumericLiteral<D>, roundDown?: false): R;
 
   /**
    * Check whether a {@linkcode Pokemon} is currently fainted.
@@ -425,12 +423,12 @@ interface PokemonMatchers {
    * Otherwise, the Pokemon will be removed from the field and garbage collected.
    * @see {@linkcode Pokemon.isFainted}
    */
-  toHaveFainted(): void;
+  toHaveFainted(): R;
 
   /**
    * Check whether a {@linkcode Pokemon} is at full HP.
    */
-  toHaveFullHp(): void;
+  toHaveFullHp(): R;
 
   /**
    * Check whether a {@linkcode Pokemon} has consumed the given amount of PP for one of its moves.
@@ -441,7 +439,7 @@ interface PokemonMatchers {
    * Fails test if the Pokemon's moveset has been set via {@linkcode activeOverrides.MOVESET_OVERRIDE}/{@linkcode activeOverrides.ENEMY_MOVESET_OVERRIDE}
    * or does not contain exactly one copy of `moveId`.
    */
-  toHaveUsedPP<P extends number | "all">(moveId: MoveId, ppUsed: If<IsNumericLiteral<P>, Integer<P>, P>): void;
+  toHaveUsedPP<P extends number | "all">(moveId: MoveId, ppUsed: If<IsNumericLiteral<P>, Integer<P>, P>): R;
 }
 
 // #endregion Pokemon Matchers

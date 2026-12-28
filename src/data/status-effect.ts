@@ -1,4 +1,4 @@
-import { StatusEffect } from "#enums/status-effect";
+import { StatusEffect, type ValidStatusEffect } from "#enums/status-effect";
 import { randIntRange } from "#utils/common";
 import type { ParseKeys } from "i18next";
 import i18next from "i18next";
@@ -7,11 +7,26 @@ export class Status {
   public effect: StatusEffect;
   /** Toxic damage is `1/16 max HP * toxicTurnCount` */
   public toxicTurnCount = 0;
+  /**
+   * The number of turns this Pokemon will remain asleep for, decremented once every time it attempts to use a move.
+   * The status will be cured once this reaches 0.
+   */
   public sleepTurnsRemaining?: number | undefined;
+  /**
+   * The number of turns this Pokemon will remain frozen for, decremented once every time it attempts to use a move.
+   * The status will be cured once this reaches 0.
+   * @remarks
+   * Freeze also has a 25% chance to thaw out at the end of each turn; this value merely upper-bounds for its duration.
+   */
   public freezeTurnsRemaining?: number | undefined;
 
   // TODO: Make this take an object?
-  constructor(effect: StatusEffect, toxicTurnCount = 0, sleepTurnsRemaining?: number, freezeTurnsRemaining?: number) {
+  constructor(
+    effect: ValidStatusEffect,
+    toxicTurnCount = 0,
+    sleepTurnsRemaining?: number,
+    freezeTurnsRemaining?: number,
+  ) {
     this.effect = effect;
     this.toxicTurnCount = toxicTurnCount;
     this.sleepTurnsRemaining = sleepTurnsRemaining;
@@ -120,9 +135,10 @@ export function getStatusEffectCatchRateMultiplier(statusEffect: StatusEffect): 
     case StatusEffect.SLEEP:
     case StatusEffect.FREEZE:
       return 2.5;
+    case StatusEffect.NONE:
+    case StatusEffect.FAINT:
+      return 1;
   }
-
-  return 1;
 }
 
 /**
@@ -149,15 +165,18 @@ export function getRandomStatusEffect(statusEffectA: StatusEffect, statusEffectB
 }
 
 /**
- * Returns a random non-volatile StatusEffect between the two provided
- * @param statusA The first Status
- * @param statusB The second Status
+ * Returns a random non-volatile {@linkcode StatusEffect} between the two provided
+ * @param statusA - The first {@linkcode Status}
+ * @param statusB - The second `Status`
+ * @returns A randomly chosen status from the inputs, or `null` if neither is valid
  */
 export function getRandomStatus(statusA: Status | null, statusB: Status | null): Status | null {
-  if (!statusA || statusA.effect === StatusEffect.NONE || statusA.effect === StatusEffect.FAINT) {
-    return statusB;
+  const invalidA = !statusA || statusA.effect === StatusEffect.FAINT || statusA.effect === StatusEffect.NONE;
+  const invalidB = !statusB || statusB.effect === StatusEffect.FAINT || statusB.effect === StatusEffect.NONE;
+  if (invalidA) {
+    return invalidB ? null : statusB;
   }
-  if (!statusB || statusB.effect === StatusEffect.NONE || statusB.effect === StatusEffect.FAINT) {
+  if (invalidB) {
     return statusA;
   }
 

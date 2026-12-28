@@ -2,8 +2,8 @@ import { getStatKey, type Stat } from "#enums/stat";
 import type { EnumOrObject, NormalEnum } from "#types/enum-types";
 import { enumValueToKey } from "#utils/enums";
 import { toTitleCase } from "#utils/strings";
-import type { MatcherState } from "@vitest/expect";
 import i18next from "i18next";
+import type { MatcherState } from "vitest";
 
 type Casing = "Preserve" | "Title";
 

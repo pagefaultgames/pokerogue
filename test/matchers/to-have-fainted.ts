@@ -1,14 +1,14 @@
 import { getPokemonNameWithAffix } from "#app/messages";
 import type { Pokemon } from "#field/pokemon";
 import { isPokemonInstance, receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if a {@linkcode Pokemon} has fainted.
  * @param received - The object to check. Should be a {@linkcode Pokemon}
  * @returns Whether the matcher passed
  */
-export function toHaveFainted(this: Readonly<MatcherState>, received: unknown): SyncExpectationResult {
+export function toHaveFainted(this: Readonly<MatcherState>, received: unknown): SyncMatcherResult {
   if (!isPokemonInstance(received)) {
     return {
       pass: this.isNot,

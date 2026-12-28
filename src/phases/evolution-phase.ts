@@ -24,8 +24,6 @@ export class EvolutionPhase extends Phase {
   protected pokemon: PlayerPokemon;
   protected lastLevel: number;
 
-  protected evoChain: Phaser.Tweens.TweenChain | null = null;
-
   private preEvolvedPokemonName: string;
 
   private readonly evolution: SpeciesFormEvolution | null;
@@ -53,6 +51,7 @@ export class EvolutionPhase extends Phase {
    * @param lastLevel - The level at which the Pokemon is evolving
    * @param canCancel - Whether the evolution can be cancelled by the player
    */
+  // TODO: WHY can this be null?
   constructor(pokemon: PlayerPokemon, evolution: SpeciesFormEvolution | null, lastLevel: number, canCancel = true) {
     super();
 
@@ -69,6 +68,20 @@ export class EvolutionPhase extends Phase {
 
   setMode(): Promise<void> {
     return globalScene.ui.setModeForceTransition(UiMode.EVOLUTION_SCENE);
+  }
+
+  public override async start(): Promise<void> {
+    super.start();
+    await this.setMode();
+
+    if (!this.validate()) {
+      return this.end();
+    }
+    this.onBeforeSpriteSetup();
+    this.setupEvolutionAssets();
+    this.setupPokemonSprites();
+    this.preEvolvedPokemonName = getPokemonNameWithAffix(this.pokemon);
+    this.doEvolution();
   }
 
   /**
@@ -89,7 +102,7 @@ export class EvolutionPhase extends Phase {
       .video(0, 0, "evo_bg")
       .stop()
       .setOrigin(0)
-      .setScale(0.4359673025)
+      .setScale(0.4359673025) // TODO: explain this magic number that's around 320/734???
       .setVisible(false);
 
     this.evolutionBgOverlay = globalScene.add
@@ -190,20 +203,6 @@ export class EvolutionPhase extends Phase {
     ]);
   }
 
-  async start() {
-    super.start();
-    await this.setMode();
-
-    if (!this.validate()) {
-      return this.end();
-    }
-    this.onBeforeSpriteSetup();
-    this.setupEvolutionAssets();
-    this.setupPokemonSprites();
-    this.preEvolvedPokemonName = getPokemonNameWithAffix(this.pokemon);
-    this.doEvolution();
-  }
-
   /**
    * Hook allowing subclasses to mutate the Pokemon before the scene's sprites are configured.
    *
@@ -270,13 +269,20 @@ export class EvolutionPhase extends Phase {
    */
   private prepareForCycle(evolvedPokemon: Pokemon): void {
     globalScene.time.delayedCall(1500, () => {
-      this.pokemonEvoTintSprite.setScale(0.25).setVisible(true);
-      this.evolutionHandler.canCancel = this.canCancel;
-      globalScene.animations.doCycle(1, 15, this.pokemonTintSprite, this.pokemonEvoTintSprite).then(() => {
-        if (this.evolutionHandler.cancelled) {
-          this.handleFailedEvolution(evolvedPokemon);
-        } else {
+      const [promise, cancelFunc] = globalScene.animations.doCycle(
+        1,
+        15,
+        this.pokemonTintSprite,
+        this.pokemonEvoTintSprite,
+      );
+      if (this.canCancel) {
+        this.evolutionHandler.cancelFunc = cancelFunc;
+      }
+      promise.then(completed => {
+        if (completed) {
           this.handleSuccessEvolution(evolvedPokemon);
+        } else {
+          this.handleFailedEvolution(evolvedPokemon);
         }
       });
     });
@@ -286,18 +292,16 @@ export class EvolutionPhase extends Phase {
    * Show the evolution text and then commence the evolution animation
    */
   doEvolution(): void {
-    globalScene.ui.showText(
-      i18next.t("menu:evolving", { pokemonName: this.preEvolvedPokemonName }),
-      null,
-      () => {
+    globalScene.ui.showText(i18next.t("menu:evolving", { pokemonName: this.preEvolvedPokemonName }), {
+      callback: () => {
         this.pokemon.cry();
         this.pokemon.getPossibleEvolution(this.evolution).then(evolvedPokemon => {
           this.updateEvolvedPokemonSprites(evolvedPokemon);
           this.playEvolutionAnimation(evolvedPokemon);
         });
       },
-      1000,
-    );
+      callbackDelay: 1000,
+    });
   }
 
   /** Used exclusively by {@linkcode handleFailedEvolution} to fade out the evolution sprites and music */
@@ -324,10 +328,8 @@ export class EvolutionPhase extends Phase {
         globalScene.ui.revertMode();
         this.pokemon.pauseEvolutions = true;
         globalScene.ui.showText(
-          i18next.t("menu:evolutionsPaused", { pokemonName: this.preEvolvedPokemonName }),
-          null,
-          endCallback,
-          3000,
+          i18next.t("menu:evolutionsPaused", { pokemonName: this.preEvolvedPokemonName }), //
+          { callback: endCallback, callbackDelay: 3000 },
         );
       },
       noHandler: () => {
@@ -344,30 +346,21 @@ export class EvolutionPhase extends Phase {
   private showFailedEvolutionUI(evolvedPokemon: Pokemon): void {
     globalScene.phaseManager.unshiftNew("EndEvolutionPhase");
 
+    const end = () => {
+      globalScene.ui.showText("", { delay: 0 });
+      audioManager.playBgm();
+      evolvedPokemon.destroy();
+      this.end();
+    };
+    const stoppedEvolvingCallback = () =>
+      globalScene.ui.showText(
+        i18next.t("menu:pauseEvolutionsQuestion", { pokemonName: this.preEvolvedPokemonName }), //
+        { callback: () => this.showPauseEvolutionConfirmation(end) },
+      );
+
     globalScene.ui.showText(
-      i18next.t("menu:stoppedEvolving", {
-        pokemonName: this.preEvolvedPokemonName,
-      }),
-      null,
-      () => {
-        globalScene.ui.showText(
-          i18next.t("menu:pauseEvolutionsQuestion", {
-            pokemonName: this.preEvolvedPokemonName,
-          }),
-          null,
-          () => {
-            const end = () => {
-              globalScene.ui.showText("", 0);
-              audioManager.playBgm();
-              evolvedPokemon.destroy();
-              this.end();
-            };
-            this.showPauseEvolutionConfirmation(end);
-          },
-        );
-      },
-      null,
-      true,
+      i18next.t("menu:stoppedEvolving", { pokemonName: this.preEvolvedPokemonName }), //
+      { callback: stoppedEvolvingCallback, prompt: true },
     );
   }
 
@@ -387,25 +380,25 @@ export class EvolutionPhase extends Phase {
   /**
    * Fadeout evolution music, play the cry, show the evolution completed text, and end the phase
    */
-  private onEvolutionComplete(evolvedPokemon: Pokemon) {
+  private onEvolutionComplete(evolvedPokemon: Pokemon): void {
     this.evolutionBgm?.fadeOut(100);
+
     globalScene.time.delayedCall(250, () => {
       this.pokemon.cry();
+
       globalScene.time.delayedCall(1250, () => {
         audioManager.replaceBgmUntilEnd("bw/evolution_fanfare");
 
         evolvedPokemon.destroy();
+
         globalScene.ui.showText(
           i18next.t("menu:evolutionDone", {
             pokemonName: this.preEvolvedPokemonName,
             evolvedPokemonName: this.pokemon.name,
           }),
-          null,
-          () => this.end(),
-          null,
-          true,
-          fixedInt(4000),
+          { callback: () => this.end(), prompt: true, promptDelay: fixedInt(4000) },
         );
+
         globalScene.time.delayedCall(fixedInt(4250), () => audioManager.playBgm());
       });
     });
@@ -468,8 +461,6 @@ export class EvolutionPhase extends Phase {
     globalScene.animations.doCircleInward(this.evolutionBaseBg, this.evolutionContainer);
 
     globalScene.time.delayedCall(900, () => {
-      this.evolutionHandler.canCancel = this.canCancel;
-
       this.pokemon.evolve(this.evolution, this.pokemon.species).then(() => this.postEvolve(evolvedPokemon));
     });
   }

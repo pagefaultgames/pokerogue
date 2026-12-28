@@ -2,7 +2,7 @@ import { TerrainType } from "#app/data/terrain";
 import type { GameManager } from "#test/framework/game-manager";
 import { getEnumStr } from "#test/utils/string-utils";
 import { isGameManagerInstance, receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if the current {@linkcode TerrainType} is as expected.
@@ -14,7 +14,7 @@ export function toHaveTerrain(
   this: Readonly<MatcherState>,
   received: unknown,
   expectedTerrainType: TerrainType,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!isGameManagerInstance(received)) {
     return {
       pass: this.isNot,

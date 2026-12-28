@@ -6,14 +6,14 @@ import { SpeciesFormChangeStatusEffectTrigger } from "#data/form-change-triggers
 import { getStatusEffectObtainText } from "#data/status-effect";
 import type { BattlerIndex } from "#enums/battler-index";
 import { CommonAnim } from "#enums/move-anims-common";
-import { StatusEffect } from "#enums/status-effect";
+import { StatusEffect, type ValidStatusEffect } from "#enums/status-effect";
 import type { Pokemon } from "#field/pokemon";
 import { PokemonPhase } from "#phases/pokemon-phase";
 
 export class ObtainStatusEffectPhase extends PokemonPhase {
   public readonly phaseName = "ObtainStatusEffectPhase";
 
-  private readonly statusEffect: StatusEffect;
+  private readonly statusEffect: ValidStatusEffect;
   private readonly sourcePokemon?: Pokemon | undefined;
   private readonly sleepTurnsRemaining?: number | undefined;
   private readonly statusMessage: string;
@@ -32,7 +32,7 @@ export class ObtainStatusEffectPhase extends PokemonPhase {
    */
   constructor(
     battlerIndex: BattlerIndex,
-    statusEffect: StatusEffect,
+    statusEffect: ValidStatusEffect,
     sourcePokemon?: Pokemon,
     sleepTurnsRemaining?: number,
     sourceText: string | null = null, // TODO: this should be `sourceText?: string`, and then remove `?? undefined` below
