@@ -1,5 +1,5 @@
 import { getPokemonNameWithAffix } from "#app/messages";
-import type { DamagingBattlerTag, SaltCuredTag } from "#data/battler-tags";
+import type { SaltCuredTag } from "#data/battler-tags";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -71,7 +71,7 @@ describe("Battler Tags - Damage Over Time", () => {
     it("should deal persistent max HP-based damage each turn and queue animations", async () => {
       feebas.addTag(tagType, 2, undefined, karp.id);
 
-      const dotTag = feebas.getTag(tagType) as DamagingBattlerTag;
+      const dotTag = feebas.getTag(tagType)!;
       const dmgPercent = dotTag["getDamageHpRatio"](feebas);
       const anim = dotTag["animation"];
 
