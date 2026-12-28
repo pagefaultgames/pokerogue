@@ -148,15 +148,15 @@ function formatTestEnd(testCase: TestCase, testTimeout: number): string {
  * @returns The colored status string.
  */
 function getResultStr(state: TestState, duration: number | undefined, testTimeout: number): string {
-  if (state !== "passed" && state !== "failed") {
-    return "Unknown";
-  }
-
   if (state === "passed") {
     return chalk.green.bold("✓ Passed");
   }
 
-  return (duration ?? 0) >= testTimeout ? chalk.cyan.bold("◴ Timed out") : chalk.red.bold("✗ Failed");
+  if (state === "failed") {
+    return (duration ?? 0) >= testTimeout ? chalk.cyan.bold("◴ Timed out") : chalk.red.bold("✗ Failed");
+  }
+
+  return "Unknown";
 }
 
 /**
