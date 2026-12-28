@@ -480,4 +480,18 @@ describe("Egg Generation Tests", () => {
     expect(diffShiny).toBe(true);
     expect(diffAbility).toBe(true);
   });
+
+  it("should not deduct candy if egg creation errors", () => {
+    const { gameData } = game.scene;
+    const starterData = gameData.starterData[SpeciesId.BULBASAUR];
+    const startCandy = 100;
+    starterData.candyCount = startCandy;
+
+    vi.spyOn(speciesDataRegistry, "getEggTier").mockImplementationOnce(() => {
+      throw new Error("egg creation failed");
+    });
+
+    expect(() => gameData.purchaseSameSpeciesEgg(SpeciesId.BULBASAUR)).toThrow("egg creation failed");
+    expect(starterData.candyCount).toBe(startCandy);
+  });
 });
