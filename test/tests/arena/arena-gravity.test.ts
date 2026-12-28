@@ -30,7 +30,7 @@ describe("Arena - Gravity", () => {
       .ability(AbilityId.UNNERVE)
       .enemyAbility(AbilityId.BALL_FETCH)
       .enemySpecies(SpeciesId.FLETCHLING)
-      .enemyLevel(1);
+      .enemyLevel(5);
   });
 
   // Reference: https://bulbapedia.bulbagarden.net/wiki/Gravity_(move)
@@ -85,8 +85,8 @@ describe("Arena - Gravity", () => {
 
     game.move.use(MoveId.GRAVITY);
     await game.move.forceEnemyMove(MoveId.METRONOME);
-    game.move.forceMetronomeMove(MoveId.HIGH_JUMP_KICK);
-    await game.move.forceEnemyMove(MoveId.JUMP_KICK);
+    game.move.forceMetronomeMove(MoveId.SPLASH);
+    await game.move.forceEnemyMove(MoveId.MAGNET_RISE);
     game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.ENEMY, BattlerIndex.ENEMY_2]);
     await game.toEndOfTurn();
 
@@ -96,17 +96,20 @@ describe("Arena - Gravity", () => {
       useMode: MoveUseMode.FOLLOW_UP,
       result: MoveResult.FAIL,
     });
-    expect(enemy2).toHaveUsedMove({ move: MoveId.NONE, result: MoveResult.FAIL });
+    expect(enemy2).toHaveUsedMove({ 
+      move: MoveId.NONE,
+      result: MoveResult.FAIL,
+    });
     expect(game).toHaveShownMessage(
       i18next.t("battle:moveDisabledGravity", {
         pokemonNameWithAffix: getPokemonNameWithAffix(enemy1),
-        moveName: allMoves[MoveId.HIGH_JUMP_KICK].name,
+        moveName: allMoves[MoveId.SPLASH].name,
       }),
     );
     expect(game).toHaveShownMessage(
       i18next.t("battle:moveDisabledGravity", {
         pokemonNameWithAffix: getPokemonNameWithAffix(enemy2),
-        moveName: allMoves[MoveId.JUMP_KICK].name,
+        moveName: allMoves[MoveId.MAGNET_RISE].name,
       }),
     );
   });
