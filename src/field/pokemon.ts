@@ -189,7 +189,7 @@ import {
 import { calculateBossSegmentDamage } from "#utils/damage";
 import { getEnumValues } from "#utils/enums";
 import { cachedFetch } from "#utils/fetch-utils";
-import { getFusedSpeciesName } from "#utils/fusion-name-utils";
+import { getFusedFormName, getFusedSpeciesName } from "#utils/fusion-name-utils";
 import { decodeNickname } from "#utils/pokemon-utils";
 import { weightedPick } from "#utils/random";
 import { inSpeedOrder } from "#utils/speed-order-generator";
@@ -638,9 +638,11 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       this.name = this.species.getName(this.formIndex);
       return;
     }
-    this.name = getFusedSpeciesName(
-      this.species.getName(this.formIndex),
-      this.fusionSpecies.getName(this.fusionFormIndex),
+    this.name = getFusedFormName(
+      this.species.getName(),
+      this.fusionSpecies.getName(),
+      this.species.getFormNameAffixes(this.formIndex),
+      this.fusionSpecies.getFormNameAffixes(this.fusionFormIndex),
     );
     if (this.battleInfo) {
       this.updateInfo(true);

@@ -1,10 +1,12 @@
 import i18next from "i18next";
 
-const DEVANAGARI_VIRAMA = "\u094D";
+/** Characters that separate the words of a name, and that names are split around. */
+const SEPARATORS = [" ", "-", "・", ":", "："];
 const THAI_THANTHAKHAT = "\u0E4C";
 const THAI_LEADING_VOWELS = "เแโใไ";
 /** Thai letters that usually act as a vowel when following an initial consonant. */
 const THAI_VOWEL_LETTERS = "อวย";
+const DEVANAGARI_VIRAMA = "\u094D";
 /** Kana that cannot start a name fragment, as they extend or modify the preceding kana. */
 const KANA_CONTINUATIONS = "ーャュョァィゥェォッぁぃぅぇぉゃゅょっゝヽヾ";
 
@@ -17,12 +19,21 @@ function splitCharacters(name: string): string[] {
   return Array.from(name);
 }
 
+let devanagariSegmenter: Intl.Segmenter | undefined;
+
 /**
  * Split a Devanagari name into aksharas (a consonant cluster with its vowel signs).
+ * Grapheme clusters match aksharas in this script, conjuncts joined by a virama included.
+ * The segmenter is created on first use, and a regex stands in for it in environments without `Intl.Segmenter`.
  * @param name - The name to split
  * @returns The list of aksharas
  */
 function splitDevanagariUnits(name: string): string[] {
+  if (typeof Intl.Segmenter === "function") {
+    devanagariSegmenter ??= new Intl.Segmenter("hi", { granularity: "grapheme" });
+    return Array.from(devanagariSegmenter.segment(name), ({ segment }) => segment);
+  }
+
   const units: string[] = [];
   for (const token of name.match(/\P{M}\p{M}*/gu) ?? []) {
     const last = units.length - 1;
@@ -128,7 +139,7 @@ function defineAlphabeticRules(config: AlphabeticFusionConfig): AlphabeticFusion
   const { letters, vowels, repeatedVowels, nasalVowels, keepVowelGroups } = config;
   const nasal = nasalVowels ? `(?:[nm](?![${vowels}]))?` : "";
   const fragment = (vowelQuantifier: string) =>
-    new RegExp(`([${letters}]{2}.*?[${vowels}\\-']${vowelQuantifier}${nasal})(.*?)$`, "iu");
+    new RegExp(`([${letters}]{2}.*?[${vowels}\\-'’]${vowelQuantifier}${nasal})(.*?)$`, "iu");
   return {
     ...config,
     kind: "alphabetic",
@@ -142,8 +153,8 @@ function defineAlphabeticRules(config: AlphabeticFusionConfig): AlphabeticFusion
 const DEFAULT_FUSION_RULES = defineAlphabeticRules({
   langCodes: [],
   maxLength: 12,
-  letters: "a-zé",
-  vowels: "aeiouyé",
+  letters: "a-zéíóúãäåöçüşğıİ",
+  vowels: "aeiouyéíóúãäåöüıİ",
   repeatedVowels: "aiu",
 });
 
@@ -151,7 +162,7 @@ const FUSION_RULES: readonly FusionRules[] = [
   defineAlphabeticRules({
     langCodes: ["ru", "uk"],
     maxLength: 12,
-    letters: "а-яёіїєґ",
+    letters: "а-яёіїєґ’",
     vowels: "аеёиоуыэюяіїє",
     repeatedVowels: "аеёиоуыэюяіїє",
   }),
@@ -198,6 +209,137 @@ function getFusionRules(language: string): FusionRules {
   const langCode = language.split("-")[0];
   return FUSION_RULES.find(rules => rules.langCodes.includes(langCode)) ?? DEFAULT_FUSION_RULES;
 }
+
+/** Where a syllabic fusion is cut: the first name keeps `unitsA.slice(0, endA)` and the second `unitsB.slice(startB)`. */
+interface SyllabicCut {
+  endA: number;
+  startB: number;
+}
+
+/**
+ * Get the cut that glues the first half of the first name to the second half of the second name.
+ * Units that extend the one before them are never left at the start of a fragment.
+ * @param rules - The {@linkcode SyllabicFusionRules} to follow
+ * @param unitsA - The units of the first name
+ * @param unitsB - The units of the second name
+ * @returns The {@linkcode SyllabicCut}
+ */
+function getHalfCut(
+  { shortUnits, continuations = "" }: SyllabicFusionRules,
+  unitsA: readonly string[],
+  unitsB: readonly string[],
+): SyllabicCut {
+  const keptB = shortUnits ? Math.max(1, Math.floor(unitsB.length / 2)) : Math.ceil(unitsB.length / 2);
+  let endA = Math.ceil(unitsA.length / 2);
+  let startB = unitsB.length - keptB;
+
+  while (endA < unitsA.length && continuations.includes(unitsA[endA])) {
+    endA++;
+  }
+  while (startB > 0 && continuations.includes(unitsB[startB])) {
+    startB--;
+  }
+  return { endA, startB };
+}
+
+/** Which of the two names is shortened first when a fusion is too long. */
+type ShrinkTarget = "A" | "B";
+
+/**
+ * Move a cut to the separators of the names, if they have any: the first name is cut after its first separator
+ * and the second name before its last one, which is dropped if the first part already ends with one.
+ * @param unitsA - The units of the first name
+ * @param unitsB - The units of the second name
+ * @param cut - The cut to move
+ * @returns The moved cut, and which name should be shortened first so that its separator is kept, if only one has one
+ */
+function moveCutToSeparators(
+  unitsA: readonly string[],
+  unitsB: readonly string[],
+  cut: SyllabicCut,
+): SyllabicCut & { shrinkFirst: ShrinkTarget | undefined } {
+  const separatorIndexA = findSeparatorIndex(unitsA, false);
+  const separatorIndexB = findSeparatorIndex(unitsB, true);
+  const endA = separatorIndexA === -1 ? cut.endA : separatorIndexA + 1;
+  let startB = cut.startB;
+  if (separatorIndexB !== -1) {
+    startB = SEPARATORS.includes(unitsA[endA - 1]) ? separatorIndexB + 1 : separatorIndexB;
+  }
+
+  let shrinkFirst: ShrinkTarget | undefined;
+  if (separatorIndexB !== -1 && separatorIndexA === -1) {
+    shrinkFirst = "A";
+  } else if (separatorIndexA !== -1 && separatorIndexB === -1) {
+    shrinkFirst = "B";
+  }
+  return { endA, startB, shrinkFirst };
+}
+
+/**
+ * Shrink a cut by one unit, from the end of the first name or the start of the second one.
+ * Units that extend the one before them are skipped so that they are never left at the start of a fragment.
+ * @param cut - The cut to shrink
+ * @param shrinkTarget - The name to shrink
+ * @param unitsA - The units of the first name
+ * @param unitsB - The units of the second name
+ * @param continuations - The units that extend the one before them
+ * @returns The shrunk cut
+ */
+function shrinkCutOnce(
+  { endA, startB }: SyllabicCut,
+  shrinkTarget: ShrinkTarget,
+  unitsA: readonly string[],
+  unitsB: readonly string[],
+  continuations: string,
+): SyllabicCut {
+  if (shrinkTarget === "A") {
+    do {
+      endA--;
+    } while (endA > 1 && continuations.includes(unitsA[endA]));
+  } else {
+    do {
+      startB++;
+    } while (startB < unitsB.length - 1 && continuations.includes(unitsB[startB]));
+  }
+  return { endA, startB };
+}
+
+/**
+ * Shrink a cut until the fused name fits within the maximum length.
+ * The longest name is shrunk first, unless one is asked to be.
+ * @param rules - The {@linkcode SyllabicFusionRules} to follow
+ * @param unitsA - The units of the first name
+ * @param unitsB - The units of the second name
+ * @param cut - The cut to shrink
+ * @param shrinkFirst - The name to shorten first when both can be, instead of the longest one
+ * @returns The shrunk cut
+ */
+function shrinkCutToFit(
+  { maxLength, continuations = "" }: SyllabicFusionRules,
+  unitsA: readonly string[],
+  unitsB: readonly string[],
+  cut: SyllabicCut,
+  shrinkFirst: ShrinkTarget | undefined,
+): SyllabicCut {
+  const lengthA = (c: SyllabicCut) => unitsA.slice(0, c.endA).join("").length;
+  const lengthB = (c: SyllabicCut) => unitsB.slice(c.startB).join("").length;
+
+  while (lengthA(cut) + lengthB(cut) > maxLength) {
+    const canShrinkA = cut.endA > 1;
+    const canShrinkB = cut.startB < unitsB.length - 1;
+    if (!(canShrinkA || canShrinkB)) {
+      break;
+    }
+
+    let shrinkTarget: ShrinkTarget = canShrinkA ? "A" : "B";
+    if (canShrinkA && canShrinkB) {
+      shrinkTarget = shrinkFirst ?? (lengthA(cut) > lengthB(cut) ? "A" : "B");
+    }
+    cut = shrinkCutOnce(cut, shrinkTarget, unitsA, unitsB, continuations);
+  }
+  return cut;
+}
+
 /**
  * Fuse two names written in a script where each character or syllable is a unit.
  * The first half of `nameA` is glued to the second half of `nameB`.
@@ -207,37 +349,11 @@ function getFusionRules(language: string): FusionRules {
  * @returns The fused name
  */
 function fuseSyllabicNames(rules: SyllabicFusionRules, nameA: string, nameB: string): string {
-  const { splitUnits, shortUnits, maxLength, continuations = "" } = rules;
-  const unitsA = splitUnits(nameA);
-  const unitsB = splitUnits(nameB);
+  const unitsA = rules.splitUnits(nameA);
+  const unitsB = rules.splitUnits(nameB);
 
-  let endA = Math.ceil(unitsA.length / 2);
-  let startB = unitsB.length - (shortUnits ? Math.max(1, Math.floor(unitsB.length / 2)) : Math.ceil(unitsB.length / 2));
-
-  while (endA < unitsA.length && continuations.includes(unitsA[endA])) {
-    endA++;
-  }
-  while (startB > 0 && continuations.includes(unitsB[startB])) {
-    startB--;
-  }
-
-  const lengthA = () => unitsA.slice(0, endA).join("").length;
-  const lengthB = () => unitsB.slice(startB).join("").length;
-
-  // Shrink the longer fragment until the name fits, keeping units together with their continuations
-  while (lengthA() + lengthB() > maxLength && (endA > 1 || startB < unitsB.length - 1)) {
-    if (endA > 1 && (lengthA() > lengthB() || startB >= unitsB.length - 1)) {
-      endA--;
-      while (endA > 1 && continuations.includes(unitsA[endA])) {
-        endA--;
-      }
-    } else {
-      startB++;
-      while (startB < unitsB.length - 1 && continuations.includes(unitsB[startB])) {
-        startB++;
-      }
-    }
-  }
+  const { shrinkFirst, ...cut } = moveCutToSeparators(unitsA, unitsB, getHalfCut(rules, unitsA, unitsB));
+  const { endA, startB } = shrinkCutToFit(rules, unitsA, unitsB, cut, shrinkFirst);
 
   return unitsA.slice(0, endA).join("") + unitsB.slice(startB).join("");
 }
@@ -268,55 +384,120 @@ function fitFusionFragments(fragA: string, fragB: string, maxLength: number): [s
 }
 
 /**
+ * Find the position of the separator that names are split around.
+ * A separator at the very start or end of the name is ignored.
+ * @param units - The characters or units of the name
+ * @param last - Whether to find the last separator instead of the first
+ * @returns The index of the separator, or `-1` if the name has none
+ */
+function findSeparatorIndex(units: readonly string[], last: boolean): number {
+  const index = last ? units.findLastIndex(u => SEPARATORS.includes(u)) : units.findIndex(u => SEPARATORS.includes(u));
+  return index > 0 && index < units.length - 1 ? index : -1;
+}
+
+/**
+ * Capitalize the first letter of a text, following the case rules of a language.
+ * @param text - The text to change
+ * @param language - The language whose case rules apply, e.g. `"tr"`
+ * @returns The text with its first letter in upper case
+ */
+function capitalizeFirst(text: string, language: string): string {
+  return text.slice(0, 1).toLocaleUpperCase(language) + text.slice(1);
+}
+
+/**
+ * Lowercase the first letter of a text, following the case rules of a language.
+ * @param text - The text to change
+ * @param language - The language whose case rules apply, e.g. `"tr"`
+ * @returns The text with its first letter in lower case
+ */
+function decapitalizeFirst(text: string, language: string): string {
+  return text.slice(0, 1).toLocaleLowerCase(language) + text.slice(1);
+}
+
+/**
+ * Get the part of the first name kept by a fusion.
+ * Names with a hyphen or a space are always cut right after their first one.
+ * @param rules - The {@linkcode AlphabeticFusionRules} to follow
+ * @param nameA - The first name
+ * @returns The kept part of the name
+ */
+function getFragA({ fragAPattern }: AlphabeticFusionRules, nameA: string): string {
+  const separatorIndex = findSeparatorIndex(Array.from(nameA), false);
+  if (separatorIndex !== -1) {
+    return nameA.slice(0, separatorIndex + 1);
+  }
+  return fragAPattern.exec(nameA)?.[1] ?? nameA;
+}
+
+/**
+ * Remove from the start of the second fragment the letters it would repeat from the end of the first one.
+ * @param fragB - The second fragment
+ * @param lastCharA - The last character of the first fragment
+ * @param repeatedVowelPattern - Matches the vowels that are not repeated when fragments are glued together
+ * @returns The second fragment, without the repeated start
+ */
+function dropRepeatedStart(fragB: string, lastCharA: string, repeatedVowelPattern: RegExp): string {
+  if (lastCharA !== fragB[0]) {
+    return fragB;
+  }
+  if (repeatedVowelPattern.test(lastCharA)) {
+    return fragB.slice(1);
+  }
+  const chars = Array.from(fragB);
+  const newCharIndex = chars.findIndex(char => char !== lastCharA);
+  return newCharIndex > 0 ? chars.slice(newCharIndex).join("") : fragB;
+}
+
+/**
+ * Get the part of the second name kept by a fusion.
+ * Names with a hyphen or a space only keep their last one and what follows it, and what follows it is capitalized.
+ * When the first part already ends with a separator, the separator of the second name is dropped.
+ * @param rules - The {@linkcode AlphabeticFusionRules} to follow
+ * @param nameB - The second name
+ * @param fragA - The part of the first name that precedes it
+ * @param language - The language of the names, used to change the case of letters (e.g. Turkish `i` and `İ`)
+ * @returns The kept part of the name
+ */
+function getFragB(
+  { fragBPattern, repeatedVowelPattern }: AlphabeticFusionRules,
+  nameB: string,
+  fragA: string,
+  language: string,
+): string {
+  const lastCharA = fragA.slice(-1);
+  const followsSeparator = SEPARATORS.includes(lastCharA);
+  const applyCase = (text: string): string =>
+    followsSeparator ? capitalizeFirst(text, language) : decapitalizeFirst(text, language);
+
+  const separatorIndex = findSeparatorIndex(Array.from(nameB), true);
+  if (separatorIndex !== -1) {
+    const afterSeparator = capitalizeFirst(nameB.slice(separatorIndex + 1), language);
+    return followsSeparator ? afterSeparator : nameB[separatorIndex] + afterSeparator;
+  }
+
+  const fragBMatch = fragBPattern.exec(nameB);
+  if (!fragBMatch) {
+    return applyCase(nameB);
+  }
+
+  // What follows the two leading letters of the cut-off part of B, kept when nothing comes after it
+  const fragBTail = fragBMatch[1].slice(2);
+  const fragB = (/[-'’]/.test(fragBTail) ? fragBTail : "") + fragBMatch[2] || fragBTail;
+  return applyCase(dropRepeatedStart(fragB, lastCharA, repeatedVowelPattern));
+}
+
+/**
  * Fuse two names written in a script where vowels are used to find syllables.
  * @param rules - The {@linkcode AlphabeticFusionRules} to follow
  * @param nameA - The first name, without any space-separated prefix or suffix
  * @param nameB - The second name, without any space-separated prefix or suffix
+ * @param language - The language of the names
  * @returns The fused name
  */
-function fuseAlphabeticNames(rules: AlphabeticFusionRules, nameA: string, nameB: string): string {
-  const { fragAPattern, fragBPattern, repeatedVowelPattern, maxLength } = rules;
-
-  const splitNameA = nameA.split(/ /g);
-  const splitNameB = nameB.split(/ /g);
-
-  const fragAMatch = fragAPattern.exec(nameA);
-  const fragBMatch = fragBPattern.exec(nameB);
-
-  let fragA = splitNameA.at(-1)!;
-  let fragB: string;
-
-  if (splitNameA.length === 1) {
-    fragA = fragAMatch ? fragAMatch[1] : nameA;
-  }
-
-  if (splitNameB.length === 1) {
-    if (fragBMatch) {
-      const lastCharA = fragA.slice(fragA.length - 1);
-      const prevCharB = fragBMatch[1].slice(fragBMatch.length - 1);
-      fragB = (/[-']/.test(prevCharB) ? prevCharB : "") + fragBMatch[2] || prevCharB;
-      if (lastCharA === fragB[0]) {
-        if (repeatedVowelPattern.test(lastCharA)) {
-          fragB = fragB.slice(1);
-        } else {
-          const newCharMatch = new RegExp(`[^${lastCharA}]`).exec(fragB);
-          if (newCharMatch?.index !== undefined && newCharMatch.index > 0) {
-            fragB = fragB.slice(newCharMatch.index);
-          }
-        }
-      }
-    } else {
-      fragB = nameB;
-    }
-  } else {
-    fragB = splitNameB.at(-1)!;
-  }
-
-  if (splitNameA.length > 1) {
-    fragA = `${splitNameA.slice(0, splitNameA.length - 1).join(" ")} ${fragA}`;
-  }
-
-  fragB = `${fragB.slice(0, 1).toLowerCase()}${fragB.slice(1)}`;
+function fuseAlphabeticNames(rules: AlphabeticFusionRules, nameA: string, nameB: string, language: string): string {
+  let fragA = getFragA(rules, nameA);
+  let fragB = getFragB(rules, nameB, fragA, language);
 
   // Prevents some unfortunate fusion names from Rapidash + X
   if (fragA === "Rapi") {
@@ -326,7 +507,7 @@ function fuseAlphabeticNames(rules: AlphabeticFusionRules, nameA: string, nameB:
     }
   }
 
-  [fragA, fragB] = fitFusionFragments(fragA, fragB, maxLength);
+  [fragA, fragB] = fitFusionFragments(fragA, fragB, rules.maxLength);
 
   return fragA + fragB;
 }
@@ -335,7 +516,7 @@ function fuseAlphabeticNames(rules: AlphabeticFusionRules, nameA: string, nameB:
  * Fuse the names of two species.
  * @param speciesAName - The name of the first species
  * @param speciesBName - The name of the second species
- * @param language - The language of the names; defaults to the current game language
+ * @param language - (Default the current game language, or `"en"`) The language of the names
  * @returns The fused name
  */
 export function getFusedSpeciesName(
@@ -368,7 +549,37 @@ export function getFusedSpeciesName(
   const fusedName =
     rules.kind === "syllabic"
       ? fuseSyllabicNames(rules, speciesAName, speciesBName)
-      : fuseAlphabeticNames(rules, speciesAName, speciesBName);
+      : fuseAlphabeticNames(rules, speciesAName, speciesBName, language);
 
   return `${speciesAPrefix || speciesBPrefix}${fusedName}${speciesBSuffix || speciesASuffix}`;
+}
+
+/** The text a form adds around the name of a species, e.g. `Mega ` and ` X` for `Mega Charizard X`. */
+export interface FormNameAffixes {
+  /** The text before the name, e.g. `Mega `. */
+  prefix: string;
+  /** The text after the name, e.g. ` X`. */
+  suffix: string;
+}
+
+/**
+ * Fuse the names of two species, then add the text their forms put around their names (e.g. `Mega {{pokemonName}}`).
+ * These affixes are kept out of the fusion itself so that they never change how the names are cut.
+ * The prefix of the first species is used if it has one, and the suffix of the second species is used if it has one.
+ * @param speciesAName - The name of the first species, without any form affix
+ * @param speciesBName - The name of the second species, without any form affix
+ * @param affixesA - The form affixes of the first species
+ * @param affixesB - The form affixes of the second species
+ * @param language - (Default the current game language, or `"en"`) The language of the names
+ * @returns The fused name, with its form affixes
+ */
+export function getFusedFormName(
+  speciesAName: string,
+  speciesBName: string,
+  affixesA: FormNameAffixes,
+  affixesB: FormNameAffixes,
+  language?: string,
+): string {
+  const fusedName = getFusedSpeciesName(speciesAName, speciesBName, language);
+  return `${affixesA.prefix || affixesB.prefix}${fusedName}${affixesB.suffix || affixesA.suffix}`;
 }
