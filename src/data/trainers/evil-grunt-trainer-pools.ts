@@ -388,16 +388,7 @@ const STAR_GRUNT = {
 };
 
 export type EvilTeamGruntPool =
-  | "rocket"
-  | "magma"
-  | "aqua"
-  | "galactic"
-  | "plasma"
-  | "flare"
-  | "aether"
-  | "skull"
-  | "macro_cosmos"
-  | "star";
+  "rocket" | "magma" | "aqua" | "galactic" | "plasma" | "flare" | "aether" | "skull" | "macro_cosmos" | "star";
 
 export const evilGruntTrainerPools: Record<EvilTeamGruntPool, TrainerTierPools> = {
   rocket: ROCKET_GRUNT,
