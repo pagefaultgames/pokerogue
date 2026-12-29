@@ -6,11 +6,23 @@
  */
 import { EGG_MOVE_LEVEL_REQUIREMENT } from "#balance/moves/moveset-generation";
 import { SpeciesId } from "#enums/species-id";
+import { defaultCommanderHelpArgs } from "#script-utils/arguments";
 import { spawn } from "node:child_process";
 import net from "node:net";
+import { Command } from "@commander-js/extra-typings";
 import { confirm, input, number as promptNumber } from "@inquirer/prompts";
 import chalk from "chalk";
 import type { SamplerPayload } from "./types";
+
+const VERSION = "1.0.0";
+
+new Command("pnpm sample-movesets")
+  .description("Interactively sample generated movesets for a Pokémon.")
+  .helpOption("-h, --help", "Show this help message.")
+  .version(VERSION, "-v, --version", "Show the version number.")
+  .configureHelp(defaultCommanderHelpArgs)
+  .showHelpAfterError(true)
+  .parse();
 
 /**
  * Starts a TCP server and returns a Promise that resolves with the dataPromise and port.

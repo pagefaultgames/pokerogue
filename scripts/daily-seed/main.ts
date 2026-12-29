@@ -27,12 +27,13 @@ import {
 } from "#daily-seed/prompts/general";
 import { promptStarters } from "#daily-seed/prompts/starter";
 import { SpeciesDataRegistry } from "#data/species-data-registry";
-import { getPropertyValue } from "#script-utils/arguments";
+import { defaultCommanderHelpArgs } from "#script-utils/arguments";
 import { promptOverwrite, writeFileSafe } from "#script-utils/file";
 import type { CustomDailyRunConfig } from "#types/daily-run";
 import { toTitleCase } from "#utils/strings";
 import { existsSync } from "fs";
 import { join } from "path";
+import { Command } from "@commander-js/extra-typings";
 import { select } from "@inquirer/prompts";
 import chalk from "chalk";
 
@@ -40,6 +41,18 @@ import chalk from "chalk";
 const SCRIPT_VERSION: string = "2.1.0";
 
 const rootDir = join(import.meta.dirname, "..", "..");
+
+const program = new Command("pnpm dailySeed:create")
+  .description("Interactive CLI to create a custom daily run seed.")
+  .helpOption("-h, --help", "Show this help message.")
+  .version(SCRIPT_VERSION, "-v, --version", "Show the version number.")
+  .option("-e, --edit", "Edit an existing daily run seed config.", false)
+  .option("-o, --outfile <path>", "Path to a file to save the output. If not provided, logs to stdout.")
+  .configureHelp(defaultCommanderHelpArgs)
+  .showHelpAfterError(true)
+  .parse();
+
+const { edit, outfile } = program.opts();
 
 /**
  * The config for the custom daily run seed.
@@ -60,14 +73,9 @@ type EditOption = (typeof editOptions)[number];
  */
 async function main(): Promise<void> {
   setSpeciesDataRegistry(new SpeciesDataRegistry());
-  // TODO: Add help text
   console.group(chalk.grey(`🌱 Daily Seed Generator - v${SCRIPT_VERSION}\n`));
 
-  if (process.argv.includes("--version") || process.argv.includes("-v")) {
-    return;
-  }
-
-  if (process.argv.includes("--edit") || process.argv.includes("-e")) {
+  if (edit) {
     const config = await promptEdit();
     Object.assign(customSeedConfig, config);
     editOptions.splice(editOptions.indexOf("edit"), 1);
@@ -160,8 +168,6 @@ async function handleAnswer(answer: EditOption): Promise<void> {
   await promptOptions();
 }
 
-const OUTFILE_ALIASES = ["-o", "--outfile", "--outFile"] as const;
-
 /**
  * Finish the daily seed configuration process.
  */
@@ -169,10 +175,9 @@ async function finish() {
   console.groupEnd();
   // TODO: do we also need to validate here?
 
-  const outFile = getPropertyValue(process.argv.slice(2), OUTFILE_ALIASES);
-  if (outFile) {
-    console.log(chalk.hex("#ffa500")(`Using outfile: ${chalk.blue(outFile)}`));
-    await createOutputFile(outFile);
+  if (outfile) {
+    console.log(chalk.hex("#ffa500")(`Using outfile: ${chalk.blue(outfile)}`));
+    await createOutputFile(outfile);
   } else {
     console.log(
       chalk.hex("#ffa500")("No outfile detected, logging to stdout...")

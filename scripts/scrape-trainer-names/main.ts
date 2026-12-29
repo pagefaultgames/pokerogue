@@ -14,17 +14,30 @@
 
 import { checkGenderAndType } from "#scrape-trainer-names/check-gender";
 import { fetchNames, INVALID_URL } from "#scrape-trainer-names/fetch-names";
-import { showHelpText } from "#scrape-trainer-names/help-message";
 import type { ParsedNames } from "#scrape-trainer-names/types";
-import { getPropertyValue } from "#script-utils/arguments";
+import { defaultCommanderHelpArgs } from "#script-utils/arguments";
 import { writeFileSafe } from "#script-utils/file";
 import { normalizeDiacritics } from "#script-utils/unicode";
 import { toCamelCase, toPascalSnakeCase, toTitleCase } from "#utils/strings";
 import { format, inspect } from "node:util";
+import { Command } from "@commander-js/extra-typings";
 import chalk from "chalk";
 import { JSDOM } from "jsdom";
 
 const version = "1.0.0";
+
+const program = new Command("pnpm scrape-trainers")
+  .description("Scrape Bulbapedia for the English names of one or more trainer classes, outputting them as JSON.")
+  .helpOption("-h, --help", "Show this help message.")
+  .version(version, "-v, --version", "Show the version number.")
+  .option("-o, --outfile <path>", "Path to a file to save the output. If not provided, logs to stdout.")
+  .argument("<names...>", "The name of one or more trainer classes to parse.")
+  .configureHelp(defaultCommanderHelpArgs)
+  .showHelpAfterError(true)
+  .parse();
+
+const { outfile } = program.opts();
+const [trainerClasses] = program.processedArgs;
 
 /**
  * A large object mapping each "base" trainer name to a list of replacements.
@@ -37,27 +50,11 @@ const trainerNamesMap: Record<string, string[]> = {
   gentleman: ["rich"],
 };
 
-const OUTFILE_ALIASES = ["-o", "--outfile", "--outFile"] as const;
-
 async function main() {
   console.log(chalk.hex("#FF7F50")(`🍳 Trainer Name Scraper v${version}`));
 
-  const args = process.argv.slice(2);
-  const outFile = getPropertyValue(args, OUTFILE_ALIASES);
-  // Break out if no args remain
-  if (args.length === 0) {
-    console.error(
-      chalk.red.bold(
-        `✗ Error: No trainer classes provided!\nArgs: ${chalk.hex("#7310fdff")(process.argv.slice(2).join(", "))}`,
-      ),
-    );
-    showHelpText();
-    process.exitCode = 1;
-    return;
-  }
-
-  const output = await scrapeTrainerNames(args);
-  await tryWriteFile(outFile, output);
+  const output = await scrapeTrainerNames(trainerClasses);
+  await tryWriteFile(outfile, output);
 }
 
 /**
