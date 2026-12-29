@@ -199,11 +199,6 @@ function getFusionRules(language: string): FusionRules {
   const langCode = language.split("-")[0];
   return FUSION_RULES.find(rules => rules.langCodes.includes(langCode)) ?? DEFAULT_FUSION_RULES;
 }
-
-//#endregion
-
-//#region Fusion
-
 /**
  * Fuse two names written in a script where each character or syllable is a unit.
  * The first half of `nameA` is glued to the second half of `nameB`.
