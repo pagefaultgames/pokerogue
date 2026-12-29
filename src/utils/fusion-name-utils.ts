@@ -9,6 +9,8 @@ const THAI_VOWEL_LETTERS = "อวย";
 const DEVANAGARI_VIRAMA = "\u094D";
 /** Kana that cannot start a name fragment, as they extend or modify the preceding kana. */
 const KANA_CONTINUATIONS = "ーャュョァィゥェォッぁぃぅぇぉゃゅょっゝヽヾ";
+/** Minimum number of units the second name keeps in a syllabic fusion, so that it never gives a lone vowel. */
+const MIN_KEPT_UNITS_B = 2;
 
 /**
  * Split a name into its characters, each of them being a unit.
@@ -232,7 +234,10 @@ function getHalfCut(
   unitsA: readonly string[],
   unitsB: readonly string[],
 ): SyllabicCut {
-  const keptB = shortUnits ? Math.max(1, Math.floor(unitsB.length / 2)) : Math.ceil(unitsB.length / 2);
+  const keptB = Math.max(
+    Math.min(MIN_KEPT_UNITS_B, unitsB.length),
+    shortUnits ? Math.floor(unitsB.length / 2) : Math.ceil(unitsB.length / 2),
+  );
   let endA = Math.ceil(unitsA.length / 2);
   let startB = unitsB.length - keptB;
 
@@ -250,7 +255,7 @@ type ShrinkTarget = "A" | "B";
 
 /**
  * Move a cut to the separators of the names, if they have any: the first name is cut after its first separator
- * and the second name before its last one, which is dropped if the first part already ends with one.
+ * and the second name before it, which is dropped if the first part already ends with one.
  * @param unitsA - The units of the first name
  * @param unitsB - The units of the second name
  * @param cut - The cut to move
@@ -261,8 +266,8 @@ function moveCutToSeparators(
   unitsB: readonly string[],
   cut: SyllabicCut,
 ): SyllabicCut & { shrinkFirst: ShrinkTarget | undefined } {
-  const runA = findSeparatorRun(unitsA, false);
-  const runB = findSeparatorRun(unitsB, true);
+  const runA = findSeparatorRun(unitsA);
+  const runB = findSeparatorRun(unitsB);
   const endA = runA?.end ?? cut.endA;
   let startB = cut.startB;
   if (runB) {
@@ -334,8 +339,10 @@ function shrinkCutToFit(
       break;
     }
 
+    // The second name only goes below its minimum once the first one cannot be shortened any more
+    const isBAtMinimum = unitsB.length - cut.startB <= MIN_KEPT_UNITS_B;
     let shrinkTarget: ShrinkTarget = canShrinkA ? "A" : "B";
-    if (canShrinkA && canShrinkB) {
+    if (canShrinkA && canShrinkB && !isBAtMinimum) {
       shrinkTarget = shrinkFirst ?? (lengthA(cut) > lengthB(cut) ? "A" : "B");
     }
     cut = shrinkCutOnce(cut, shrinkTarget, unitsA, unitsB, continuations);
@@ -363,8 +370,7 @@ function fuseSyllabicNames(rules: SyllabicFusionRules, nameA: string, nameB: str
 
 /**
  * Shorten two name fragments so that, once glued together, they fit within a maximum length.
- * The longer fragment is shortened first, from its end for `fragA` and from its start for `fragB`,
- * and each fragment keeps at least 2 characters.
+ * The longer fragment is shortened first, from its end for `fragA` and from its start for `fragB`, and each fragment keeps at least 2 characters.
  * @param fragA - The first fragment
  * @param fragB - The second fragment
  * @param maxLength - The maximum combined length
@@ -393,15 +399,13 @@ interface SeparatorRun {
 }
 
 /**
- * Find the separators that names are split around: the first or last separator of a name, with the separators
- * next to it (e.g. the colon and the space of `Type: Null`).
+ * Find the separators that names are split around: the first separator of a name, with the separators next to it (e.g. the colon and the space of `Type: Null`).
  * A separator at the very start or end of the name is ignored.
  * @param units - The characters or units of the name
- * @param last - Whether to find the last separator instead of the first
  * @returns The {@linkcode SeparatorRun}, or `undefined` if the name has none
  */
-function findSeparatorRun(units: readonly string[], last: boolean): SeparatorRun | undefined {
-  const index = last ? units.findLastIndex(u => SEPARATORS.includes(u)) : units.findIndex(u => SEPARATORS.includes(u));
+function findSeparatorRun(units: readonly string[]): SeparatorRun | undefined {
+  const index = units.findIndex(u => SEPARATORS.includes(u));
   if (index === -1) {
     return;
   }
@@ -446,7 +450,7 @@ function decapitalizeFirst(text: string, language: string): string {
  */
 function getFragA({ fragAPattern }: AlphabeticFusionRules, nameA: string): string {
   const unitsA = Array.from(nameA);
-  const run = findSeparatorRun(unitsA, false);
+  const run = findSeparatorRun(unitsA);
   if (run) {
     return unitsA.slice(0, run.end).join("");
   }
@@ -474,9 +478,8 @@ function dropRepeatedStart(fragB: string, lastCharA: string, repeatedVowelPatter
 
 /**
  * Get the part of the second name kept by a fusion.
- * Names with a hyphen or a space only keep their last one and what follows it, and what follows it is capitalized.
- * When the first part already ends with a separator, the separator of the second name is dropped, and a name
- * without one keeps its last syllable.
+ * Names with a hyphen or a space keep everything from their first separator, left whole and as written.
+ * When the first part already ends with a separator, the separator of the second name is dropped, and a name without one keeps its last syllable, capitalized.
  * @param rules - The {@linkcode AlphabeticFusionRules} to follow
  * @param nameB - The second name
  * @param fragA - The part of the first name that precedes it
@@ -489,10 +492,9 @@ function getFragB(rules: AlphabeticFusionRules, nameB: string, fragA: string, la
   const followsSeparator = SEPARATORS.includes(lastCharA);
 
   const unitsB = Array.from(nameB);
-  const run = findSeparatorRun(unitsB, true);
+  const run = findSeparatorRun(unitsB);
   if (run) {
-    const afterSeparator = capitalizeFirst(unitsB.slice(run.end).join(""), language);
-    return followsSeparator ? afterSeparator : unitsB.slice(run.start, run.end).join("") + afterSeparator;
+    return unitsB.slice(followsSeparator ? run.end : run.start).join("");
   }
 
   const lastSyllable = followsSeparator ? lastSyllablePattern.exec(nameB)?.[0] : undefined;
