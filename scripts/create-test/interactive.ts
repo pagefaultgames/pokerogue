@@ -16,7 +16,7 @@ import chalk from "chalk";
 export async function promptTestType(): Promise<TestType | undefined> {
   const choice = await select({
     message: "What type of test would you like to create?",
-    choices: [...validTestTypes, "EXIT"] as const,
+    choices: [...validTestTypes, "EXIT"],
   });
 
   if (choice === "EXIT") {
