@@ -143,8 +143,7 @@ const DEFAULT_FUSION_RULES = defineAlphabeticRules({
   langCodes: [],
   maxLength: 12,
   letters: "a-z",
-  // `y` is only a vowel at the end of the name
-  vowels: "aeiou(?:y$)",
+  vowels: "aeiouy",
   repeatedVowels: "aiu",
 });
 
