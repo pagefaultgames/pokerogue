@@ -1655,6 +1655,7 @@ export class GameData {
     // This makes sure that we do not try to unlock data which cannot be unlocked
     const dexAttr = pokemon.getDexAttr() & species.getFullUnlocksData();
 
+    // For case with Lycanroc midnight unlocking Rockruff with Own Tempo
     if (pokemon.species.speciesId === SpeciesId.LYCANROC && species.speciesId === SpeciesId.ROCKRUFF) {
       const flip = species.getFullUnlocksData() ^ globalScene.gameData.getFormAttr(1);
       const dexAttrBase = pokemon.getDexAttr() & flip & species.getFullUnlocksData();
