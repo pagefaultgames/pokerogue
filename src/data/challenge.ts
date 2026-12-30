@@ -1237,7 +1237,7 @@ export class LimitedCatchChallenge extends Challenge {
           !== globalScene.currentBattle.mysteryEncounter.options[2]; // don't allow catch when not choosing biome change option
       // TODO: Add a better way to check for a specific option instead of by index as a simple reshuffle would break the logic here
       const isFirstWave = pokemon.metWave % 10 === 1;
-      const isFirstSafariPokemon = globalScene.currentBattle.mysteryEncounter?.misc.isFirstPokemon;
+      const isFirstSafariPokemon = globalScene.currentBattle.mysteryEncounter?.misc?.isFirstPokemon;
       isValid.value = isTeleporter || isFirstWave || isFirstSafariPokemon;
       return true;
     }
