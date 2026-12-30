@@ -73,7 +73,7 @@
     "commander": "^15.1.0",
     "dependency-cruiser": "^18.9.1",
     "jsdom": "^31.3.0",
-    "lefthook": "^2.3.3",
+    "lefthook": "2.3.3",
     "magic-string": "^1.4.5",
     "msw": "^2.15.0",
     "type-fest": "^5.10.0",

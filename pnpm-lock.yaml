@@ -108,7 +108,7 @@ importers:
         specifier: ^31.3.0
         version: 31.3.0
       lefthook:
-        specifier: ^2.3.3
+        specifier: 2.3.3
         version: 2.3.3
       magic-string:
         specifier: ^1.4.5
