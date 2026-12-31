@@ -1,12 +1,39 @@
 import { globalScene } from "#app/global-scene";
 import { RarityTier } from "#enums/rarity-tier";
-import type { TrainerItemId } from "#enums/trainer-item-id";
+import { TrainerItemId } from "#enums/trainer-item-id";
 import type { TrainerItemManager } from "#items/trainer-item-manager";
 import type { TrainerItemPool, TrainerItemPoolEntry, TrainerItemTieredPool } from "#types/trainer-item-data-types";
 import { weightedPick } from "#utils/random";
 import type { NonEmptyTuple } from "type-fest";
 
-export const enemyBuffTokenPool: TrainerItemTieredPool = {};
+const enemyBuffTokenPool: TrainerItemTieredPool = {
+  [RarityTier.COMMON]: [
+    { entry: TrainerItemId.ENEMY_DAMAGE_BOOSTER, weight: 9 },
+    { entry: TrainerItemId.ENEMY_DAMAGE_REDUCTION, weight: 9 },
+    { entry: TrainerItemId.ENEMY_ATTACK_POISON_CHANCE, weight: 3 },
+    { entry: TrainerItemId.ENEMY_ATTACK_PARALYZE_CHANCE, weight: 3 },
+    { entry: TrainerItemId.ENEMY_ATTACK_BURN_CHANCE, weight: 3 },
+    { entry: TrainerItemId.ENEMY_STATUS_EFFECT_HEAL_CHANCE, weight: 9 },
+    { entry: TrainerItemId.ENEMY_ENDURE_CHANCE, weight: 4 },
+    { entry: TrainerItemId.ENEMY_FUSED_CHANCE, weight: 1 },
+  ],
+  [RarityTier.GREAT]: [
+    { entry: TrainerItemId.ENEMY_DAMAGE_BOOSTER, weight: 5 },
+    { entry: TrainerItemId.ENEMY_DAMAGE_REDUCTION, weight: 5 },
+    { entry: TrainerItemId.ENEMY_STATUS_EFFECT_HEAL_CHANCE, weight: 5 },
+    { entry: TrainerItemId.ENEMY_ENDURE_CHANCE, weight: 5 },
+    { entry: TrainerItemId.ENEMY_FUSED_CHANCE, weight: 1 },
+  ],
+  [RarityTier.ULTRA]: [
+    { entry: TrainerItemId.ENEMY_DAMAGE_BOOSTER, weight: 10 },
+    { entry: TrainerItemId.ENEMY_DAMAGE_REDUCTION, weight: 10 },
+    { entry: TrainerItemId.ENEMY_HEAL, weight: 10 },
+    { entry: TrainerItemId.ENEMY_STATUS_EFFECT_HEAL_CHANCE, weight: 10 },
+    { entry: TrainerItemId.ENEMY_ENDURE_CHANCE, weight: 10 },
+    { entry: TrainerItemId.ENEMY_FUSED_CHANCE, weight: 5 },
+  ],
+  // nothing in rogue/master tier
+};
 
 /**
  * Pick a random trainer item from a pool, according to the weights of its entries.
@@ -40,7 +67,7 @@ function getPoolWeights(
   return pool.map(({ entry, weight }) => (manager.hasRoomFor(entry, requiredSpace) ? weight : 0));
 }
 
-export function assignEnemyBuffTokenForWave(tier: RarityTier) {
+export function assignEnemyBuffTokenForWave(tier: RarityTier, tieredPool: TrainerItemTieredPool = enemyBuffTokenPool) {
   let tierStackCount: number;
   switch (tier) {
     case RarityTier.ULTRA:
@@ -54,7 +81,7 @@ export function assignEnemyBuffTokenForWave(tier: RarityTier) {
       break;
   }
 
-  const pool = enemyBuffTokenPool[tier];
+  const pool = tieredPool[tier];
   if (!pool) {
     return;
   }

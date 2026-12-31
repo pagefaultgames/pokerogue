@@ -11,7 +11,6 @@ import { SpeciesId } from "#enums/species-id";
 import { StatusEffect } from "#enums/status-effect";
 import { TrainerItemId } from "#enums/trainer-item-id";
 import { Unlockables } from "#enums/unlockables";
-import { playerRewardPool } from "#items/reward-pool";
 import {
   etherWeightFunc,
   getStatusedPartyMemberCount,
@@ -25,7 +24,7 @@ import {
   waveScaledWeightFunc,
 } from "#items/reward-weight-funcs";
 import { TERA_LOCKED_SPECIES } from "#items/rewards/tera-type";
-import type { RewardPoolEntry } from "#types/rewards";
+import type { RewardPoolEntries } from "#types/rewards";
 
 /** Abilities that set weather or terrain, making Mystical Rock useful. */
 const FIELD_EFFECT_ABILITIES: readonly AbilityId[] = [
@@ -60,8 +59,11 @@ const FIELD_EFFECT_MOVES: readonly MoveId[] = [
 /** Species that can hold a Leek. */
 const LEEK_SPECIES: readonly SpeciesId[] = [SpeciesId.FARFETCHD, SpeciesId.GALAR_FARFETCHD, SpeciesId.SIRFETCHD];
 
-function getCommonRewardPoolEntries(): readonly RewardPoolEntry[] {
-  return [
+/**
+ * Default entries for {@linkcode playerRewardPool}.
+ */
+export const defaultRewardPoolEntries: RewardPoolEntries = {
+  [RarityTier.COMMON]: [
     { id: RewardId.POKEBALL, weight: pokeballWeightFunc(PokeballType.POKEBALL, 6) },
     { id: RewardId.RARE_CANDY, weight: 2 },
     { id: RewardId.POTION, weight: potionWeightFunc(10, 0.875, 3) },
@@ -72,11 +74,8 @@ function getCommonRewardPoolEntries(): readonly RewardPoolEntry[] {
     { id: RewardId.TEMP_STAT_STAGE_BOOSTER, weight: 4 },
     { id: RewardId.BERRY, weight: 2 },
     { id: RewardId.TM_COMMON, weight: 2 },
-  ];
-}
-
-function getGreatRewardPoolEntries(): readonly RewardPoolEntry[] {
-  return [
+  ],
+  [RarityTier.GREAT]: [
     { id: RewardId.GREAT_BALL, weight: pokeballWeightFunc(PokeballType.GREAT_BALL, 6) },
     { id: RewardId.PP_UP, weight: 2 },
     {
@@ -155,11 +154,8 @@ function getGreatRewardPoolEntries(): readonly RewardPoolEntry[] {
       id: RewardId.VOUCHER,
       weight: rerollCount => (globalScene.gameMode.isDaily ? 0 : Math.max(1 - rerollCount, 0)),
     },
-  ];
-}
-
-function getUltraRewardPoolEntries(): readonly RewardPoolEntry[] {
-  return [
+  ],
+  [RarityTier.ULTRA]: [
     { id: RewardId.ULTRA_BALL, weight: pokeballWeightFunc(PokeballType.ULTRA_BALL, 15) },
     { id: TrainerItemId.MAX_LURE, weight: lureWeightFunc(TrainerItemId.MAX_LURE, 4) },
     { id: RewardId.BIG_NUGGET, weight: skipInLastClassicWaveOrDefault(12) },
@@ -258,11 +254,8 @@ function getUltraRewardPoolEntries(): readonly RewardPoolEntry[] {
     },
     { id: HeldItemId.QUICK_CLAW, weight: 3 },
     { id: HeldItemId.WIDE_LENS, weight: 7 },
-  ];
-}
-
-function getRogueRewardPoolEntries(): readonly RewardPoolEntry[] {
-  return [
+  ],
+  [RarityTier.ROGUE]: [
     { id: RewardId.ROGUE_BALL, weight: pokeballWeightFunc(PokeballType.ROGUE_BALL, 16) },
     { id: RewardId.RELIC_GOLD, weight: skipInLastClassicWaveOrDefault(2) },
     { id: HeldItemId.LEFTOVERS, weight: 3 },
@@ -285,11 +278,8 @@ function getRogueRewardPoolEntries(): readonly RewardPoolEntry[] {
       id: RewardId.VOUCHER_PLUS,
       weight: rerollCount => (globalScene.gameMode.isDaily ? 0 : Math.max(3 - rerollCount, 0)),
     },
-  ];
-}
-
-function getMasterRewardPoolEntries(): readonly RewardPoolEntry[] {
-  return [
+  ],
+  [RarityTier.MASTER]: [
     { id: RewardId.MASTER_BALL, weight: pokeballWeightFunc(PokeballType.MASTER_BALL, 24) },
     { id: TrainerItemId.SHINY_CHARM, weight: 14 },
     { id: TrainerItemId.HEALING_CHARM, weight: 18 },
@@ -314,18 +304,5 @@ function getMasterRewardPoolEntries(): readonly RewardPoolEntry[] {
       id: HeldItemId.MINI_BLACK_HOLE,
       weight: () => (globalScene.getUnlockStatus(Unlockables.MINI_BLACK_HOLE) ? 1 : 0),
     },
-  ];
-}
-
-/**
- * Populate {@linkcode playerRewardPool} with the default set of reward entries.
- */
-export function initRewardPools(): void {
-  playerRewardPool.setEntries({
-    [RarityTier.COMMON]: getCommonRewardPoolEntries(),
-    [RarityTier.GREAT]: getGreatRewardPoolEntries(),
-    [RarityTier.ULTRA]: getUltraRewardPoolEntries(),
-    [RarityTier.ROGUE]: getRogueRewardPoolEntries(),
-    [RarityTier.MASTER]: getMasterRewardPoolEntries(),
-  });
-}
+  ],
+};

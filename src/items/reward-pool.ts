@@ -2,6 +2,7 @@ import { globalScene } from "#app/global-scene";
 import type { PoolRarityTier } from "#enums/rarity-tier";
 import { isHeldItemId, isTrainerItemId } from "#enums/reward-id";
 import { allRewards } from "#items/all-rewards";
+import { defaultRewardPoolEntries } from "#items/init-reward-pools";
 import { createTieredRecord, isPoolRarityTier, POOL_RARITY_TIERS, rollRarityTier } from "#items/rarity-tier-utils";
 import { type Reward, RewardGenerator, RewardOption } from "#items/reward";
 import { createRewardFromConfig, getDefaultRewardTier, getRewardConfigId } from "#items/reward-utils";
@@ -68,7 +69,10 @@ function isPoolEntryAvailable(id: RewardPoolId, selectedRewards?: readonly Rewar
   return true;
 }
 
-function initWeightMap(entries: Record<PoolRarityTier, RewardPoolEntry[]>, rerollCount: number): WorkingRewardWeights {
+function initWeightMap(
+  entries: Readonly<Record<PoolRarityTier, readonly RewardPoolEntry[]>>,
+  rerollCount: number,
+): WorkingRewardWeights {
   return createTieredRecord(tier => {
     const weights = new Map<RewardPoolEntry, number>();
     for (const entry of entries[tier]) {
@@ -208,22 +212,10 @@ function removeRewardFromWeights(
  * shared, copied or edited between selections.
  */
 export class RewardPool {
-  private readonly entries: Record<PoolRarityTier, RewardPoolEntry[]>;
+  private readonly entries: Required<RewardPoolEntries>;
 
   constructor(entries: RewardPoolEntries = {}) {
-    this.entries = createTieredRecord(tier => [...(entries[tier] ?? [])]);
-  }
-
-  /**
-   * Replace the entries of every tier. Tiers omitted from `entries` are emptied.
-   * @param entries - The new entries, keyed by tier
-   * @returns `this`
-   */
-  public setEntries(entries: RewardPoolEntries): this {
-    for (const tier of POOL_RARITY_TIERS) {
-      this.entries[tier] = [...(entries[tier] ?? [])];
-    }
-    return this;
+    this.entries = createTieredRecord(tier => entries[tier] ?? []);
   }
 
   // #region Generation
@@ -302,5 +294,5 @@ export class RewardPool {
   // #endregion Generation
 }
 
-/** The pool the player draws from during reward selection. Populated by `initRewardPools`. */
-export const playerRewardPool = new RewardPool();
+/** The pool the player draws from during reward selection. */
+export const playerRewardPool = new RewardPool(defaultRewardPoolEntries);

@@ -28,7 +28,7 @@ export interface RewardPoolEntry {
 }
 
 /** Entries for a reward pool, keyed by tier. Omitted tiers are treated as empty. */
-export type RewardPoolEntries = Partial<Record<PoolRarityTier, readonly RewardPoolEntry[]>>;
+export type RewardPoolEntries = Partial<Readonly<Record<PoolRarityTier, readonly RewardPoolEntry[]>>>;
 
 /** Settings used to fix part (or all) of a reward selection ahead of time, e.g. by mystery encounters. */
 export interface CustomRewardSettings {
