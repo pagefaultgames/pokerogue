@@ -62,7 +62,7 @@ export class HeldItemReward extends PokemonReward<HeldItemId> {
   }
 }
 
-export class BerryRewardGenerator extends RewardGenerator<BerryItemId> {
+export class BerryRewardGenerator extends RewardGenerator<BerryItemId, HeldItemReward> {
   public override getAllAvailableItems(): BerryItemId[] {
     const party = globalScene.getPlayerParty();
     return berryItemIds.filter(item => isHeldItemRewardAvailable(item, party));
@@ -72,12 +72,12 @@ export class BerryRewardGenerator extends RewardGenerator<BerryItemId> {
     return getDefaultBerryWeight(item);
   }
 
-  override generateReward(item: BerryItemId): HeldItemReward {
+  protected override generateReward(item: BerryItemId): HeldItemReward {
     return new HeldItemReward(item);
   }
 }
 
-export class AttackTypeBoosterRewardGenerator extends RewardGenerator<RegularPokemonType> {
+export class AttackTypeBoosterRewardGenerator extends RewardGenerator<RegularPokemonType, HeldItemReward> {
   public override getAllAvailableItems(): RegularPokemonType[] {
     const party = globalScene.getPlayerParty();
     const attackMoveTypeCounts = getPartyAttackMoveTypeCounts(party);
@@ -91,18 +91,18 @@ export class AttackTypeBoosterRewardGenerator extends RewardGenerator<RegularPok
     return getPartyAttackMoveTypeCounts(globalScene.getPlayerParty()).get(type) ?? 1;
   }
 
-  override generateReward(type: RegularPokemonType): HeldItemReward {
+  protected override generateReward(type: RegularPokemonType): HeldItemReward {
     return new HeldItemReward(attackTypeToHeldItem[type]);
   }
 }
 
-export class BaseStatBoosterRewardGenerator extends RewardGenerator<PermanentStat> {
+export class BaseStatBoosterRewardGenerator extends RewardGenerator<PermanentStat, HeldItemReward> {
   public override getAllAvailableItems(): PermanentStat[] {
     const party = globalScene.getPlayerParty();
     return PERMANENT_STATS.filter(stat => isHeldItemRewardAvailable(permanentStatToHeldItem[stat], party));
   }
 
-  override generateReward(stat: PermanentStat): HeldItemReward {
+  protected override generateReward(stat: PermanentStat): HeldItemReward {
     return new HeldItemReward(permanentStatToHeldItem[stat]);
   }
 }

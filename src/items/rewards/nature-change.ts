@@ -52,12 +52,12 @@ export class PokemonNatureChangeReward extends PokemonReward<RewardId> {
   }
 }
 
-export class MintRewardGenerator extends RewardGenerator<Nature> {
+export class MintRewardGenerator extends RewardGenerator<Nature, PokemonNatureChangeReward> {
   public override getAllAvailableItems(): Nature[] {
     return getEnumValues(Nature);
   }
 
-  override generateReward(nature: Nature): PokemonNatureChangeReward {
+  protected override generateReward(nature: Nature): PokemonNatureChangeReward {
     return createMintReward(nature);
   }
 }

@@ -8,10 +8,9 @@ import { createRewardFromConfig } from "#items/reward-utils";
 import type { TrainerItemReward } from "#items/trainer-item-reward";
 import type { RewardConfiguration } from "#types/rewards";
 
-// Type used to parse allRewards and convert generators into their return values
 type AllRewardsRewardType = {
-  [k in keyof AllRewardsType]: AllRewardsType[k] extends RewardGenerator
-    ? ReturnType<AllRewardsType[k]["generateReward"]>
+  [k in keyof AllRewardsType]: AllRewardsType[k] extends RewardGenerator<infer _TEntry, infer TReward>
+    ? TReward
     : AllRewardsType[k];
 };
 

@@ -59,7 +59,7 @@ export class TmReward extends PokemonReward<RewardId> {
   }
 }
 
-export class TmRewardGenerator extends RewardGenerator<MoveId> {
+export class TmRewardGenerator extends RewardGenerator<MoveId, TmReward> {
   private readonly tier: RarityTier;
   constructor(tier: RarityTier) {
     super();
@@ -76,7 +76,7 @@ export class TmRewardGenerator extends RewardGenerator<MoveId> {
       .filter((tm, i, array) => array.indexOf(tm) === i);
   }
 
-  override generateReward(moveId: MoveId): TmReward {
+  protected override generateReward(moveId: MoveId): TmReward {
     return createTmReward(moveId);
   }
 }

@@ -22,7 +22,7 @@ const RARE_SPECIES_STAT_BOOSTERS: readonly SpeciesStatBoosterItemId[] = [
  * Generator for species-specific stat boosting held items,
  * weighting each item by the number of party members able to use it.
  */
-export class SpeciesStatBoosterRewardGenerator extends RewardGenerator<SpeciesStatBoosterItemId> {
+export class SpeciesStatBoosterRewardGenerator extends RewardGenerator<SpeciesStatBoosterItemId, HeldItemReward> {
   private readonly rare: boolean;
   constructor(rare: boolean) {
     super();
@@ -70,7 +70,7 @@ export class SpeciesStatBoosterRewardGenerator extends RewardGenerator<SpeciesSt
     return this.getItemWeights().get(item) ?? 1;
   }
 
-  override generateReward(item: SpeciesStatBoosterItemId): HeldItemReward {
+  protected override generateReward(item: SpeciesStatBoosterItemId): HeldItemReward {
     return new HeldItemReward(item);
   }
 }
