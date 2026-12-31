@@ -227,8 +227,7 @@ export abstract class RewardGenerator<TEntry = unknown> {
   }
 
   /**
-   * Return the count of distinct entries this generator can currently produce.
-   * @param selected - Already selected rewards to exclude
+   * @returns Whether this generator can produce any items.
    */
   public hasCapacity(selected: readonly Reward[] = []): boolean {
     return this.getAvailableItems(selected).length > 0;
@@ -248,10 +247,9 @@ export abstract class RewardGenerator<TEntry = unknown> {
 
   /**
    * Create the reward for a specific entry.
-   * Does not check availability, use {@linkcode generateRandomReward} for that.
    * @param entry - The entry to produce
    */
-  public abstract generateReward(entry: TEntry): Reward;
+  protected abstract generateReward(entry: TEntry): Reward;
 
   /**
    * Sample a random entry (respecting availability and {@linkcode getWeight}) and create its reward.
