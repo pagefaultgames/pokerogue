@@ -2,7 +2,7 @@ import { globalScene } from "#app/global-scene";
 import type { PoolRarityTier } from "#enums/rarity-tier";
 import { isHeldItemId, isTrainerItemId } from "#enums/reward-id";
 import { allRewards } from "#items/all-rewards";
-import { defaultRewardPoolEntries } from "#items/init-reward-pools";
+import { defaultRewardPoolEntries } from "#items/default-reward-pools";
 import { createTieredRecord, isPoolRarityTier, POOL_RARITY_TIERS, rollRarityTier } from "#items/rarity-tier-utils";
 import { type Reward, RewardGenerator, RewardOption } from "#items/reward";
 import { createRewardFromConfig, getDefaultRewardTier, getRewardConfigId } from "#items/reward-utils";
