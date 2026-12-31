@@ -586,11 +586,11 @@ export class MysteryEncounterUiHandler extends UiHandler {
       text = getEncounterText(optionDialogue.buttonTooltip, TextStyle.TOOLTIP_CONTENT);
     }
 
-    // Auto-color options green/blue for good/bad by looking for (+)/(-)
+    // Auto-color options green/blue for good/bad by looking for (+)/(-), including full-width variants
     if (text) {
       const primaryStyleString = [...text.match(new RegExp(/\[color=[^[]*\]\[shadow=[^[]*\]/i))!][0];
       text = text.replace(
-        /(\(\+\)[^([]*)/gi,
+        /([(（][+＋][)）][^([（]*)/gi,
         substring =>
           "[/color][/shadow]"
           + getBBCodeFrag(substring, TextStyle.SUMMARY_GREEN)
@@ -598,7 +598,7 @@ export class MysteryEncounterUiHandler extends UiHandler {
           + primaryStyleString,
       );
       text = text.replace(
-        /(\(-\)[^([]*)/gi,
+        /([(（][-－][)）][^([（]*)/gi,
         substring =>
           "[/color][/shadow]"
           + getBBCodeFrag(substring, TextStyle.SUMMARY_BLUE)
