@@ -3,10 +3,9 @@ import "#app/i18n"; // tests don't go through `main.ts`, requiring this to be im
 
 import { PromptHandler } from "#test/helpers/prompt-handler";
 import { MockConsole } from "#test/mocks/mock-console/mock-console";
-import { logTestEnd, logTestStart } from "#test/setup/test-end-log";
 import { initTests } from "#test/setup/test-file-initialization";
 import fs from "node:fs";
-import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
 // #region Mocking
 
@@ -131,12 +130,7 @@ afterAll(() => {
   MockConsole.printPostTestWarnings();
 });
 
-beforeEach(context => {
-  logTestStart(context.task);
-});
-
-afterEach(context => {
-  logTestEnd(context.task);
+afterEach(() => {
   clearInterval(PromptHandler.runInterval);
   PromptHandler.runInterval = undefined;
 });

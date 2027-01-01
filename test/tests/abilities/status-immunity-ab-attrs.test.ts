@@ -3,14 +3,14 @@ import { AbilityId } from "#enums/ability-id";
 import { MoveId } from "#enums/move-id";
 import { MoveResult } from "#enums/move-result";
 import { SpeciesId } from "#enums/species-id";
-import { StatusEffect } from "#enums/status-effect";
+import { StatusEffect, type ValidStatusEffect } from "#enums/status-effect";
 import { StatusEffectAttr } from "#moves/move";
 import { GameManager } from "#test/framework/game-manager";
 import { toTitleCase } from "#utils/strings";
 import Phaser from "phaser";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-describe.each<{ name: string; ability: AbilityId; status: StatusEffect }>([
+describe.each<{ name: string; ability: AbilityId; status: ValidStatusEffect }>([
   { name: "Vital Spirit", ability: AbilityId.VITAL_SPIRIT, status: StatusEffect.SLEEP },
   { name: "Insomnia", ability: AbilityId.INSOMNIA, status: StatusEffect.SLEEP },
   { name: "Immunity", ability: AbilityId.IMMUNITY, status: StatusEffect.POISON },

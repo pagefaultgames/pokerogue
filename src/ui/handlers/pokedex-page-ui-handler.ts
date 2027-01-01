@@ -14,7 +14,6 @@ import {
 } from "#balance/starters";
 import { getTmNumber, tmPoolTiers } from "#balance/tm-pool-tiers";
 import { allAbilities, allMoves, catchableSpecies } from "#data/data-lists";
-import { Egg } from "#data/egg";
 import { GrowthRate, getGrowthRateColor } from "#data/exp";
 import { Gender, getGenderColor, getGenderSymbol } from "#data/gender";
 import { getNatureName } from "#data/nature";
@@ -28,7 +27,6 @@ import { BiomePoolTier } from "#enums/biome-pool-tier";
 import { Button } from "#enums/buttons";
 import { Device } from "#enums/devices";
 import { DexAttr } from "#enums/dex-attr";
-import { EggSourceType } from "#enums/egg-source-types";
 import { LearnableMoveSource } from "#enums/learnable-move-source";
 import type { MoveId } from "#enums/move-id";
 import type { Nature } from "#enums/nature";
@@ -2058,24 +2056,15 @@ export class PokedexPageUiHandler extends MessageUiHandler {
                   });
                   return false;
                 }
-                if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE) {
-                  starterData.candyCount -= sameSpeciesEggCost;
+
+                const result = globalScene.gameData.purchaseSameSpeciesEgg(this.starterId);
+                if (!result) {
+                  return false;
                 }
+
                 this.pokemonCandyCountText.setText(`×${starterData.candyCount}`);
                 updateCandyCountTextStyle(this.pokemonCandyCountText, starterData.candyCount);
 
-                const egg = new Egg({
-                  scene: globalScene,
-                  species: this.starterId,
-                  sourceType: EggSourceType.SAME_SPECIES_EGG,
-                });
-                egg.addEggToGameData();
-
-                globalScene.gameData.saveSystem().then(saveSuccess => {
-                  if (!saveSuccess) {
-                    return globalScene.reset(true);
-                  }
-                });
                 ui.setMode(UiMode.POKEDEX_PAGE, "refresh");
                 audioManager.playSound("se/buy");
 

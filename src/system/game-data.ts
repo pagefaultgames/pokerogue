@@ -11,12 +11,13 @@ import { activeOverrides } from "#app/overrides";
 import { isIos } from "#app/touch-controls";
 import { Tutorial } from "#app/tutorial";
 import { speciesEggMoves } from "#balance/egg-moves";
+import { getSameSpeciesEggCandyCounts } from "#balance/starters";
 import { bypassLogin, isBeta, isDev, systemSaveShortKeyMap } from "#constants/app-constants";
 import { MAX_STARTER_CANDY_COUNT } from "#constants/game-constants";
 import { EntryHazardTag } from "#data/arena-tag";
 import { getSerializedDailyRunConfig, parseDailySeed } from "#data/daily-seed-utils";
 import { allMoves } from "#data/data-lists";
-import type { Egg } from "#data/egg";
+import { Egg } from "#data/egg";
 import type { PokemonSpecies } from "#data/pokemon-species";
 import { loadPositionalTag } from "#data/positional-tags/load-positional-tag";
 import { AbilityAttr } from "#enums/ability-attr";
@@ -24,6 +25,7 @@ import { BattleType } from "#enums/battle-type";
 import { ChallengeType } from "#enums/challenge-type";
 import type { Device } from "#enums/devices";
 import { DexAttr } from "#enums/dex-attr";
+import { EggSourceType } from "#enums/egg-source-types";
 import { GameDataType } from "#enums/game-data-type";
 import { GameModes } from "#enums/game-modes";
 import { Nature } from "#enums/nature";
@@ -1617,8 +1619,19 @@ export class GameData {
     // This makes sure that we do not try to unlock data which cannot be unlocked
     const dexAttr = pokemon.getDexAttr() & species.getFullUnlocksData();
 
-    // Mark as caught
-    dexEntry.caughtAttr |= dexAttr;
+    // For case with Lycanroc midnight unlocking Rockruff with Own Tempo
+    if (pokemon.species.speciesId === SpeciesId.LYCANROC && species.speciesId === SpeciesId.ROCKRUFF) {
+      const flip = species.getFullUnlocksData() ^ globalScene.gameData.getFormAttr(1);
+      const dexAttrBase = pokemon.getDexAttr() & flip & species.getFullUnlocksData();
+      if (formIndex <= 1) {
+        dexEntry.caughtAttr |= dexAttrBase | globalScene.gameData.getFormAttr(0);
+      } else if (formIndex === 2) {
+        dexEntry.caughtAttr |= dexAttrBase | globalScene.gameData.getFormAttr(1);
+      }
+    } else {
+      // Mark as caught
+      dexEntry.caughtAttr |= dexAttr;
+    }
 
     // If the caught form is a battleform, we want to also mark the base form as caught.
     // This snippet assumes that the base form has formIndex equal to 0, which should be
@@ -1834,6 +1847,35 @@ export class GameData {
         : i18next.t("egg:eggMoveUnlock", { moveName });
 
     return new Promise(resolve => globalScene.ui.showText(message, { callback: () => resolve(true), prompt: true }));
+  }
+
+  /**
+   * Buy a same species Egg and add it to the Egg List
+   * @param starterId - The SpeciesId of the starter
+   * @returns Whether the purchase was successful
+   */
+  public purchaseSameSpeciesEgg(starterId: StarterSpeciesId): boolean {
+    const cost = getSameSpeciesEggCandyCounts(speciesDataRegistry.getStarterCost(starterId));
+    const starterData = this.starterData[starterId];
+
+    if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE && starterData.candyCount < cost) {
+      return false;
+    }
+
+    const egg = new Egg({ species: starterId, sourceType: EggSourceType.SAME_SPECIES_EGG });
+    egg.addEggToGameData();
+
+    if (!activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE) {
+      starterData.candyCount -= cost;
+    }
+
+    globalScene.gameData.saveSystem().then(success => {
+      if (!success) {
+        return globalScene.reset(true);
+      }
+    });
+
+    return true;
   }
 
   /** Return whether the root species of a given `PokemonSpecies` has been unlocked in the dex */

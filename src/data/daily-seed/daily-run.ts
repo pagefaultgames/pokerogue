@@ -1,3 +1,4 @@
+import { timedEventManager } from "#app/global-event-manager";
 import { globalScene } from "#app/global-scene";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { dailyBiomeWeights } from "#balance/daily-biome-weights";
@@ -12,6 +13,7 @@ import { MoveId } from "#enums/move-id";
 import { MysteryEncounterType } from "#enums/mystery-encounter-type";
 import { PartyMemberStrength } from "#enums/party-member-strength";
 import type { SpeciesId } from "#enums/species-id";
+import type { BiomeLinks } from "#types/biomes";
 import type { DailySeedBoss } from "#types/daily-run";
 import type { Starter, StarterMoveset } from "#types/save-data";
 import type { TupleRange } from "#types/type-helpers";
@@ -377,11 +379,13 @@ export function getDailyForcedBiomes(): BiomeId[] | null {
   }
 
   const { biomeLinks } = allBiomes.get(globalScene.arena.biomeId);
+  const eventBiomeLinks = timedEventManager.getEventBiomeLinks(globalScene.arena.biomeId);
+  const allBiomeLinks: BiomeLinks = [...biomeLinks, ...eventBiomeLinks];
   const waveConfig = globalScene.gameMode.dailyConfig?.forcedBiomes?.find(
     b => b.waveIndex === globalScene.currentBattle.waveIndex,
   );
 
-  const mapBiomes = biomeLinks.map(b => (Array.isArray(b) ? b[0] : b));
+  const mapBiomes = allBiomeLinks.map(b => (Array.isArray(b) ? b[0] : b));
   const forcedBiomes = waveConfig?.allMapOptions ? mapBiomes : waveConfig?.biomeId;
 
   if (forcedBiomes == null) {
