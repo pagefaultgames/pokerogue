@@ -1656,25 +1656,10 @@ export class GameData {
     // This makes sure that we do not try to unlock data which cannot be unlocked
     const dexAttr = pokemon.getDexAttr() & species.getFullUnlocksData();
 
-    // For case with Lycanroc midnight unlocking Rockruff with Own Tempo
-    if (pokemon.species.speciesId === SpeciesId.LYCANROC && species.speciesId === SpeciesId.ROCKRUFF) {
-      const flip = species.getFullUnlocksData() ^ globalScene.gameData.getFormAttr(1);
-      const dexAttrBase = pokemon.getDexAttr() & flip & species.getFullUnlocksData();
-      if (formIndex <= 1) {
-        dexEntry.caughtAttr |= dexAttrBase | globalScene.gameData.getFormAttr(0);
-      } else if (formIndex === 2) {
-        dexEntry.caughtAttr |= dexAttrBase | globalScene.gameData.getFormAttr(1);
-      }
-    } else {
-      // Mark as caught
-      dexEntry.caughtAttr |= dexAttr;
-    }
-
     // If the caught form is a battleform, we want to also mark the base form as caught.
     // This snippet assumes that the base form has formIndex equal to 0, which should be
     // always true except for the case of Urshifu.
-    const formKey = pokemon.getFormKey();
-    const baseForm = getFormToUnlock(pokemon.species.speciesId, species.speciesId, formIndex, formKey);
+    const baseForm = getFormToUnlock(pokemon.species.speciesId, species.speciesId, formIndex);
     if (baseForm > -1) {
       dexEntry.caughtAttr |= globalScene.gameData.getFormAttr(baseForm);
     }
