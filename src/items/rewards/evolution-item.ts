@@ -23,7 +23,10 @@ export class EvolutionItemReward extends PokemonReward<RewardId> {
   }
 
   get description(): string {
-    return i18next.t("reward:evolutionItem.description");
+    return i18next.t([
+      `item:${toCamelCase(EvolutionItemId[this.evolutionItemId])}.description`,
+      "reward:evolutionItem.description",
+    ]);
   }
 
   get iconName(): string {

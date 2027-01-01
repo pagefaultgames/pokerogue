@@ -6,6 +6,7 @@ import type { ConsumableHeldItemAttr, HeldItemAttr, HeldItemRecord } from "#item
 import type { HeldItemBuilder } from "#items/held-item-builder";
 import { MAX_STACK_COUNT_TINT } from "#items/item-utility";
 import type { HeldItemEffectParamMap } from "#types/held-item-parameter";
+import { resolveHeldItemDescriptionKey } from "#utils/item-utils";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 import type { NonEmptyTuple } from "type-fest";
@@ -62,7 +63,7 @@ export abstract class HeldItemBase {
   public get description(): string {
     return this.descriptionParams
       ? i18next.t(...this.descriptionParams)
-      : i18next.t(`item:${toCamelCase(HeldItemNames[this.id])}.description`);
+      : i18next.t(resolveHeldItemDescriptionKey(this.id));
   }
 
   public get iconName(): string {

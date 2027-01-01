@@ -1,5 +1,14 @@
+import type { TOptions } from "i18next";
+
 export interface Localizable {
   localize(): void;
+}
+
+export type ItemLocaleOptions = Omit<TOptions, "context"> & { context?: never };
+
+export interface ItemLocaleConfig {
+  key?: string;
+  options?: ItemLocaleOptions;
 }
 
 export interface SimpleTranslationEntries {

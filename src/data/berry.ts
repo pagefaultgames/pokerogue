@@ -7,7 +7,9 @@ import { type BerryItemId, HeldItemId, HeldItemNames } from "#enums/held-item-id
 import { HitResult } from "#enums/hit-result";
 import { type BattleStat, Stat } from "#enums/stat";
 import type { Pokemon } from "#field/pokemon";
+import type { ItemLocaleOptions } from "#types/locales";
 import { randSeedInt, toDmgValue } from "#utils/common";
+import { toCamelCase } from "#utils/strings";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 
@@ -19,8 +21,38 @@ export function getBerryName(berryType: BerryItemId): string {
   return i18next.t(`item:${getBerryKey(berryType)}.name`);
 }
 
+interface BerryDescriptionOptions extends ItemLocaleOptions {
+  healPercent?: number;
+  thresholdPercent?: number;
+  restorePp?: number;
+}
+
+export function getBerryDescriptionOptions(berryType: BerryItemId): BerryDescriptionOptions {
+  switch (berryType) {
+    case HeldItemId.SITRUS_BERRY:
+      return { healPercent: 25, thresholdPercent: 50 };
+    case HeldItemId.ENIGMA_BERRY:
+      return { healPercent: 25 };
+    case HeldItemId.LIECHI_BERRY:
+    case HeldItemId.GANLON_BERRY:
+    case HeldItemId.PETAYA_BERRY:
+    case HeldItemId.APICOT_BERRY:
+    case HeldItemId.SALAC_BERRY:
+    case HeldItemId.LANSAT_BERRY:
+    case HeldItemId.STARF_BERRY:
+      return { thresholdPercent: 25 };
+    case HeldItemId.LEPPA_BERRY:
+      return { restorePp: 10 };
+    default:
+      return {};
+  }
+}
+
 export function getBerryEffectDescription(berryType: BerryItemId): string {
-  return i18next.t(`item:${getBerryKey(berryType)}.description`);
+  return i18next.t(
+    [`item:${toCamelCase(HeldItemNames[berryType])}.description`, "item:berry.description"],
+    getBerryDescriptionOptions(berryType),
+  );
 }
 
 export type BerryPredicate = (pokemon: Pokemon) => boolean;
