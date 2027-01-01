@@ -61,6 +61,14 @@ export function LocaleNamespace(): VitePlugin {
 
   return {
     name: "namespaces-i18next",
+    configureVitest({ defineCacheKeyGenerator }) {
+      // i18n.ts is transformed using the filesystem state of locales/en, which fsModuleCache doesn't track
+      defineCacheKeyGenerator(({ id }) => {
+        if (id.endsWith("i18n.ts")) {
+          return false;
+        }
+      });
+    },
     buildStart() {
       if (process.env.NODE_ENV === "production") {
         console.log("Collect namespaces");

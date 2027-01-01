@@ -7,7 +7,7 @@
 // NB: We cannot use `#XYZ` imports in this file since `vite-tsconfig-paths` has not been initialized yet.
 
 import type { UserConfig } from "vite";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 import { TEST_TIMEOUT } from "./test/constants.ts";
 import { CustomDefaultReporter } from "./test/reporters/custom-default-reporter.ts";
@@ -18,10 +18,25 @@ export default defineConfig(async config => {
   const viteConfig = await sharedConfig(config);
   const opts = {
     ...viteConfig,
+    plugins: [
+      ...(viteConfig.plugins ?? []),
+      {
+        name: "vitest-env-cache-key",
+        configureVitest({ project, defineCacheKeyGenerator }) {
+          const envKey = JSON.stringify(project.vite.config.env);
+          defineCacheKeyGenerator(({ sourceCode }) => {
+            if (sourceCode.includes("import.meta.env")) {
+              return envKey;
+            }
+          });
+        },
+      },
+    ],
     test: {
+      fsModuleCache: !process.env.CI,
       passWithNoTests: false,
       reporters: [] as (string | CustomDefaultReporter)[],
-      env: { TZ: "UTC" },
+      env: { TZ: "UTC" } as Partial<NodeJS.ProcessEnv>,
       isolate: false,
       testTimeout: TEST_TIMEOUT,
       slowTestThreshold: TEST_TIMEOUT / 2,
@@ -53,6 +68,14 @@ export default defineConfig(async config => {
     },
   } satisfies UserConfig;
 
+  // Mirror Vitest 5's own `std-env` agent detection without adding a direct dependency on `std-env`
+  const isAgent = configDefaults.reporters.includes("minimal");
+
+  // Workers don't inherit a real TTY from Vitest (isTTY returns `false`),
+  // so resolve Chalk's color level here in the main process
+  if (!("FORCE_COLOR" in process.env || "NO_COLOR" in process.env)) {
+    opts.test.env.FORCE_COLOR = !isAgent && process.stdout.isTTY ? "3" : "0";
+  }
   if (process.env.MERGE_REPORTS) {
     opts.test.reporters.push("github-actions");
     opts.test.coverage.reporter = ["text-summary", "json-summary"];
@@ -61,7 +84,7 @@ export default defineConfig(async config => {
   } else {
     opts.test.coverage.reporter = ["text-summary", "html"];
   }
-  opts.test.reporters.push(new CustomDefaultReporter());
+  opts.test.reporters.push(isAgent ? "agent" : new CustomDefaultReporter());
 
   return opts;
 });

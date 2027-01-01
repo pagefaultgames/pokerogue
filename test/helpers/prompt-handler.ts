@@ -168,7 +168,6 @@ export class PromptHandler extends GameManagerHelper {
    * Wrapper function to add coloration to phase logs.
    * @param args - Arguments to original logging function
    */
-  // TODO: Move this to colors.ts & change color after mock console PR
   private log(...args: unknown[]): void {
     console.log(chalk.hex(PROMPT_HANDLER_COLOR)(...args));
   }

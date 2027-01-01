@@ -67,9 +67,8 @@
     "@types/crypto-js": "^4.2.2",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^24.19.5",
-    "@vitest/coverage-v8": "^4.1.12",
-    "@vitest/expect": "^4.1.12",
-    "@vitest/utils": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/utils": "^5.1.2",
     "chalk": "^6.0.1",
     "commander": "^15.1.0",
     "dependency-cruiser": "^18.9.1",
@@ -87,7 +86,7 @@
     "unplugin-inline-enum": "0.8.2",
     "vite": "^8.4.3",
     "vite-node": "^6.0.0",
-    "vitest": "^4.1.12",
+    "vitest": "^5.1.2",
     "vitest-canvas-mock": "^1.2.0"
   },
   "optionalDependencies": {

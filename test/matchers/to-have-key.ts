@@ -1,6 +1,6 @@
 import { getOnelineDiffStr } from "#test/utils/string-utils";
 import { receivedStr } from "#test/utils/test-utils";
-import type { MatcherState, SyncExpectationResult } from "@vitest/expect";
+import type { MatcherState, SyncMatcherResult } from "vitest";
 
 /**
  * Matcher that checks if a {@linkcode Map} contains the given key.
@@ -15,7 +15,7 @@ export function toHaveKey(
   received: unknown,
   expectedKey: unknown,
   expectedValue?: unknown,
-): SyncExpectationResult {
+): SyncMatcherResult {
   if (!(received instanceof Map)) {
     return {
       pass: this.isNot,
