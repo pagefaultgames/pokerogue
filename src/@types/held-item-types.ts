@@ -30,8 +30,8 @@ export interface HeldItemData {
    * @defaultValue `false`
    *
    * @remarks
-   * This flag can only restrict transferability. Setting `untransferable = false`
-   * manually on a normally-untransferable item will not make it transferable.
+   * This flag can only restrict transferability.
+   * Setting `untransferable = false` on a normally-untransferable item will not make it transferable.
    */
   untransferable?: boolean;
 }
@@ -113,7 +113,6 @@ type HeldItemCategoryRoll = {
      * Preferred over setting a static weight of `0` in `customWeights`
      *
      * @remarks
-     *
      * Excluded items take priority over alternative custom weights.
      */
     exclude?: readonly HeldItemIdInCategory<C>[];
