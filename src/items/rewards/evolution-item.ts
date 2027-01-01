@@ -64,7 +64,7 @@ export class EvolutionItemReward extends PokemonReward<RewardId> {
   }
 }
 
-export class EvolutionItemRewardGenerator extends RewardGenerator<EvolutionItemId> {
+export class EvolutionItemRewardGenerator extends RewardGenerator<EvolutionItemId, EvolutionItemReward> {
   private readonly rare: boolean;
   constructor(rare: boolean) {
     super();
@@ -113,7 +113,7 @@ export class EvolutionItemRewardGenerator extends RewardGenerator<EvolutionItemI
     return [...new Set(evolutionItemPool)];
   }
 
-  override generateReward(evolutionItemId: EvolutionItemId): EvolutionItemReward {
+  protected override generateReward(evolutionItemId: EvolutionItemId): EvolutionItemReward {
     return createEvolutionItemReward(evolutionItemId);
   }
 }

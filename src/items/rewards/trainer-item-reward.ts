@@ -57,7 +57,7 @@ export class TrainerItemReward extends Reward<TrainerItemId> {
   }
 }
 
-export class TempStatStageBoosterRewardGenerator extends RewardGenerator<TempBattleStat> {
+export class TempStatStageBoosterRewardGenerator extends RewardGenerator<TempBattleStat, TrainerItemReward> {
   public static readonly items: Record<TempBattleStat, string> = {
     [Stat.ATK]: "x_attack",
     [Stat.DEF]: "x_defense",
@@ -74,7 +74,7 @@ export class TempStatStageBoosterRewardGenerator extends RewardGenerator<TempBat
     });
   }
 
-  override generateReward(stat: TempBattleStat): TrainerItemReward {
+  protected override generateReward(stat: TempBattleStat): TrainerItemReward {
     return new TrainerItemReward(tempStatToTrainerItem[stat]);
   }
 }

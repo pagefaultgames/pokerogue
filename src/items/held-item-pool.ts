@@ -38,7 +38,7 @@ type HeldItemTieredPool = Readonly<Record<PoolRarityTier, HeldItemPool>>;
 // #region Default pools
 
 /** Held items generated for wild Pokemon. */
-export const wildHeldItemPool: HeldItemTieredPool = {
+const wildHeldItemPool: HeldItemTieredPool = {
   [RarityTier.COMMON]: [{ entry: HeldItemCategoryId.BERRY, weight: 1 }],
   [RarityTier.GREAT]: [{ entry: HeldItemCategoryId.VITAMIN, weight: 1 }],
   [RarityTier.ULTRA]: [
@@ -50,7 +50,7 @@ export const wildHeldItemPool: HeldItemTieredPool = {
 };
 
 /** Held items generated for trainer Pokemon. */
-export const trainerHeldItemPool: HeldItemTieredPool = {
+const trainerHeldItemPool: HeldItemTieredPool = {
   [RarityTier.COMMON]: [
     { entry: HeldItemCategoryId.BERRY, weight: 8 },
     { entry: HeldItemCategoryId.VITAMIN, weight: 3 },
@@ -76,7 +76,7 @@ export const trainerHeldItemPool: HeldItemTieredPool = {
 };
 
 /** Held items generated for daily run starters. */
-export const dailyStarterHeldItemPool: HeldItemTieredPool = {
+const dailyStarterHeldItemPool: HeldItemTieredPool = {
   [RarityTier.COMMON]: [
     { entry: HeldItemCategoryId.VITAMIN, weight: 1 },
     { entry: HeldItemCategoryId.BERRY, weight: 3 },
@@ -102,96 +102,6 @@ export const dailyStarterHeldItemPool: HeldItemTieredPool = {
 };
 
 // #endregion Default pools
-
-// #region Initialization
-
-/**
- * Initialize the wild held item pool
- */
-function initWildHeldItemPool() {
-  Object.assign(wildHeldItemPool, {
-    [RarityTier.COMMON]: [{ entry: HeldItemCategoryId.BERRY, weight: 1 }],
-    [RarityTier.GREAT]: [{ entry: HeldItemCategoryId.VITAMIN, weight: 1 }],
-    [RarityTier.ULTRA]: [
-      { entry: HeldItemCategoryId.TYPE_ATTACK_BOOSTER, weight: 5 },
-      { entry: HeldItemId.WHITE_HERB, weight: 0 },
-    ],
-    [RarityTier.ROGUE]: [{ entry: HeldItemId.LUCKY_EGG, weight: 4 }],
-    [RarityTier.MASTER]: [{ entry: HeldItemId.GOLDEN_EGG, weight: 1 }],
-  } satisfies HeldItemTieredPool);
-}
-
-/**
- * Initialize the trainer pokemon held item pool
- */
-function initTrainerHeldItemPool() {
-  Object.assign(trainerHeldItemPool, {
-    [RarityTier.COMMON]: [
-      { entry: HeldItemCategoryId.BERRY, weight: 8 },
-      { entry: HeldItemCategoryId.VITAMIN, weight: 3 },
-    ],
-    [RarityTier.GREAT]: [{ entry: HeldItemCategoryId.VITAMIN, weight: 3 }],
-    [RarityTier.ULTRA]: [
-      { entry: HeldItemCategoryId.TYPE_ATTACK_BOOSTER, weight: 10 },
-      { entry: HeldItemId.WHITE_HERB, weight: 0 },
-    ],
-    [RarityTier.ROGUE]: [
-      { entry: HeldItemId.FOCUS_BAND, weight: 2 },
-      { entry: HeldItemId.LUCKY_EGG, weight: 4 },
-      { entry: HeldItemId.QUICK_CLAW, weight: 1 },
-      { entry: HeldItemId.GRIP_CLAW, weight: 1 },
-      { entry: HeldItemId.WIDE_LENS, weight: 1 },
-    ],
-    [RarityTier.MASTER]: [
-      { entry: HeldItemId.KINGS_ROCK, weight: 1 },
-      { entry: HeldItemId.LEFTOVERS, weight: 1 },
-      { entry: HeldItemId.SHELL_BELL, weight: 1 },
-      { entry: HeldItemId.SCOPE_LENS, weight: 1 },
-    ],
-  } satisfies HeldItemTieredPool);
-}
-
-/**
- * Initialize the daily starter held item pool
- */
-function initDailyStarterRewardPool(): void {
-  Object.assign(dailyStarterHeldItemPool, {
-    [RarityTier.COMMON]: [
-      { entry: HeldItemCategoryId.VITAMIN, weight: 1 },
-      { entry: HeldItemCategoryId.BERRY, weight: 3 },
-    ],
-    [RarityTier.GREAT]: [{ entry: HeldItemCategoryId.TYPE_ATTACK_BOOSTER, weight: 5 }],
-    [RarityTier.ULTRA]: [
-      { entry: HeldItemId.REVIVER_SEED, weight: 4 },
-      { entry: HeldItemId.SOOTHE_BELL, weight: 1 },
-      { entry: HeldItemId.SOUL_DEW, weight: 1 },
-      { entry: HeldItemId.GOLDEN_PUNCH, weight: 1 },
-    ],
-    [RarityTier.ROGUE]: [
-      { entry: HeldItemId.GRIP_CLAW, weight: 5 },
-      { entry: HeldItemId.BATON, weight: 2 },
-      { entry: HeldItemId.FOCUS_BAND, weight: 5 },
-      { entry: HeldItemId.QUICK_CLAW, weight: 3 },
-      { entry: HeldItemId.KINGS_ROCK, weight: 3 },
-    ],
-    [RarityTier.MASTER]: [
-      { entry: HeldItemId.LEFTOVERS, weight: 1 },
-      { entry: HeldItemId.SHELL_BELL, weight: 1 },
-    ],
-  } satisfies HeldItemTieredPool);
-}
-
-/**
- * Initialize all default held item pools ({@linkcode wildHeldItemPool}, {@linkcode trainerHeldItemPool}
- * and {@linkcode dailyStarterHeldItemPool}).
- */
-export function initHeldItemPools(): void {
-  initWildHeldItemPool();
-  initTrainerHeldItemPool();
-  initDailyStarterRewardPool();
-}
-
-// #endregion Initialization
 
 /**
  * Assign 3 randomly generated held items to each Pokemon in a daily run starter party.

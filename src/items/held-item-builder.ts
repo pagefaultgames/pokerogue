@@ -23,7 +23,7 @@ type AddAttrToBuilder<Attrs extends HeldItemAttr, Effects extends HeldItemEffect
  * Shared base builder for {@linkcode HeldItem} and {@linkcode CosmeticHeldItem},
  * providing flag, localization, and icon configuration methods.
  */
-export abstract class HeldItemBuilderBase {
+abstract class HeldItemBuilderBase {
   public readonly id: HeldItemId;
   /** @defaultValue `1` */
   public readonly maxStackCount: number;

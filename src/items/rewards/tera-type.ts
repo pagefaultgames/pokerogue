@@ -66,7 +66,7 @@ export class ChangeTeraTypeReward extends PokemonReward<RewardId> {
   }
 }
 
-export class TeraTypeRewardGenerator extends RewardGenerator<PokemonType> {
+export class TeraTypeRewardGenerator extends RewardGenerator<PokemonType, ChangeTeraTypeReward> {
   public override getAllAvailableItems(): PokemonType[] {
     if (!globalScene.trainerItems.hasItem(TrainerItemId.TERA_ORB)) {
       return [];
@@ -95,7 +95,7 @@ export class TeraTypeRewardGenerator extends RewardGenerator<PokemonType> {
     return STELLAR_SHARD_ODDS - 1;
   }
 
-  override generateReward(teraType: PokemonType): ChangeTeraTypeReward {
+  protected override generateReward(teraType: PokemonType): ChangeTeraTypeReward {
     return createTeraShardReward(teraType);
   }
 }

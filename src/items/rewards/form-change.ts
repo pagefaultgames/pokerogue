@@ -57,7 +57,7 @@ export class FormChangeItemReward extends PokemonReward<RewardId> {
   }
 }
 
-export class FormChangeItemRewardGenerator extends RewardGenerator<FormChangeItemId> {
+export class FormChangeItemRewardGenerator extends RewardGenerator<FormChangeItemId, FormChangeItemReward> {
   private readonly isRareFormChangeItem: boolean;
 
   constructor(isRareFormChangeItem: boolean) {
@@ -132,7 +132,7 @@ export class FormChangeItemRewardGenerator extends RewardGenerator<FormChangeIte
     return formChangeItemPool;
   }
 
-  override generateReward(formChangeItemId: FormChangeItemId): FormChangeItemReward {
+  protected override generateReward(formChangeItemId: FormChangeItemId): FormChangeItemReward {
     return createFormChangeItemReward(formChangeItemId);
   }
 }

@@ -30,13 +30,11 @@ export interface HeldItemData {
    * @defaultValue `false`
    *
    * @remarks
-   * This flag can only restrict transferability. Setting `untransferable = false`
-   * manually on a normally-untransferable item will not make it transferable.
+   * This flag can only restrict transferability.
+   * Setting `untransferable = false` on a normally-untransferable item will not make it transferable.
    */
   untransferable?: boolean;
 }
-
-export type HeldItemDataMap = Map<HeldItemId, HeldItemData>;
 
 /**
  * Specification of an existing held item.
@@ -72,15 +70,17 @@ export type HeldItemWeightFunc = (pokemon: Pokemon) => number;
 /** A list of items and/or categories to exclude from an entry's results. */
 export type HeldItemExclusionList = readonly (HeldItemId | GeneratableHeldItemCategoryId)[];
 
-/** Fields shared by every kind of roll. */
+/**
+ * Fields shared by every kind of roll.
+ * @privateRemarks
+ * Derived interfaces should narrow the type of `entry` to a more useful type.
+ */
 interface HeldItemRoll {
-  /**
-   * The specific entry for this roll. This should always be narrowed
-   * rather than accessed from the base `HeldItemRoll` type. */
+  /** The specific entry for this roll. */
   entry: unknown;
   /**
-   * The number of times to resolve the roll. When used with a
-   * category/pool, `count` independent selections are made.
+   * The number of times to resolve the roll.
+   * When used with a category/pool, `count` independent selections are made.
    *
    * Must be a positive integer!
    * @defaultValue `1`
@@ -110,11 +110,10 @@ type HeldItemCategoryRoll = {
     customWeights?: HeldItemCustomWeights<HeldItemIdInCategory<C>>;
     /**
      * Items from this category that should never be rolled.
-     * Shorthand for giving them a weight of `0`.
+     * Preferred over setting a static weight of `0` in `customWeights`
      *
      * @remarks
-     * Prefer using weights of 0 over combining `weights` and `exclude`.
-     * If they are mixed, excluded items take priority over alternative custom weights.
+     * Excluded items take priority over alternative custom weights.
      */
     exclude?: readonly HeldItemIdInCategory<C>[];
   };
@@ -130,8 +129,8 @@ interface HeldItemPoolRoll extends HeldItemRoll {
   /** Weight the pool's entries directly instead. */
   customWeights?: never;
   /**
-   * Items and/or categories to remove from the pool. These are applied recursively,
-   * so items excluded from a pool are excluded from all subpools as well.
+   * Items and/or categories that should never be rolled.
+   * Will be recursively excluded from this pool and all subpools.
    * @remarks
    * To avoid excessive type nonsense, this is not restricted to entries actually in the pool.
    * Exclusions of items not present in the pool are ignored.
@@ -155,7 +154,6 @@ export type HeldItemConfigurationEntry = AnyHeldItemRoll & { weight?: never };
 
 /**
  * A single weighted entry of a {@linkcode HeldItemPool}.
- * Pool entries cannot contain nested pools (we may want to revisit this later).
  */
 export type HeldItemPoolEntry = AnyHeldItemRoll & {
   weight: HeldItemWeight;

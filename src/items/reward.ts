@@ -204,8 +204,10 @@ export interface PokemonFusionRewardParams {
  * and may override {@linkcode getWeight} to bias random generation.
  *
  * @typeParam TEntry - The type identifying a single entry of this generator.
+ * @typeParam TReward - The (sub-)type of {@linkcode Reward} produced by this generator,
+ * used to strongly infer return types.
  */
-export abstract class RewardGenerator<TEntry = unknown> {
+export abstract class RewardGenerator<TEntry = unknown, TReward extends Reward = Reward> {
   /**
    * Return all entries this generator can currently produce for the player's run/party.
    */
@@ -227,8 +229,7 @@ export abstract class RewardGenerator<TEntry = unknown> {
   }
 
   /**
-   * Return the count of distinct entries this generator can currently produce.
-   * @param selected - Already selected rewards to exclude
+   * @returns Whether this generator can produce any items.
    */
   public hasCapacity(selected: readonly Reward[] = []): boolean {
     return this.getAvailableItems(selected).length > 0;
@@ -248,10 +249,9 @@ export abstract class RewardGenerator<TEntry = unknown> {
 
   /**
    * Create the reward for a specific entry.
-   * Does not check availability, use {@linkcode generateRandomReward} for that.
    * @param entry - The entry to produce
    */
-  public abstract generateReward(entry: TEntry): Reward;
+  protected abstract generateReward(entry: TEntry): TReward;
 
   /**
    * Sample a random entry (respecting availability and {@linkcode getWeight}) and create its reward.
@@ -259,7 +259,7 @@ export abstract class RewardGenerator<TEntry = unknown> {
    * @returns The generated reward, or `null` if no entries are available
    * @sealed
    */
-  public generateRandomReward(selected: readonly Reward[] = []): Reward | null {
+  public generateRandomReward(selected: readonly Reward[] = []): TReward | null {
     const entries = this.getAvailableItems(selected);
     if (entries.length === 0) {
       return null;
