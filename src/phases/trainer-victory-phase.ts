@@ -22,9 +22,9 @@ export class TrainerVictoryPhase extends BattlePhase {
 
     globalScene.phaseManager.unshiftNew("MoneyRewardPhase", globalScene.currentBattle.trainer?.config.moneyMultiplier!); // TODO: is this bang correct?
 
-    const silentRewards = globalScene.currentBattle.trainer?.config.silentRewards;
-    if (silentRewards) {
-      for (const id of silentRewards) {
+    const rewards = globalScene.currentBattle.trainer?.config.rewards;
+    if (rewards) {
+      for (const id of rewards) {
         globalScene.phaseManager.unshiftNew("RewardPhase", id);
       }
     }

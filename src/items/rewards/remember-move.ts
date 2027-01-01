@@ -1,8 +1,6 @@
-import { globalScene } from "#app/global-scene";
-import { LearnMoveType } from "#enums/learn-move-type";
 import { RewardId } from "#enums/reward-id";
 import type { PlayerPokemon } from "#field/pokemon";
-import { type PokemonMoveRecallRewardParams, PokemonReward } from "#items/reward";
+import { type PokemonMoveRecallRewardParams, PokemonReward, type PokemonRewardTarget } from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 
 export class RememberMoveReward extends PokemonReward<RewardId> {
@@ -16,15 +14,10 @@ export class RememberMoveReward extends PokemonReward<RewardId> {
 
   /**
    * Applies {@linkcode RememberMoveConsumable}
-   * @param playerPokemon The {@linkcode PlayerPokemon} that should remember the move
    */
-  apply({ pokemon, moveIndex, cost }: PokemonMoveRecallRewardParams): void {
-    globalScene.phaseManager.unshiftNew(
-      "LearnMovePhase",
-      globalScene.getPlayerParty().indexOf(pokemon as PlayerPokemon),
-      pokemon.getLearnableLevelMoves()[moveIndex][1],
-      LearnMoveType.MEMORY,
-      cost,
-    );
+  apply(_params: PokemonMoveRecallRewardParams): void {}
+
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "rememberMove" };
   }
 }
