@@ -64,7 +64,6 @@ import { BooleanHolder, type NumberHolder, randSeedFloat, randSeedInt, randSeedI
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import { groupStatChange } from "#utils/stat-change";
-import { toCamelCase } from "#utils/strings";
 import { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
 import type { NonEmptyTuple, Writable } from "type-fest";
@@ -5796,15 +5795,25 @@ export class TerrainEventTypeChangeAbAttr extends PostSummonAbAttr {
     return typeChange;
   }
 
-  override getTriggerMessage({ pokemon }: AbAttrBaseParams, _abilityName: string) {
+  override getTriggerMessage({ pokemon }: AbAttrBaseParams, _abilityName: string): string | null {
     const currentTerrain = globalScene.arena.terrainType;
+    const typeChange = this.determineTypeChange(pokemon, currentTerrain);
+    const currentTypes = pokemon.getTypes();
+    const nextTypes = new Set(typeChange);
+    // A type added by Trick-or-Treat or Forest's Curse either persists or is already in the new typing.
+    const { addedType } = pokemon.summonData;
+    if (addedType != null) {
+      nextTypes.add(addedType);
+    }
+    if (currentTypes.length === nextTypes.size && currentTypes.every(type => nextTypes.has(type))) {
+      return null;
+    }
+
     const pokemonNameWithAffix = getPokemonNameWithAffix(pokemon);
     if (currentTerrain === TerrainType.NONE) {
       return i18next.t("abilityTriggers:pokemonTypeChangeRevert", { pokemonNameWithAffix });
     }
-    const moveType = i18next.t(
-      `pokemonInfo:type.${toCamelCase(PokemonType[this.determineTypeChange(pokemon, currentTerrain)[0]])}`,
-    );
+    const moveType = i18next.t(getPokemonTypeLocaleKey(typeChange[0]));
     return i18next.t("abilityTriggers:pokemonTypeChange", { pokemonNameWithAffix, moveType });
   }
 }
