@@ -180,8 +180,7 @@ export function reviveWeightFunc(baseWeight = 1): RewardWeightFunc {
 const STATUS_SYNERGY_MOVES: readonly MoveId[] = [MoveId.FACADE, MoveId.PSYCHO_SHIFT];
 
 /** Moves that can pass a held status orb on to the target. */
-// TODO: Add Trick, Fling and Switcheroo once implemented
-const ORB_PASSING_MOVES: readonly MoveId[] = [];
+const ORB_PASSING_MOVES: readonly MoveId[] = [MoveId.TRICK, MoveId.FLING, MoveId.SWITCHEROO, MoveId.BESTOW];
 
 /** Abilities that benefit from any non-volatile status condition. */
 const STATUS_SYNERGY_ABILITIES: readonly AbilityId[] = [
