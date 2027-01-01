@@ -1,9 +1,14 @@
 import { applyAbAttrs } from "#abilities/apply-ab-attrs";
 import { globalScene } from "#app/global-scene";
+import { ArenaTagSide } from "#enums/arena-tag-side";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
+import { HeldItemEffect } from "#enums/held-item-effect";
+import { HeldItemId } from "#enums/held-item-id";
 import type { Pokemon } from "#field/pokemon";
 import { PokemonPhase } from "#phases/pokemon-phase";
+import { applySingleHeldItem } from "#utils/apply-held-items";
+import { inSpeedOrder } from "#utils/speed-order-generator";
 
 export class MoveEndPhase extends PokemonPhase {
   public readonly phaseName = "MoveEndPhase";
@@ -24,6 +29,16 @@ export class MoveEndPhase extends PokemonPhase {
 
   start() {
     super.start();
+
+    // It's easiest to handle Leppa here due to all the different branches
+    // That Move/MEP phases can take, but there may be inaccuracies.
+    // e.g. Both mons have leppa berries and a Spite use causes both to
+    // go to 0 pp, whose leppa goes first? Similarly, should exp gain or
+    // leppa proc first on a KO?
+    for (const pokemon of inSpeedOrder(ArenaTagSide.BOTH)) {
+      const params = { pokemon };
+      applySingleHeldItem(HeldItemId.LEPPA_BERRY, HeldItemEffect.BERRY_PP, params);
+    }
 
     const pokemon = this.getPokemon();
 

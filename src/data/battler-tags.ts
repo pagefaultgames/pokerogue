@@ -62,6 +62,7 @@ import { AbilityId } from "#enums/ability-id";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType, type NonCustomBattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
+import { HeldItemEffect } from "#enums/held-item-effect";
 import { HitResult } from "#enums/hit-result";
 import { ChargeAnim, CommonAnim } from "#enums/move-anims-common";
 import { MoveCategory } from "#enums/move-category";
@@ -107,6 +108,7 @@ import type {
 import type { Constructor } from "#types/common";
 import type { StatChange, StatStageChangeCallback } from "#types/stat-change";
 import type { AbstractConstructor } from "#types/type-helpers";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { coerceArray } from "#utils/array";
 import { BooleanHolder, getFrameMs, toDmgValue } from "#utils/common";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
@@ -1214,6 +1216,8 @@ export class ConfusedTag extends SerializableBattlerTag {
         pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
       }),
     );
+
+    applyHeldItems(HeldItemEffect.BERRY_STATUS, { pokemon });
   }
 
   onRemove(pokemon: Pokemon): void {

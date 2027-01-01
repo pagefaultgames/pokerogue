@@ -8,6 +8,7 @@ import { AbilityId } from "#enums/ability-id";
 import { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { EncounterAnim } from "#enums/encounter-anims";
+import { HeldItemEffect } from "#enums/held-item-effect";
 import { HeldItemCategoryId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { MoveUseMode } from "#enums/move-use-mode";
@@ -42,6 +43,7 @@ import {
   TypeRequirement,
 } from "#mystery-encounters/mystery-encounter-requirements";
 import { FIRE_RESISTANT_ABILITIES } from "#mystery-encounters/requirement-groups";
+import { applyHeldItems } from "#utils/apply-held-items";
 import { randSeedInt } from "#utils/common";
 import { groupStatChange } from "#utils/stat-change";
 
@@ -242,6 +244,11 @@ export const FieryFalloutEncounter: MysteryEncounter = MysteryEncounterBuilder.w
           encounter.setDialogueToken("burnedPokemon", chosenPokemon.getNameToRender());
           encounter.setDialogueToken("abilityName", allAbilities[AbilityId.HEATPROOF].name);
           queueEncounterMessage(`${namespace}:option.2.targetBurned`);
+          if (chosenPokemon.isOnField()) {
+            // this is done manually because doSetStatus is allowed for non-active pokemon
+            // so it can't be done there
+            applyHeldItems(HeldItemEffect.BERRY_STATUS, { pokemon: chosenPokemon });
+          }
 
           // Also permanently change the burned Pokemon's ability to Heatproof
           applyAbilityOverrideToPokemon(chosenPokemon, AbilityId.HEATPROOF);

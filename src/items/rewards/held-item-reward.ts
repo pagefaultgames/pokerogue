@@ -1,7 +1,7 @@
 import { globalScene } from "#app/global-scene";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { allHeldItems } from "#data/data-lists";
-import { type BerryItemId, berryItemIds, type HeldItemId } from "#enums/held-item-id";
+import { BERRY_IDS, type BerryItemId, type HeldItemId } from "#enums/held-item-id";
 import { PokemonType, type RegularPokemonType } from "#enums/pokemon-type";
 import { PERMANENT_STATS, type PermanentStat } from "#enums/stat";
 import type { PlayerPokemon, Pokemon } from "#field/pokemon";
@@ -65,7 +65,7 @@ export class HeldItemReward extends PokemonReward<HeldItemId> {
 export class BerryRewardGenerator extends RewardGenerator<BerryItemId> {
   public override getAllAvailableItems(): BerryItemId[] {
     const party = globalScene.getPlayerParty();
-    return berryItemIds.filter(item => isHeldItemRewardAvailable(item, party));
+    return Object.values(BERRY_IDS).filter(item => isHeldItemRewardAvailable(item, party));
   }
 
   protected override getWeight(item: BerryItemId): number {

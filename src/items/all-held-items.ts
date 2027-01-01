@@ -5,10 +5,11 @@
  */
 import { allHeldItems } from "#data/data-lists";
 import { FormChangeItemId } from "#enums/form-change-item-id";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import {
   type BaseStatItemId,
+  BERRY_IDS,
   type BerryItemId,
-  berryItemIds,
   HeldItemId,
   HeldItemNames,
   type TypeBoostItemId,
@@ -21,7 +22,14 @@ import { AccuracyBoosterHeldItemAttr } from "#items/accuracy-booster";
 import { AttackTypeBoostHeldItemAttr, attackTypeToHeldItem } from "#items/attack-type-booster";
 import { BaseStatAddHeldItemAttr, createShuckleJuiceModifiers, getOldGateauModifiers } from "#items/base-stat-add";
 import { BaseStatMultiplyHeldItemAttr, permanentStatToHeldItem, statBoostItems } from "#items/base-stat-multiply";
-import { BerryHeldItemAttr } from "#items/berry";
+import {
+  BerryHalfHpHeldItemAttr,
+  type BerryHeldItemAttr,
+  BerryHitSupereffectiveHeldItemAttr,
+  BerryPinchHeldItemAttr,
+  BerryPpHeldItemAttr,
+  BerryStatusHeldItemAttr,
+} from "#items/berry";
 import { BypassSpeedChanceHeldItemAttr } from "#items/bypass-speed-chance";
 import { CritBoostHeldItemAttr, SpeciesCritBoostHeldItemAttr } from "#items/crit-booster";
 import { DamageMoneyRewardHeldItemAttr } from "#items/damage-money-reward";
@@ -45,6 +53,7 @@ import { EvolutionStatBoostHeldItemAttr, SpeciesStatBoostHeldItemAttr } from "#i
 import { TurnEndHealHeldItemAttr } from "#items/turn-end-heal";
 import { TurnEndStatusHeldItemAttr } from "#items/turn-end-status";
 import { getEnumValues } from "#utils/enums";
+import type { Constructor } from "type-fest";
 
 // #region Berries
 const twoStackBerryIds: readonly BerryItemId[] = [
@@ -52,17 +61,43 @@ const twoStackBerryIds: readonly BerryItemId[] = [
   HeldItemId.LEPPA_BERRY,
   HeldItemId.SITRUS_BERRY,
   HeldItemId.ENIGMA_BERRY,
+  HeldItemId.ORAN_BERRY,
 ];
-const berryItems = berryItemIds.reduce(
+
+/** Map of each {@linkcode BerryItemId} to its {@linkcode BerryItemEffect}. */
+export const berryIdToEffect = {
+  [HeldItemId.SITRUS_BERRY]: HeldItemEffect.BERRY_HALF_HP_HEAL,
+  [HeldItemId.LUM_BERRY]: HeldItemEffect.BERRY_STATUS,
+  [HeldItemId.ENIGMA_BERRY]: HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE,
+  [HeldItemId.LIECHI_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.GANLON_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.PETAYA_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.APICOT_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.SALAC_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.LANSAT_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.STARF_BERRY]: HeldItemEffect.BERRY_PINCH,
+  [HeldItemId.LEPPA_BERRY]: HeldItemEffect.BERRY_PP,
+  [HeldItemId.ORAN_BERRY]: HeldItemEffect.BERRY_HALF_HP_HEAL,
+} as const satisfies Record<BerryItemId, BerryItemEffect>;
+
+const berryEffectToAttrClass = {
+  [HeldItemEffect.BERRY_PINCH]: BerryPinchHeldItemAttr,
+  [HeldItemEffect.BERRY_HALF_HP_HEAL]: BerryHalfHpHeldItemAttr,
+  [HeldItemEffect.BERRY_PP]: BerryPpHeldItemAttr,
+  [HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE]: BerryHitSupereffectiveHeldItemAttr,
+  [HeldItemEffect.BERRY_STATUS]: BerryStatusHeldItemAttr,
+} as const satisfies Record<BerryItemEffect, Constructor<BerryHeldItemAttr<BerryItemEffect>, [berry: BerryItemId]>>;
+
+const berryItems = Object.values(BERRY_IDS).reduce(
   (ret, berry) => {
     const maxStackCount = twoStackBerryIds.includes(berry) ? 2 : 3;
     ret[berry] = new HeldItemBuilder(berry, maxStackCount) //
-      .attr(BerryHeldItemAttr, berry)
+      .attr(berryEffectToAttrClass[berryIdToEffect[berry]], berry)
       .iconName(HeldItemNames[berry].toLowerCase())
       .build();
     return ret;
   },
-  {} as Record<BerryItemId, HeldItem<BerryHeldItemAttr>>,
+  {} as Record<BerryItemId, HeldItem<BerryHeldItemAttr<BerryItemEffect>>>,
 );
 //#endregion Berries
 

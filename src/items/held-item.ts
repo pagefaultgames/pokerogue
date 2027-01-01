@@ -245,6 +245,14 @@ export class CosmeticHeldItem extends HeldItemBase {
    */
   declare private _: never;
 
+  /**
+   * Dummy implementation to avoid `effect in x` whenever checking held item effects.
+   * @returns `false`
+   */
+  public hasEffect<E extends HeldItemEffect>(_effect: E): false {
+    return false;
+  }
+
   public override isStealable = false;
   public override isSuppressable = false;
   public override isTransferable = false;

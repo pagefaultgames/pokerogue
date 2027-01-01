@@ -4,7 +4,7 @@ import { FormChangeItemId } from "./form-change-item-id";
 
 // #region Category-grouped IDs
 
-const BERRY_IDS = {
+export const BERRY_IDS = {
   SITRUS_BERRY: 0x0101,
   LUM_BERRY: 0x0102,
   ENIGMA_BERRY: 0x0103,
@@ -16,6 +16,7 @@ const BERRY_IDS = {
   LANSAT_BERRY: 0x0109,
   STARF_BERRY: 0x010a,
   LEPPA_BERRY: 0x010b,
+  ORAN_BERRY: 0x010c,
 } as const;
 
 const TYPE_ATTACK_BOOSTER_IDS = {
@@ -189,18 +190,4 @@ export type SpeciesStatBoosterItemId =
   | typeof HeldItemId.DEEP_SEA_SCALE
   | typeof HeldItemId.DEEP_SEA_TOOTH;
 
-export const berryItemIds = [
-  HeldItemId.SITRUS_BERRY,
-  HeldItemId.LUM_BERRY,
-  HeldItemId.ENIGMA_BERRY,
-  HeldItemId.LIECHI_BERRY,
-  HeldItemId.GANLON_BERRY,
-  HeldItemId.PETAYA_BERRY,
-  HeldItemId.APICOT_BERRY,
-  HeldItemId.SALAC_BERRY,
-  HeldItemId.LANSAT_BERRY,
-  HeldItemId.STARF_BERRY,
-  HeldItemId.LEPPA_BERRY,
-] as const;
-
-export type BerryItemId = (typeof berryItemIds)[number];
+export type BerryItemId = ValueOf<typeof BERRY_IDS>;

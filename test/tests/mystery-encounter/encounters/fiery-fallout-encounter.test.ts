@@ -6,7 +6,7 @@ import { Status } from "#data/status-effect";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerTagType } from "#enums/battler-tag-type";
 import { BiomeId } from "#enums/biome-id";
-import { HeldItemCategoryId } from "#enums/held-item-id";
+import { HeldItemCategoryId, HeldItemId } from "#enums/held-item-id";
 import { MoveId } from "#enums/move-id";
 import { MysteryEncounterOptionMode } from "#enums/mystery-encounter-option-mode";
 import { MysteryEncounterTier } from "#enums/mystery-encounter-tier";
@@ -233,6 +233,28 @@ describe("Fiery Fallout - Mystery Encounter", () => {
       await runMysteryEncounterToEnd(game, 2);
 
       expect(leaveEncounterWithoutBattleSpy).toBeCalled();
+    });
+
+    it("should consume Lum Berry to cure burn only if the burned Pokemon is on the field", async () => {
+      await game.runToMysteryEncounter(MysteryEncounterType.FIERY_FALLOUT, [SpeciesId.GENGAR, SpeciesId.LAPRAS]);
+
+      const party = scene.getPlayerParty();
+      const gengar = party[0];
+      const lapras = party[1];
+      gengar.heldItemManager.add(HeldItemId.LUM_BERRY, 1);
+      lapras.heldItemManager.add(HeldItemId.LUM_BERRY, 1);
+
+      await runMysteryEncounterToEnd(game, 2);
+
+      if (gengar.customPokemonData.ability === AbilityId.HEATPROOF) {
+        // On-field Pokemon should immediately eat its Lum Berry to cure the burn
+        expect(gengar.status).toBeNull();
+        expect(gengar).not.toHaveHeldItem(HeldItemId.LUM_BERRY);
+      } else {
+        // Benched Pokemon should keep both the burn and its Lum Berry until summoned
+        expect(lapras.status?.effect).toBe(StatusEffect.BURN);
+        expect(lapras).toHaveHeldItem(HeldItemId.LUM_BERRY);
+      }
     });
   });
 

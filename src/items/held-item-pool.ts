@@ -1,6 +1,6 @@
 import {
+  BERRY_IDS,
   type BerryItemId,
-  berryItemIds,
   type GeneratableHeldItemCategoryId,
   generatableCategoryItems,
   HeldItemCategoryId,
@@ -504,7 +504,7 @@ export function getDefaultBerryWeight(item: BerryItemId): number {
  */
 export function getNewBerryHeldItem(customWeights: HeldItemResolvedWeights = {}, target?: Pokemon): BerryItemId {
   const itemMap = new Map<BerryItemId, number>();
-  for (const item of berryItemIds) {
+  for (const item of Object.values(BERRY_IDS)) {
     itemMap.set(
       item,
       target?.heldItemManager.isMaxStack(item) ? 0 : (customWeights[item] ?? getDefaultBerryWeight(item)),

@@ -11,7 +11,7 @@ import { ArenaTagSide } from "#enums/arena-tag-side";
 import type { BattlerIndex } from "#enums/battler-index";
 import { BattlerTagLapseType } from "#enums/battler-tag-lapse-type";
 import { BattlerTagType } from "#enums/battler-tag-type";
-import { HeldItemEffect } from "#enums/held-item-effect";
+import { type BerryItemEffect, HeldItemEffect } from "#enums/held-item-effect";
 import { HitCheckResult } from "#enums/hit-check-result";
 import { HitResult } from "#enums/hit-result";
 import { MoveCategory } from "#enums/move-category";
@@ -32,7 +32,7 @@ import { DamageAchv } from "#system/achv";
 import type { nil } from "#types/common";
 import type { DamageResult } from "#types/damage-result";
 import type { TurnMove } from "#types/turn-move";
-import { applyHeldItems } from "#utils/apply-held-items";
+import { applyBerries, applyHeldItems } from "#utils/apply-held-items";
 import { BooleanHolder, NumberHolder } from "#utils/common";
 import i18next from "i18next";
 
@@ -585,6 +585,8 @@ export class MoveEffectPhase extends PokemonPhase {
         applyAbAttrs("PostDamageAbAttr", { pokemon: target, damage: 0, source: user });
       }
     }
+
+    this.applyPostMoveBerries(target, result[0]);
   }
 
   /**
@@ -766,6 +768,17 @@ export class MoveEffectPhase extends PokemonPhase {
     if (!this.lastHit && user.turnData.hitsLeft > 1) {
       this.lastHit = true;
     }
+  }
+
+  private applyPostMoveBerries(target: Pokemon, result: HitResult) {
+    const effects: BerryItemEffect[] = [];
+
+    if (result === HitResult.SUPER_EFFECTIVE || result === HitResult.EXTREMELY_EFFECTIVE) {
+      effects.push(HeldItemEffect.BERRY_HIT_SUPEREFFECTIVE);
+    }
+
+    effects.push(HeldItemEffect.BERRY_HALF_HP_HEAL, HeldItemEffect.BERRY_PINCH);
+    applyBerries(target, effects);
   }
 
   /**
