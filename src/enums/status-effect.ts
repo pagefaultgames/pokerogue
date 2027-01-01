@@ -10,3 +10,5 @@ export enum StatusEffect {
   BURN,
   FAINT,
 }
+
+export type ValidStatusEffect = Exclude<StatusEffect, StatusEffect.NONE>;

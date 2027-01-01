@@ -80,6 +80,7 @@ jobs:
         with:
           sparse-checkout: |
             .github/actions/setup-deps/action.yml
+            src/constants/colors.ts
             test/setup
             test/reporters/custom-default-reporter.ts
             patches

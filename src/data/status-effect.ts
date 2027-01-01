@@ -1,4 +1,4 @@
-import { StatusEffect } from "#enums/status-effect";
+import { StatusEffect, type ValidStatusEffect } from "#enums/status-effect";
 import { randIntRange } from "#utils/common";
 import type { ParseKeys } from "i18next";
 import i18next from "i18next";
@@ -21,7 +21,12 @@ export class Status {
   public freezeTurnsRemaining?: number | undefined;
 
   // TODO: Make this take an object?
-  constructor(effect: StatusEffect, toxicTurnCount = 0, sleepTurnsRemaining?: number, freezeTurnsRemaining?: number) {
+  constructor(
+    effect: ValidStatusEffect,
+    toxicTurnCount = 0,
+    sleepTurnsRemaining?: number,
+    freezeTurnsRemaining?: number,
+  ) {
     this.effect = effect;
     this.toxicTurnCount = toxicTurnCount;
     this.sleepTurnsRemaining = sleepTurnsRemaining;
@@ -160,15 +165,18 @@ export function getRandomStatusEffect(statusEffectA: StatusEffect, statusEffectB
 }
 
 /**
- * Returns a random non-volatile StatusEffect between the two provided
- * @param statusA The first Status
- * @param statusB The second Status
+ * Returns a random non-volatile {@linkcode StatusEffect} between the two provided
+ * @param statusA - The first {@linkcode Status}
+ * @param statusB - The second `Status`
+ * @returns A randomly chosen status from the inputs, or `null` if neither is valid
  */
 export function getRandomStatus(statusA: Status | null, statusB: Status | null): Status | null {
-  if (!statusA || statusA.effect === StatusEffect.NONE || statusA.effect === StatusEffect.FAINT) {
-    return statusB;
+  const invalidA = !statusA || statusA.effect === StatusEffect.FAINT || statusA.effect === StatusEffect.NONE;
+  const invalidB = !statusB || statusB.effect === StatusEffect.FAINT || statusB.effect === StatusEffect.NONE;
+  if (invalidA) {
+    return invalidB ? null : statusB;
   }
-  if (!statusB || statusB.effect === StatusEffect.NONE || statusB.effect === StatusEffect.FAINT) {
+  if (invalidB) {
     return statusA;
   }
 
