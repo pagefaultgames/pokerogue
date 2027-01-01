@@ -5,7 +5,13 @@ import { EvolutionItemId, RARE_EVOLUTION_ITEM_START } from "#enums/evolution-ite
 import { RewardId } from "#enums/reward-id";
 import { SpeciesId } from "#enums/species-id";
 import type { PlayerPokemon } from "#field/pokemon";
-import { PokemonReward, type PokemonRewardParams, type Reward, RewardGenerator } from "#items/reward";
+import {
+  PokemonReward,
+  type PokemonRewardParams,
+  type PokemonRewardTarget,
+  type Reward,
+  RewardGenerator,
+} from "#items/reward";
 import { PartyUiHandler } from "#ui/party-ui-handler";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
@@ -61,6 +67,10 @@ export class EvolutionItemReward extends PokemonReward<RewardId> {
     if (matchingEvolution) {
       globalScene.phaseManager.unshiftNew("EvolutionPhase", pokemon, matchingEvolution, pokemon.level - 1);
     }
+  }
+
+  public override getTarget(): PokemonRewardTarget {
+    return { kind: "evolutionItem", evolutionItemId: this.evolutionItemId };
   }
 }
 
