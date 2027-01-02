@@ -3473,7 +3473,7 @@ export function initGenerationThree(): SpeciesDataMapConfig {
     starter: SpeciesId.NINCADA,
     starterCost: 4,
     evolutions: [
-      new SpeciesEvolution({ speciesId: SpeciesId.NINJASK, level: 20 }),
+      new SpeciesEvolution({ speciesId: SpeciesId.NINJASK, level: 20, condition: { key: EvoCondKey.NINJASK } }),
       new SpeciesEvolution({ speciesId: SpeciesId.SHEDINJA, level: 20, condition: { key: EvoCondKey.SHEDINJA } }),
     ],
     eggTier: EggTier.RARE,
