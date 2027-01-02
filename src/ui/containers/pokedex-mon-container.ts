@@ -53,7 +53,6 @@ export class PokedexMonContainer extends Phaser.GameObjects.Container {
     const label = addTextObject(1, 2, "0", TextStyle.WINDOW, {
       fontSize: "32px",
     });
-    label.setShadowOffset(2, 2);
     label.setOrigin(0, 0);
     label.setVisible(false);
     this.add(label);

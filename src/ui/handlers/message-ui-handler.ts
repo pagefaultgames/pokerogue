@@ -4,7 +4,7 @@ import { settings } from "#app/global-settings-manager";
 import { TextStyle } from "#enums/text-style";
 import type { ShowDialogueOptions, ShowTextOptions } from "#types/ui-types";
 import { AwaitableUiHandler } from "#ui/awaitable-ui-handler";
-import { addBBCodeTextObject } from "#ui/text";
+import { addBBCodeTextObject, getBBCodeFrag } from "#ui/text";
 import { hasSpecialWrapSpace, wrapTextAtSpaces } from "#ui/utils/text-wrap";
 import { getFrameMs } from "#utils/common";
 import type BBCodeText from "phaser4-rex-plugins/plugins/bbcodetext";
@@ -301,6 +301,9 @@ export abstract class MessageUiHandler extends AwaitableUiHandler {
       return;
     }
     this.nameBoxContainer.setVisible(true);
+    if (!name.includes("[shadow=")) {
+      name = getBBCodeFrag(name, TextStyle.MESSAGE, true);
+    }
     this.nameText.setText(name);
 
     if (iconFrame) {

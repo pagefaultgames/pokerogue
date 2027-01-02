@@ -9,7 +9,7 @@ import { TextStyle } from "#enums/text-style";
 import { WeatherType } from "#enums/weather-type";
 import type { ArenaTagAddedEvent, ArenaTagRemovedEvent, TerrainChangedEvent, WeatherChangedEvent } from "#events/arena";
 import { BattleSceneEventType } from "#events/battle-scene";
-import { addBBCodeTextObject, addTextObject, getTextColor } from "#ui/text";
+import { addBBCodeTextObject, addTextObject, getBBCodeFrag, getTextColor } from "#ui/text";
 import { TimeOfDayWidget } from "#ui/time-of-day-widget";
 import { addWindow, WindowVariant } from "#ui/ui-theme";
 import { fixedInt } from "#utils/common";
@@ -419,10 +419,10 @@ export class ArenaFlyout extends Phaser.GameObjects.Container {
 
     if (this.weatherInfo) {
       this.weatherInfo.suppressed = isWeatherSuppressed();
-      this.flyoutTextField.text += this.getTagText(this.weatherInfo);
+      this.flyoutTextField.text += this.getTagText(this.weatherInfo, true);
     }
     if (this.terrainInfo) {
-      this.flyoutTextField.text += this.getTagText(this.terrainInfo);
+      this.flyoutTextField.text += this.getTagText(this.terrainInfo, true);
     }
 
     this.arenaTags.sort((infoA, infoB) => infoA.duration - infoB.duration);
@@ -434,9 +434,11 @@ export class ArenaFlyout extends Phaser.GameObjects.Container {
   /**
    * Helper method to retrieve the flyout text for a given effect's info.
    * @param info - The {@linkcode ArenaTagInfo}, {@linkcode TerrainInfo} or {@linkcode WeatherInfo} being updated
+   * @param useBBCode - (default `false`) Whether to style the text with BBCode
+   *
    * @returns The text to be added to the container
    */
-  private getTagText(info: ArenaTagInfo | WeatherInfo | TerrainInfo): string {
+  private getTagText(info: ArenaTagInfo | WeatherInfo | TerrainInfo, useBBCode = false): string {
     let text = info.name;
 
     if (info.maxDuration > 0) {
@@ -446,6 +448,9 @@ export class ArenaFlyout extends Phaser.GameObjects.Container {
     // Cast is OK here as the info types that don't have a `suppressed` property will simply have it as `undefined`
     if ((info as WeatherInfo).suppressed) {
       text = "[color=#808080][s=#808080]" + text + "[/s][/color]";
+    }
+    if (useBBCode) {
+      text = getBBCodeFrag(text, TextStyle.BATTLE_INFO, true);
     }
     text += "\n";
     return text;
