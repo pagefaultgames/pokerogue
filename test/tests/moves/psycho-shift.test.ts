@@ -39,13 +39,13 @@ describe("Moves - Psycho Shift", () => {
 
     const playerPokemon = game.field.getPlayerPokemon();
     const enemyPokemon = game.field.getEnemyPokemon();
-    expect(playerPokemon.status).toBeDefined();
+    expect(playerPokemon).not.toHaveStatusEffect(StatusEffect.NONE);
     expect(enemyPokemon).toHaveStatusEffect(StatusEffect.NONE);
 
     game.move.select(MoveId.PSYCHO_SHIFT);
     await game.phaseInterceptor.to("TurnEndPhase");
     expect(playerPokemon).toHaveStatusEffect(StatusEffect.NONE);
-    expect(enemyPokemon.status).toBeDefined();
+    expect(enemyPokemon).not.toHaveStatusEffect(StatusEffect.NONE);
   });
 
   it("fails and shows the immunity flyout and message once against a target immune to the status", async () => {
@@ -60,7 +60,7 @@ describe("Moves - Psycho Shift", () => {
     await game.toEndOfTurn();
 
     expect(playerPokemon).toHaveUsedMove({ move: MoveId.PSYCHO_SHIFT, result: MoveResult.FAIL });
-    expect(enemyPokemon.status).toBeFalsy();
+    expect(enemyPokemon).toHaveStatusEffect(StatusEffect.NONE);
     expect(abilityDisplaySpy.mock.calls).toEqual([
       [enemyPokemon, false, true],
       [enemyPokemon, false, false],

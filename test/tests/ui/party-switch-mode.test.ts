@@ -338,9 +338,7 @@ describe("UI - Party switch mode", () => {
 
     expect(game.scene.getPlayerField()).toEqual([firstPokemon, secondPokemon]);
     for (const pokemon of [firstPokemon, secondPokemon]) {
-      expect(game.textInterceptor.logs).toContain(
-        i18next.t("battle:playerGo", { pokemonName: getPokemonNameWithAffix(pokemon) }),
-      );
+      expect(game).toHaveShownMessage(i18next.t("battle:playerGo", { pokemonName: getPokemonNameWithAffix(pokemon) }));
     }
   });
 

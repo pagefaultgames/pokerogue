@@ -40,8 +40,8 @@ describe("Moves - Captivate", () => {
 
     await game.phaseInterceptor.to("BerryPhase");
 
-    expect(oppositeGenderEnemy.getStatStage(Stat.SPATK)).toBe(-2);
-    expect(sameGenderEnemy.getStatStage(Stat.SPATK)).toBe(0);
+    expect(oppositeGenderEnemy).toHaveStatStage(Stat.SPATK, -2);
+    expect(sameGenderEnemy).toHaveStatStage(Stat.SPATK, 0);
   });
 
   it("should still lower Sp. Atk of an opposite-gender target when the first target is the same gender", async () => {
@@ -56,7 +56,7 @@ describe("Moves - Captivate", () => {
 
     await game.phaseInterceptor.to("BerryPhase");
 
-    expect(sameGenderEnemy.getStatStage(Stat.SPATK)).toBe(0);
-    expect(oppositeGenderEnemy.getStatStage(Stat.SPATK)).toBe(-2);
+    expect(sameGenderEnemy).toHaveStatStage(Stat.SPATK, 0);
+    expect(oppositeGenderEnemy).toHaveStatStage(Stat.SPATK, -2);
   });
 });

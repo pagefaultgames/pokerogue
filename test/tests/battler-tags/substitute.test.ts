@@ -58,6 +58,7 @@ describe("BattlerTag - SubstituteTag", () => {
 
       subject.onAdd(mockPokemon);
 
+      // biome-ignore lint/plugin/test-matchers: `subject` is a `SubstituteTag`, not a `Pokemon`
       expect(subject.hp).toBe(25);
     });
 

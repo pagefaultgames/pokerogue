@@ -47,7 +47,6 @@ describe("Items - Toxic orb", () => {
     await game.phaseInterceptor.to("MessagePhase");
     expect(i18next.t).toHaveBeenCalledWith("statusEffect:toxic.obtainSource", expect.anything());
 
-    expect(player).toHaveStatusEffect(StatusEffect.TOXIC);
-    expect(player.status?.toxicTurnCount).toBe(0);
+    expect(player).toHaveStatusEffect({ effect: StatusEffect.TOXIC, toxicTurnCount: 0 });
   });
 });

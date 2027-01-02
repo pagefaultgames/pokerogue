@@ -56,7 +56,7 @@ describe("Items - Reviver Seed", () => {
     game.move.select(MoveId.TACKLE);
     await game.phaseInterceptor.to("BerryPhase");
 
-    expect(player.isFainted()).toBeFalsy();
+    expect(player).not.toHaveFainted();
   });
 
   it("should activate the holder's reviver seed from confusion self-hit", async () => {
@@ -73,7 +73,7 @@ describe("Items - Reviver Seed", () => {
     game.move.select(MoveId.TACKLE);
     await game.phaseInterceptor.to("BerryPhase");
 
-    expect(player.isFainted()).toBeFalsy();
+    expect(player).not.toHaveFainted();
   });
 
   // Damaging opponents tests
@@ -97,7 +97,7 @@ describe("Items - Reviver Seed", () => {
     game.move.select(move);
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expect(enemy.isFainted()).toBeTruthy();
+    expect(enemy).toHaveFainted();
   });
 
   // Self-damage tests
@@ -124,7 +124,7 @@ describe("Items - Reviver Seed", () => {
     game.move.select(move);
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expect(player.isFainted()).toBeTruthy();
+    expect(player).toHaveFainted();
   });
 
   it("should not activate the holder's reviver seed from Destiny Bond fainting", async () => {
@@ -144,6 +144,6 @@ describe("Items - Reviver Seed", () => {
     game.setTurnOrder([BattlerIndex.PLAYER, BattlerIndex.ENEMY]);
     await game.phaseInterceptor.to("TurnEndPhase");
 
-    expect(enemy.isFainted()).toBeTruthy();
+    expect(enemy).toHaveFainted();
   });
 });

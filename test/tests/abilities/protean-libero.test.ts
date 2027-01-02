@@ -231,14 +231,14 @@ describe("Abilities - Protean/Libero", () => {
     expectTypeChange(karp);
 
     await game.toEndOfTurn();
-    expect(karp.waveData.abilitiesApplied).not.toContain(AbilityId.PROTEAN);
+    expect(karp).not.toHaveAbilityApplied(AbilityId.PROTEAN);
   });
 
   it("should cause the user to cast Ghost-type Curse on itself", async () => {
     await game.classicMode.startBattle(SpeciesId.MAGIKARP);
 
     const karp = game.field.getPlayerPokemon();
-    expect(karp.isOfType(PokemonType.GHOST)).toBe(false);
+    expect(karp).not.toHaveTypes(PokemonType.GHOST, { mode: "superset" });
 
     game.move.select(MoveId.CURSE);
     await game.toEndOfTurn();
@@ -253,12 +253,12 @@ describe("Abilities - Protean/Libero", () => {
     await game.classicMode.startBattle(SpeciesId.MAGIKARP);
 
     const karp = game.field.getPlayerPokemon();
-    expect(karp.isOfType(PokemonType.FIGHTING)).toBe(false);
+    expect(karp).not.toHaveTypes(PokemonType.FIGHTING, { mode: "superset" });
 
     game.move.select(MoveId.FOCUS_PUNCH);
 
     await game.phaseInterceptor.to("MessagePhase");
-    expect(karp.isOfType(PokemonType.FIGHTING)).toBe(false);
+    expect(karp).not.toHaveTypes(PokemonType.FIGHTING, { mode: "superset" });
 
     await game.toEndOfTurn();
 

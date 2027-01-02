@@ -37,7 +37,7 @@ describe("Abilities - Trace", () => {
     game.override.enemyAbility(AbilityId.INTIMIDATE);
     await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
-    expect(game.field.getEnemyPokemon().getStatStage(Stat.ATK)).toBe(-1);
+    expect(game.field.getEnemyPokemon()).toHaveStatStage(Stat.ATK, -1);
   });
 
   describe("As Passive", () => {

@@ -19,3 +19,6 @@ all:
   - "tsconfig.json" # tsconfig.json tweaking can impact compilation
   - "global.d.ts"
   - ".env*"
+  # Biome config and plugins (tested by biome-test-matchers.test.ts)
+  - "biome.jsonc"
+  - "plugins/biome/**/*.grit"

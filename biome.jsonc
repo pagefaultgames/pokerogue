@@ -360,6 +360,7 @@
     },
     {
       "includes": ["**/test/**/*.test.ts"],
+      "plugins": ["./plugins/biome/test-matchers.grit"],
       "linter": {
         "rules": {
           "performance": {

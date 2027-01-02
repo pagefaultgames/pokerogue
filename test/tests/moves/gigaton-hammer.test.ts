@@ -46,7 +46,7 @@ describe("Moves - Gigaton Hammer", () => {
     await game.toNextTurn();
 
     const player = game.field.getPlayerPokemon();
-    expect(player.getLastXMoves()[0]?.move).toBe(MoveId.STRUGGLE);
+    expect(player).toHaveUsedMove(MoveId.STRUGGLE);
   });
 
   it("can be used again if recalled and sent back out", async () => {
