@@ -1,4 +1,5 @@
 import { globalScene } from "#app/global-scene";
+import { speciesDataRegistry } from "#app/global-species-data-registry";
 import type { PlayerPokemon } from "#field/pokemon";
 import type { DexEntry, StarterDataEntry } from "#types/save-data";
 
@@ -39,7 +40,8 @@ export class EggHatchData {
    */
   setDex() {
     const currDexEntry = globalScene.gameData.dexData[this.pokemon.species.speciesId];
-    const currStarterDataEntry = globalScene.gameData.starterData[this.pokemon.species.getRootSpeciesId()];
+    const currStarterDataEntry =
+      globalScene.gameData.starterData[speciesDataRegistry.getStarter(this.pokemon.species.speciesId)];
     this.dexEntryBeforeUpdate = {
       seenAttr: currDexEntry.seenAttr,
       caughtAttr: currDexEntry.caughtAttr,

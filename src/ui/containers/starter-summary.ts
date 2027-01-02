@@ -571,35 +571,29 @@ export class StarterSummary extends Phaser.GameObjects.Container {
 
       const defaultDexAttr = getDexAttrFromPreferences(starterId, starterPreferences);
 
-      if (speciesDataRegistry.hasPrevolution(species.speciesId)) {
-        this.pokemonCaughtHatchedContainer.setVisible(false);
-        this.pokemonShinyIcon.setY(104);
-        this.pokemonFormText.setY(25);
-      } else {
-        this.pokemonCaughtHatchedContainer.setVisible(true);
-        this.pokemonShinyIcon.setY(86);
-        this.pokemonCandyIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[0])));
-        this.pokemonCandyOverlayIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[1])));
-        this.updateCandyCount(globalScene.gameData.starterData[species.speciesId].candyCount);
-        this.pokemonFormText.setY(42);
-        this.pokemonHatchedIcon.setVisible(true);
-        this.pokemonHatchedCountText.setVisible(true);
+      this.pokemonCaughtHatchedContainer.setVisible(true);
+      this.pokemonShinyIcon.setY(86);
+      this.pokemonCandyIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[0])));
+      this.pokemonCandyOverlayIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[1])));
+      this.updateCandyCount(globalScene.gameData.starterData[species.speciesId].candyCount);
+      this.pokemonFormText.setY(42);
+      this.pokemonHatchedIcon.setVisible(true);
+      this.pokemonHatchedCountText.setVisible(true);
 
-        const { currentFriendship, friendshipCap } = getFriendship(species.speciesId as StarterSpeciesId);
-        const candyCropY = 16 - 16 * (currentFriendship / friendshipCap);
-        this.pokemonCandyDarknessOverlay.setCrop(0, 0, 16, candyCropY);
+      const { currentFriendship, friendshipCap } = getFriendship(species.speciesId as StarterSpeciesId);
+      const candyCropY = 16 - 16 * (currentFriendship / friendshipCap);
+      this.pokemonCandyDarknessOverlay.setCrop(0, 0, 16, candyCropY);
 
-        this.pokemonCandyContainer
-          .setVisible(true)
-          .on("pointerover", () => {
-            globalScene.ui.showTooltip("", `${currentFriendship}/${friendshipCap}`, true);
-            this.activeTooltip = "CANDY";
-          })
-          .on("pointerout", () => {
-            globalScene.ui.hideTooltip();
-            this.activeTooltip = undefined;
-          });
-      }
+      this.pokemonCandyContainer
+        .setVisible(true)
+        .on("pointerover", () => {
+          globalScene.ui.showTooltip("", `${currentFriendship}/${friendshipCap}`, true);
+          this.activeTooltip = "CANDY";
+        })
+        .on("pointerout", () => {
+          globalScene.ui.hideTooltip();
+          this.activeTooltip = undefined;
+        });
 
       const props = globalScene.gameData.getDexAttrProps(defaultDexAttr);
       props.formIndex = starterPreferences?.formIndex ?? props.formIndex;

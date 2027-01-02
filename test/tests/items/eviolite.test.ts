@@ -185,7 +185,7 @@ describe("Items - Eviolite", () => {
 
   it("should not provide a boost for Gigantamax Pokémon", async () => {
     game.override.starterForms({
-      [SpeciesId.PIKACHU]: 8,
+      [SpeciesId.PIKACHU]: 2,
       [SpeciesId.EEVEE]: 2,
       [SpeciesId.DURALUDON]: 1,
       [SpeciesId.MEOWTH]: 1,

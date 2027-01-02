@@ -373,7 +373,7 @@ export class SummaryUiHandler extends UiHandler {
 
     this.shinyOverlay.setVisible(this.pokemon.isShiny());
 
-    const colorScheme = getStarterColors(this.pokemon.species.getRootSpeciesId());
+    const colorScheme = getStarterColors(speciesDataRegistry.getStarter(this.pokemon.species.speciesId));
     this.candyIcon.setTint(argbFromRgba(rgbHexToRgba(colorScheme[0])));
     this.candyOverlay.setTint(argbFromRgba(rgbHexToRgba(colorScheme[1])));
 
@@ -420,23 +420,20 @@ export class SummaryUiHandler extends UiHandler {
       this.splicedIcon.on("pointerout", () => globalScene.ui.hideTooltip());
     }
 
-    if (
-      globalScene.gameData.starterData[this.pokemon.species.getRootSpeciesId()].classicWinCount > 0
-      && globalScene.gameData.starterData[this.pokemon.species.getRootSpeciesId(true)].classicWinCount > 0
-    ) {
+    const starterId = speciesDataRegistry.getStarter(this.pokemon.species.speciesId);
+
+    if (globalScene.gameData.starterData[starterId].classicWinCount > 0) {
       this.championRibbon.setVisible(true);
     } else {
       this.championRibbon.setVisible(false);
     }
 
-    let currentFriendship = globalScene.gameData.starterData[this.pokemon.species.getRootSpeciesId()].friendship;
+    let currentFriendship = globalScene.gameData.starterData[starterId].friendship;
     if (!currentFriendship || currentFriendship === undefined) {
       currentFriendship = 0;
     }
 
-    const friendshipCap = getStarterValueFriendshipCap(
-      speciesDataRegistry.getStarterCost(this.pokemon.species.getRootSpeciesId()),
-    );
+    const friendshipCap = getStarterValueFriendshipCap(speciesDataRegistry.getStarterCost(starterId));
     const candyCropY = 16 - 16 * (currentFriendship / friendshipCap);
 
     if (this.candyShadow.visible) {
@@ -446,7 +443,7 @@ export class SummaryUiHandler extends UiHandler {
       this.candyShadow.on("pointerout", () => globalScene.ui.hideTooltip());
     }
 
-    const candyCount = globalScene.gameData.starterData[this.pokemon.species.getRootSpeciesId()].candyCount;
+    const candyCount = globalScene.gameData.starterData[starterId].candyCount;
     this.candyCountText.setText(`×${candyCount}`);
     updateCandyCountTextStyle(this.candyCountText, candyCount);
 

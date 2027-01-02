@@ -10,7 +10,6 @@ export type StarterSpeciesId =
   | SpeciesId.RATTATA
   | SpeciesId.SPEAROW
   | SpeciesId.EKANS
-  | SpeciesId.PIKACHU
   | SpeciesId.SANDSHREW
   | SpeciesId.NIDORAN_F
   | SpeciesId.NIDORAN_M
@@ -544,6 +543,7 @@ export type StarterSpeciesId =
   | SpeciesId.TERAPAGOS
   | SpeciesId.PECHARUNT
   | SpeciesId.ALOLA_RATTATA
+  | SpeciesId.COSPLAY_PIKACHU
   | SpeciesId.ALOLA_SANDSHREW
   | SpeciesId.ALOLA_VULPIX
   | SpeciesId.ALOLA_DIGLETT

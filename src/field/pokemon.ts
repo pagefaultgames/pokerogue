@@ -393,7 +393,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       this.luck = dataSource.luck;
       this.metBiome = dataSource.metBiome;
       this.metSpecies =
-        dataSource.metSpecies ?? (this.metBiome === -1 ? this.species.getRootSpeciesId(true) : this.species.speciesId);
+        dataSource.metSpecies
+        ?? (this.metBiome === -1 ? speciesDataRegistry.getStarter(this.species.speciesId) : this.species.speciesId);
       this.metWave = dataSource.metWave ?? (this.metBiome === -1 ? -1 : 0);
       this.pauseEvolutions = dataSource.pauseEvolutions;
       this.pokerus = !!dataSource.pokerus;
@@ -1953,7 +1954,11 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   private getUnlockedEggMoves(): MoveId[] {
     const moves: MoveId[] = [];
     const species =
-      this.metSpecies in speciesEggMoves ? this.metSpecies : this.getSpeciesForm(true).getRootSpeciesId(true);
+      this.metSpecies in speciesEggMoves
+        ? this.metSpecies
+        : // TODO: can `this.getSpeciesForm(true).speciesId` be different from `this.species.speciesId`?
+          // If not, then replace all occurrences
+          speciesDataRegistry.getStarter(this.getSpeciesForm(true).speciesId);
 
     if (species in speciesEggMoves) {
       for (let i = 0; i < 4; i++) {
@@ -2047,9 +2052,8 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
   }
 
   /** @returns A list of this Pokemon's possible egg moves */
-  // TODO: remove `| undefined` once regular Pikachu is no longer a starter
-  public getEggMoves(): MoveId[] | undefined {
-    return speciesEggMoves[this.getSpeciesForm().getRootSpeciesId()];
+  public getEggMoves(): MoveId[] {
+    return speciesEggMoves[speciesDataRegistry.getStarter(this.getSpeciesForm().speciesId)];
   }
 
   /**
@@ -3361,7 +3365,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
       !ignoreValidate
       && !this.getSpeciesForm().validateStarterMoveset(
         moveset,
-        globalScene.gameData.starterData[this.species.getRootSpeciesId()].eggMoves,
+        globalScene.gameData.starterData[speciesDataRegistry.getStarter(this.species.speciesId)].eggMoves,
       )
     ) {
       return;
@@ -5979,7 +5983,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    */
   private hasSameAbilityInRootForm(abilityIndex: number): boolean {
     const currentAbilityIndex = this.abilityIndex;
-    const rootForm = speciesDataRegistry.getSpecies(this.species.getRootSpeciesId());
+    const rootForm = speciesDataRegistry.getStarter(this.species.speciesId, true);
     return rootForm.getAbility(abilityIndex) === rootForm.getAbility(currentAbilityIndex);
   }
 
@@ -6252,8 +6256,9 @@ export class PlayerPokemon extends Pokemon {
 
     const { gameData, gameMode } = globalScene;
 
-    const starterSpeciesId = this.species.getRootSpeciesId();
-    const fusionStarterSpeciesId = this.isFusion() && this.fusionSpecies ? this.fusionSpecies.getRootSpeciesId() : 0;
+    const starterSpeciesId = speciesDataRegistry.getStarter(this.species.speciesId);
+    const fusionStarterSpeciesId =
+      this.isFusion() && this.fusionSpecies ? speciesDataRegistry.getStarter(this.fusionSpecies.speciesId) : 0;
     const starterGameData = gameData.starterData;
     const starterData: [StarterDataEntry, SpeciesId][] = [[starterGameData[starterSpeciesId], starterSpeciesId]];
     if (fusionStarterSpeciesId) {

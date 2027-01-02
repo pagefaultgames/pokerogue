@@ -695,7 +695,7 @@ export async function catchPokemon(
 
   pokemonInfoContainer.show(pokemon, true);
 
-  gameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs);
+  gameData.updateSpeciesDexIvs(speciesDataRegistry.getStarter(pokemon.species.speciesId), pokemon.ivs);
 
   // TODO: remove all this duplicated code from `AttemptCapturePhase`
   return new Promise(resolve => {
@@ -1019,7 +1019,7 @@ export async function addPokemonDataToDexAndValidateAchievements(pokemon: Player
     globalScene.validateAchv(achvs.CATCH_MYTHICAL);
   }
 
-  globalScene.gameData.updateSpeciesDexIvs(pokemon.species.getRootSpeciesId(true), pokemon.ivs);
+  globalScene.gameData.updateSpeciesDexIvs(speciesDataRegistry.getStarter(pokemon.species.speciesId), pokemon.ivs);
   return globalScene.gameData.setPokemonCaught(pokemon, true, false, false);
 }
 

@@ -1344,6 +1344,7 @@ $pkmnTable = @{
 	"pecharunt" = "1025"
 	"rattata-alola" = "2019"
 	"raticate-alola" = "2020"
+	"cosplay-pikachu" = "2025"
 	"raichu-alola" = "2026"
 	"sandshrew-alola" = "2027"
 	"sandslash-alola" = "2028"

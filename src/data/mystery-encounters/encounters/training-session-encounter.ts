@@ -152,7 +152,10 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
 
           if (improvedCount > 0) {
             playerPokemon.calculateStats();
-            globalScene.gameData.updateSpeciesDexIvs(playerPokemon.species.getRootSpeciesId(true), playerPokemon.ivs);
+            globalScene.gameData.updateSpeciesDexIvs(
+              speciesDataRegistry.getStarter(playerPokemon.species.speciesId),
+              playerPokemon.ivs,
+            );
             globalScene.gameData.setPokemonCaught(playerPokemon, false);
           }
 
@@ -321,16 +324,15 @@ export const TrainingSessionEncounter: MysteryEncounter = MysteryEncounterBuilde
             playerPokemon.fusionAbilityIndex = abilityIndex;
 
             // Only update the fusion's dex data if the Pokemon is already caught in dex (ignore rentals)
-            const rootFusionSpecies = playerPokemon.fusionSpecies?.getRootSpeciesId();
-            if (
-              rootFusionSpecies != null
-              && speciesDataRegistry.isStarter(rootFusionSpecies)
-              && globalScene.gameData.dexData[rootFusionSpecies].caughtAttr
-            ) {
-              globalScene.gameData.starterData[rootFusionSpecies].abilityAttr |=
-                playerPokemon.fusionAbilityIndex !== 1 || playerPokemon.fusionSpecies?.ability2
-                  ? 1 << playerPokemon.fusionAbilityIndex
-                  : AbilityAttr.ABILITY_HIDDEN;
+            const fusionSpecies = playerPokemon.fusionSpecies;
+            if (fusionSpecies) {
+              const fusionStarter = speciesDataRegistry.getStarter(fusionSpecies.speciesId);
+              if (globalScene.gameData.dexData[fusionStarter].caughtAttr) {
+                globalScene.gameData.starterData[fusionStarter].abilityAttr |=
+                  playerPokemon.fusionAbilityIndex !== 1 || fusionSpecies.ability2
+                    ? 1 << playerPokemon.fusionAbilityIndex
+                    : AbilityAttr.ABILITY_HIDDEN;
+              }
             }
           } else {
             playerPokemon.abilityIndex = abilityIndex;

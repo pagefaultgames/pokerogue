@@ -263,12 +263,8 @@ export class SpeciesDataRegistry {
   public getStarter(speciesId: SpeciesId, getSpecies?: false): StarterSpeciesId;
   public getStarter(speciesId: SpeciesId, getSpecies: true): PokemonSpecies;
   public getStarter(speciesId: SpeciesId, getSpecies = false): StarterSpeciesId | PokemonSpecies {
-    const speciesData = this.getSpeciesData(speciesId);
-    // only need to check if the species is a starter because of pikachu :/
-    if (getSpecies) {
-      return this.isStarter(speciesId) ? speciesData.species : this.getSpecies(speciesData.starter);
-    }
-    return this.isStarter(speciesId) ? (speciesId as StarterSpeciesId) : speciesData.starter;
+    const { starter } = this.getSpeciesData(speciesId);
+    return getSpecies ? this.getSpecies(starter) : starter;
   }
 
   /**
@@ -410,7 +406,6 @@ export class SpeciesDataRegistry {
    * @param speciesId - The {@linkcode SpeciesId} of the species to check
    * @returns Whether the species has a prevolution
    */
-  // TODO: once pikachu isn't a starter anymore, we can just check if it's not a starter
   public hasPrevolution(speciesId: SpeciesId): boolean {
     return this.getPrevolution(speciesId) !== null;
   }

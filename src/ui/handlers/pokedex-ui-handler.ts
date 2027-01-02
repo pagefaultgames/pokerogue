@@ -883,7 +883,7 @@ export class PokedexUiHandler extends MessageUiHandler {
     // Skip animations if they are disabled
     if (
       settings.display.candyUpgradeDisplayMode === CandyUpgradeDisplayMode.ICON
-      || species.speciesId !== species.getRootSpeciesId(false)
+      || !speciesDataRegistry.isStarter(species.speciesId)
     ) {
       return;
     }
@@ -938,7 +938,7 @@ export class PokedexUiHandler extends MessageUiHandler {
     if (
       !species
       || settings.display.candyUpgradeNotificationMode === CandyUpgradeNotificationMode.OFF
-      || species.speciesId !== species.getRootSpeciesId(false)
+      || !speciesDataRegistry.isStarter(species.speciesId)
     ) {
       starter.candyUpgradeIcon.setVisible(false);
       starter.candyUpgradeOverlayIcon.setVisible(false);
