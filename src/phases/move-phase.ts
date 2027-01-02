@@ -765,9 +765,8 @@ export class MovePhase extends PokemonPhase {
     ) {
       this.showFailedText();
       this.fail();
-      // clear out 2 turn moves
-      // TODO: Make a helper for this atp
-      this.pokemon.getMoveQueue().shift();
+      moveQueue.shift();
+      this.pokemon.cancelChargingMove();
       this.pokemon.pushMoveHistory(this.moveHistoryEntry);
       return true;
     }
@@ -940,9 +939,9 @@ export class MovePhase extends PokemonPhase {
 
     pokemon.lapseTags(BattlerTagLapseType.MOVE_EFFECT);
 
-    // This clears out 2 turn moves after they've been used
     // TODO: Remove post move queue refactor
     pokemon.getMoveQueue().shift();
+    pokemon.cancelChargingMove();
   }
 
   /** Signifies the current move should fail but still use PP */
