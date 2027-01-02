@@ -152,8 +152,7 @@ export function getBerryEffectFunc(berryType: BerryType, berryPhase = false): Be
         {
           // Pick the first move completely out of PP, or else the first one that has any PP missing
           const ppRestoreMove =
-            consumer.getMoveset().find(m => m.ppUsed === m.getMovePp())
-            ?? consumer.getMoveset().find(m => m.ppUsed < m.getMovePp());
+            consumer.getMoveset().find(m => m.isOutOfPp()) ?? consumer.getMoveset().find(m => m.ppUsed > 0);
           if (ppRestoreMove) {
             ppRestoreMove.ppUsed = Math.max(ppRestoreMove.ppUsed - 10, 0);
             globalScene.phaseManager.queueMessage(
@@ -163,6 +162,7 @@ export function getBerryEffectFunc(berryType: BerryType, berryPhase = false): Be
                 berryName: getBerryName(berryType),
               }),
             );
+            consumer.emitMoveReveal(ppRestoreMove);
           }
         }
         break;
