@@ -24,7 +24,7 @@ describe("account", () => {
           lastSessionSlot: 99,
           discordId: "",
           googleId: "",
-          hasAdminRole: false,
+          adminRoles: [],
         },
         200,
       ]);

@@ -1,5 +1,6 @@
 import { pokerogueApi } from "#api/api";
 import { bypassLogin } from "#constants/app-constants";
+import { AdminRole } from "#enums/admin";
 import type { UserInfo } from "#types/api";
 import { randomString } from "#utils/common";
 
@@ -24,7 +25,7 @@ export async function updateUserInfo(): Promise<[success: boolean, status: numbe
     lastSessionSlot: -1,
     discordId: "",
     googleId: "",
-    hasAdminRole: false,
+    adminRoles: [AdminRole.DEV],
   };
   for (let s = 0; s < 5; s++) {
     if (localStorage.getItem(getSessionDataLocalStorageKey(s))) {
