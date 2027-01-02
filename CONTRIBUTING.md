@@ -198,9 +198,9 @@ This section serves to elaborate on particular parts of the PR creation workflow
 ### AI Policy
 
 > [!IMPORTANT]
-> If you used **any AI assistance** when contributing to PokéRogue, you must read and follow our [AI Policy](./AI_POLICY.md).
+> If you used **significant AI assistance** when contributing to PokéRogue, you must read and follow our [AI Policy](./AI_POLICY.md).
 >
-> In short: disclose all AI usage in your PR; understand and verify every line you submit; write PR descriptions, comments and other communications yourself; and never submit AI-generated art, music, or machine translations.
+> In short: disclose AI usage in PRs and elsewhere; understand and verify every line you submit; write PR descriptions, comments and other communications yourself; and never submit AI-generated art, music, or machine translations.
 
 ### PR Title Format
 
