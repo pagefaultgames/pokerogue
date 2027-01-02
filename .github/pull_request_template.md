@@ -30,7 +30,8 @@ Use "Fixes #<issue>" to auto-close a GitHub issue on merge, if applicable.
 Give an overview of the dev-facing changes made.
 Don't narrate the diff: focus on high-level changes, non-obvious design choices, and rationale; reviewers will read the code for specifics.
 
-This will naturally vary in length with change complexity; a tiny bugfix might be a sentence or two while a bigger feature might warrant a few paragraphs.
+This will naturally vary in length with change complexity; a tiny bugfix can be a sentence or two ("Inverted the conditional and added regression tests") while a bigger feature might warrant a few paragraphs.
+(Summarizing the changes yourself is also a good way to demonstrate understanding, as it happensal.)
 -->
 
 ## Screenshots/Videos
@@ -58,7 +59,7 @@ Include any `src/overrides.ts` settings or reproduction steps if a reviewer need
 ## Checklist
 <!--
 Mark incomplete PRs as drafts until these items are met.
-Delete or strike out inapplicable bullets as needed.
+Delete inapplicable bullets as needed.
 -->
 
 - The PR content is correctly formatted:
