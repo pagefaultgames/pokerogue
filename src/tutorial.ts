@@ -77,7 +77,7 @@ const tutorialHandlers = {
       globalScene.ui.setModeWithoutClear(UiMode.MESSAGE).then(() => {
         showTutorialDialogue("tutorial:selectItem", () =>
           globalScene.ui.showText("", {
-            callback: () => globalScene.ui.setModeWithoutClear(UiMode.MODIFIER_SELECT).then(() => resolve()),
+            callback: () => globalScene.ui.setModeWithoutClear(UiMode.REWARD_SELECT).then(() => resolve()),
           }),
         );
       });

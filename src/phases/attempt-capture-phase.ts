@@ -21,7 +21,6 @@ import { PokeballType } from "#enums/pokeball";
 import { StatusEffect } from "#enums/status-effect";
 import { UiMode } from "#enums/ui-mode";
 import type { EnemyPokemon } from "#field/pokemon";
-import { PokemonHeldItemModifier } from "#modifiers/modifier";
 import { achvs } from "#system/achv";
 import type { OptionSelectModeConfig } from "#types/ui-types";
 import type { PartyOption } from "#ui/party-ui-handler";
@@ -401,7 +400,6 @@ export class AttemptCapturePhase extends Phase {
     globalScene.addFaintedEnemyScore(pokemon);
     pokemon.hp = 0;
     pokemon.doSetStatus(StatusEffect.FAINT);
-    globalScene.clearEnemyHeldItemModifiers();
     pokemon.leaveField(true, true, true);
   }
 
@@ -516,6 +514,7 @@ export class AttemptCapturePhase extends Phase {
       pokemon.variant,
       pokemon.ivs,
       pokemon.nature,
+      pokemon.heldItemManager.getAllItemSpecs(),
       pokemon,
     );
 
@@ -576,22 +575,20 @@ export class AttemptCapturePhase extends Phase {
   }
 
   /**
-   * Add the caught Pokemon to the player's party, restore transferred modifiers, and finish the capture flow.
+   * Add the caught Pokemon to the player's party and finish the capture flow.
    * @param slotIndex - Optional slot to overwrite when the player releases an existing party member.
    */
   private async addCaughtPokemonToParty(slotIndex?: number): Promise<void> {
     const { pokemon, pokeballType } = this;
 
     const newPokemon = pokemon.addToParty(pokeballType, slotIndex);
-    const modifiers = globalScene.findModifiers(m => m instanceof PokemonHeldItemModifier, false);
 
     if (globalScene.getPlayerParty().filter(p => p.isShiny()).length === PLAYER_PARTY_MAX_SIZE) {
       globalScene.validateAchv(achvs.SHINY_PARTY);
     }
 
-    await Promise.all(modifiers.map(m => globalScene.addModifier(m, true)));
-    globalScene.updateModifiers(true);
     this.removeCaughtPokemonFromField();
+    globalScene.updateItemBar();
 
     if (newPokemon) {
       newPokemon.leaveField(true, true, false);

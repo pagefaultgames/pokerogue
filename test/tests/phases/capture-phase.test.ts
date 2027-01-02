@@ -28,7 +28,7 @@ describe("Capture Phase", () => {
       .enemyMoveset(MoveId.SPLASH)
       .startingLevel(100)
       .enemyLevel(100)
-      .startingModifier([{ name: "MASTER_BALL", count: 1 }]);
+      .startingPokeballs({ [PokeballType.MASTER_BALL]: 1 });
   });
 
   it("should not retain the captured Pokemon's temporary data if sent out immediately in a double battle", async () => {

@@ -30,6 +30,7 @@ import * as v1_12_0_3 from "#system/v1_12_0_3";
 import * as v1_12_0_10 from "#system/v1_12_0_10";
 import * as v1_12_1_0 from "#system/v1_12_1_0";
 import * as v1_12_2_0 from "#system/v1_12_2_0";
+import * as v1_13_0_0 from "#system/v1_13_0_0";
 
 // biome-ignore-end lint/performance/noNamespaceImport: Convenience (there's no need to worry about tree-shaking/etc here)
 
@@ -112,6 +113,7 @@ const sessionMigrators = [
   ...v1_9_0.sessionMigrators,
   ...v1_10_0.sessionMigrators,
   ...v1_12_0_0.sessionMigrators,
+  ...v1_13_0_0.sessionMigrators,
 ] as const satisfies readonly SessionSaveMigrator[];
 
 /** All settings migrators. */

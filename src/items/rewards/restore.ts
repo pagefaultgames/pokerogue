@@ -1,0 +1,130 @@
+import { globalScene } from "#app/global-scene";
+import { BattlerTagType } from "#enums/battler-tag-type";
+import { RewardId } from "#enums/reward-id";
+import { TrainerItemEffect } from "#enums/trainer-item-effect";
+import type { PlayerPokemon, Pokemon } from "#field/pokemon";
+import { PokemonReward, type PokemonRewardParams, Reward } from "#items/reward";
+import { PartyUiHandler } from "#ui/party-ui-handler";
+import { NumberHolder, toDmgValue } from "#utils/common";
+import i18next from "i18next";
+
+/**
+ * Helper function to instantly restore a Pokemon's hp.
+ * @param pokemon - The {@linkcode Pokemon} being healed
+ * @param percentToRestore - The percentage of the Pokemon's {@linkcode Stat.HP | maximum HP} to heal
+ * @param pointsToRestore - A minimum amount of HP points to restore; default `0`
+ * @param healStatus - Whether to also heal status ailments; default `false`
+ * @param fainted - Whether to allow reviving fainted Pokemon; default `false`.
+ * If `true`, will also disable the effect of {@linkcode TrainerItemEffect.HEALING_BOOSTER | Healing Charms}.
+ * @returns Whether the healing succeeded
+ */
+function restorePokemonHp(
+  pokemon: Pokemon,
+  percentToRestore: number,
+  {
+    pointsToRestore = 0,
+    healStatus = false,
+    fainted = false,
+  }: {
+    pointsToRestore?: number;
+    healStatus?: boolean;
+    fainted?: boolean;
+  } = {},
+): boolean {
+  if (pokemon.isFainted() !== fainted) {
+    return false;
+  }
+  if (fainted || healStatus) {
+    pokemon.resetStatus(true, true, false, false);
+  }
+  // Apply HealingCharm
+  const hpRestoreMultiplier = new NumberHolder(1);
+  if (!fainted) {
+    globalScene.applyPlayerItems(TrainerItemEffect.HEALING_BOOSTER, { numberHolder: hpRestoreMultiplier });
+  }
+  const restorePoints = toDmgValue(pointsToRestore * hpRestoreMultiplier.value);
+  const restorePercent = toDmgValue((percentToRestore / 100) * hpRestoreMultiplier.value * pokemon.getMaxHp());
+  pokemon.heal(Math.max(restorePercent, restorePoints));
+  return true;
+}
+
+export class PokemonHpRestoreReward extends PokemonReward<RewardId> {
+  protected restorePoints: number;
+  protected restorePercent: number;
+  protected healStatus: boolean;
+
+  constructor(
+    id: RewardId,
+    localeKey: string,
+    iconImage: string,
+    restorePoints: number,
+    restorePercent: number,
+    healStatus = false,
+  ) {
+    super(id, { localeKey, iconName: iconImage });
+
+    this.restorePoints = restorePoints;
+    this.restorePercent = restorePercent;
+    this.healStatus = healStatus;
+  }
+
+  override get description(): string {
+    return this.restorePoints
+      ? i18next.t("reward:pokemonHpRestore.description", {
+          restorePoints: this.restorePoints,
+          restorePercent: this.restorePercent,
+        })
+      : this.healStatus
+        ? i18next.t("reward:pokemonHpRestore.extra.fullyWithStatus")
+        : i18next.t("reward:pokemonHpRestore.extra.fully");
+  }
+
+  protected override getIneligibilityMessage(pokemon: PlayerPokemon): string | null {
+    if (
+      !pokemon.hp
+      || (pokemon.isFullHp() && (!this.healStatus || (!pokemon.status && !pokemon.getTag(BattlerTagType.CONFUSED))))
+    ) {
+      return PartyUiHandler.NoEffectMessage;
+    }
+    return null;
+  }
+
+  apply({ pokemon }: PokemonRewardParams): void {
+    restorePokemonHp(pokemon, this.restorePercent, {
+      pointsToRestore: this.restorePoints,
+      healStatus: this.healStatus,
+    });
+  }
+}
+
+export class PokemonReviveReward extends PokemonHpRestoreReward {
+  constructor(id: RewardId, localeKey: string, iconImage: string, restorePercent: number) {
+    super(id, localeKey, iconImage, 0, restorePercent);
+  }
+
+  override get description(): string {
+    return i18next.t("reward:pokemonRevive.description", {
+      restorePercent: this.restorePercent,
+    });
+  }
+
+  protected override getIneligibilityMessage(pokemon: PlayerPokemon): string | null {
+    return pokemon.hp ? PartyUiHandler.NoEffectMessage : null;
+  }
+
+  override apply({ pokemon }: PokemonRewardParams): void {
+    restorePokemonHp(pokemon, this.restorePercent, { fainted: true });
+  }
+}
+
+export class AllPokemonFullReviveReward extends Reward<RewardId> {
+  constructor(localeKey: string, iconImage: string) {
+    super(RewardId.SACRED_ASH, { localeKey, iconName: iconImage });
+  }
+
+  apply(): void {
+    for (const pokemon of globalScene.getPlayerParty()) {
+      restorePokemonHp(pokemon, 100, { fainted: true });
+    }
+  }
+}
