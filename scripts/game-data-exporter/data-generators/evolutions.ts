@@ -100,6 +100,8 @@ export async function generateEvolutionsData(): Promise<void> {
             case EvoCondKey.RANDOM_FORM:
               evoEntry.dunsparceSeed = cond.value;
               break;
+            case EvoCondKey.NINJASK:
+              break;
             default:
               cond satisfies never;
           }

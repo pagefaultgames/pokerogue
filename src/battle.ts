@@ -514,7 +514,7 @@ export class Battle {
   /**
    * Returns if the battle is of type {@linkcode BattleType.MYSTERY_ENCOUNTER}
    */
-  isBattleMysteryEncounter(): boolean {
+  public isBattleMysteryEncounter(): boolean {
     return this.battleType === BattleType.MYSTERY_ENCOUNTER;
   }
 }

@@ -92,6 +92,8 @@ export function getEvoConditionDescription(evo: SpeciesFormEvolution, t: TFuncti
           return t(`pokemonEvolutions:heldItem.${toCamelCase(cond.itemKey)}`);
         case EvoCondKey.RANDOM_FORM:
           return null;
+        case EvoCondKey.NINJASK:
+          return t("pokemonEvolutions:levelUp");
         default:
           cond satisfies never;
           return null;

@@ -90,6 +90,7 @@ export const EvoCondKey = {
   GENDER: 13,
   NATURE: 14,
   HELD_ITEM: 15, // Currently checks only for species stat booster items
+  NINJASK: 16, // Adds a condition to prevent evolution during a Mystery Encounter to prevent a bug
 } as const;
 
 export type EvolutionConditionData =
@@ -107,7 +108,8 @@ export type EvolutionConditionData =
   | { key: typeof EvoCondKey.NATURE; nature: Nature[] }
   | { key: typeof EvoCondKey.WEATHER; weather: WeatherType[] }
   | { key: typeof EvoCondKey.TYROGUE; move: TyrogueMove }
-  | { key: typeof EvoCondKey.SHEDINJA };
+  | { key: typeof EvoCondKey.SHEDINJA }
+  | { key: typeof EvoCondKey.NINJASK };
 
 export class SpeciesEvolutionCondition {
   public data: EvolutionConditionData[];
@@ -159,6 +161,8 @@ export class SpeciesEvolutionCondition {
             return i18next.t(`pokemonEvolutions:heldItem.${toCamelCase(cond.itemKey)}`);
           case EvoCondKey.RANDOM_FORM:
             return null;
+          case EvoCondKey.NINJASK:
+            return i18next.t("pokemonEvolutions:levelUp");
           default:
             cond satisfies never;
             return null;
@@ -226,6 +230,8 @@ export class SpeciesEvolutionCondition {
               m =>
                 m.is("SpeciesStatBoosterModifier") && (m.type as SpeciesStatBoosterModifierType).key === cond.itemKey,
             );
+        case EvoCondKey.NINJASK:
+          return !globalScene.currentBattle?.isBattleMysteryEncounter();
         default:
           cond satisfies never;
           return false;
@@ -235,7 +241,11 @@ export class SpeciesEvolutionCondition {
 }
 
 export function validateShedinjaEvo(): boolean {
-  return globalScene.getPlayerParty().length < 6 && globalScene.pokeballCounts[PokeballType.POKEBALL] > 0;
+  return (
+    globalScene.getPlayerParty().length < 6
+    && globalScene.pokeballCounts[PokeballType.POKEBALL] > 0
+    && !globalScene.currentBattle?.isBattleMysteryEncounter()
+  );
 }
 
 interface SpeciesFormEvolutionConstructor {
