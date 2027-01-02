@@ -30,12 +30,25 @@ export class EnemyBattleInfo extends BattleInfo {
 
   // #endregion Type effectiveness hint objects
 
+  /** Remaining HP percentage, shown to the right of a shortened HP bar. */
+  protected hpPercentText: Phaser.GameObjects.Text;
+
   override get statOrder(): Stat[] {
     return [Stat.HP, Stat.ATK, Stat.DEF, Stat.SPATK, Stat.SPDEF, Stat.ACC, Stat.EVA, Stat.SPD];
   }
 
   override getTextureName(): string {
     return this.boss ? "pbinfo_enemy_boss" : "pbinfo_enemy_mini";
+  }
+
+  /** The box art with a shorter HP bar slot is used to make room for the HP percentage */
+  protected override getBoxTextureName(): string {
+    return `${this.getTextureName()}${settings.display.showEnemyHpPercent ? "_hp" : ""}`;
+  }
+
+  protected override getHpBarTextureName(): string {
+    const shortened = settings.display.showEnemyHpPercent ? "_enemy" : "";
+    return `overlay_hp${shortened}${this.boss ? "_boss" : ""}`;
   }
 
   override constructTypeIcons(): void {
@@ -102,6 +115,11 @@ export class EnemyBattleInfo extends BattleInfo {
     this.effectivenessWindow = addWindow(0, 0, 0, 20, undefined, false, undefined, undefined, WindowVariant.XTHIN);
 
     this.effectivenessContainer.add([this.effectivenessWindow, this.effectivenessText]);
+
+    this.hpPercentText = addTextObject(0, 0, "", TextStyle.BATTLE_INFO).setOrigin(0, 0.5).setVisible(false);
+    this.add(this.hpPercentText);
+    // Keep the stats box drawn on top of the percentage
+    this.moveBelow<Phaser.GameObjects.GameObject>(this.hpPercentText, this.statsContainer);
   }
 
   override initInfo(pokemon: EnemyPokemon): void {
@@ -205,17 +223,38 @@ export class EnemyBattleInfo extends BattleInfo {
       ].map(e => (e.x += 48 * (boss ? -1 : 1)));
       this.hpBar.x += 38 * (boss ? -1 : 1);
       this.hpBar.y += 2 * (this.boss ? -1 : 1);
-      this.hpBar.setTexture(`overlay_hp${boss ? "_boss" : ""}`);
+      this.hpBar.setTexture(this.getHpBarTextureName());
       this.hpLabel.x += 38 * (boss ? -1 : 1);
       this.hpLabel.y += 1 * (this.boss ? -1 : 1);
       this.hpLabel.setTexture(getLocalizedSpriteKey(`overlay_hp_label${boss ? "_boss" : ""}`));
       this.levelContainer.x += 2 * (boss ? -1 : 1);
-      this.box.setTexture(this.getTextureName());
+      this.box.setTexture(this.getBoxTextureName());
       this.statsBox.setTexture(`${this.getTextureName()}_stats`);
     }
 
     this.bossSegments = boss ? pokemon.bossSegments : 0;
     this.updateBossSegmentDividers(pokemon);
+    this.updateHpPercentText(pokemon);
+  }
+
+  /**
+   * Refresh the HP percentage shown beside the HP bar.
+   * Hidden when the `showEnemyHpPercent` display setting is off.
+   * @param pokemon - The enemy Pokemon this info box belongs to
+   */
+  private updateHpPercentText(pokemon: EnemyPokemon): void {
+    if (!settings.display.showEnemyHpPercent) {
+      this.hpPercentText.setVisible(false);
+      return;
+    }
+
+    const percent = Math.round(pokemon.getHpRatio(true) * 100);
+    // The default theme's smaller plate has a lower HP bar, so lift the text to keep it inside the frame
+    const yNudge = !this.boss && !settings.isLegacyTheme ? -2 : 0;
+    this.hpPercentText
+      .setText(i18next.t("battleInfo:hpPercent", { percent }))
+      .setPositionRelative(this.hpBar, this.hpBar.width + 3, this.hpBar.height / 2 + yNudge)
+      .setVisible(true);
   }
 
   updateBossSegmentDividers(pokemon: EnemyPokemon): void {
@@ -256,5 +295,6 @@ export class EnemyBattleInfo extends BattleInfo {
   ): void {
     super.updatePokemonHp(pokemon, resolve, instant);
     this.lastHp = pokemon.hp;
+    this.updateHpPercentText(pokemon);
   }
 }
