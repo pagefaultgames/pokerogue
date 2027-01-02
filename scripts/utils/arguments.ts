@@ -8,37 +8,12 @@
 import type { HelpConfiguration } from "@commander-js/extra-typings";
 import chalk from "chalk";
 
-/**
- * Obtain the value of a property value CLI argument (one of the form
- * `-x=y` or `-x y`).
- * @param args - The command line arguments array to parse
- * @param flags - An array containing all valid flags to check.
- * @returns The provided arguments, or `undefined` if none is provided
- * @remarks
- * This will mutate the `args` array by removing the first specified match.
- */
-// TODO: Remove and migrate existing scripts to `commander` (which does this for us)
-export function getPropertyValue(args: string[], flags: readonly string[]): string | undefined {
-  let arg: string | undefined;
-  // Extract the prop as either the form "-o=y" or "-o y".
-  const hasEquals = /^.*=(.+)$/g.exec(args[0]);
-  if (hasEquals) {
-    arg = hasEquals[1];
-    args.splice(0, 1);
-  } else if (flags.includes(args[0])) {
-    arg = args[1];
-    args.splice(0, 2);
-  }
-
-  return arg;
-}
-
 /** Color for argument names in help text (`#7fff00`).*/
-export const ARGUMENT_COLOR = chalk.hex("#7fff00");
+const ARGUMENT_COLOR = chalk.hex("#7fff00");
 /** Color for option flags in help text (`#8a2be2`). */
-export const OPTION_COLOR = chalk.hex("#8a2be2");
+const OPTION_COLOR = chalk.hex("#8a2be2");
 /** Color for usage text in help text (`chalk.blue`). */
-export const USAGE_COLOR = chalk.blue;
+const USAGE_COLOR = chalk.blue;
 
 /**
  * Standardized arguments for Commander's help text formatter.

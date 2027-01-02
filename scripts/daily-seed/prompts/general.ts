@@ -161,11 +161,9 @@ export async function promptForcedWaves(): Promise<DailyForcedWave[] | undefined
       default: false,
     });
 
-    // TODO: Remove type parameter if or when `select`'s type parameter becomes `const Value`
-    // https://github.com/SBoudrias/Inquirer.js/issues/2101
     const waveType = await select({
       message: "Please select the type of wave to force.",
-      choices: ["Species", "Tier"] as const,
+      choices: ["Species", "Tier"],
     });
     switch (waveType) {
       case "Species": {
