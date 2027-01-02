@@ -51,7 +51,7 @@ export const MoveUseMode = {
    * Follow-up moves **bypass cancellation** from all **non-volatile status conditions** and **{@linkcode BattlerTagLapseType.MOVE}-type effects**
    * (having been checked already on the calling move).
    *
-   * They are _not ignored_ by other move-calling moves and abilities (unlike {@linkcode MoveUseMode.FOLLOW_UP} and {@linkcode MoveUseMode.REFLECTED}),
+   * They are _not ignored_ by other move-calling moves and abilities (unlike {@linkcode MoveUseMode.INDIRECT} and {@linkcode MoveUseMode.REFLECTED}),
    * but still inherit the former's disregard for moveset-related effects.
    */
   FOLLOW_UP: 4,

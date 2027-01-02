@@ -507,6 +507,7 @@ export class MovePhase extends PokemonPhase {
         moveName: move.name,
       }),
     );
+    this.cancel();
     return true;
   }
 
