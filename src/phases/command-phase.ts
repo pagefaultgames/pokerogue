@@ -271,6 +271,8 @@ export class CommandPhase extends FieldPhase {
       targets: [this.fieldIndex],
       skip: command === Command.FIGHT,
     };
+    // Must be set before computing targets, as some moves' targets depend on whether the user will Terastallize
+    globalScene.currentBattle.preTurnCommands[this.fieldIndex] = preTurnCommand;
 
     const moveTargets: MoveTargetSet =
       // `move.targets` normally shouldn't be `null`,
@@ -311,7 +313,6 @@ export class CommandPhase extends FieldPhase {
       globalScene.phaseManager.unshiftNew("SelectTargetPhase", this.fieldIndex);
     }
 
-    globalScene.currentBattle.preTurnCommands[this.fieldIndex] = preTurnCommand;
     globalScene.currentBattle.turnCommands[this.fieldIndex] = turnCommand;
 
     return true;
