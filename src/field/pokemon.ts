@@ -5331,7 +5331,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     this.status = null;
     this.setFrameRate(10);
     if (lastStatus === StatusEffect.SLEEP && this.getTag(BattlerTagType.NIGHTMARE)) {
-      this.lapseTag(BattlerTagType.NIGHTMARE);
+      this.removeTag(BattlerTagType.NIGHTMARE);
     }
     if (confusion && this.getTag(BattlerTagType.CONFUSED)) {
       this.lapseTag(BattlerTagType.CONFUSED);
