@@ -112,6 +112,9 @@ const CUSTOM_FORM_NAMES: Partial<Record<SpeciesId, string>> = {
   [SpeciesId.HISUI_BASCULIN]: "basculinWhiteStriped",
 };
 
+/** Stands in for the species name when splitting a form name translation into what comes before and after the name. */
+const FORM_NAME_PLACEHOLDER = "\uE000";
+
 export abstract class PokemonSpeciesForm {
   public speciesId: SpeciesId;
   protected _formIndex: number;
@@ -929,36 +932,59 @@ export class PokemonSpecies extends PokemonSpeciesForm implements Localizable {
     });
   }
 
-  getName(formIndex?: number): string {
-    if (formIndex !== undefined && this.forms.length > 0) {
-      const form = this.forms[formIndex];
-      let key: string | undefined;
-      switch (form.formKey) {
-        case SpeciesFormKey.MEGA:
-        case SpeciesFormKey.PRIMAL:
-        case SpeciesFormKey.ETERNAMAX:
-        case SpeciesFormKey.MEGA_X:
-        case SpeciesFormKey.MEGA_Y:
-        case SpeciesFormKey.MEGA_Z:
-          key = form.formKey;
-          break;
-        case SpeciesFormKey.MEGA_ORIGINAL:
-        case SpeciesFormKey.MEGA_CURLY:
-        case SpeciesFormKey.MEGA_DROOPY:
-        case SpeciesFormKey.MEGA_STRETCHY:
-          key = "mega";
-          break;
-        default:
-          if (form.formKey.indexOf(SpeciesFormKey.GIGANTAMAX) > -1) {
-            key = "gigantamax";
-          }
-      }
+  /**
+   * Get the key of the translation that turns the name of this species into the name of one of its forms
+   * (e.g. `"mega"` for `Mega {{pokemonName}}`), for forms that are named this way.
+   * @param formIndex - The index of the form
+   * @returns The translation key in the `battlePokemonForm` namespace, or `undefined` if the form doesn't change the name
+   */
+  private getFormNameKey(formIndex?: number): string | undefined {
+    if (formIndex === undefined || this.forms.length === 0) {
+      return;
+    }
+    const form = this.forms[formIndex];
+    switch (form.formKey) {
+      case SpeciesFormKey.MEGA:
+      case SpeciesFormKey.PRIMAL:
+      case SpeciesFormKey.ETERNAMAX:
+      case SpeciesFormKey.MEGA_X:
+      case SpeciesFormKey.MEGA_Y:
+      case SpeciesFormKey.MEGA_Z:
+        return form.formKey;
+      case SpeciesFormKey.MEGA_ORIGINAL:
+      case SpeciesFormKey.MEGA_CURLY:
+      case SpeciesFormKey.MEGA_DROOPY:
+      case SpeciesFormKey.MEGA_STRETCHY:
+        return "mega";
+      default:
+        if (form.formKey.indexOf(SpeciesFormKey.GIGANTAMAX) > -1) {
+          return "gigantamax";
+        }
+    }
+  }
 
-      if (key) {
-        return i18next.t(`battlePokemonForm:${toCamelCase(key)}`, { pokemonName: this.name });
-      }
+  getName(formIndex?: number): string {
+    const key = this.getFormNameKey(formIndex);
+    if (key) {
+      return i18next.t(`battlePokemonForm:${toCamelCase(key)}`, { pokemonName: this.name });
     }
     return this.name;
+  }
+
+  /**
+   * Get the text that a form adds around the name of this species (e.g. `Mega ` and ` X` in `Mega Charizard X`).
+   * @param formIndex - The index of the form
+   * @returns The text before and after the name, both empty if the form doesn't change the name
+   */
+  getFormNameAffixes(formIndex?: number): { prefix: string; suffix: string } {
+    const key = this.getFormNameKey(formIndex);
+    if (!key) {
+      return { prefix: "", suffix: "" };
+    }
+    const [prefix, suffix = ""] = i18next
+      .t(`battlePokemonForm:${toCamelCase(key)}`, { pokemonName: FORM_NAME_PLACEHOLDER })
+      .split(FORM_NAME_PLACEHOLDER);
+    return { prefix, suffix };
   }
 
   /**
