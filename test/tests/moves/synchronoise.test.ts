@@ -72,7 +72,7 @@ describe("Moves - Synchronoise", () => {
     game.move.use(MoveId.SYNCHRONOISE);
     await game.toEndOfTurn();
 
-    expect(abra).toHaveUsedMove({ move: MoveId.SYNCHRONOISE, result: MoveResult.MISS });
+    expect(abra).toHaveUsedMove({ move: MoveId.SYNCHRONOISE, result: MoveResult.FAIL });
     expect(karp).toHaveFullHp();
   });
 
@@ -85,8 +85,7 @@ describe("Moves - Synchronoise", () => {
     game.move.use(MoveId.SYNCHRONOISE);
     await game.toEndOfTurn();
 
-    // NB: Type immunities currently use HitResult.MISS; this may (and arguably should) change later
-    expect(magneton).toHaveUsedMove({ move: MoveId.SYNCHRONOISE, result: MoveResult.MISS });
+    expect(magneton).toHaveUsedMove({ move: MoveId.SYNCHRONOISE, result: MoveResult.FAIL });
     expect(karp).toHaveFullHp();
   });
 
@@ -101,7 +100,7 @@ describe("Moves - Synchronoise", () => {
     game.move.use(MoveId.SYNCHRONOISE);
     await game.toEndOfTurn();
 
-    expect(bibarel).toHaveUsedMove({ move: MoveId.SYNCHRONOISE, result: MoveResult.MISS });
+    expect(bibarel).toHaveUsedMove({ move: MoveId.SYNCHRONOISE, result: MoveResult.FAIL });
     expect(karp).toHaveFullHp();
   });
 });

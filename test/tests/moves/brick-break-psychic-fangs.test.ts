@@ -85,7 +85,7 @@ describe.each([
     await game.toEndOfTurn();
 
     const player = game.field.getPlayerPokemon();
-    expect(player).toHaveUsedMove({ move: moveId, result: MoveResult.MISS });
+    expect(player).toHaveUsedMove({ move: moveId, result: MoveResult.FAIL });
     expect(game).toHaveArenaTag(ArenaTagType.REFLECT, ArenaTagSide.ENEMY);
   });
 });
