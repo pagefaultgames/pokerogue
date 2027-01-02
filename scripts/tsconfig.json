@@ -73,7 +73,6 @@
       "#daily-seed/*": ["./daily-seed/prompts/*.ts", "./daily-seed/*.ts"],
       "#gen-moveset/*": ["./gen-moveset/*.ts"],
       "#create-test/*": ["./create-test/*.ts"],
-      "#parse-egg-moves/*": ["./parse-egg-moves/*.ts"],
       "#scrape-trainer-names/*": ["./scrape-trainer-names/*.ts"],
 
       // these must always be last
