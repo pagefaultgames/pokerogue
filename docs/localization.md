@@ -93,7 +93,7 @@ When a new feature or enhancement requires adding a new locales key **without ch
 1. You (the developer) make a pull request to the main repository for your new feature.
 If this feature requires new text, the text should be integrated into the code with a new `i18next` key pointing to where you plan to add it into the locales repository.
 2. You then make another pull request — this time to the `pokerogue-locales` repository — adding a new entry with text for each key you added to your main PR.
-    - You must add the corresponding **English keys** while making the PR; the Translation Team can take care of the rest[^2].
+    - You must add the corresponding **English keys** while making the PR; the Translation Team can translate them to other languages later[^2]. We do NOT accept machine translations (see [AI_POLICY.md](../AI_POLICY.md)).
     - For any feature pulled from the mainline Pokémon games (e.g. a Move or Ability implementation), it's best practice to include a source link for any added text. \
     [Poké Corpus](https://abcboy101.github.io/poke-corpus/) is a great resource for finding text from the mainline games; otherwise, a video/picture showing the text being displayed should suffice.
     - You should also [notify the current Head of Translation](#notifying-translation) to ensure a fast response.
@@ -101,8 +101,7 @@ If this feature requires new text, the text should be integrated into the code w
 4. The Translation Team will approve the locales PR (after corrections, if necessary), then merge it into `pokerogue-locales`.
 5. The Dev Team will approve your main PR for your feature, then merge it into PokéRogue's beta environment.
 
-[^2]: For those wondering, the reason for choosing English specifically is due to it being the master language set in Pontoon (the program used by the Translation Team to perform locale updates).
-If a key is present in any language _except_ the master language, it won't appear anywhere else in the translation tool, rendering missing English keys quite a hassle.
+[^2]: English is the master language in [Mozilla Pontoon](https://github.com/mozilla/pontoon) (used by the Translation Team for locale updates), so keys missing from English won't appear for other languages.
 
 > [!IMPORTANT]
 > The Dev and Translation teams have strict requirements for ensuring consistency of newly added locales entries.

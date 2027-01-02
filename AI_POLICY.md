@@ -23,17 +23,18 @@ In a nutshell, all we ask is that you **take responsibility for what you submit*
     - Passing review comments to an AI doesn’t help anyone learn.
 - **Verify things yourself.** Passing CI doesn't always prove a change works, since our tests don't cover everything. [Test it yourself](./CONTRIBUTING.md#-testing-your-changes) before asking for review.
 - **Keep comms human.** Don't let AI write your messages for you, and don't let it post or reply on your behalf. PRs, issues, review replies and all other textual communications are yours to write and submit[^1]. We like talking to people, not robots.
-- **Be transparent.** Disclose any AI assistance beyond ordinary autocomplete, and say what it was used for.
+- **Be transparent.** Disclose any significant AI assistance[^2] and say what it was used for (PRs have an `## AI Assistance Disclosure` section for this, but it extends to other areas as well).
 
 [^1]: Minor edits or proofreading are OK; editing an AI draft or having it re-tone a message isn't. Use common sense.
+[^2]: By "significant", we mean things like generating code, reviewing/debugging/investigating code with an AI assistant, etc. Routine tab completion doesn't usually need disclosure. (When in doubt, disclose it.)
 
 These expectations are the same for everyone, maintainers included.
 
 > [!NOTE]
-> Unsure about any of this? Ask in [#pokerogue-dev](https://discord.com/channels/1125469663833370665/1176874654015684739)![^2] \
+> Unsure about any of this? Ask in [#pokerogue-dev](https://discord.com/channels/1125469663833370665/1176874654015684739)![^3] \
 > We'd much rather answer a question than review code nobody can explain.
 
-[^2]: You will need the self-assigned "Development" role to see this channel.
+[^3]: You'll need to join the [community Discord](https://discord.gg/pokerogue) and grab the self-assigned "Development" role in [#select-roles](https://discord.com/channels/1125469663833370665/1194825607738052621) to see the channel.
 
 ## Enforcement
 We'd love for everyone to get this right every time, and most issues get a friendly reminder first. Repeated or deliberate violations can lead to closed PRs and, in serious cases, losing the ability to contribute altogether.
