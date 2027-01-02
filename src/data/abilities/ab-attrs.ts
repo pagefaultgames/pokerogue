@@ -2377,6 +2377,49 @@ export class PostSummonUnnamedMessageAbAttr extends PostSummonAbAttr {
   }
 }
 
+/**
+ * @sealed
+ *
+ * @remarks
+ * This class assumes that `Truant` is the only ability with this attribute.
+ */
+export class OnAttackCheckTruantAbAttr extends AbAttr {
+  override canApply({ cancelled }: AbAttrParamsWithCancel): boolean {
+    // Defensively protect against this being applied twice by checking against `cancelled.`
+    return globalScene.phaseManager.getCurrentPhase().is("MovePhase") && !cancelled.value;
+  }
+
+  override apply({ pokemon, cancelled }: AbAttrParamsWithCancel): void {
+    const summonData = pokemon.summonData;
+    const passive = pokemon.getAbility().id !== AbilityId.TRUANT;
+
+    if (summonData.loafing) {
+      cancelled.value = true;
+
+      // Note: The loafing around message does not appear
+      // if the user is on a recharge turn. Source: https://youtu.be/s9W1BZTaeyI?t=156
+      // That logic is already handled in recharging's lapse, though.
+      globalScene.phaseManager.queueAbilityDisplay(pokemon, passive, true);
+      // TODO: Move the i18n namespace for `truantLapse`
+      globalScene.phaseManager.queueMessage(
+        i18next.t("battlerTags:truantLapse", {
+          pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
+        }),
+      );
+      globalScene.phaseManager.queueAbilityDisplay(pokemon, passive, false);
+    }
+
+    summonData.loafing = !summonData.loafing;
+  }
+}
+
+/** @sealed */
+export class PostSummonResetTruantAbAttr extends PostSummonAbAttr {
+  override apply({ pokemon }: AbAttrBaseParams): void {
+    pokemon.summonData.loafing = false;
+  }
+}
+
 export class PostSummonAddBattlerTagAbAttr extends PostSummonAbAttr {
   private readonly tagType: BattlerTagType;
   private readonly turnCount: number;
@@ -6273,6 +6316,7 @@ export const AbilityAttrs = Object.freeze({
   NoFusionAbilityAbAttr,
   NoTransformAbilityAbAttr,
   NonSuperEffectiveImmunityAbAttr,
+  OnAttackCheckTruantAbAttr,
   PokemonTypeChangeAbAttr,
   PostAttackAbAttr,
   PostAttackApplyBattlerTagAbAttr,

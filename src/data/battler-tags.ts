@@ -554,8 +554,11 @@ export class RechargingTag extends SerializableBattlerTag {
         }),
       );
       const currentPhase = globalScene.phaseManager.getCurrentPhase();
+
       if (currentPhase.is("MovePhase")) {
         currentPhase.cancel();
+        // NOTE: If this logic is moved elsewhere, update comment in Truant's AbAttr
+        pokemon.summonData.loafing = false;
       }
       pokemon.getMoveQueue().shift();
     }
@@ -2226,41 +2229,6 @@ export class UnburdenTag extends AbilityBattlerTag {
   }
   onRemove(pokemon: Pokemon): void {
     super.onRemove(pokemon);
-  }
-}
-
-export class TruantTag extends AbilityBattlerTag {
-  public override readonly tagType = BattlerTagType.TRUANT;
-  constructor() {
-    super(BattlerTagType.TRUANT, AbilityId.TRUANT, BattlerTagLapseType.CUSTOM, 1);
-  }
-
-  lapse(pokemon: Pokemon, lapseType: BattlerTagLapseType): boolean {
-    if (!pokemon.hasAbility(AbilityId.TRUANT)) {
-      // remove tag if mon lacks ability
-      return super.lapse(pokemon, lapseType);
-    }
-
-    const lastMove = pokemon.getLastXMoves(1).at(0);
-
-    if (!lastMove || lastMove.move === MoveId.NONE) {
-      // Don't interrupt move if last move was `MoveId.NONE` OR no prior move was found
-      return true;
-    }
-
-    // Interrupt move usage in favor of slacking off
-    const passive = pokemon.getAbility().id !== AbilityId.TRUANT;
-    (globalScene.phaseManager.getCurrentPhase() as MovePhase).cancel();
-    // TODO: Ability displays should be handled by the ability
-    globalScene.phaseManager.queueAbilityDisplay(pokemon, passive, true);
-    globalScene.phaseManager.queueMessage(
-      i18next.t("battlerTags:truantLapse", {
-        pokemonNameWithAffix: getPokemonNameWithAffix(pokemon),
-      }),
-    );
-    globalScene.phaseManager.queueAbilityDisplay(pokemon, passive, false);
-
-    return true;
   }
 }
 
@@ -3964,8 +3932,6 @@ export function getBattlerTag(
       return new PerishSongTag(turnCount);
     case BattlerTagType.CENTER_OF_ATTENTION:
       return new CenterOfAttentionTag(sourceMove);
-    case BattlerTagType.TRUANT:
-      return new TruantTag();
     case BattlerTagType.SLOW_START:
       return new SlowStartTag();
     case BattlerTagType.PROTOSYNTHESIS:
@@ -4149,7 +4115,6 @@ export type BattlerTagTypeMap = {
   [BattlerTagType.STURDY]: SturdyTag;
   [BattlerTagType.PERISH_SONG]: PerishSongTag;
   [BattlerTagType.CENTER_OF_ATTENTION]: CenterOfAttentionTag;
-  [BattlerTagType.TRUANT]: TruantTag;
   [BattlerTagType.SLOW_START]: SlowStartTag;
   [BattlerTagType.PROTOSYNTHESIS]: WeatherHighestStatBoostTag;
   [BattlerTagType.QUARK_DRIVE]: TerrainHighestStatBoostTag;
