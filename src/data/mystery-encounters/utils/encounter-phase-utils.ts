@@ -25,7 +25,7 @@ import { MysteryEncounterMode } from "#enums/mystery-encounter-mode";
 import type { Nature } from "#enums/nature";
 import { PartyUiMode } from "#enums/party-ui-mode";
 import { PokemonType } from "#enums/pokemon-type";
-import { StatusEffect } from "#enums/status-effect";
+import { StatusEffect, type ValidStatusEffect } from "#enums/status-effect";
 import { TrainerSlot } from "#enums/trainer-slot";
 import type { TrainerType } from "#enums/trainer-type";
 import { TrainerVariant } from "#enums/trainer-variant";
@@ -103,7 +103,7 @@ export interface EnemyPokemonConfig {
   /** Is only checked if Pokemon is shiny */
   variant?: Variant;
   /** Can set just the status, or pass a timer on the status turns */
-  status?: StatusEffect | [StatusEffect, number];
+  status?: ValidStatusEffect | [ValidStatusEffect, number];
   mysteryEncounterBattleEffects?: (pokemon: Pokemon) => void;
   modifierConfigs?: HeldModifierConfig[];
   tags?: BattlerTagType[];
