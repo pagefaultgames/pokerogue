@@ -8197,7 +8197,7 @@ export class RepeatMoveAttr extends MoveEffectAttr {
     // nor is Dragon Darts (due to its smart targeting bypassing normal target selection)
     let moveTargets = this.movesetMove.getMove().isMultiTarget()
       ? getMoveTargets(target, this.movesetMove.moveId).targets
-      : lastMove.targets;
+      : [...lastMove.targets];
 
     // In the event the instructed move's only target is a fainted opponent, redirect it to an alive ally if possible.
     // Normally, all yet-unexecuted move phases would swap targets after any foe faints or flees (see `redirectPokemonMoves` in `battle-scene.ts`),
