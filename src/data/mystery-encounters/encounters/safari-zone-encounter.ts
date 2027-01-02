@@ -109,6 +109,7 @@ export const SafariZoneEncounter: MysteryEncounter = MysteryEncounterBuilder.wit
         encounter.continuousEncounter = true;
         encounter.misc = {
           safariPokemonRemaining: NUM_SAFARI_ENCOUNTERS,
+          isFirstPokemon: true,
         };
         updatePlayerMoney(-(encounter.options[0].requirements[0] as MoneyRequirement).requiredMoney);
         // Clear enemy party
@@ -337,6 +338,7 @@ async function summonSafariPokemon() {
   encounter.misc.catchStage = 0;
   encounter.misc.fleeStage = 0;
   encounter.misc.pokemon = pokemon;
+  encounter.misc.isFirstPokemon = encounter.misc.safariPokemonRemaining === NUM_SAFARI_ENCOUNTERS;
   encounter.misc.safariPokemonRemaining -= 1;
 
   globalScene.phaseManager.unshiftNew("SummonPhase", 0, false);
