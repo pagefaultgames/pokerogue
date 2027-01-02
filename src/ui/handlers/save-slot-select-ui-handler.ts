@@ -20,7 +20,14 @@ import { MessageUiHandler } from "#ui/message-ui-handler";
 import { RunDisplayMode } from "#ui/run-info-ui-handler";
 import { addTextObject } from "#ui/text";
 import { addWindow } from "#ui/ui-theme";
-import { fixedInt, formatLargeNumber, getPlayTimeString } from "#utils/common";
+import {
+  fixedInt,
+  formatDateForCurrentLanguage,
+  formatDateTimeForCurrentLanguage,
+  formatLargeNumber,
+  getPlayTimeString,
+  toFullWidthForCurrentLanguage,
+} from "#utils/common";
 import i18next from "i18next";
 import Phaser from "phaser";
 
@@ -518,7 +525,7 @@ class SessionSlot extends Phaser.GameObjects.Container {
         fallbackName += ` (${globalScene.gameData.gameStats.endlessSessionsPlayed + 1})`;
         break;
       case GameModes.DAILY: {
-        const runDay = new Date(data.timestamp).toLocaleDateString();
+        const runDay = formatDateForCurrentLanguage(data.timestamp);
         fallbackName += ` (${runDay})`;
         break;
       }
@@ -565,15 +572,25 @@ class SessionSlot extends Phaser.GameObjects.Container {
     const gameModeLabel = addTextObject(
       8,
       19,
-      `${GameMode.getModeName(data.gameMode) || i18next.t("gameMode:unknown")} - ${i18next.t("saveSlotSelectUiHandler:wave")} ${data.waveIndex}`,
+      `${GameMode.getModeName(data.gameMode) || i18next.t("gameMode:unknown")} - ${i18next.t("saveSlotSelectUiHandler:wave")} ${toFullWidthForCurrentLanguage(data.waveIndex)}`,
       TextStyle.WINDOW,
     );
     this.add(gameModeLabel);
 
-    const timestampLabel = addTextObject(8, 33, new Date(data.timestamp).toLocaleString(), TextStyle.WINDOW);
+    const timestampLabel = addTextObject(
+      8,
+      33,
+      toFullWidthForCurrentLanguage(formatDateTimeForCurrentLanguage(data.timestamp)),
+      TextStyle.WINDOW,
+    );
     this.add(timestampLabel);
 
-    const playTimeLabel = addTextObject(8, 47, getPlayTimeString(data.playTime), TextStyle.WINDOW);
+    const playTimeLabel = addTextObject(
+      8,
+      47,
+      toFullWidthForCurrentLanguage(getPlayTimeString(data.playTime)),
+      TextStyle.WINDOW,
+    );
     this.add(playTimeLabel);
 
     const pokemonIconsContainer = globalScene.add.container(144, 16);

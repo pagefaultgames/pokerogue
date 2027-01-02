@@ -158,6 +158,7 @@ import {
   randSeedInt,
   randSeedItem,
   shiftCharCodes,
+  toFullWidthForCurrentLanguage,
 } from "#utils/common";
 import { deepMergeSpriteData } from "#utils/data";
 import { getEnumValues } from "#utils/enums";
@@ -2169,7 +2170,7 @@ export class BattleScene extends SceneBase {
     const biomeString: string = getBiomeName(this.arena.biomeId);
     this.fieldUI.moveAbove(this.biomeWaveText, this.luckText);
     this.biomeWaveText
-      .setText(biomeString + " - " + this.currentBattle.waveIndex.toString())
+      .setText(biomeString + " - " + toFullWidthForCurrentLanguage(this.currentBattle.waveIndex))
       .setColor(isBoss ? "#f89890" : "#ffffff")
       .setShadowColor(isBoss ? "#984038" : "#636363")
       .setVisible(true);
@@ -2179,7 +2180,7 @@ export class BattleScene extends SceneBase {
     if (this.money === undefined) {
       return;
     }
-    const formattedMoney = formatMoney(settings.display.moneyFormat, this.money);
+    const formattedMoney = toFullWidthForCurrentLanguage(formatMoney(settings.display.moneyFormat, this.money));
     this.moneyText.setText(i18next.t("battleScene:moneyOwned", { formattedMoney }));
     this.fieldUI.moveAbove(this.moneyText, this.luckText);
     if (forceVisible) {

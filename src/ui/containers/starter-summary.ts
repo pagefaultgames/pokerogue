@@ -26,7 +26,7 @@ import {
 import { StatsContainer } from "#ui/stats-container";
 import { addBBCodeTextObject, addTextObject, getTextColor, updateCandyCountTextStyle } from "#ui/text";
 import { argbFromRgba, rgbHexToRgba } from "#utils/color-utils";
-import { getLocalizedSpriteKey, padInt, truncateString } from "#utils/common";
+import { getLocalizedSpriteKey, padInt, toFullWidthForCurrentLanguage, truncateString } from "#utils/common";
 import { getStarterColors } from "#utils/pokemon-utils";
 import { toCamelCase, toTitleCase } from "#utils/strings";
 import i18next from "i18next";
@@ -462,7 +462,7 @@ export class StarterSummary extends Phaser.GameObjects.Container {
   }
 
   public updateCandyCount(count: number): void {
-    this.pokemonCandyCountText.setText(`×${count}`);
+    this.pokemonCandyCountText.setText(`×${toFullWidthForCurrentLanguage(count)}`);
     updateCandyCountTextStyle(this.pokemonCandyCountText, count);
   }
 
@@ -547,7 +547,7 @@ export class StarterSummary extends Phaser.GameObjects.Container {
       const luckDisabled = !!luck && globalScene.gameMode.hasChallenge(Challenges.FRESH_START);
       this.pokemonLuckText
         .setVisible(!!luck)
-        .setText(luckDisabled ? i18next.t("starterSelectUiHandler:disabled") : luck.toString())
+        .setText(luckDisabled ? i18next.t("starterSelectUiHandler:disabled") : toFullWidthForCurrentLanguage(luck))
         .setTint(luckDisabled ? 0x808080 : getVariantTint(Phaser.Math.Clamp(luck - 1, 0, 2) as Variant));
       this.pokemonLuckLabelText.setVisible(this.pokemonLuckText.visible);
 
@@ -561,13 +561,13 @@ export class StarterSummary extends Phaser.GameObjects.Container {
         .setColor(getGrowthRateColor(species.growthRate))
         .setShadowColor(getGrowthRateColor(species.growthRate, true));
 
-      this.pokemonCaughtCountText.setText(`${dexEntry.caughtCount}`);
+      this.pokemonCaughtCountText.setText(toFullWidthForCurrentLanguage(dexEntry.caughtCount));
       if (species.speciesId === SpeciesId.MANAPHY || species.speciesId === SpeciesId.PHIONE) {
         this.pokemonHatchedIcon.setFrame("manaphy");
       } else {
         this.pokemonHatchedIcon.setFrame(speciesDataRegistry.getEggTier(species.speciesId));
       }
-      this.pokemonHatchedCountText.setText(`${dexEntry.hatchedCount}`);
+      this.pokemonHatchedCountText.setText(toFullWidthForCurrentLanguage(dexEntry.hatchedCount));
 
       const defaultDexAttr = getDexAttrFromPreferences(starterId, starterPreferences);
 

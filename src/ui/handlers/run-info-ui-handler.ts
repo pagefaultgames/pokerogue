@@ -24,7 +24,14 @@ import type { SessionSaveData } from "#types/save-data";
 import { addBBCodeTextObject, addTextObject, getTextColor, RAINBOW_TINT } from "#ui/text";
 import { UiHandler } from "#ui/ui-handler";
 import { addWindow } from "#ui/ui-theme";
-import { formatFancyLargeNumber, formatLargeNumber, formatMoney, getBiomeName, getPlayTimeString } from "#utils/common";
+import {
+  formatFancyLargeNumber,
+  formatLargeNumber,
+  formatMoney,
+  getBiomeName,
+  getPlayTimeString,
+  toFullWidthForCurrentLanguage,
+} from "#utils/common";
 import { toCamelCase } from "#utils/strings";
 import i18next from "i18next";
 import Phaser from "phaser";
@@ -229,7 +236,7 @@ export class RunInfoUiHandler extends UiHandler {
     const runResultText = addTextObject(
       6,
       5,
-      `${runResultTitle} - ${i18next.t("saveSlotSelectUiHandler:wave")} ${this.runInfo.waveIndex}`,
+      `${runResultTitle} - ${i18next.t("saveSlotSelectUiHandler:wave")} ${toFullWidthForCurrentLanguage(this.runInfo.waveIndex)}`,
       runResultTextStyle,
       { fontSize: "65px", lineSpacing: 0.1 },
     );
@@ -611,9 +618,12 @@ export class RunInfoUiHandler extends UiHandler {
       fontSize: "50px",
       lineSpacing,
     });
-    const runTime = getPlayTimeString(this.runInfo.playTime);
+    const playTime = getPlayTimeString(this.runInfo.playTime);
+    const runTime =
+      this.runDisplayMode === RunDisplayMode.RUN_HISTORY ? toFullWidthForCurrentLanguage(playTime) : playTime;
     runInfoText.appendText(`${i18next.t("runHistory:runLength")}: ${runTime}`, false);
-    const runMoney = formatMoney(settings.display.moneyFormat, this.runInfo.money);
+    const money = formatMoney(settings.display.moneyFormat, this.runInfo.money);
+    const runMoney = this.runDisplayMode === RunDisplayMode.RUN_HISTORY ? toFullWidthForCurrentLanguage(money) : money;
     const moneyTextColor = getTextColor(TextStyle.MONEY_WINDOW, false);
     runInfoText.appendText(
       `[color=${moneyTextColor}]${i18next.t("battleScene:moneyOwned", { formattedMoney: runMoney })}[/color]`,

@@ -16,7 +16,7 @@ import type { ModifierSelectCallback } from "#phases/select-modifier-phase";
 import { AwaitableUiHandler } from "#ui/awaitable-ui-handler";
 import { MoveInfoOverlay } from "#ui/move-info-overlay";
 import { addTextObject, getModifierTierTextTint, getTextColor, getTextStyleOptions, getTextWithColors } from "#ui/text";
-import { fixedInt, formatMoney, NumberHolder } from "#utils/common";
+import { fixedInt, formatMoney, NumberHolder, toFullWidthForCurrentLanguage } from "#utils/common";
 import i18next from "i18next";
 import Phaser from "phaser";
 
@@ -585,7 +585,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
 
         const cost = options[this.cursor].modifierTypeOption.cost;
         if (cost > 0) {
-          const formattedMoney = formatMoney(settings.display.moneyFormat, cost);
+          const formattedMoney = toFullWidthForCurrentLanguage(formatMoney(settings.display.moneyFormat, cost));
           const costStyleName = cost <= globalScene.money ? "MONEY" : "PARTY_RED";
           const costText = i18next.t("modifierSelectUiHandler:itemCost", { formattedMoney });
           const nameWithCost = `${type.name}\u00A0\u00A0\u00A0@[${costStyleName}]{${costText}}`;
@@ -697,7 +697,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
     this.rerollCostText.setVisible(true);
     const canReroll = globalScene.money >= this.rerollCost;
 
-    const formattedMoney = formatMoney(settings.display.moneyFormat, this.rerollCost);
+    const formattedMoney = toFullWidthForCurrentLanguage(formatMoney(settings.display.moneyFormat, this.rerollCost));
 
     this.rerollCostText.setText(i18next.t("modifierSelectUiHandler:rerollCost", { formattedMoney }));
     this.rerollCostText.setColor(getTextColor(canReroll ? TextStyle.MONEY : TextStyle.PARTY_RED));
@@ -1060,7 +1060,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
     const cost = activeOverrides.WAIVE_ROLL_FEE_OVERRIDE ? 0 : this.modifierTypeOption.cost;
     const textStyle = cost <= globalScene.money ? TextStyle.MONEY : TextStyle.PARTY_RED;
 
-    const formattedMoney = formatMoney(settings.display.moneyFormat, cost);
+    const formattedMoney = toFullWidthForCurrentLanguage(formatMoney(settings.display.moneyFormat, cost));
 
     this.itemCostText.setText(i18next.t("modifierSelectUiHandler:itemCost", { formattedMoney }));
     this.itemCostText.setColor(getTextColor(textStyle, false));
