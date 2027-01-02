@@ -445,7 +445,7 @@ export class SpeciesDataRegistry {
    * Uses the base form if not specified.
    * @returns The formKey
    */
-  private getFormKey(speciesId: SpeciesId, form?: string | number): string {
+  public getFormKey(speciesId: SpeciesId, form?: string | number): string {
     const forms = this.getSpeciesData(speciesId).species.forms;
 
     if (forms.length === 0) {

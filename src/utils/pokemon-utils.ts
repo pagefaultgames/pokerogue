@@ -210,3 +210,59 @@ export function getStarterColors(speciesId: SpeciesId): [string, string] {
   }
   return starterColors[speciesId];
 }
+
+/**
+ * For a given caught species and form index/key, return the form that should be unlocked
+ * in a target species.
+ * @remarks
+ * Does not handle a number of edge cases, e.g. G-Max Alcremie, which is not relevant since it
+ * currently cannot be caught.
+ * @param caughtSpeciesId - The {@linkcode SpeciesId} of the Pokémon to get the starter color for
+ * @param unlockSpeciesId - The {@linkcode SpeciesId} of the Pokémon to get the starter color for
+ * @param formIndex - The {@linkcode SpeciesId} of the Pokémon to get the starter color for
+ * @param formKey - The {@linkcode SpeciesId} of the Pokémon to get the starter color for
+ * @returns A tuple of the starter color
+ */
+export function getFormToUnlock(caughtSpeciesId: SpeciesId, unlockSpeciesId: SpeciesId, formIndex: number): number {
+  if (formIndex === 0) {
+    return 0;
+  }
+  // In case a Pikachu with formIndex > 0 was unlocked, base form Pichu is also unlocked
+  if (caughtSpeciesId === SpeciesId.LYCANROC && unlockSpeciesId === SpeciesId.ROCKRUFF) {
+    if (formIndex === 2) {
+      return 1;
+    }
+    return 0;
+  }
+  // In case a Pikachu with formIndex > 0 was unlocked, base form Pichu is also unlocked
+  // TODO: change when splitting off Cosplay Pikachu
+  if (caughtSpeciesId === SpeciesId.PIKACHU && unlockSpeciesId === SpeciesId.PICHU) {
+    return 0;
+  }
+  if (caughtSpeciesId === SpeciesId.URSHIFU) {
+    if (formIndex === 2) {
+      return 0;
+    }
+    if (formIndex === 3) {
+      return 1;
+    }
+  } else if (caughtSpeciesId === SpeciesId.ZYGARDE) {
+    if (formIndex === 4) {
+      return 2;
+    }
+    if (formIndex === 5) {
+      return 3;
+    }
+  } else {
+    const formKey = speciesDataRegistry.getFormKey(caughtSpeciesId, formIndex);
+    const allFormChanges = speciesDataRegistry.getFormChanges(unlockSpeciesId);
+    const toCurrentFormChanges = allFormChanges.filter(f => f.formKey === formKey);
+    if (toCurrentFormChanges.length > 0) {
+      // Needs to do this or Castform can unlock the wrong form, etc.
+      // TODO: with form refactor, every form should have a base form explicitly associated to it.
+      return 0;
+    }
+  }
+  // Is this default okay?
+  return -1;
+}
