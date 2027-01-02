@@ -464,4 +464,9 @@ export class EvolutionPhase extends Phase {
       this.pokemon.evolve(this.evolution, this.pokemon.species).then(() => this.postEvolve(evolvedPokemon));
     });
   }
+
+  public override end(): void {
+    this.evolutionOverlay?.destroy();
+    super.end();
+  }
 }
