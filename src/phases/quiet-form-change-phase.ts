@@ -20,7 +20,8 @@ import Phaser from "phaser";
  * quiet form changes are still animated on the field. A form change can be
  * further configured as "silent", which means that it happens offscreen entirely.
  */
-// TODO: Rename as the term "quiet" can be confusing
+// TODO: The term "quiet" can be confusing; a much better moniker would be "MidBattleFormChangePhase" or similar
+// (potentially alongside an overall separation of in-battle and out-of-battle form changes)
 export class QuietFormChangePhase extends BattlePhase {
   public readonly phaseName = "QuietFormChangePhase";
 
